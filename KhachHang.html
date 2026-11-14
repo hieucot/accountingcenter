@@ -283,14 +283,27 @@
     grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
     gap: 12px;
   }
+  .kh-btn-spinner {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: khSpin .6s linear infinite;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  @keyframes khSpin { to { transform: rotate(360deg); } }
+
   #page-khach-hang .kh-tk-card {
     background: #fff;
     border: 1px solid var(--border, #e4e4e7);
     border-radius: 8px;
-    padding: 14px 16px;
+    padding: 16px 18px;
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: 11px;
     transition: border-color .15s ease;
   }
   #page-khach-hang .kh-tk-card:hover {
@@ -305,7 +318,7 @@
     border-bottom: 1px solid var(--border, #e4e4e7);
   }
   #page-khach-hang .kh-tk-title {
-    font-size: 13.5px;
+    font-size: 14.5px;
     font-weight: 600;
     color: var(--text, #09090b);
     display: flex;
@@ -329,7 +342,7 @@
   }
   #page-khach-hang .kh-tk-lbl {
     color: var(--muted, #71717a);
-    font-size: 12px;
+    font-size: 13px;
     flex-shrink: 0;
     margin-right: 8px;
   }
@@ -337,7 +350,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 12.5px;
+    font-size: 13.5px;
     color: #18181b;
     word-break: break-all;
     text-align: right;
@@ -700,30 +713,15 @@
     </div>
 
     <div class="detail-tabs">
-      <button type="button" class="detail-tab active" data-kh-tab="info">Thông tin</button>
+      <button type="button" class="detail-tab active" data-kh-tab="taikhoan">Tài khoản</button>
+      <button type="button" class="detail-tab" data-kh-tab="info">Thông tin</button>
       <button type="button" class="detail-tab" data-kh-tab="lich">Lịch sử hoạt động</button>
       <button type="button" class="detail-tab" data-kh-tab="phi">Lịch sử phí</button>
       <button type="button" class="detail-tab" data-kh-tab="pc">Phân công</button>
-      <button type="button" class="detail-tab" data-kh-tab="taikhoan">Tài khoản &amp; Dịch vụ số</button>
       <button type="button" class="detail-tab" data-kh-tab="gd">Giao dịch</button>
     </div>
 
-    <div class="detail-panel active" id="kh-p-info">
-      <div class="card" style="padding:16px"><dl id="kh-info" style="display:grid;grid-template-columns:150px 1fr;gap:10px 16px;margin:0"></dl></div>
-    </div>
-    <div class="detail-panel" id="kh-p-lich">
-      <div class="kh-sec-bar"><button type="button" class="btn btn-primary btn-sm" data-kh-add="lich">+ Thêm giai đoạn</button></div>
-      <div class="card table-card"><div class="table-wrap"><table class="data"><thead></thead><tbody></tbody></table></div></div>
-    </div>
-    <div class="detail-panel" id="kh-p-phi">
-      <div class="kh-sec-bar"><button type="button" class="btn btn-primary btn-sm" data-kh-add="phi">+ Chốt phí mới</button></div>
-      <div class="card table-card"><div class="table-wrap"><table class="data"><thead></thead><tbody></tbody></table></div></div>
-    </div>
-    <div class="detail-panel" id="kh-p-pc">
-      <div class="kh-sec-bar"><button type="button" class="btn btn-primary btn-sm" data-kh-add="pc">+ Phân công</button></div>
-      <div class="card table-card"><div class="table-wrap"><table class="data"><thead></thead><tbody></tbody></table></div></div>
-    </div>
-    <div class="detail-panel" id="kh-p-taikhoan">
+    <div class="detail-panel active" id="kh-p-taikhoan">
       <div class="kh-sec-bar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
         <div class="kh-tk-filters" id="kh-tk-filter-bar" style="display:flex;gap:6px;flex-wrap:wrap">
           <button type="button" class="btn btn-outline btn-sm active" data-tk-filter="ALL">Tất cả</button>
@@ -744,6 +742,21 @@
         </div>
       </div>
       <div id="kh-tk-list" style="margin-top:14px;display:flex;flex-direction:column;gap:18px"></div>
+    </div>
+    <div class="detail-panel" id="kh-p-info">
+      <div class="card" style="padding:16px"><dl id="kh-info" style="display:grid;grid-template-columns:150px 1fr;gap:10px 16px;margin:0"></dl></div>
+    </div>
+    <div class="detail-panel" id="kh-p-lich">
+      <div class="kh-sec-bar"><button type="button" class="btn btn-primary btn-sm" data-kh-add="lich">+ Thêm giai đoạn</button></div>
+      <div class="card table-card"><div class="table-wrap"><table class="data"><thead></thead><tbody></tbody></table></div></div>
+    </div>
+    <div class="detail-panel" id="kh-p-phi">
+      <div class="kh-sec-bar"><button type="button" class="btn btn-primary btn-sm" data-kh-add="phi">+ Chốt phí mới</button></div>
+      <div class="card table-card"><div class="table-wrap"><table class="data"><thead></thead><tbody></tbody></table></div></div>
+    </div>
+    <div class="detail-panel" id="kh-p-pc">
+      <div class="kh-sec-bar"><button type="button" class="btn btn-primary btn-sm" data-kh-add="pc">+ Phân công</button></div>
+      <div class="card table-card"><div class="table-wrap"><table class="data"><thead></thead><tbody></tbody></table></div></div>
     </div>
     <div class="detail-panel" id="kh-p-gd">
       <div class="card table-card"><div class="table-wrap"><table class="data">
@@ -777,8 +790,8 @@
   </div>
 
   <!-- Confirm -->
-  <div id="kh-c-bg" class="kh-m-bg" hidden style="z-index:69"></div>
-  <div id="kh-confirm" class="kh-confirm" hidden role="alertdialog">
+  <div id="kh-c-bg" class="kh-m-bg" hidden style="z-index:99"></div>
+  <div id="kh-confirm" class="kh-confirm" hidden role="alertdialog" style="z-index:100">
     <h3 id="kh-c-title">Xác nhận</h3>
     <p id="kh-c-msg"></p>
     <div class="kh-confirm-actions">
@@ -810,15 +823,18 @@
 
   <!-- Modal Danh mục nhà cung cấp & Cổng dịch vụ số -->
   <div id="kh-cat-bg" class="kh-m-bg" hidden style="z-index:75"></div>
-  <div id="kh-cat-m" class="kh-m" hidden role="dialog" style="z-index:76;max-width:760px;max-height:86vh;display:flex;flex-direction:column">
-    <div class="kh-m-head" style="padding:14px 18px">
-      <div>
-        <h2 style="font-size:15px;font-weight:600;margin:0">Danh mục nhà cung cấp & Cổng dịch vụ số</h2>
-        <div style="font-size:12px;color:var(--muted);margin-top:2px">Các đơn vị HĐĐT, Chữ ký số, BHXH, Cổng Thuế và danh sách ngân hàng VietQR</div>
+  <div id="kh-cat-m" class="kh-m" hidden role="dialog" style="z-index:76;max-width:960px;width:95%;max-height:88vh;display:flex;flex-direction:column">
+    <div class="kh-m-head" style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <div style="flex:1;min-width:0">
+        <h2 style="font-size:16px;font-weight:600;margin:0">Danh mục nhà cung cấp & Cổng dịch vụ số</h2>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">Quản lý và tra cứu nhà cung cấp HĐĐT, Chữ ký số, BHXH, Cổng Thuế và Ngân hàng</div>
       </div>
-      <button type="button" class="kh-m-x" id="kh-cat-close" aria-label="Đóng">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-      </button>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+        <button type="button" class="btn btn-primary btn-sm" id="kh-cat-btn-add">+ Thêm nhà cung cấp</button>
+        <button type="button" class="kh-m-x" id="kh-cat-close" aria-label="Đóng">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
     </div>
     <div style="padding:10px 18px;border-bottom:1px solid var(--border,#e4e4e7);display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fafafa">
       <input type="text" id="kh-cat-search" placeholder="Tìm nhanh nhà cung cấp, mã ngân hàng..." style="flex:1;min-width:180px;height:32px;padding:0 10px;border:1px solid #e4e4e7;border-radius:6px;font-size:12.5px" />
@@ -830,7 +846,6 @@
         <button type="button" class="btn btn-outline btn-sm" data-cat-tab="CKS">CKS</button>
         <button type="button" class="btn btn-outline btn-sm" data-cat-tab="NGAN_HANG">Ngân hàng</button>
       </div>
-      <button type="button" class="btn btn-primary btn-sm" id="kh-cat-btn-add" style="margin-left:auto">+ Thêm nhà cung cấp</button>
     </div>
     <div id="kh-cat-form-box" style="display:none;padding:14px 18px;background:#f8fafc;border-bottom:1px solid var(--border,#e4e4e7)">
       <div style="font-weight:600;font-size:13px;margin-bottom:8px" id="kh-cat-form-title">Thêm nhà cung cấp mới vào DB</div>
@@ -968,7 +983,7 @@
     pool: null,          // Danh sách đầy đủ khách hàng trong bộ nhớ để tìm kiếm, lọc tức thì
     ma: null,
     detail: null,
-    tab: "info",
+    tab: "taikhoan",
     gd: {},
     detailCache: {},     // Bản đệm chi tiết khách hàng trong phiên
     listReq: 0,
@@ -1573,6 +1588,7 @@
   }
 
   loadVietQrBanks();
+  loadDbProviders();
 
   function loadDbProviders() {
     return call("apiGetProviders", {}).then(function (r) {
@@ -2144,7 +2160,7 @@
       if (!opt || !sel.value) return;
       var pUrl = opt.getAttribute("data-url");
       var linkInp = $("kh-m-body").querySelector('input[name="link_dang_nhap"]');
-      if (linkInp && pUrl && !linkInp.value) linkInp.value = pUrl;
+      if (linkInp && pUrl) linkInp.value = pUrl;
     };
 
     updateLogo();
@@ -2399,7 +2415,6 @@
     };
 
     $("kh-m-body").innerHTML =
-      '<div class="kh-form-sec-head">1. Phân loại dịch vụ & Nhà cung cấp</div>' +
       '<div class="kh-m-row2">' +
         '<div class="kh-m-col" data-fld="nhom_dv">' + fieldHtml(flds.nhom_dv, val("nhom_dv"), editing) + '</div>' +
         '<div class="kh-m-col" data-fld="trang_thai">' +
@@ -2434,7 +2449,6 @@
         '</div>' +
       '</div>' +
 
-      '<div class="kh-form-sec-head">2. Thông tin đăng nhập</div>' +
       '<div class="kh-m-row2">' +
         '<div class="kh-m-col" data-fld="tai_khoan">' + fieldHtml(flds.tai_khoan, val("tai_khoan")) + '</div>' +
         '<div class="kh-m-col" data-fld="ten_tai_khoan">' + fieldHtml(flds.ten_tai_khoan, val("ten_tai_khoan")) + '</div>' +
@@ -2448,7 +2462,6 @@
         '<div class="kh-m-col" data-fld="noi_luu_tru">' + fieldHtml(flds.noi_luu_tru, val("noi_luu_tru")) + '</div>' +
       '</div>' +
 
-      '<div class="kh-form-sec-head">3. Thông tin bổ sung & Hạn dùng</div>' +
       '<div class="kh-m-row2">' +
         '<div class="kh-m-col" data-fld="ma_don_vi_moi">' + fieldHtml(flds.ma_don_vi_moi, val("ma_don_vi_moi")) + '</div>' +
         '<div class="kh-m-col" data-fld="ma_don_vi_cu">' + fieldHtml(flds.ma_don_vi_cu, val("ma_don_vi_cu")) + '</div>' +
@@ -2458,7 +2471,6 @@
         '<div class="kh-m-col" data-fld="ngay_het_han">' + fieldHtml(flds.ngay_het_han, val("ngay_het_han")) + '</div>' +
       '</div>' +
 
-      '<div class="kh-form-sec-head">4. Link truy cập & Ghi chú</div>' +
       '<div data-fld="link_dang_nhap" style="margin-bottom:12px">' + fieldHtml(flds.link_dang_nhap, val("link_dang_nhap")) + '</div>' +
       '<div data-fld="ghi_chu">' + fieldHtml(flds.ghi_chu, val("ghi_chu")) + '</div>';
 
@@ -2550,8 +2562,14 @@
 
     var saveAddBtn = $("kh-m-save-add");
     var saveBtn = $("kh-m-save");
-    if (saveAddBtn) saveAddBtn.disabled = true;
-    if (saveBtn) saveBtn.disabled = true;
+    if (saveAddBtn) {
+      saveAddBtn.disabled = true;
+      saveAddBtn.innerHTML = '<span class="kh-btn-spinner"></span> Đang lưu...';
+    }
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<span class="kh-btn-spinner"></span> Đang lưu...';
+    }
 
     call("apiSaveRecord", { table: "DB_TAI_KHOAN_KH", key: "", data: data }).then(function (res) {
       toast("Đã lưu tài khoản: " + (tkVal || data.ten_tai_khoan || provVal), "ok");
@@ -2574,8 +2592,14 @@
     }).catch(function (err) {
       setErr("kh-m-err", err.message);
     }).then(function () {
-      if (saveAddBtn) saveAddBtn.disabled = false;
-      if (saveBtn) saveBtn.disabled = false;
+      if (saveAddBtn) {
+        saveAddBtn.disabled = false;
+        saveAddBtn.innerHTML = 'Lưu & thêm tiếp';
+      }
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = 'Lưu';
+      }
     });
   }
 
@@ -2819,18 +2843,18 @@
   function submitForm(e) {
     e.preventDefault();
     if (!FORM) return;
-    $("kh-m-save").disabled = true;
+    var saveBtn = $("kh-m-save"); if (saveBtn) { saveBtn.disabled = true; saveBtn.innerHTML = '<span class="kh-btn-spinner"></span> Đang lưu...'; }
     setErr("kh-m-err", "");
 
     if (FORM.mode === "wizard") {
       submitWizard().then(function () {
-        $("kh-m-save").disabled = false;
+        var saveBtn = $("kh-m-save"); if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = "Lưu"; }
       });
       return;
     }
     if (FORM.mode === "bulk") {
       var val = ($("kh-m-form").querySelector('[name="bulk_val"]') || {}).value;
-      if (!val) { setErr("kh-m-err", "Chọn giá trị"); $("kh-m-save").disabled = false; return; }
+      if (!val) { setErr("kh-m-err", "Chọn giá trị"); var saveBtn = $("kh-m-save"); if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = "Lưu"; } return; }
       var action = FORM.action;
       var value = val;
       if (action === "phan_cong") {
@@ -2838,7 +2862,7 @@
       }
       closeForm();
       runBulk(action, value);
-      $("kh-m-save").disabled = false;
+      var saveBtn = $("kh-m-save"); if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = "Lưu"; }
       return;
     }
 
@@ -2858,18 +2882,18 @@
       var pName = getSelectedProviderName(data.nhom_dv);
       if (!pName) {
         setErr("kh-m-err", data.nhom_dv === "NGAN_HANG" ? "Vui lòng chọn ngân hàng" : "Vui lòng chọn nhà cung cấp");
-        $("kh-m-save").disabled = false;
+        var saveBtn = $("kh-m-save"); if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = "Lưu"; }
         return;
       }
       data.nha_cung_cap = pName;
       if (!data.nhom_dv) {
         setErr("kh-m-err", "Vui lòng chọn nhóm dịch vụ");
-        $("kh-m-save").disabled = false;
+        var saveBtn = $("kh-m-save"); if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = "Lưu"; }
         return;
       }
       if (data.nhom_dv !== "CKS" && !data.tai_khoan) {
         setErr("kh-m-err", "Vui lòng nhập tài khoản / số tài khoản / MST");
-        $("kh-m-save").disabled = false;
+        var saveBtn = $("kh-m-save"); if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = "Lưu"; }
         return;
       }
     }
@@ -2881,7 +2905,7 @@
       var overlapErr = checkDateOverlapClient(data.tu_ngay, data.den_ngay, key);
       if (overlapErr) {
         setErr("kh-m-err", overlapErr);
-        $("kh-m-save").disabled = false;
+        var saveBtn = $("kh-m-save"); if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = "Lưu"; }
         return;
       }
     }
@@ -2915,7 +2939,7 @@
         applyClientFilter();
         toast("Lỗi khi lưu: " + err.message, "err");
       }).then(function () {
-        $("kh-m-save").disabled = false;
+        var saveBtn = $("kh-m-save"); if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = "Lưu"; }
       });
       return;
     }
@@ -2928,7 +2952,7 @@
     }).catch(function (err) {
       setErr("kh-m-err", err.message);
     }).then(function () {
-      $("kh-m-save").disabled = false;
+      var saveBtn = $("kh-m-save"); if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = "Lưu"; }
     });
   }
 
@@ -2936,7 +2960,7 @@
     var kh = collectNamed(["ma_kh", "ten_kh", "mst", "loai_hinh", "loai_dv", "ma_kh_cha", "xuat_hoa_don", "ghi_chu"]);
     if (!kh.ma_kh || !kh.ten_kh || !kh.loai_hinh) {
       setErr("kh-m-err", "Thiếu mã / tên / loại hình");
-      $("kh-m-save").disabled = false;
+      var saveBtn = $("kh-m-save"); if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = "Lưu"; }
       var tab = $("kh-m-tabs").querySelector('[data-wtab="info"]');
       if (tab) tab.click();
       return Promise.resolve();
@@ -2945,7 +2969,7 @@
     // Kiểm tra trùng mã khách hàng ngay phía trình duyệt
     if (S.pool && S.pool.some(function (x) { return String(x.ma_kh).trim().toUpperCase() === String(kh.ma_kh).trim().toUpperCase(); })) {
       setErr("kh-m-err", "Mã khách hàng '" + kh.ma_kh + "' đã tồn tại!");
-      $("kh-m-save").disabled = false;
+      var saveBtn = $("kh-m-save"); if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = "Lưu"; }
       var tabInfo = $("kh-m-tabs").querySelector('[data-wtab="info"]');
       if (tabInfo) tabInfo.click();
       var inputMa = $("kh-m-form").querySelector('[name="ma_kh"]');

@@ -289,6 +289,8 @@ function getSheetObjectsRaw_(name) {
           } catch (e1) {
             v = "";
           }
+        } else if (typeof v === "string" && v.charAt(0) === "'") {
+          v = v.substring(1);
         }
         if (v !== "" && v != null) any = true;
         obj[headers[c]] = v;
@@ -1089,7 +1091,7 @@ function apiGetCustomerDetail(params) {
       nhom_dv_ten: lookupTen_(mapNhomTk, r.nhom_dv) || String(r.nhom_dv || ""),
       nha_cung_cap: String(r.nha_cung_cap || ""),
       ten_tai_khoan: String(r.ten_tai_khoan || ""),
-      tai_khoan: String(r.tai_khoan || ""),
+      tai_khoan: String(r.tai_khoan || "").replace(/^'/, ""),
       mat_khau: String(r.mat_khau || ""),
       ma_pin: String(r.ma_pin || ""),
       link_dang_nhap: String(r.link_dang_nhap || ""),
@@ -1133,7 +1135,7 @@ function apiGetCustomerAccounts(params) {
       nhom_dv_ten: lookupTen_(mapNhomTk, r.nhom_dv) || String(r.nhom_dv || ""),
       nha_cung_cap: String(r.nha_cung_cap || ""),
       ten_tai_khoan: String(r.ten_tai_khoan || ""),
-      tai_khoan: String(r.tai_khoan || ""),
+      tai_khoan: String(r.tai_khoan || "").replace(/^'/, ""),
       mat_khau: String(r.mat_khau || ""),
       ma_pin: String(r.ma_pin || ""),
       link_dang_nhap: String(r.link_dang_nhap || ""),
@@ -1430,6 +1432,22 @@ function apiSaveRecord(p) {
     setCol_(t, row, "sua_boi", email);
 
     var rowNum = isNew ? t.sh.getLastRow() + 1 : rowIdx + 2;
+
+    // Đảm bảo số tài khoản và các mã chuỗi số bắt đầu bằng 0 không bị Google Sheets ép thành số
+    var textColsToPreserve = ["tai_khoan", "mst", "ma_don_vi_cu", "ma_don_vi_moi", "ma_pin", "so_tk"];
+    textColsToPreserve.forEach(function (colName) {
+      var cIdx = colOf_(t, colName);
+      if (cIdx >= 0) {
+        var cellVal = String(row[cIdx] == null ? "" : row[cIdx]).trim();
+        if (cellVal.length > 0) {
+          try { t.sh.getRange(rowNum, cIdx + 1).setNumberFormat("@"); } catch (eFmt) {}
+          if (cellVal.charAt(0) === "0") {
+            row[cIdx] = "'" + cellVal;
+          }
+        }
+      }
+    });
+
     t.sh.getRange(rowNum, 1, 1, t.head.length).setValues([row]);
     bumpVer_(p.table);
     return { ok: true, key: keyVal };
