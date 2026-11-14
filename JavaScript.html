@@ -138,6 +138,7 @@ window.SheetsAPI = (function () {
     getTaiKhoan: function (params) { return run("apiGetTaiKhoan", params || {}); },
     getDebt: function (params) { return run("apiGetDebt", params || {}); },
     getCustomerDetail: function (params) { return run("apiGetCustomerDetail", params || {}); },
+    getCustomerAccounts: function (params) { return run("apiGetCustomerAccounts", params || {}); },
     saveInvoice: function (payload) { return run("apiSaveInvoice", payload); }
   };
 })();

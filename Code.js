@@ -6,6 +6,11 @@ var SPREADSHEET_ID = "1c1vsa12i7doVj6dpihAUITcDePYttDXhJrUkVJy19MY";
 var TZ_ = "Asia/Ho_Chi_Minh";
 
 function doGet(e) {
+  try {
+    ensureDatabaseSchema_();
+  } catch (err) {
+    console.error("doGet schema init err:", err);
+  }
   var t = HtmlService.createTemplateFromFile("Index");
   return t.evaluate()
     .setTitle("ACCOUNTING CENTER")
@@ -23,6 +28,102 @@ function getSs_() {
     if (ss) return ss;
   } catch (err) {}
   return SpreadsheetApp.openById(SPREADSHEET_ID);
+}
+
+/**
+ * Đảm bảo bảng DB_TAI_KHOAN_KH và danh mục NHOM_TAI_KHOAN tồn tại trên Google Spreadsheet.
+ */
+function ensureDatabaseSchema_() {
+  try {
+    var ss = getSs_();
+    var dirtyDm = false;
+
+    // 1. Kiểm tra & tạo tab DB_TAI_KHOAN_KH nếu chưa có
+    var shTk = ss.getSheetByName("DB_TAI_KHOAN_KH");
+    if (!shTk) {
+      shTk = ss.insertSheet("DB_TAI_KHOAN_KH");
+      var headers = [
+        "id", "ma_kh", "nhom_dv", "nha_cung_cap", "tai_khoan", "mat_khau",
+        "ma_pin", "link_dang_nhap", "co_quan_quan_ly", "ngay_het_han",
+        "noi_luu_tru", "ghi_chu", "tao_luc", "tao_boi", "sua_luc", "sua_boi", "da_xoa"
+      ];
+      shTk.getRange(1, 1, 1, headers.length).setValues([headers]);
+      var headRange = shTk.getRange(1, 1, 1, headers.length);
+      headRange.setFontWeight("bold");
+      headRange.setBackground("#f1f5f9");
+      headRange.setFontColor("#0f172a");
+      shTk.setFrozenRows(1);
+      try {
+        shTk.setColumnWidth(1, 90);   // id
+        shTk.setColumnWidth(2, 110);  // ma_kh
+        shTk.setColumnWidth(3, 120);  // nhom_dv
+        shTk.setColumnWidth(4, 150);  // nha_cung_cap
+        shTk.setColumnWidth(5, 170);  // tai_khoan
+        shTk.setColumnWidth(6, 140);  // mat_khau
+        shTk.setColumnWidth(7, 100);  // ma_pin
+        shTk.setColumnWidth(8, 200);  // link_dang_nhap
+        shTk.setColumnWidth(9, 170);  // co_quan_quan_ly
+        shTk.setColumnWidth(10, 110); // ngay_het_han
+        shTk.setColumnWidth(11, 140); // noi_luu_tru
+        shTk.setColumnWidth(12, 180); // ghi_chu
+      } catch (eCol) {}
+      bumpVer_("DB_TAI_KHOAN_KH");
+    }
+
+    // 2. Gieo danh mục NHOM_TAI_KHOAN trong DB_DANH_MUC nếu chưa có
+    var shDm = ss.getSheetByName("DB_DANH_MUC");
+    if (shDm) {
+      var lastR = shDm.getLastRow();
+      var lastC = shDm.getLastColumn();
+      if (lastR >= 1 && lastC >= 1) {
+        var dmData = shDm.getRange(1, 1, lastR, lastC).getValues();
+        var headDm = dmData[0] || [];
+        var colNhom = -1, colMa = -1, colTen = -1;
+        for (var c = 0; c < headDm.length; c++) {
+          var h = String(headDm[c]).trim().toLowerCase();
+          if (h === "nhom") colNhom = c;
+          if (h === "ma") colMa = c;
+          if (h === "ten") colTen = c;
+        }
+        if (colNhom >= 0 && colMa >= 0 && colTen >= 0) {
+          var existingCodes = {};
+          for (var r = 1; r < dmData.length; r++) {
+            if (String(dmData[r][colNhom]).trim() === "NHOM_TAI_KHOAN") {
+              existingCodes[String(dmData[r][colMa]).trim()] = true;
+            }
+          }
+          var seeds = [
+            { ma: "THUE", ten: "Thuế điện tử" },
+            { ma: "HDDT", ten: "Hóa đơn điện tử" },
+            { ma: "BHXH", ten: "Bảo hiểm xã hội" },
+            { ma: "CKS", ten: "Chữ ký số (Token)" },
+            { ma: "NGAN_HANG", ten: "Ngân hàng công ty" }
+          ];
+          var rowsToAdd = [];
+          seeds.forEach(function (s) {
+            if (!existingCodes[s.ma]) {
+              var newRow = new Array(headDm.length).fill("");
+              newRow[colNhom] = "NHOM_TAI_KHOAN";
+              newRow[colMa] = s.ma;
+              newRow[colTen] = s.ten;
+              rowsToAdd.push(newRow);
+            }
+          });
+          if (rowsToAdd.length > 0) {
+            shDm.getRange(lastR + 1, 1, rowsToAdd.length, headDm.length).setValues(rowsToAdd);
+            dirtyDm = true;
+          }
+        }
+      }
+    }
+    if (dirtyDm) {
+      bumpVer_("DB_DANH_MUC");
+    }
+    return { ok: true, createdSheet: !shTk };
+  } catch (err) {
+    console.error("ensureDatabaseSchema_ error:", err);
+    return { error: String(err) };
+  }
 }
 
 var _MEMO_ = {};
@@ -205,6 +306,15 @@ function getDanhMucMapRaw_(nhom) {
     var ma = String(r.ma || "").trim();
     if (!ma) continue;
     map[ma] = String(r.ten || ma);
+  }
+  if (nhom === "NHOM_TAI_KHOAN" && Object.keys(map).length === 0) {
+    return {
+      "THUE": "Thuế điện tử",
+      "HDDT": "Hóa đơn điện tử",
+      "BHXH": "Bảo hiểm xã hội",
+      "CKS": "Chữ ký số (Token)",
+      "NGAN_HANG": "Ngân hàng công ty"
+    };
   }
   return map;
 }
@@ -433,7 +543,12 @@ function paginate_(items, params) {
 /* ===== API ===== */
 
 function apiPing() {
+  try { ensureDatabaseSchema_(); } catch (e) {}
   return { ok: true, mode: "live" };
+}
+
+function apiInitDatabaseSchema() {
+  return ensureDatabaseSchema_();
 }
 
 function apiGetDashboard() {
@@ -914,6 +1029,28 @@ function apiGetCustomerDetail(params) {
     };
   });
 
+  // Tài khoản & Dịch vụ số của khách
+  var mapNhomTk = getDanhMucMap_("NHOM_TAI_KHOAN");
+  var taiKhoan = (getSheetObjects_("DB_TAI_KHOAN_KH") || []).filter(function (r) {
+    return String(r.ma_kh) === maKH;
+  }).map(function (r) {
+    return {
+      id: String(r.id || ""),
+      ma_kh: String(r.ma_kh || ""),
+      nhom_dv: String(r.nhom_dv || ""),
+      nhom_dv_ten: lookupTen_(mapNhomTk, r.nhom_dv) || String(r.nhom_dv || ""),
+      nha_cung_cap: String(r.nha_cung_cap || ""),
+      tai_khoan: String(r.tai_khoan || ""),
+      mat_khau: String(r.mat_khau || ""),
+      ma_pin: String(r.ma_pin || ""),
+      link_dang_nhap: String(r.link_dang_nhap || ""),
+      co_quan_quan_ly: String(r.co_quan_quan_ly || ""),
+      ngay_het_han: String(r.ngay_het_han || ""),
+      noi_luu_tru: String(r.noi_luu_tru || ""),
+      ghi_chu: String(r.ghi_chu || "")
+    };
+  });
+
   var giaoDich = []; // tải riêng qua apiGetCustomerTransactions
 
   return {
@@ -923,8 +1060,36 @@ function apiGetCustomerDetail(params) {
     phi: phi,
     phi_hien_hanh: phiHienHanh,
     phan_cong: phanCong,
+    tai_khoan: taiKhoan,
     giao_dich: giaoDich
   };
+}
+
+/** Danh sách tài khoản số của một khách, tải riêng khi cần. */
+function apiGetCustomerAccounts(params) {
+  params = params || {};
+  var maKH = String(params.ma_kh || "").trim();
+  var mapNhomTk = getDanhMucMap_("NHOM_TAI_KHOAN");
+  var rows = (getSheetObjects_("DB_TAI_KHOAN_KH") || []).filter(function (r) {
+    return String(r.ma_kh) === maKH;
+  }).map(function (r) {
+    return {
+      id: String(r.id || ""),
+      ma_kh: String(r.ma_kh || ""),
+      nhom_dv: String(r.nhom_dv || ""),
+      nhom_dv_ten: lookupTen_(mapNhomTk, r.nhom_dv) || String(r.nhom_dv || ""),
+      nha_cung_cap: String(r.nha_cung_cap || ""),
+      tai_khoan: String(r.tai_khoan || ""),
+      mat_khau: String(r.mat_khau || ""),
+      ma_pin: String(r.ma_pin || ""),
+      link_dang_nhap: String(r.link_dang_nhap || ""),
+      co_quan_quan_ly: String(r.co_quan_quan_ly || ""),
+      ngay_het_han: String(r.ngay_het_han || ""),
+      noi_luu_tru: String(r.noi_luu_tru || ""),
+      ghi_chu: String(r.ghi_chu || "")
+    };
+  });
+  return { items: rows };
 }
 
 
@@ -1008,6 +1173,22 @@ var TABLES_ = {
       loai_gd: { t: "text" },
       so_tien: { t: "num" },
       noi_dung: { t: "text" }
+    }
+  },
+  DB_TAI_KHOAN_KH: {
+    key: "id", prefix: "TK",
+    fields: {
+      ma_kh:          { t: "fk", fk: "DB_KHACH_HANG", req: true },
+      nhom_dv:        { t: "dm", nhom: "NHOM_TAI_KHOAN", req: true },
+      nha_cung_cap:   { t: "text" },
+      tai_khoan:      { t: "text", req: true },
+      mat_khau:       { t: "text" },
+      ma_pin:         { t: "text" },
+      link_dang_nhap: { t: "text" },
+      co_quan_quan_ly:{ t: "text" },
+      ngay_het_han:   { t: "date" },
+      noi_luu_tru:    { t: "text" },
+      ghi_chu:        { t: "text" }
     }
   },
 };
@@ -1206,6 +1387,7 @@ function apiGetOptions() {
     TRANG_THAI_KH: arr_(getDanhMucMap_("TRANG_THAI_KH")),
     LOAI_PHI: arr_(getDanhMucMap_("LOAI_PHI")),
     VAI_TRO: arr_(getDanhMucMap_("VAI_TRO")),
+    NHOM_TAI_KHOAN: arr_(getDanhMucMap_("NHOM_TAI_KHOAN")),
     KH: getSheetObjects_("DB_KHACH_HANG").map(function (k) {
       return { ma: String(k.ma_kh), ten: String(k.ten_kh || "") };
     }),
