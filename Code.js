@@ -74,7 +74,51 @@ function ensureDatabaseSchema_() {
       }
     }
 
-    // 2. Gieo danh mục NHOM_TAI_KHOAN trong DB_DANH_MUC nếu chưa có
+    // 2. Kiểm tra & tạo tab DB_NHA_CUNG_CAP nếu chưa có
+    var shNcc = ss.getSheetByName("DB_NHA_CUNG_CAP");
+    var nccHeaders = [
+      "id", "nhom_dv", "ten", "short_name", "logo_url", "link_url", "ghi_chu",
+      "tao_luc", "tao_boi", "sua_luc", "sua_boi", "da_xoa"
+    ];
+    if (!shNcc) {
+      shNcc = ss.insertSheet("DB_NHA_CUNG_CAP");
+      shNcc.getRange(1, 1, 1, nccHeaders.length).setValues([nccHeaders]);
+      var nccHead = shNcc.getRange(1, 1, 1, nccHeaders.length);
+      nccHead.setFontWeight("bold");
+      nccHead.setBackground("#f1f5f9");
+      nccHead.setFontColor("#0f172a");
+      shNcc.setFrozenRows(1);
+
+      var seedsNcc = [
+        ["NCC1", "THUE", "Tổng cục Thuế (eTax)", "eTax", "https://thuedientu.gdt.gov.vn/favicon.ico", "https://thuedientu.gdt.gov.vn", "Cổng thuế điện tử chính thức", new Date(), "", new Date(), "", false],
+        ["NCC2", "THUE", "eTax Mobile", "eTax Mobile", "", "https://thuedientu.gdt.gov.vn", "Ứng dụng thuế trên di động", new Date(), "", new Date(), "", false],
+        ["NCC3", "THUE", "iCaNhan (Thuế TNCN)", "iCaNhan", "", "https://canhan.gdt.gov.vn", "Cổng kê khai thuế cá nhân", new Date(), "", new Date(), "", false],
+        ["NCC4", "HDDT", "MISA meInvoice", "MISA", "https://www.misa.vn/wp-content/themes/misa/assets/images/favicon.ico", "https://meinvoice.vn", "Hóa đơn điện tử MISA", new Date(), "", new Date(), "", false],
+        ["NCC5", "HDDT", "VNPT Invoice", "VNPT", "https://vnpt.com.vn/favicon.ico", "https://vinvoice.vnpt.vn", "Hóa đơn điện tử VNPT", new Date(), "", new Date(), "", false],
+        ["NCC6", "HDDT", "BKAV eHoadon", "BKAV", "https://www.bkav.com.vn/favicon.ico", "https://ehoadon.vn", "Hóa đơn điện tử BKAV", new Date(), "", new Date(), "", false],
+        ["NCC7", "HDDT", "Viettel S-Invoice", "Viettel", "https://viettel.vn/favicon.ico", "https://sinvoice.viettel.vn", "Hóa đơn điện tử Viettel", new Date(), "", new Date(), "", false],
+        ["NCC8", "HDDT", "Fast e-Invoice", "Fast", "https://fast.com.vn/favicon.ico", "https://invoice.fast.com.vn", "Hóa đơn điện tử Fast", new Date(), "", new Date(), "", false],
+        ["NCC9", "HDDT", "EasyInvoice (Softdreams)", "EasyInvoice", "https://easyinvoice.vn/favicon.ico", "https://easyinvoice.vn", "Hóa đơn điện tử Softdreams", new Date(), "", new Date(), "", false],
+        ["NCC10", "HDDT", "Thái Sơn E-Invoice", "Thái Sơn", "", "https://einvoice.vn", "Hóa đơn điện tử Thái Sơn", new Date(), "", new Date(), "", false],
+        ["NCC11", "BHXH", "Cổng DVC BHXH Việt Nam", "BHXH VN", "https://baohiemxahoi.gov.vn/favicon.ico", "https://gddt.baohiemxahoi.gov.vn", "Cổng GDĐT BHXH quốc gia", new Date(), "", new Date(), "", false],
+        ["NCC12", "BHXH", "VNPT 509 (VNPT BHXH)", "VNPT IVAN", "https://vnpt.com.vn/favicon.ico", "https://ivan.vnpt.vn", "IVAN VNPT", new Date(), "", new Date(), "", false],
+        ["NCC13", "BHXH", "EFY-eBHXH", "EFY", "", "https://baohiemxahoi.efy.com.vn", "Phần mềm kê khai BHXH EFY", new Date(), "", new Date(), "", false],
+        ["NCC14", "BHXH", "BKAV IVAN", "BKAV IVAN", "https://www.bkav.com.vn/favicon.ico", "https://van.bkav.com", "IVAN BKAV", new Date(), "", new Date(), "", false],
+        ["NCC15", "BHXH", "Viettel vBHXH", "Viettel vBHXH", "https://viettel.vn/favicon.ico", "https://viettel.vn", "Phần mềm BHXH Viettel", new Date(), "", new Date(), "", false],
+        ["NCC16", "CKS", "Viettel-CA", "Viettel-CA", "https://viettel.vn/favicon.ico", "https://viettel-ca.vn", "Chứng thư số Viettel", new Date(), "", new Date(), "", false],
+        ["NCC17", "CKS", "VNPT-CA", "VNPT-CA", "https://vnpt.com.vn/favicon.ico", "https://vnpt-ca.vn", "Chứng thư số VNPT", new Date(), "", new Date(), "", false],
+        ["NCC18", "CKS", "BKAV-CA", "BKAV-CA", "https://www.bkav.com.vn/favicon.ico", "https://bkavca.vn", "Chứng thư số BKAV", new Date(), "", new Date(), "", false],
+        ["NCC19", "CKS", "FPT-CA", "FPT-CA", "https://fpt.vn/favicon.ico", "https://fpt-ca.com.vn", "Chứng thư số FPT", new Date(), "", new Date(), "", false],
+        ["NCC20", "CKS", "Fast-CA", "Fast-CA", "https://fast.com.vn/favicon.ico", "https://fastca.vn", "Chứng thư số Fast/NewTel", new Date(), "", new Date(), "", false],
+        ["NCC21", "CKS", "EasyCA", "EasyCA", "https://easyinvoice.vn/favicon.ico", "https://easyca.vn", "Chứng thư số Softdreams", new Date(), "", new Date(), "", false],
+        ["NCC22", "CKS", "MISA eSign", "MISA eSign", "https://www.misa.vn/wp-content/themes/misa/assets/images/favicon.ico", "https://esign.misa.vn", "Chữ ký số MISA", new Date(), "", new Date(), "", false],
+        ["NCC23", "CKS", "VNPT SmartCA", "SmartCA", "https://vnpt.com.vn/favicon.ico", "https://smartca.vnpt.vn", "Chữ ký số từ xa VNPT", new Date(), "", new Date(), "", false]
+      ];
+      shNcc.getRange(2, 1, seedsNcc.length, nccHeaders.length).setValues(seedsNcc);
+      bumpVer_("DB_NHA_CUNG_CAP");
+    }
+
+    // 3. Gieo danh mục NHOM_TAI_KHOAN trong DB_DANH_MUC nếu chưa có
     var shDm = ss.getSheetByName("DB_DANH_MUC");
     if (shDm) {
       var lastR = shDm.getLastRow();
@@ -1203,6 +1247,17 @@ var TABLES_ = {
       noi_dung: { t: "text" }
     }
   },
+  DB_NHA_CUNG_CAP: {
+    key: "id", prefix: "NCC",
+    fields: {
+      nhom_dv:    { t: "dm", nhom: "NHOM_TAI_KHOAN", req: true },
+      ten:        { t: "text", req: true },
+      short_name: { t: "text" },
+      logo_url:   { t: "text" },
+      link_url:   { t: "text" },
+      ghi_chu:    { t: "text" }
+    }
+  },
   DB_TAI_KHOAN_KH: {
     key: "id", prefix: "TK",
     fields: {
@@ -1421,6 +1476,7 @@ function apiGetOptions() {
     LOAI_PHI: arr_(getDanhMucMap_("LOAI_PHI")),
     VAI_TRO: arr_(getDanhMucMap_("VAI_TRO")),
     NHOM_TAI_KHOAN: arr_(getDanhMucMap_("NHOM_TAI_KHOAN")),
+    NHA_CUNG_CAP: getSheetObjects_("DB_NHA_CUNG_CAP") || [],
     KH: getSheetObjects_("DB_KHACH_HANG").map(function (k) {
       return { ma: String(k.ma_kh), ten: String(k.ten_kh || "") };
     }),
@@ -1475,10 +1531,37 @@ function apiSetFollow(p) {
   }
 }
 
-/** Xóa mềm bất kỳ bản ghi nào có trong TABLES_ (da_xoa = true). */
+/** Xóa bản ghi: Xóa cứng vĩnh viễn trên DB đối với DB_TAI_KHOAN_KH và DB_NHA_CUNG_CAP theo yêu cầu. */
 function apiDeleteRecord(p) {
   p = p || {};
+  if (p.table === "DB_TAI_KHOAN_KH" || p.table === "DB_NHA_CUNG_CAP" || p.hard) {
+    var def = TABLES_[p.table];
+    if (!def) return { error: "Bảng không hợp lệ" };
+    var lock = LockService.getScriptLock();
+    if (!lock.tryLock(15000)) return { error: "Hệ thống đang bận, vui lòng thử lại" };
+    try {
+      var t = readTable_(p.table);
+      var idx = findRowIdx_(t, def.key, p.key);
+      if (idx < 0) return { error: "Không tìm thấy bản ghi " + p.key };
+      t.sh.deleteRow(idx + 2);
+      bumpVer_(p.table);
+      return { ok: true, deleted: true };
+    } finally {
+      lock.releaseLock();
+    }
+  }
   return apiSetHidden({ table: p.table, key: p.key, hidden: true });
+}
+
+/** Lấy danh sách nhà cung cấp từ DB_NHA_CUNG_CAP */
+function apiGetProviders(params) {
+  params = params || {};
+  var nhom = String(params.nhom_dv || "").trim();
+  var rows = getSheetObjects_("DB_NHA_CUNG_CAP") || [];
+  if (nhom && nhom !== "ALL") {
+    rows = rows.filter(function (r) { return String(r.nhom_dv) === nhom; });
+  }
+  return { items: rows };
 }
 
 
