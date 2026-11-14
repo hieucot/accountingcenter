@@ -1,0 +1,458 @@
+<script>
+
+/* ===== UI global: confirm xóa + toast (mọi module) ===== */
+window.UI = (function () {
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function $(id) { return document.getElementById(id); }
+
+  function toast(msg, type) {
+    var box = $("ui-toasts");
+    if (!box) { try { console.log(msg); } catch (e) {} return; }
+    var el = document.createElement("div");
+    el.className = "ui-toast " + (type || "ok");
+    el.innerHTML = '<span class="ui-toast-dot"></span><span>' + esc(msg) + "</span>";
+    box.appendChild(el);
+    setTimeout(function () {
+      el.style.opacity = "0";
+      el.style.transition = "opacity .2s";
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 220);
+    }, 2800);
+  }
+
+  function confirm(title, msg, opts) {
+    opts = opts || {};
+    return new Promise(function (resolve) {
+      var box = $("ui-confirm");
+      var ov = $("ui-overlay");
+      if (!box) { resolve(window.confirm(msg || title)); return; }
+      $("ui-c-title").textContent = title || "Xác nhận";
+      $("ui-c-msg").textContent = msg || "";
+      $("ui-c-ok").textContent = opts.okText || (opts.danger ? "Xóa" : "Đồng ý");
+      $("ui-c-cancel").textContent = opts.cancelText || "Hủy";
+      if (opts.danger) box.classList.add("danger");
+      else box.classList.remove("danger");
+      if (ov) ov.hidden = false;
+      box.hidden = false;
+      function done(ok) {
+        if (ov) ov.hidden = true;
+        box.hidden = true;
+        box.classList.remove("danger");
+        $("ui-c-ok").onclick = null;
+        $("ui-c-cancel").onclick = null;
+        if (ov) ov.onclick = null;
+        resolve(ok);
+      }
+      $("ui-c-ok").onclick = function () { done(true); };
+      $("ui-c-cancel").onclick = function () { done(false); };
+      if (ov) ov.onclick = function () { done(false); };
+    });
+  }
+
+  function confirmDelete(label) {
+    return confirm(
+      "Xác nhận xóa",
+      "Bạn có chắc muốn xóa " + (label || "bản ghi này") + "? Dữ liệu được ẩn (không xóa cứng), có thể khôi phục sau.",
+      { danger: true, okText: "Xóa" }
+    );
+  }
+
+  /** Xóa mềm mọi bảng hỗ trợ apiDeleteRecord / apiSetHidden */
+  function deleteRecord(table, key, label) {
+    return confirmDelete(label || key).then(function (ok) {
+      if (!ok) return null;
+      return new Promise(function (resolve, reject) {
+        if (typeof google === "undefined" || !google.script || !google.script.run) {
+          reject(new Error("Không kết nối máy chủ"));
+          return;
+        }
+        google.script.run
+          .withSuccessHandler(function (res) {
+            if (res && res.error) reject(new Error(res.error));
+            else {
+              toast("Đã xóa " + (label || key || "bản ghi"), "ok");
+              resolve(res || { ok: true });
+            }
+          })
+          .withFailureHandler(function (e) {
+            var m = e && e.message ? e.message : String(e);
+            toast("Không xóa được: " + m, "err");
+            reject(new Error(m));
+          })
+          .apiDeleteRecord({ table: table, key: key });
+      });
+    });
+  }
+
+  return { toast: toast, confirm: confirm, confirmDelete: confirmDelete, deleteRecord: deleteRecord };
+})();
+
+
+/**
+ * Sheets API — gọi google.script.run
+ */
+window.SheetsAPI = (function () {
+  function run(serverFn, args) {
+    return new Promise(function (resolve, reject) {
+      if (typeof google === "undefined" || !google.script || !google.script.run) {
+        reject(new Error("Không kết nối được máy chủ Apps Script"));
+        return;
+      }
+      var runner = google.script.run
+        .withSuccessHandler(function (res) {
+          if (res && res.error) reject(new Error(res.error));
+          else resolve(res);
+        })
+        .withFailureHandler(function (e) {
+          reject(new Error(e && e.message ? e.message : String(e)));
+        });
+      if (args !== undefined) runner[serverFn](args);
+      else runner[serverFn]();
+    });
+  }
+  return {
+    ping: function () { return run("apiPing"); },
+    getDashboard: function () { return run("apiGetDashboard"); },
+    getCustomers: function (params) { return run("apiGetCustomers", params || {}); },
+    getStaff: function (params) { return run("apiGetStaff", params || {}); },
+    getInvoices: function (params) { return run("apiGetInvoices", params || {}); },
+    getPhanCong: function (params) { return run("apiGetPhanCong", params || {}); },
+    getTaiKhoan: function (params) { return run("apiGetTaiKhoan", params || {}); },
+    getDebt: function (params) { return run("apiGetDebt", params || {}); },
+    getCustomerDetail: function (params) { return run("apiGetCustomerDetail", params || {}); },
+    saveInvoice: function (payload) { return run("apiSaveInvoice", payload); }
+  };
+})();
+
+/* ===== UI helpers ===== */
+var money = function (n) {
+  if (n == null || n === "") return "—";
+  var abs = Math.abs(Number(n));
+  if (abs >= 1e9) return (n / 1e9).toFixed(2).replace(/\.00$/, "").replace(".", ",") + " tỷ";
+  if (abs >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "").replace(".", ",") + " tr";
+  return Number(n).toLocaleString("vi-VN");
+};
+var moneyFull = function (n) {
+  if (n == null || n === "") return "—";
+  return Number(n).toLocaleString("vi-VN");
+};
+function escapeHtml(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+var titles = {
+  dashboard: "Dashboard",
+  "tao-bieu-phi": "Tạo Biểu phí",
+  "ds-bieu-phi": "Danh sách Biểu phí",
+  "cong-no": "Công nợ",
+  "khach-hang": "Khách hàng",
+  "nhan-vien": "Nhân viên",
+  "phan-cong": "Phân công",
+  "tai-khoan": "Tài khoản NH"
+};
+
+var tableState = {
+  staff: { page: 1, pageSize: 20, q: "" },
+  invoices: { page: 1, pageSize: 20, q: "" },
+  phancong: { page: 1, pageSize: 20, q: "" },
+  taikhoan: { page: 1, pageSize: 20, q: "" }
+};
+
+function renderPager(elId, stateKey, meta) {
+  var el = document.getElementById(elId);
+  if (!el || !meta) return;
+  var from = meta.total === 0 ? 0 : (meta.page - 1) * meta.pageSize + 1;
+  var to = Math.min(meta.page * meta.pageSize, meta.total);
+  el.innerHTML =
+    '<span class="pager-info">Hiển thị <strong>' + from + '–' + to + '</strong> / ' + meta.total + '</span>' +
+    '<div class="pager-btns">' +
+      '<button type="button" class="btn btn-outline btn-sm" ' + (meta.page <= 1 ? 'disabled' : '') +
+        ' onclick="goPage(\'' + stateKey + '\',' + (meta.page - 1) + ')">Trước</button>' +
+      '<span style="padding:0 0.5rem">' + meta.page + ' / ' + meta.totalPages + '</span>' +
+      '<button type="button" class="btn btn-outline btn-sm" ' + (meta.page >= meta.totalPages ? 'disabled' : '') +
+        ' onclick="goPage(\'' + stateKey + '\',' + (meta.page + 1) + ')">Sau</button>' +
+    '</div>';
+}
+
+function goPage(stateKey, page) {
+  if (!tableState[stateKey]) return;
+  tableState[stateKey].page = page;
+  reloadTable(stateKey);
+}
+
+function onTableSearch(inputId) {
+  var map = {
+    "search-staff": "staff",
+    "search-invoices": "invoices",
+    "search-phancong": "phancong",
+    "search-taikhoan": "taikhoan"
+  };
+  var key = map[inputId];
+  if (!key) return;
+  var input = document.getElementById(inputId);
+  tableState[key].q = input ? input.value.trim() : "";
+  tableState[key].page = 1;
+  reloadTable(key);
+}
+
+function reloadTable(key) {
+  if (key === "staff") return renderStaff();
+  if (key === "invoices") return renderInvoices();
+  if (key === "phancong") return renderPhanCong();
+  if (key === "taikhoan") return renderTaiKhoan();
+}
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(function (p) { p.classList.remove("active"); });
+  document.querySelectorAll(".nav-item").forEach(function (b) { b.removeAttribute("aria-current"); });
+  document.querySelectorAll(".topbar-tab").forEach(function (b) { b.classList.remove("active"); });
+
+  var page = document.getElementById("page-" + id);
+  if (page) page.classList.add("active");
+  var btn = document.querySelector('[data-page="' + id + '"]');
+  if (btn) btn.setAttribute("aria-current", "page");
+
+  var topMap = { dashboard: 0, "khach-hang": 1, "ds-bieu-phi": 2, "cong-no": 3 };
+  var tabs = document.querySelectorAll(".topbar-tab");
+  if (topMap[id] != null && tabs[topMap[id]]) tabs[topMap[id]].classList.add("active");
+
+  var titleEl = document.getElementById("page-title");
+  if (titleEl && id === "dashboard") titleEl.textContent = "Dashboard";
+  var mt = document.getElementById("mobile-title");
+  if (mt) mt.textContent = titles[id] || id;
+  var sb = document.getElementById("sidebar");
+  if (sb) sb.classList.remove("open");
+  loadPageData(id);
+}
+
+async function loadPageData(id) {
+  try {
+    if (id === "dashboard") await renderDashboard();
+    if (id === "khach-hang") {
+      if (window.KH && typeof KH.onShow === "function") KH.onShow();
+    }
+    if (id === "nhan-vien") await renderStaff();
+    if (id === "ds-bieu-phi") await renderInvoices();
+    if (id === "cong-no") await renderDebt();
+    if (id === "tao-bieu-phi") await prepareInvoiceForm();
+    if (id === "phan-cong") await renderPhanCong();
+    if (id === "tai-khoan") await renderTaiKhoan();
+  } catch (err) {
+    console.error(err);
+    alert("Không tải được dữ liệu: " + err.message);
+  }
+}
+
+async function renderDashboard() {
+  var d = await SheetsAPI.getDashboard();
+  var set = function (id, val) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = val;
+  };
+  set("kpi-revenue", money(d.revenue));
+  set("kpi-expense", money(d.expense));
+  set("kpi-profit", money(d.profit));
+  set("kpi-receivables", money(d.receivables));
+  set("kpi-revenue-delta", (d.revenueYoY >= 0 ? "+" : "") + d.revenueYoY + "% so với năm ngoái");
+  set("kpi-unpaid", d.unpaidCount + " biểu phí chưa thanh toán");
+  var max = Math.max.apply(null, (d.monthly || [0]).concat([1]));
+  var labels = ["T1","T2","T3","T4","T5","T6","T7","T8","T9","T10","T11","T12"];
+  var chart = document.getElementById("chart-monthly");
+  if (chart) {
+    chart.innerHTML = (d.monthly || []).map(function (v, i) {
+      var h = Math.max(4, Math.round((v / max) * 100));
+      return '<div class="col"><div class="bar" style="height:' + h + '%"></div><span class="lbl">' + labels[i] + '</span></div>';
+    }).join("");
+  }
+  var recent = document.getElementById("recent-list");
+  if (recent) {
+    recent.innerHTML = (d.recent || []).map(function (r) {
+      var initials = (r.ten || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) {
+        return w.charAt(0);
+      }).join("").toUpperCase();
+      return '<div class="list-row"><div class="list-avatar">' + escapeHtml(initials) +
+        '</div><div class="list-main"><div class="list-title">' + escapeHtml(r.ten) +
+        '</div><div class="list-sub">BP-' + escapeHtml(r.so) + ' · ' + escapeHtml(r.date) +
+        '</div></div><div class="list-amt num">' + moneyFull(r.amount) + '</div></div>';
+    }).join("");
+  }
+}
+
+async function renderStaff() {
+  var st = tableState.staff;
+  var res = await SheetsAPI.getStaff({ page: st.page, pageSize: st.pageSize, q: st.q });
+  var tbody = document.querySelector("#table-staff tbody");
+  if (!tbody) return;
+  if (!res.items || !res.items.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem">Không có dữ liệu</td></tr>';
+  } else {
+    tbody.innerHTML = res.items.map(function (s) {
+      return '<tr><td><strong>' + escapeHtml(s.ma_nv) + '</strong></td><td>' + escapeHtml(s.ho_ten) +
+        '</td><td>' + escapeHtml(s.email || "—") + '</td><td>' + escapeHtml(s.sdt || "—") +
+        '</td><td>' + escapeHtml(s.chuc_danh || "—") + '</td><td>' +
+        (s.trang_thai === "DANG_LAM"
+          ? '<span class="pill pill-ok">Đang làm</span>'
+          : '<span class="pill pill-mute">Nghỉ việc</span>') + '</td></tr>';
+    }).join("");
+  }
+  renderPager("pager-staff", "staff", res);
+}
+
+async function renderInvoices() {
+  var st = tableState.invoices;
+  var res = await SheetsAPI.getInvoices({ page: st.page, pageSize: st.pageSize, q: st.q });
+  var tbody = document.querySelector("#table-invoices tbody");
+  if (!tbody) return;
+  if (!res.items || !res.items.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">Không có dữ liệu</td></tr>';
+  } else {
+    tbody.innerHTML = res.items.map(function (inv) {
+      return '<tr><td>' + escapeHtml(inv.ngay) + '</td><td><strong>' + escapeHtml(inv.so) +
+        '</strong></td><td>' + escapeHtml(inv.ten_kh || inv.noi_dung || "—") +
+        '</td><td>' + escapeHtml(inv.mst || "—") +
+        '</td><td class="num">' + moneyFull(inv.tong) + '</td><td>' +
+        (inv.trang_thai === "DA_TT"
+          ? '<span class="pill pill-ok">Đã TT</span>'
+          : '<span class="pill pill-warn">Chưa TT</span>') +
+        '</td><td style="text-align:right"><button type="button" class="btn btn-outline btn-sm">Xem</button></td></tr>';
+    }).join("");
+  }
+  renderPager("pager-invoices", "invoices", res);
+}
+
+async function renderPhanCong() {
+  var st = tableState.phancong;
+  var res = await SheetsAPI.getPhanCong({ page: st.page, pageSize: st.pageSize, q: st.q });
+  var tbody = document.querySelector("#table-phancong tbody");
+  if (!tbody) return;
+  if (!res.items || !res.items.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:2rem">Không có dữ liệu</td></tr>';
+  } else {
+    tbody.innerHTML = res.items.map(function (r) {
+      return '<tr><td>' + escapeHtml(r.id) + '</td><td><strong>' + escapeHtml(r.ma_kh) +
+        '</strong></td><td>' + escapeHtml(r.ten_kh || "—") +
+        '</td><td>' + escapeHtml(r.ma_nv) + '</td><td>' + escapeHtml(r.ten_nv || "—") +
+        '</td><td>' + escapeHtml(r.vai_tro || "—") +
+        '</td><td>' + escapeHtml(r.tu_ngay || "—") +
+        '</td><td>' + escapeHtml(r.den_ngay || "—") + '</td></tr>';
+    }).join("");
+  }
+  renderPager("pager-phancong", "phancong", res);
+}
+
+async function renderTaiKhoan() {
+  var st = tableState.taikhoan;
+  var res = await SheetsAPI.getTaiKhoan({ page: st.page, pageSize: st.pageSize, q: st.q });
+  var tbody = document.querySelector("#table-taikhoan tbody");
+  if (!tbody) return;
+  if (!res.items || !res.items.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem">Không có dữ liệu</td></tr>';
+  } else {
+    tbody.innerHTML = res.items.map(function (r) {
+      return '<tr><td><strong>' + escapeHtml(r.ma_tk || r.id || "") + '</strong></td><td>' +
+        escapeHtml(r.chu_tk || r.ten || "—") + '</td><td class="mono">' + escapeHtml(r.so_tk || "—") +
+        '</td><td>' + escapeHtml(r.ngan_hang || "—") + '</td><td>' + escapeHtml(r.thuoc || "—") +
+        '</td><td>' + escapeHtml(r.ghi_chu || "—") + '</td></tr>';
+    }).join("");
+  }
+  renderPager("pager-taikhoan", "taikhoan", res);
+}
+
+async function renderDebt() {
+  var sel = document.getElementById("debt-customer");
+  var ma = sel ? sel.value : "";
+  if (!ma) return;
+  try {
+    var res = await SheetsAPI.getDebt({ ma_kh: ma });
+    var set = function (id, v) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = moneyFull(v);
+    };
+    set("debt-dau-ky", res.dau_ky);
+    set("debt-ps-no", res.ps_no);
+    set("debt-ps-co", res.ps_co);
+    set("debt-cuoi-ky", res.cuoi_ky);
+    var tbody = document.querySelector("#table-debt tbody");
+    if (tbody) {
+      tbody.innerHTML = (res.rows || []).map(function (r) {
+        return "<tr><td>" + escapeHtml(r.ngay) + "</td><td>" + escapeHtml(r.chung_tu) +
+          "</td><td>" + escapeHtml(r.dien_giai) +
+          '</td><td class="num">' + moneyFull(r.ps_no) +
+          '</td><td class="num">' + moneyFull(r.ps_co) +
+          '</td><td class="num">' + moneyFull(r.so_du) + "</td></tr>";
+      }).join("") || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem">Không có phát sinh</td></tr>';
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+async function prepareInvoiceForm() {
+  try {
+    var res = await SheetsAPI.getCustomers({ page: 1, pageSize: 500, q: "" });
+    var sel = document.getElementById("inv-customer");
+    if (!sel) return;
+    var cur = sel.value;
+    sel.innerHTML = '<option value="">Chọn khách hàng…</option>' +
+      (res.items || []).map(function (c) {
+        return '<option value="' + escapeHtml(c.ma_kh) + '" data-mst="' + escapeHtml(c.mst || "") + '">' +
+          escapeHtml(c.ma_kh + " — " + c.ten_kh) + "</option>";
+      }).join("");
+    if (cur) sel.value = cur;
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+function onCustomerChange() {
+  var sel = document.getElementById("inv-customer");
+  var mst = document.getElementById("inv-mst");
+  if (!sel || !mst) return;
+  var opt = sel.options[sel.selectedIndex];
+  mst.value = opt ? (opt.getAttribute("data-mst") || "") : "";
+}
+
+function updateQrPreview() {
+  var so = (document.getElementById("inv-so") || {}).value || "";
+  var el = document.getElementById("qr-content");
+  if (el) el.textContent = "TT PHI " + so;
+}
+
+async function submitInvoice() {
+  alert("Chức năng xuất biểu phí sẽ gắn với TAO_BIEU_PHI ở bước sau.");
+}
+
+function toggleSidebar() {
+  var sb = document.getElementById("sidebar");
+  if (sb) sb.classList.toggle("open");
+}
+
+async function initConnection() {
+  var dot = document.getElementById("conn-dot");
+  var label = document.getElementById("conn-label");
+  try {
+    var res = await SheetsAPI.ping();
+    if (dot) { dot.classList.add("ok"); dot.classList.remove("err"); }
+    if (label) label.textContent = "Đã kết nối Sheet";
+  } catch (e) {
+    if (dot) { dot.classList.add("err"); dot.classList.remove("ok"); }
+    if (label) label.textContent = "Lỗi kết nối";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  initConnection();
+  showPage("dashboard");
+});
+
+window.showPage = showPage;
+window.onCustomerChange = onCustomerChange;
+window.submitInvoice = submitInvoice;
+window.toggleSidebar = toggleSidebar;
+window.updateQrPreview = updateQrPreview;
+window.onTableSearch = onTableSearch;
+window.goPage = goPage;
+window.renderDebt = renderDebt;
+</script>

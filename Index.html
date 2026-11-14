@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base target="_top">
+  <title>ACCOUNTING CENTER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <?!= include('Styles'); ?>
+</head>
+<body>
+  <div class="mobile-bar">
+    <button type="button" onclick="toggleSidebar()" aria-label="Menu">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" d="M4 7h12M4 12h12M4 17h12"/></svg>
+    </button>
+    <span class="title" id="mobile-title">Dashboard</span>
+  </div>
+
+  <div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="logo-text">Accounting</div>
+          <div class="logo-sub">Center</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group">
+          <div class="nav-group-label">Chung</div>
+          <button type="button" class="nav-item" data-page="dashboard" onclick="showPage('dashboard')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"/></svg>
+            Dashboard
+          </button>
+          <button type="button" class="nav-item" data-page="tao-bieu-phi" onclick="showPage('tao-bieu-phi')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Tạo Biểu phí
+          </button>
+          <button type="button" class="nav-item" data-page="ds-bieu-phi" onclick="showPage('ds-bieu-phi')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+            Danh sách Biểu phí
+          </button>
+          <button type="button" class="nav-item" data-page="cong-no" onclick="showPage('cong-no')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Công nợ
+          </button>
+        </div>
+        <div class="nav-group">
+          <div class="nav-group-label">Danh mục</div>
+          <button type="button" class="nav-item" data-page="khach-hang" onclick="showPage('khach-hang')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            Khách hàng
+          </button>
+          <button type="button" class="nav-item" data-page="phan-cong" onclick="showPage('phan-cong')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            Phân công
+          </button>
+          <button type="button" class="nav-item" data-page="tai-khoan" onclick="showPage('tai-khoan')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+            Tài khoản NH
+          </button>
+          <button type="button" class="nav-item" data-page="nhan-vien" onclick="showPage('nhan-vien')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            Nhân viên
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="conn-row">
+          <span class="conn-dot" id="conn-dot"></span>
+          <span id="conn-label">Đang kiểm tra…</span>
+        </div>
+        <div class="user-card">
+          <div class="avatar">NV</div>
+          <div>
+            <div class="user-name">Nguyễn Văn A</div>
+            <div class="user-role">Quản trị viên</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-tabs">
+          <button type="button" class="topbar-tab active" onclick="showPage('dashboard')">Overview</button>
+          <button type="button" class="topbar-tab" onclick="showPage('khach-hang')">Customers</button>
+          <button type="button" class="topbar-tab" onclick="showPage('ds-bieu-phi')">Invoices</button>
+          <button type="button" class="topbar-tab" onclick="showPage('cong-no')">Receivables</button>
+        </div>
+        <div class="topbar-spacer"></div>
+        <div class="search">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="search" placeholder="Search…" />
+        </div>
+        <button type="button" class="icon-btn" title="Theme">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </button>
+        <button type="button" class="icon-btn" title="Settings">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+        <div class="top-avatar">NV</div>
+      </header>
+
+      <div class="content">
+        <!-- DASHBOARD -->
+        <div id="page-dashboard" class="page">
+          <div class="page-head">
+            <div>
+              <h1 id="page-title">Dashboard</h1>
+              <p class="sub">Tổng quan doanh thu và công nợ</p>
+            </div>
+            <div class="page-actions">
+              <button type="button" class="btn btn-primary">Download</button>
+            </div>
+          </div>
+          <div class="seg">
+            <button type="button" class="active">Overview</button>
+            <button type="button">Analytics</button>
+            <button type="button">Reports</button>
+          </div>
+
+          <div class="grid" style="margin-bottom:1rem">
+            <div class="card span-3">
+              <div class="card-head">
+                <span class="label">Doanh thu</span>
+                <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+              </div>
+              <div class="kpi-val" id="kpi-revenue">—</div>
+              <div class="kpi-delta"><span class="up" id="kpi-revenue-delta">—</span></div>
+            </div>
+            <div class="card span-3">
+              <div class="card-head">
+                <span class="label">Chi phí</span>
+                <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg></span>
+              </div>
+              <div class="kpi-val" id="kpi-expense">—</div>
+              <div class="kpi-delta">BHXH · Lương · Thuế</div>
+            </div>
+            <div class="card span-3">
+              <div class="card-head">
+                <span class="label">Lợi nhuận</span>
+                <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg></span>
+              </div>
+              <div class="kpi-val pos" id="kpi-profit">—</div>
+              <div class="kpi-delta">Biên lợi nhuận</div>
+            </div>
+            <div class="card span-3">
+              <div class="card-head">
+                <span class="label">Phải thu</span>
+                <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg></span>
+              </div>
+              <div class="kpi-val" id="kpi-receivables">—</div>
+              <div class="kpi-delta"><span class="warn" id="kpi-unpaid">—</span></div>
+            </div>
+          </div>
+
+          <div class="grid">
+            <div class="card span-7">
+              <div class="card-title-row">
+                <div>
+                  <div class="card-title">Overview</div>
+                  <div class="card-desc">Doanh thu theo tháng · 2026</div>
+                </div>
+              </div>
+              <div class="bars" id="chart-monthly"></div>
+            </div>
+            <div class="card span-5">
+              <div class="card-title-row">
+                <div>
+                  <div class="card-title">Biểu phí gần đây</div>
+                  <div class="card-desc">Các giao dịch mới nhất</div>
+                </div>
+              </div>
+              <div class="list" id="recent-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TẠO BIỂU PHÍ -->
+        <div id="page-tao-bieu-phi" class="page">
+          <div class="page-head">
+            <div>
+              <h1>Tạo Biểu phí</h1>
+              <p class="sub">Lập biểu phí và sinh mã VietQR</p>
+            </div>
+            <div class="page-actions">
+              <button type="button" class="btn btn-outline">Lưu nháp</button>
+              <button type="button" class="btn btn-primary" onclick="submitInvoice()">Xuất Biểu phí</button>
+            </div>
+          </div>
+          <div class="grid">
+            <div class="span-8" style="display:grid;gap:1rem">
+              <div class="card">
+                <div class="card-title" style="margin-bottom:1rem">Thông tin chung</div>
+                <div class="field-row" style="margin-bottom:1rem">
+                  <div class="field"><label>Ngày lập</label><input type="date" id="inv-date" value="2026-10-31" /></div>
+                  <div class="field"><label>Ký hiệu</label><input type="text" id="inv-kyhieu" value="AC/26E" /></div>
+                </div>
+                <div class="field-row" style="margin-bottom:1rem">
+                  <div class="field"><label>Số hóa đơn</label><input type="text" id="inv-so" value="000125" oninput="updateQrPreview()" /></div>
+                  <div class="field">
+                    <label>Khách hàng</label>
+                    <select id="inv-customer" onchange="onCustomerChange()"><option value="">Chọn khách hàng…</option></select>
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field"><label>MST</label><input type="text" id="inv-mst" readonly /></div>
+                  <div class="field">
+                    <label>Loại dịch vụ</label>
+                    <select><option>Kế toán trọn gói</option><option>Thành lập DN</option><option>Giải thể</option><option>Khác</option></select>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+                  <div class="card-title">Danh sách dịch vụ</div>
+                  <button type="button" class="btn btn-outline btn-sm">+ Thêm dòng</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data">
+                    <thead>
+                      <tr><th>STT</th><th>Tên dịch vụ</th><th class="num">SL</th><th class="num">Đơn giá</th><th class="num">Thành tiền</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>1</td><td>Thanh toán phí tạm ngừng hoạt động</td><td class="num">1</td><td class="num">1.500.000</td><td class="num">1.500.000</td></tr>
+                      <tr><td>2</td><td>Phí đăng ký BHXH</td><td class="num">1</td><td class="num">500.000</td><td class="num">500.000</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div style="display:flex;justify-content:flex-end;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--rule)">
+                  <div style="text-align:right">
+                    <div style="font-size:0.75rem;color:var(--muted)">Tổng cộng</div>
+                    <div style="font-size:1.25rem;font-weight:700" class="num" id="inv-total">2.000.000</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card span-4" style="align-self:start">
+              <div class="card-title">Mã VietQR</div>
+              <div class="card-desc">Quét để thanh toán</div>
+              <div class="qr-box"><div class="qr-ph">[QR Code]<br/>api.vietqr.io</div></div>
+              <div class="qr-meta">
+                <div class="qr-row"><span>Số tiền</span><span id="qr-amount">2.000.000 đ</span></div>
+                <div class="qr-row"><span>Nội dung</span><span id="qr-content">TT PHI 000125</span></div>
+                <div class="qr-row"><span>Ngân hàng</span><span>MB Bank</span></div>
+              </div>
+              <div style="display:flex;gap:0.5rem;margin-top:1rem">
+                <button type="button" class="btn btn-outline" style="flex:1">Sao chép</button>
+                <button type="button" class="btn btn-outline" style="flex:1">Tải QR</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DS BIỂU PHÍ -->
+        <div id="page-ds-bieu-phi" class="page">
+          <div class="page-head">
+            <div>
+              <h1>Danh sách Biểu phí</h1>
+              <p class="sub">Theo dõi trạng thái thanh toán</p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="showPage('tao-bieu-phi')">+ Tạo biểu phí</button>
+          </div>
+          <div class="table-toolbar">
+            <div class="table-search">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input type="search" id="search-invoices" placeholder="Tìm số HĐ, khách hàng, MST…" onchange="onTableSearch('search-invoices')" />
+            </div>
+            <div class="field"><label>Tháng</label><input type="month" value="2026-10" /></div>
+          </div>
+          <div class="card table-card">
+            <div class="table-wrap">
+              <table class="data" id="table-invoices">
+                <thead>
+                  <tr>
+                    <th>Ngày</th><th>Số HĐ</th><th>Khách hàng</th><th>MST</th>
+                    <th class="num">Tổng tiền</th><th>Trạng thái</th><th></th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="pager" id="pager-invoices"></div>
+          </div>
+        </div>
+
+        <!-- CÔNG NỢ -->
+        <div id="page-cong-no" class="page">
+          <div class="page-head">
+            <div>
+              <h1>Công nợ</h1>
+              <p class="sub">Chi tiết phát sinh theo khách hàng</p>
+            </div>
+          </div>
+          <div class="filters">
+            <div class="field" style="min-width:16rem">
+              <label>Khách hàng</label>
+              <select id="debt-customer">
+                <option value="KH106">KH106 — CÔNG TY TNHH XÂY DỰNG I.D CONS 11</option>
+              </select>
+            </div>
+            <div class="field"><label>Từ ngày</label><input type="date" value="2026-01-01" /></div>
+            <div class="field"><label>Đến ngày</label><input type="date" value="2026-10-31" /></div>
+            <button type="button" class="btn btn-primary" onclick="renderDebt()">Xem</button>
+          </div>
+          <div class="grid" style="margin-bottom:1rem">
+            <div class="card span-3">
+              <div class="card-head"><span class="label">Số dư đầu kỳ</span></div>
+              <div class="kpi-val" style="font-size:1.25rem" id="debt-dau-ky">—</div>
+            </div>
+            <div class="card span-3">
+              <div class="card-head"><span class="label">Phát sinh nợ</span></div>
+              <div class="kpi-val" style="font-size:1.25rem" id="debt-ps-no">—</div>
+            </div>
+            <div class="card span-3">
+              <div class="card-head"><span class="label">Phát sinh có</span></div>
+              <div class="kpi-val pos" style="font-size:1.25rem" id="debt-ps-co">—</div>
+            </div>
+            <div class="card span-3">
+              <div class="card-head"><span class="label">Số dư cuối kỳ</span></div>
+              <div class="kpi-val" style="font-size:1.25rem" id="debt-cuoi-ky">—</div>
+            </div>
+          </div>
+          <div class="card table-card">
+            <div class="table-wrap">
+              <table class="data" id="table-debt">
+                <thead>
+                  <tr>
+                    <th>Ngày</th><th>Chứng từ</th><th>Diễn giải</th>
+                    <th class="num">PS nợ</th><th class="num">PS có</th><th class="num">Số dư</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- KHÁCH HÀNG -->
+        <?!= include('KhachHang'); ?>
+
+        <!-- NHÂN VIÊN -->
+        <div id="page-nhan-vien" class="page">
+          <div class="page-head">
+            <div>
+              <h1>Nhân viên</h1>
+              <p class="sub">DB_NHAN_VIEN</p>
+            </div>
+            <button type="button" class="btn btn-primary">+ Thêm nhân viên</button>
+          </div>
+          <div class="table-toolbar">
+            <div class="table-search">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input type="search" id="search-staff" placeholder="Tìm kiếm…" onkeydown="if(event.key==='Enter'){this.blur();}" onchange="onTableSearch('search-staff')" />
+            </div>
+          </div>
+          <div class="card table-card">
+            <div class="table-wrap">
+              <table class="data" id="table-staff">
+                <thead>
+                  <tr>
+                    <th>Mã NV</th><th>Họ tên</th><th>Email</th><th>SĐT</th><th>Chức danh</th><th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="pager" id="pager-staff"></div>
+          </div>
+        </div>
+
+        <!-- PHÂN CÔNG -->
+        <div id="page-phan-cong" class="page">
+          <div class="page-head">
+            <div>
+              <h1>Phân công</h1>
+              <p class="sub">DB_PHAN_CONG</p>
+            </div>
+          </div>
+          <div class="table-toolbar">
+            <div class="table-search">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input type="search" id="search-phancong" placeholder="Tìm kiếm…" onkeydown="if(event.key==='Enter'){this.blur();}" onchange="onTableSearch('search-phancong')" />
+            </div>
+          </div>
+          <div class="card table-card">
+            <div class="table-wrap">
+              <table class="data" id="table-phancong">
+                <thead>
+                  <tr>
+                    <th>ID</th><th>Mã KH</th><th>Khách hàng</th><th>Mã NV</th><th>Nhân viên</th><th>Vai trò</th><th>Từ ngày</th><th>Đến ngày</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="pager" id="pager-phancong"></div>
+          </div>
+        </div>
+
+        <!-- TÀI KHOẢN -->
+        <div id="page-tai-khoan" class="page">
+          <div class="page-head">
+            <div>
+              <h1>Tài khoản ngân hàng</h1>
+              <p class="sub">DB_TAI_KHOAN</p>
+            </div>
+          </div>
+          <div class="table-toolbar">
+            <div class="table-search">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input type="search" id="search-taikhoan" placeholder="Tìm kiếm…" onkeydown="if(event.key==='Enter'){this.blur();}" onchange="onTableSearch('search-taikhoan')" />
+            </div>
+          </div>
+          <div class="card table-card">
+            <div class="table-wrap">
+              <table class="data" id="table-taikhoan">
+                <thead>
+                  <tr>
+                    <th>Mã TK</th><th>Chủ TK</th><th>Số TK</th><th>Ngân hàng</th><th>Thuộc</th><th>Ghi chú</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="pager" id="pager-taikhoan"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Global confirm + toast (mọi module) -->
+  <div id="ui-overlay" class="ui-overlay" hidden></div>
+  <div id="ui-confirm" class="ui-confirm" hidden role="alertdialog" aria-modal="true">
+    <h3 id="ui-c-title">Xác nhận</h3>
+    <p id="ui-c-msg"></p>
+    <div class="ui-confirm-actions">
+      <button type="button" class="btn btn-outline btn-sm" id="ui-c-cancel">Hủy</button>
+      <button type="button" class="btn btn-primary btn-sm ui-c-ok" id="ui-c-ok">Đồng ý</button>
+    </div>
+  </div>
+  <div id="ui-toasts" class="ui-toasts" aria-live="polite"></div>
+
+  <?!= include('JavaScript'); ?>
+</body>
+</html>

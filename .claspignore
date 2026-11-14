@@ -1,0 +1,5 @@
+# Local tooling only. Do not push into the Apps Script project.
+.grok/**
+.git/**
+node_modules/**
+**/*.md
