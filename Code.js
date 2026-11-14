@@ -38,36 +38,40 @@ function ensureDatabaseSchema_() {
     var ss = getSs_();
     var dirtyDm = false;
 
-    // 1. Kiểm tra & tạo tab DB_TAI_KHOAN_KH nếu chưa có
+    // 1. Kiểm tra & tạo/cập nhật tab DB_TAI_KHOAN_KH nếu chưa có hoặc thiếu cột
     var shTk = ss.getSheetByName("DB_TAI_KHOAN_KH");
+    var desiredHeaders = [
+      "id", "ma_kh", "nhom_dv", "nha_cung_cap", "ten_tai_khoan", "tai_khoan", "mat_khau",
+      "ma_pin", "link_dang_nhap", "co_quan_quan_ly", "email", "ma_don_vi_cu", "ma_don_vi_moi",
+      "trang_thai", "ngay_het_han", "noi_luu_tru", "ghi_chu", "tao_luc", "tao_boi", "sua_luc", "sua_boi", "da_xoa"
+    ];
     if (!shTk) {
       shTk = ss.insertSheet("DB_TAI_KHOAN_KH");
-      var headers = [
-        "id", "ma_kh", "nhom_dv", "nha_cung_cap", "tai_khoan", "mat_khau",
-        "ma_pin", "link_dang_nhap", "co_quan_quan_ly", "ngay_het_han",
-        "noi_luu_tru", "ghi_chu", "tao_luc", "tao_boi", "sua_luc", "sua_boi", "da_xoa"
-      ];
-      shTk.getRange(1, 1, 1, headers.length).setValues([headers]);
-      var headRange = shTk.getRange(1, 1, 1, headers.length);
+      shTk.getRange(1, 1, 1, desiredHeaders.length).setValues([desiredHeaders]);
+      var headRange = shTk.getRange(1, 1, 1, desiredHeaders.length);
       headRange.setFontWeight("bold");
       headRange.setBackground("#f1f5f9");
       headRange.setFontColor("#0f172a");
       shTk.setFrozenRows(1);
-      try {
-        shTk.setColumnWidth(1, 90);   // id
-        shTk.setColumnWidth(2, 110);  // ma_kh
-        shTk.setColumnWidth(3, 120);  // nhom_dv
-        shTk.setColumnWidth(4, 150);  // nha_cung_cap
-        shTk.setColumnWidth(5, 170);  // tai_khoan
-        shTk.setColumnWidth(6, 140);  // mat_khau
-        shTk.setColumnWidth(7, 100);  // ma_pin
-        shTk.setColumnWidth(8, 200);  // link_dang_nhap
-        shTk.setColumnWidth(9, 170);  // co_quan_quan_ly
-        shTk.setColumnWidth(10, 110); // ngay_het_han
-        shTk.setColumnWidth(11, 140); // noi_luu_tru
-        shTk.setColumnWidth(12, 180); // ghi_chu
-      } catch (eCol) {}
       bumpVer_("DB_TAI_KHOAN_KH");
+    } else {
+      var lastCol = shTk.getLastColumn();
+      if (lastCol >= 1) {
+        var currentHead = shTk.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h).trim(); });
+        var missingCols = [];
+        desiredHeaders.forEach(function (dh) {
+          if (currentHead.indexOf(dh) === -1) missingCols.push(dh);
+        });
+        if (missingCols.length > 0) {
+          var startCol = lastCol + 1;
+          shTk.getRange(1, startCol, 1, missingCols.length).setValues([missingCols]);
+          var newHeadRange = shTk.getRange(1, startCol, 1, missingCols.length);
+          newHeadRange.setFontWeight("bold");
+          newHeadRange.setBackground("#f1f5f9");
+          newHeadRange.setFontColor("#0f172a");
+          bumpVer_("DB_TAI_KHOAN_KH");
+        }
+      }
     }
 
     // 2. Gieo danh mục NHOM_TAI_KHOAN trong DB_DANH_MUC nếu chưa có
@@ -1040,11 +1044,16 @@ function apiGetCustomerDetail(params) {
       nhom_dv: String(r.nhom_dv || ""),
       nhom_dv_ten: lookupTen_(mapNhomTk, r.nhom_dv) || String(r.nhom_dv || ""),
       nha_cung_cap: String(r.nha_cung_cap || ""),
+      ten_tai_khoan: String(r.ten_tai_khoan || ""),
       tai_khoan: String(r.tai_khoan || ""),
       mat_khau: String(r.mat_khau || ""),
       ma_pin: String(r.ma_pin || ""),
       link_dang_nhap: String(r.link_dang_nhap || ""),
       co_quan_quan_ly: String(r.co_quan_quan_ly || ""),
+      email: String(r.email || ""),
+      ma_don_vi_cu: String(r.ma_don_vi_cu || ""),
+      ma_don_vi_moi: String(r.ma_don_vi_moi || ""),
+      trang_thai: String(r.trang_thai || "DANG_DUNG"),
       ngay_het_han: String(r.ngay_het_han || ""),
       noi_luu_tru: String(r.noi_luu_tru || ""),
       ghi_chu: String(r.ghi_chu || "")
@@ -1079,17 +1088,36 @@ function apiGetCustomerAccounts(params) {
       nhom_dv: String(r.nhom_dv || ""),
       nhom_dv_ten: lookupTen_(mapNhomTk, r.nhom_dv) || String(r.nhom_dv || ""),
       nha_cung_cap: String(r.nha_cung_cap || ""),
+      ten_tai_khoan: String(r.ten_tai_khoan || ""),
       tai_khoan: String(r.tai_khoan || ""),
       mat_khau: String(r.mat_khau || ""),
       ma_pin: String(r.ma_pin || ""),
       link_dang_nhap: String(r.link_dang_nhap || ""),
       co_quan_quan_ly: String(r.co_quan_quan_ly || ""),
+      email: String(r.email || ""),
+      ma_don_vi_cu: String(r.ma_don_vi_cu || ""),
+      ma_don_vi_moi: String(r.ma_don_vi_moi || ""),
+      trang_thai: String(r.trang_thai || "DANG_DUNG"),
       ngay_het_han: String(r.ngay_het_han || ""),
       noi_luu_tru: String(r.noi_luu_tru || ""),
       ghi_chu: String(r.ghi_chu || "")
     };
   });
   return { items: rows };
+}
+
+/** Bật/tắt trạng thái sử dụng của tài khoản (DANG_DUNG / NGUNG_DUNG). */
+function apiToggleAccountStatus(params) {
+  params = params || {};
+  var id = String(params.id || "").trim();
+  var newStatus = String(params.trang_thai || "").trim();
+  if (!id) return { error: "Thiếu ID tài khoản" };
+  if (!newStatus) newStatus = "NGUNG_DUNG";
+  return apiSaveRecord({
+    table: "DB_TAI_KHOAN_KH",
+    key: id,
+    data: { trang_thai: newStatus }
+  });
 }
 
 
@@ -1181,11 +1209,16 @@ var TABLES_ = {
       ma_kh:          { t: "fk", fk: "DB_KHACH_HANG", req: true },
       nhom_dv:        { t: "dm", nhom: "NHOM_TAI_KHOAN", req: true },
       nha_cung_cap:   { t: "text" },
-      tai_khoan:      { t: "text", req: true },
+      ten_tai_khoan:  { t: "text" },
+      tai_khoan:      { t: "text" },
       mat_khau:       { t: "text" },
       ma_pin:         { t: "text" },
       link_dang_nhap: { t: "text" },
       co_quan_quan_ly:{ t: "text" },
+      email:          { t: "text" },
+      ma_don_vi_cu:   { t: "text" },
+      ma_don_vi_moi:  { t: "text" },
+      trang_thai:     { t: "text" },
       ngay_het_han:   { t: "date" },
       noi_luu_tru:    { t: "text" },
       ghi_chu:        { t: "text" }
