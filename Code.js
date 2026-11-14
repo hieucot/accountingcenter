@@ -33,7 +33,7 @@ function newVer_() {
   return String(new Date().getTime()) + "_" + Math.random().toString(36).slice(2);
 }
 
-/** Phiên bản theo từng tab. Ghi DB_PHI_DV không làm mất cache DB_KHACH_HANG. */
+/** Phiên bản theo từng tab. Ghi DB_PHI_DV hoặc DB_GIAO_DICH không làm mất cache DB_KHACH_HANG. */
 function cacheVer_(name) {
   var cache = CacheService.getScriptCache();
   var key = "ver|" + String(name || "_");
@@ -42,12 +42,17 @@ function cacheVer_(name) {
   return v;
 }
 
+/** Tăng phiên bản theo bảng cụ thể. Nếu không truyền name thì tăng phiên bản chung. */
 function bumpVer_(name) {
-  if (!name) return;
-  CacheService.getScriptCache().put("ver|" + String(name), newVer_(), 21600);
+  var cache = CacheService.getScriptCache();
+  if (name) {
+    cache.put("ver|" + String(name), newVer_(), 21600);
+  } else {
+    cache.put("ver|_", newVer_(), 21600);
+  }
 }
 
-/** Khóa index khách: đổi khi một trong các tab nguồn đổi, không phải mọi tab. */
+/** Khóa index khách: chỉ đổi khi một trong các tab cấu thành đổi, không phải mọi tab. */
 function indexVer_() {
   return [
     cacheVer_("DB_KHACH_HANG"),
@@ -395,8 +400,7 @@ function paginate_(items, params) {
   params = params || {};
   var q = String(params.q || "").trim().toLowerCase();
   var page = Math.max(1, parseInt(params.page, 10) || 1);
-  var cap = params.all ? 8000 : 500;
-  var pageSize = Math.min(cap, Math.max(5, parseInt(params.pageSize, 10) || 20));
+  var pageSize = Math.min(500, Math.max(5, parseInt(params.pageSize, 10) || 20));
   var searchFields = params.searchFields || null;
 
   var filtered = items;
@@ -764,7 +768,7 @@ function apiSaveInvoice(p) {
       email, now,
       now, email, now, email, false
     ]);
-    bumpVer_(); // làm mới cache công nợ sau khi ghi
+    bumpVer_("DB_GIAO_DICH"); // chỉ làm mới cache DB_GIAO_DICH sau khi ghi, không làm mất cache DB_KHACH_HANG
   } finally {
     lock.releaseLock();
   }
@@ -1158,7 +1162,7 @@ function apiSaveRecord(p) {
 
     var rowNum = isNew ? t.sh.getLastRow() + 1 : rowIdx + 2;
     t.sh.getRange(rowNum, 1, 1, t.head.length).setValues([row]);
-    bumpVer_();
+    bumpVer_(p.table);
     return { ok: true, key: keyVal };
   } finally {
     lock.releaseLock();
@@ -1183,7 +1187,7 @@ function apiSetHidden(p) {
     setCol_(t, row, "sua_luc", now);
     setCol_(t, row, "sua_boi", email);
     t.sh.getRange(idx + 2, 1, 1, t.head.length).setValues([row]);
-    bumpVer_();
+    bumpVer_(p.table);
     return { ok: true };
   } finally {
     lock.releaseLock();
@@ -1249,7 +1253,7 @@ function apiSetFollow(p) {
     setCol_(t, row, "sua_luc", new Date());
     setCol_(t, row, "sua_boi", Session.getActiveUser().getEmail() || "");
     t.sh.getRange(idx + 2, 1, 1, t.head.length).setValues([row]);
-    bumpVer_();
+    bumpVer_("DB_KHACH_HANG");
     return { ok: true };
   } finally {
     lock.releaseLock();
@@ -1282,6 +1286,7 @@ function apiBulkUpdateCustomers(p) {
     var email = Session.getActiveUser().getEmail() || "";
     var now = new Date();
     var ok = 0, fail = 0;
+    var results = [];
     var tz = Session.getScriptTimeZone();
     var todayStr = Utilities.formatDate(now, tz, "yyyy-MM-dd");
 
@@ -1291,28 +1296,40 @@ function apiBulkUpdateCustomers(p) {
       var follow = action === "follow";
       for (var i = 0; i < list.length; i++) {
         var idx = findRowIdx_(t, "ma_kh", list[i]);
-        if (idx < 0) { fail++; continue; }
+        if (idx < 0) {
+          fail++;
+          results.push({ ma_kh: list[i], ok: false, msg: "Không tìm thấy khách" });
+          continue;
+        }
         var row = t.values[idx].slice();
         setCol_(t, row, "theo_doi", follow);
         setCol_(t, row, "sua_luc", now);
         setCol_(t, row, "sua_boi", email);
         t.sh.getRange(idx + 2, 1, 1, t.head.length).setValues([row]);
         ok++;
+        results.push({ ma_kh: list[i], ok: true, msg: follow ? "Đã theo dõi" : "Đã bỏ theo dõi" });
       }
+      bumpVer_("DB_KHACH_HANG");
     } else if (action === "loai_hinh") {
       var val = String(p.value || "").trim();
       if (!val || !getDanhMucMap_("LOAI_HINH")[val]) return { error: "Loại hình không hợp lệ" };
       var t2 = readTable_("DB_KHACH_HANG");
       for (var j = 0; j < list.length; j++) {
         var idx2 = findRowIdx_(t2, "ma_kh", list[j]);
-        if (idx2 < 0) { fail++; continue; }
+        if (idx2 < 0) {
+          fail++;
+          results.push({ ma_kh: list[j], ok: false, msg: "Không tìm thấy khách" });
+          continue;
+        }
         var row2 = t2.values[idx2].slice();
         setCol_(t2, row2, "loai_hinh", val);
         setCol_(t2, row2, "sua_luc", now);
         setCol_(t2, row2, "sua_boi", email);
         t2.sh.getRange(idx2 + 2, 1, 1, t2.head.length).setValues([row2]);
         ok++;
+        results.push({ ma_kh: list[j], ok: true, msg: "Đã đổi loại hình" });
       }
+      bumpVer_("DB_KHACH_HANG");
     } else if (action === "trang_thai") {
       var tt = String(p.value || "").trim();
       if (!tt || !getDanhMucMap_("TRANG_THAI_KH")[tt]) return { error: "Trạng thái không hợp lệ" };
@@ -1322,7 +1339,13 @@ function apiBulkUpdateCustomers(p) {
       var khSet = {};
       tK.values.forEach(function (r0) { khSet[String(r0[khCol]).trim()] = true; });
       var validList = [];
-      list.forEach(function (m0) { if (khSet[String(m0).trim()]) validList.push(m0); else fail++; });
+      list.forEach(function (m0) {
+        if (khSet[String(m0).trim()]) validList.push(m0);
+        else {
+          fail++;
+          results.push({ ma_kh: m0, ok: false, msg: "Không tồn tại trong DB_KHACH_HANG" });
+        }
+      });
       list = validList;
       var cMa = colOf_(tL, "ma_kh");
       var cLoai = colOf_(tL, "loai");
@@ -1357,7 +1380,9 @@ function apiBulkUpdateCustomers(p) {
         tL.sh.appendRow(newRow);
         tL.values.push(newRow);
         ok++;
+        results.push({ ma_kh: list[k], ok: true, msg: "Đã tạo giai đoạn trạng thái mới" });
       }
+      bumpVer_("DB_LICH_SU_HOAT_DONG");
     } else if (action === "phan_cong") {
       var nv = (p.value && p.value.ma_nv) ? String(p.value.ma_nv) : "";
       var role = (p.value && p.value.vai_tro) ? String(p.value.vai_tro) : "CHINH";
@@ -1372,7 +1397,13 @@ function apiBulkUpdateCustomers(p) {
       var khSet2 = {};
       tK2.values.forEach(function (r2) { khSet2[String(r2[khCol2]).trim()] = true; });
       var list2 = [];
-      list.forEach(function (m1) { if (khSet2[String(m1).trim()]) list2.push(m1); else fail++; });
+      list.forEach(function (m1) {
+        if (khSet2[String(m1).trim()]) list2.push(m1);
+        else {
+          fail++;
+          results.push({ ma_kh: m1, ok: false, msg: "Không tồn tại trong DB_KHACH_HANG" });
+        }
+      });
       list = list2;
       var tP = readTable_("DB_PHAN_CONG");
       var pMa = colOf_(tP, "ma_kh");
@@ -1406,13 +1437,14 @@ function apiBulkUpdateCustomers(p) {
         tP.sh.appendRow(nrow);
         tP.values.push(nrow);
         ok++;
+        results.push({ ma_kh: list[m], ok: true, msg: "Đã phân công nhân viên" });
       }
+      bumpVer_("DB_PHAN_CONG");
     } else {
       return { error: "Hành động không hỗ trợ: " + action };
     }
 
-    bumpVer_();
-    return { ok: true, updated: ok, failed: fail };
+    return { ok: true, updated: ok, failed: fail, results: results };
   } finally {
     lock.releaseLock();
   }
