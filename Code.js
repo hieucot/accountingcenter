@@ -102,7 +102,7 @@ function ensureDatabaseSchema_() {
         ["NCC10", "HDDT", "Thái Sơn E-Invoice", "Thái Sơn", "", "https://einvoice.vn", "Hóa đơn điện tử Thái Sơn", new Date(), "", new Date(), "", false],
         ["NCC11", "BHXH", "Cổng DVC BHXH Việt Nam", "BHXH VN", "https://baohiemxahoi.gov.vn/favicon.ico", "https://gddt.baohiemxahoi.gov.vn", "Cổng GDĐT BHXH quốc gia", new Date(), "", new Date(), "", false],
         ["NCC12", "BHXH", "VNPT 509 (VNPT BHXH)", "VNPT IVAN", "https://vnpt.com.vn/favicon.ico", "https://ivan.vnpt.vn", "IVAN VNPT", new Date(), "", new Date(), "", false],
-        ["NCC13", "BHXH", "EFY-eBHXH", "EFY", "", "https://baohiemxahoi.efy.com.vn", "Phần mềm kê khai BHXH EFY", new Date(), "", new Date(), "", false],
+        ["NCC13", "BHXH", "EFY-eBHXH", "EFY", "https://efy.com.vn/favicon.ico", "https://baohiemxahoi.efy.com.vn", "Phần mềm kê khai BHXH EFY", new Date(), "", new Date(), "", false],
         ["NCC14", "BHXH", "BKAV IVAN", "BKAV IVAN", "https://www.bkav.com.vn/favicon.ico", "https://van.bkav.com", "IVAN BKAV", new Date(), "", new Date(), "", false],
         ["NCC15", "BHXH", "Viettel vBHXH", "Viettel vBHXH", "https://viettel.vn/favicon.ico", "https://viettel.vn", "Phần mềm BHXH Viettel", new Date(), "", new Date(), "", false],
         ["NCC16", "CKS", "Viettel-CA", "Viettel-CA", "https://viettel.vn/favicon.ico", "https://viettel-ca.vn", "Chứng thư số Viettel", new Date(), "", new Date(), "", false],
@@ -1580,6 +1580,37 @@ function apiGetProviders(params) {
     rows = rows.filter(function (r) { return String(r.nhom_dv) === nhom; });
   }
   return { items: rows };
+}
+
+/** Lấy thông tin người dùng đang đăng nhập và quyền Quản lý */
+function apiGetCurrentUser() {
+  var email = "";
+  try {
+    email = Session.getActiveUser().getEmail() || "";
+  } catch (e) {
+    email = "";
+  }
+  var staff = getSheetObjects_("DB_NHAN_VIEN") || [];
+  var matched = null;
+  if (email) {
+    for (var i = 0; i < staff.length; i++) {
+      if (staff[i].email && String(staff[i].email).trim().toLowerCase() === email.toLowerCase()) {
+        matched = staff[i];
+        break;
+      }
+    }
+  }
+  var chucDanh = matched ? String(matched.chuc_danh || "").toLowerCase() : "";
+  // Quản lý: Chức danh chứa quản, giám, trưởng, admin, lead, hoặc khi email trống (môi trường dev/owner GAS)
+  var isManager = !email || chucDanh.indexOf("quản") >= 0 || chucDanh.indexOf("giám") >= 0 ||
+                  chucDanh.indexOf("trưởng") >= 0 || chucDanh.indexOf("admin") >= 0 ||
+                  chucDanh.indexOf("lead") >= 0;
+  return {
+    email: email,
+    ho_ten: matched ? (matched.ho_ten || email) : (email || "Quản trị viên"),
+    chuc_danh: matched ? (matched.chuc_danh || "Quản lý") : "Quản trị viên",
+    is_manager: isManager
+  };
 }
 
 
