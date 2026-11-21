@@ -1737,14 +1737,20 @@ function apiSaveCompanyProfile(p) {
   }
 }
 
-/** Tự động sinh số hóa đơn kế tiếp theo ký hiệu */
+/** Tự động sinh số biểu phí kế tiếp theo ký hiệu và năm hiện tại */
 function apiGetNextInvoiceNumber(p) {
   p = p || {};
-  var kyHieu = String(p.kyHieu || "1C26TGV").trim().toUpperCase();
+  var year2 = new Date().getFullYear().toString().slice(-2);
+  var defaultKyHieu = "AC" + year2;
+  var kyHieu = String(p.kyHieu || defaultKyHieu).trim().toUpperCase();
+  var currentYear = new Date().getFullYear();
   var allGd = getSheetObjects_("DB_GIAO_DICH") || [];
   var maxNum = 0;
   allGd.forEach(function (r) {
     if (r.da_xoa) return;
+    // Reset theo năm: chỉ xét các giao dịch cùng năm hiện tại
+    var recYear = r.ngay ? new Date(r.ngay).getFullYear() : 0;
+    if (recYear && recYear !== currentYear) return;
     var rKyHieu = String(r.ky_hieu || "").trim().toUpperCase();
     if (rKyHieu === kyHieu || !rKyHieu) {
       var s = String(r.so_hd || "").trim();
@@ -1757,21 +1763,22 @@ function apiGetNextInvoiceNumber(p) {
   });
   var nextNum = maxNum + 1;
   var nextStr = ("000000" + nextNum).slice(-6);
-  return { ok: true, nextNumber: nextStr, kyHieu: kyHieu };
+  return { ok: true, nextNumber: nextStr, kyHieu: kyHieu, nam: currentYear };
 }
 
-/** Lưu hóa đơn chi tiết kiểu MISA tích hợp VietQR và thuế */
+/** Lưu biểu phí chi tiết kiểu MISA tích hợp VietQR và thuế */
 function apiSaveDetailedInvoice(p) {
   p = p || {};
   var maKH = String(p.ma_kh || "").trim();
   var soHD = String(p.so_hd || "").trim();
-  var kyHieu = String(p.ky_hieu || "1C26TGV").trim();
+  var year2b = new Date().getFullYear().toString().slice(-2);
+  var kyHieu = String(p.ky_hieu || ("AC" + year2b)).trim();
   var tongTien = Number(p.so_tien) || 0;
   var items = Array.isArray(p.items) ? p.items : [];
 
   if (!maKH) return { error: "Vui lòng chọn khách hàng" };
-  if (!soHD) return { error: "Vui lòng nhập số hóa đơn" };
-  if (tongTien <= 0) return { error: "Tổng tiền hóa đơn phải lớn hơn 0" };
+  if (!soHD) return { error: "Vui lòng nhập số biểu phí" };
+  if (tongTien <= 0) return { error: "Tổng tiền biểu phí phải lớn hơn 0" };
 
   var ngay = p.ngay ? new Date(p.ngay + (p.ngay.indexOf("T") === -1 ? "T00:00:00" : "")) : new Date();
   if (isNaN(ngay.getTime())) ngay = new Date();
@@ -1788,13 +1795,13 @@ function apiSaveDetailedInvoice(p) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return { error: "Hệ thống đang bận, vui lòng thử lại" };
   try {
-    // 1. Kiểm tra trùng số hóa đơn
+    // 1. Kiểm tra trùng số biểu phí
     var trung = (getSheetObjects_("DB_GIAO_DICH") || []).some(function (r) {
       return !r.da_xoa && String(r.loai_gd) === "PHAT_SINH" &&
              String(r.so_hd).trim().toUpperCase() === soHD.toUpperCase() &&
              String(r.ky_hieu).trim().toUpperCase() === kyHieu.toUpperCase();
     });
-    if (trung) return { error: "Số hóa đơn " + kyHieu + " " + soHD + " đã tồn tại!" };
+    if (trung) return { error: "Số biểu phí " + kyHieu + " " + soHD + " đã tồn tại!" };
 
     var email = Session.getActiveUser().getEmail() || "";
     var now = new Date();
@@ -1815,7 +1822,7 @@ function apiSaveDetailedInvoice(p) {
     if (khach.nhom_id) setCol(newRow, "nhom_id", khach.nhom_id);
     setCol(newRow, "ky_hieu", kyHieu);
     setCol(newRow, "so_hd", soHD);
-    setCol(newRow, "noi_dung", p.noi_dung || ("Hóa đơn biểu phí số " + kyHieu + " " + soHD));
+    setCol(newRow, "noi_dung", p.noi_dung || ("Biểu phí dịch vụ số " + kyHieu + " " + soHD));
     setCol(newRow, "so_tien", tongTien);
     setCol(newRow, "hang_muc", "KE_TOAN");
     setCol(newRow, "thue_suat", p.thue_suat || "");

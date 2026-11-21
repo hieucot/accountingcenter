@@ -218,7 +218,7 @@
                       <span class="pill" style="font-size:11px;font-weight:600;background:#f4f4f5;color:#52525b;border:none">Bản nháp điện tử</span>
                     </div>
                     <div style="text-align:center;flex:1;min-width:240px">
-                      <h2 class="bp-inv-main-title">HÓA ĐƠN GIÁ TRỊ GIA TĂNG</h2>
+                      <h2 class="bp-inv-main-title">BIỂU PHÍ DỊCH VỤ</h2>
                       <div class="bp-inv-date-row">
                         <span>Ngày lập:</span>
                         <input type="date" id="inv-date" style="border:none;border-bottom:1px dashed #a1a1aa;padding:1px 4px;font-size:13px;font-family:inherit;background:transparent" />
@@ -231,108 +231,55 @@
                       </label>
                     </div>
                   </div>
-                </div>
-
-                <!-- Khối thông tin bên bán & Ký hiệu số -->
-                <div class="bp-inv-meta-grid">
-                  <!-- Thông tin đơn vị bán hàng (Bên mình) -->
-                  <div class="bp-inv-seller-info">
-                    <div class="bp-inv-seller-header">
-                      <span style="font-size:12px;color:var(--muted);text-transform:uppercase;font-weight:600">Đơn vị bán hàng</span>
-                      <button type="button" class="btn btn-outline btn-sm" onclick="openCompanyProfileModal()" title="Cập nhật thông tin công ty bán hàng (Lưu vào DB)" style="font-size:11.5px;padding:3px 8px;display:inline-flex;align-items:center;gap:4px">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                        <span>Sửa thông tin</span>
-                      </button>
-                    </div>
-                    <div class="bp-inv-seller-name" id="inv-seller-name">CÔNG TY TNHH MTV GIA VĨ</div>
-                    <div><span style="color:var(--muted)">Mã số thuế:</span> <strong id="inv-seller-mst" class="mono">3604028282</strong></div>
-                    <div><span style="color:var(--muted)">Địa chỉ:</span> <span id="inv-seller-address">Số 12, tổ 19, khu phố 2, Phường Trảng Dài, Thành phố Đồng Nai, Việt Nam</span></div>
-                    <div id="inv-seller-contact-row" style="font-size:12px;color:var(--muted)">
-                      <span id="inv-seller-sdt"></span>
-                      <span id="inv-seller-email" style="margin-left:8px"></span>
-                    </div>
-                  </div>
-
-                  <!-- Khối ký hiệu & số hóa đơn -->
-                  <div class="bp-inv-numbering-box">
-                    <div class="field" style="margin:0">
-                      <label style="font-size:12px;color:var(--muted)">Ký hiệu <em>*</em></label>
-                      <input type="text" id="inv-kyhieu" value="1C26TGV" style="font-weight:600;text-transform:uppercase" oninput="updateLiveVietQr()" />
-                    </div>
-                    <div class="field" style="margin:0">
-                      <div style="display:flex;justify-content:space-between;align-items:center">
-                        <label style="font-size:12px;color:var(--muted);margin:0">Số hóa đơn <em>*</em></label>
-                        <button type="button" class="btn btn-ghost btn-sm" onclick="fetchNextInvoiceNumber()" style="font-size:11px;padding:0;color:var(--primary);text-decoration:underline" title="Lấy số hóa đơn tiếp theo tự động">Tự sinh số</button>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle,#f0f0f0)">
+                    <span style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0.5px;text-transform:uppercase">ACCOUNTING CENTER</span>
+                    <div style="display:flex;align-items:center;gap:12px">
+                      <div style="display:flex;align-items:center;gap:6px;font-size:12px">
+                        <label style="color:var(--muted)">Ký hiệu:</label>
+                        <input type="text" id="inv-kyhieu" style="width:72px;font-weight:600;text-transform:uppercase;font-size:12px;border:none;border-bottom:1px solid var(--border);padding:1px 4px;background:transparent" oninput="updateLiveVietQr()" />
                       </div>
-                      <input type="text" id="inv-so" placeholder="000125" style="font-weight:700;font-size:14px;letter-spacing:1px" oninput="updateLiveVietQr()" />
-                      <div id="inv-dup-warn" style="color:var(--negative,#dc2626);font-size:11.5px;margin-top:2px" hidden></div>
+                      <div style="display:flex;align-items:center;gap:6px;font-size:12px">
+                        <label style="color:var(--muted)">Số:</label>
+                        <input type="text" id="inv-so" style="width:80px;font-weight:700;font-size:13px;letter-spacing:1px;border:none;border-bottom:1px solid var(--border);padding:1px 4px;background:transparent" oninput="updateLiveVietQr()" placeholder="000001" />
+                        <button type="button" class="btn btn-ghost btn-sm" onclick="fetchNextInvoiceNumber()" style="font-size:11px;padding:0 4px;color:var(--muted)" title="Sinh số tiếp theo">↻</button>
+                      </div>
+                      <div id="inv-dup-warn" style="color:var(--negative,#dc2626);font-size:11px" hidden></div>
                     </div>
                   </div>
                 </div>
 
-                <!-- Khối thông tin khách hàng (Người mua) -->
+                <!-- Khách hàng (Người mua) -->
                 <div class="bp-inv-buyer-section">
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
-                    <span style="font-size:12px;color:var(--muted);text-transform:uppercase;font-weight:600">Thông tin người mua hàng / Khách hàng</span>
-                    <div style="display:flex;gap:6px">
-                      <button type="button" class="btn btn-outline btn-sm" onclick="onCustomerSelectForInvoice()" style="font-size:11.5px;padding:2px 8px">Lấy thông tin</button>
-                      <button type="button" class="btn btn-outline btn-sm" onclick="checkCustomerTaxStatus()" style="font-size:11.5px;padding:2px 8px" title="Kiểm tra thông tin trên cổng thuế">KTTT hoạt động của KH</button>
-                    </div>
+                  <!-- Search KH -->
+                  <div class="inv-cust-search-wrap" style="position:relative">
+                    <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:3px">Khách hàng <em>*</em></label>
+                    <input type="text" id="inv-cust-search" placeholder="Tìm theo tên, mã KH hoặc MST..." autocomplete="off"
+                      oninput="renderCustDropdown(this.value)" onfocus="renderCustDropdown(this.value)"
+                      style="width:100%;box-sizing:border-box" />
+                    <input type="hidden" id="inv-customer-id" />
+                    <div id="inv-cust-dropdown" class="inv-cust-dropdown" hidden></div>
                   </div>
-
-                  <div class="field-row">
-                    <div class="field" style="flex:2">
-                      <label>MST / Khách hàng <em>*</em></label>
-                      <select id="inv-customer" onchange="onCustomerSelectForInvoice()"><option value="">-- Chọn khách hàng từ danh mục --</option></select>
-                    </div>
+                  <div class="field-row" style="gap:12px">
                     <div class="field" style="flex:1">
                       <label>Mã số thuế</label>
-                      <input type="text" id="inv-mst" placeholder="Mã số thuế" class="mono" />
+                      <input type="text" id="inv-mst" placeholder="Tự điền" class="mono" readonly style="background:#fafafa" />
+                    </div>
+                    <div class="field" style="flex:2">
+                      <label>Tên khách hàng <em>*</em></label>
+                      <input type="text" id="inv-cust-ten" placeholder="Tự điền sau khi chọn" readonly style="background:#fafafa" />
                     </div>
                   </div>
-
-                  <div class="field">
-                    <label>Tên đơn vị / Tên công ty <em>*</em></label>
-                    <input type="text" id="inv-cust-ten" placeholder="Ví dụ: CÔNG TY TNHH XÂY DỰNG MINH PHÁT" />
-                  </div>
-
                   <div class="field">
                     <label>Địa chỉ</label>
-                    <input type="text" id="inv-cust-dia-chi" placeholder="Địa chỉ trụ sở công ty" />
+                    <input type="text" id="inv-cust-dia-chi" placeholder="Tự điền sau khi chọn" readonly style="background:#fafafa" />
                   </div>
-
-                  <div class="field-row">
-                    <div class="field">
-                      <label>Họ tên người mua / Người đại diện</label>
-                      <input type="text" id="inv-cust-nguoi-mua" placeholder="Người liên hệ" />
-                    </div>
-                    <div class="field">
-                      <label>Số điện thoại</label>
-                      <input type="text" id="inv-cust-sdt" placeholder="Số điện thoại" />
-                    </div>
-                    <div class="field">
-                      <label>Email nhận hóa đơn</label>
-                      <input type="email" id="inv-cust-email" placeholder="email@congty.com" />
-                    </div>
-                  </div>
-
-                  <div class="field-row">
-                    <div class="field" style="flex:1">
-                      <label>Hình thức thanh toán</label>
-                      <select id="inv-hinh-thuc-tt">
-                        <option value="TM/CK" selected>TM/CK</option>
-                        <option value="CK">Chuyển khoản (CK)</option>
-                        <option value="TM">Tiền mặt (TM)</option>
-                      </select>
-                    </div>
-                    <div class="field" style="flex:1.5">
-                      <label>Số tài khoản người mua</label>
-                      <input type="text" id="inv-cust-tk-nh" placeholder="Số tài khoản (nếu có)" class="mono" />
-                    </div>
-                    <div class="field" style="flex:1.5">
-                      <label>Tên ngân hàng người mua</label>
-                      <input type="text" id="inv-cust-ten-nh" placeholder="Tên ngân hàng mở tài khoản" />
-                    </div>
+                  <div style="display:flex;align-items:center;gap:10px;font-size:12px">
+                    <label style="color:var(--muted)">Hình thức TT:</label>
+                    <select id="inv-hinh-thuc-tt" style="height:28px;font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 6px">
+                      <option value="CK" selected>Chuyển khoản (CK)</option>
+                      <option value="TM/CK">TM/CK</option>
+                      <option value="TM">Tiền mặt (TM)</option>
+                    </select>
                   </div>
                 </div>
 
@@ -377,29 +324,41 @@
 
                 <!-- Khu vực tổng hợp thanh toán & thuế GTGT -->
                 <div style="display:flex;justify-content:flex-end;margin-top:12px;padding-top:12px;border-top:1px solid var(--border,#e4e4e7)">
-                  <div style="width:380px;display:flex;flex-direction:column;gap:8px">
-                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px">
-                      <span style="color:var(--muted)">Tổng tiền hàng:</span>
-                      <span id="inv-subtotal" class="mono" style="font-weight:600">0 đ</span>
+                  <div style="width:400px;display:flex;flex-direction:column;gap:8px">
+                    <!-- Tùy chọn tính thuế VAT -->
+                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding-bottom:6px;border-bottom:1px solid var(--border-subtle,#f0f0f0)">
+                      <span style="color:var(--muted)">Thuế VAT:</span>
+                      <select id="inv-vat-mode" onchange="onVatModeChange()" style="height:26px;font-size:12px;border:1px solid var(--border,#e4e4e7);border-radius:4px;padding:0 6px">
+                        <option value="vat" selected>Có VAT</option>
+                        <option value="none">Không tính VAT</option>
+                      </select>
                     </div>
 
-                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px">
-                      <div style="display:flex;align-items:center;gap:6px">
-                        <span style="color:var(--muted)">Thuế suất GTGT:</span>
-                        <select id="inv-vat-rate" onchange="calcInvoiceTotals()" style="padding:1px 6px;height:26px;font-size:12px;border:1px solid var(--border);border-radius:4px">
-                          <option value="10" selected>10%</option>
-                          <option value="8">8%</option>
-                          <option value="5">5%</option>
-                          <option value="0">0%</option>
-                          <option value="KCT">KCT</option>
-                        </select>
+                    <!-- Chi tiết VAT (ẩn khi chọn Không tính VAT) -->
+                    <div id="inv-vat-rows" style="display:flex;flex-direction:column;gap:8px">
+                      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px">
+                        <span style="color:var(--muted)">Tổng tiền hàng:</span>
+                        <span id="inv-subtotal" class="mono" style="font-weight:600">0 đ</span>
                       </div>
-                      <span id="inv-vat-amount" class="mono" style="font-weight:600">0 đ</span>
+
+                      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px">
+                        <div style="display:flex;align-items:center;gap:6px">
+                          <span style="color:var(--muted)">Thuế suất GTGT:</span>
+                          <select id="inv-vat-rate" onchange="calcInvoiceTotals()" style="padding:1px 6px;height:26px;font-size:12px;border:1px solid var(--border);border-radius:4px">
+                            <option value="10" selected>10%</option>
+                            <option value="8">8%</option>
+                            <option value="5">5%</option>
+                            <option value="0">0%</option>
+                            <option value="KCT">KCT</option>
+                          </select>
+                        </div>
+                        <span id="inv-vat-amount" class="mono" style="font-weight:600">0 đ</span>
+                      </div>
                     </div>
 
                     <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px;padding-top:6px;border-top:1px solid var(--border-subtle,#f0f0f0)">
                       <strong style="color:var(--text)">Tổng tiền thanh toán:</strong>
-                      <strong id="inv-total-amount" class="mono" style="font-size:1.25rem;color:var(--text)">0 đ</strong>
+                      <strong id="inv-total-amount" class="mono" style="font-size:1.25rem;color:var(--text)" data-raw="0">0 đ</strong>
                     </div>
 
                     <div style="text-align:right;font-size:12px;color:var(--muted);font-style:italic">
@@ -419,7 +378,7 @@
                   <div style="display:flex;gap:8px">
                     <button type="button" class="btn btn-outline" onclick="resetInvoiceForm()">Hủy bỏ</button>
                     <button type="button" class="btn btn-primary" id="btn-save-detailed-invoice" onclick="submitDetailedInvoice()">
-                      Lưu & Xuất biểu phí
+                      Lưu
                     </button>
                   </div>
                 </div>
@@ -427,6 +386,17 @@
 
               <!-- CỘT PHẢI: STK BÊN MÌNH & WIDGET VIETQR REALTIME -->
               <div class="bp-inv-sidebar">
+                <!-- Thẻ Nội dung hướng dẫn thanh toán tùy chỉnh -->
+                <div class="bp-inv-qr-card">
+                  <div class="card-title">
+                    <span>Nội dung hướng dẫn thanh toán</span>
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="togglePaymentNoteEdit()" style="font-size:11.5px;color:var(--muted);padding:0 6px">Sửa</button>
+                  </div>
+                  <div id="inv-payment-note-view" style="font-size:12.5px;line-height:1.75;color:var(--text);white-space:pre-line"></div>
+                  <textarea id="inv-payment-note-edit" rows="8" style="display:none;width:100%;box-sizing:border-box;font-size:12.5px;line-height:1.75;border:1px solid var(--border);border-radius:4px;padding:8px;resize:vertical;font-family:inherit"></textarea>
+                  <button type="button" id="inv-payment-note-save-btn" class="btn btn-outline btn-sm" onclick="savePaymentNoteEdit()" style="display:none;align-self:flex-end;font-size:12px">Xong</button>
+                </div>
+
                 <!-- Thẻ Chọn STK bên mình -->
                 <div class="bp-inv-qr-card">
                   <div class="card-title">
