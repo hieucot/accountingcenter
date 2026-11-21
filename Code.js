@@ -1,5 +1,6 @@
 /*****************************************************
  * ACCOUNTING CENTER — Google Apps Script Web App
+ * Version: 2.1.0 (Fee Invoice & VietQR Integration)
  *****************************************************/
 
 var SPREADSHEET_ID = "1c1vsa12i7doVj6dpihAUITcDePYttDXhJrUkVJy19MY";
