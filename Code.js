@@ -1073,7 +1073,12 @@ function apiGetInvoices(params) {
       link_unc: String(r.link_unc || ""),
       ghi_chu: String(r.ghi_chu || ""),
       kh_id: String(r.kh_id || ""),
-      nhom_id: String(r.nhom_id || "")
+      nhom_id: String(r.nhom_id || ""),
+      chi_tiet_dich_vu: String(r.chi_tiet_dich_vu || ""),
+      thue_suat: String(r.thue_suat || ""),
+      tien_thue: Number(r.tien_thue) || 0,
+      tong_tien_chua_thue: Number(r.tong_tien_chua_thue) || 0,
+      dia_chi: String(kh.dia_chi || r.dia_chi || "")
     });
   });
 
@@ -1208,6 +1213,10 @@ function apiUpdateInvoice(p) {
     if (hangMuc) setCol_(t, row, "hang_muc", hangMuc);
     if (linkUnc !== undefined) setCol_(t, row, "link_unc", linkUnc);
     if (ghiChu !== undefined) setCol_(t, row, "ghi_chu", ghiChu);
+    if (p.items) setCol_(t, row, "chi_tiet_dich_vu", JSON.stringify(p.items));
+    if (p.thue_suat !== undefined) setCol_(t, row, "thue_suat", p.thue_suat);
+    if (p.tien_thue !== undefined) setCol_(t, row, "tien_thue", Number(p.tien_thue) || 0);
+    if (p.tong_tien_chua_thue !== undefined) setCol_(t, row, "tong_tien_chua_thue", Number(p.tong_tien_chua_thue) || 0);
 
     if (maKH) {
       setCol_(t, row, "ma_kh", maKH);
