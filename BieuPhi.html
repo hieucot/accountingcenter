@@ -1868,11 +1868,14 @@
     if (p.length === 3) return p[2] + "/" + p[1] + "/" + p[0];
     return s;
   }
+  window.formatVNDate = formatVNDate;
 
   function moneyFull(n) {
     if (n == null || isNaN(n)) return "0";
     return Number(n).toLocaleString("vi-VN");
   }
+  window.moneyFull = moneyFull;
+  window.esc = esc;
 
   function activeCols() {
     return S.cols.filter(function (c) { return c.active; });
@@ -3341,6 +3344,30 @@
      9. JAVASCRIPT CONTROLLER: TẠO BIỂU PHÍ, TÍNH TOÁN, PREVIEW & IN A4 VIETQR
      ========================================================================== -->
 <script>
+window.formatVNDate = window.formatVNDate || function (str) {
+  if (!str) return "";
+  var s = String(str).trim();
+  if (s.indexOf("T") >= 0) s = s.split("T")[0];
+  var p = s.split("-");
+  if (p.length === 3) return p[2] + "/" + p[1] + "/" + p[0];
+  return s;
+};
+var formatVNDate = window.formatVNDate;
+
+window.moneyFull = window.moneyFull || function (n) {
+  if (n == null || isNaN(n)) return "0";
+  return Number(n).toLocaleString("vi-VN");
+};
+var moneyFull = window.moneyFull;
+
+window.escapeHtml = window.escapeHtml || function (s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+};
+var escapeHtml = window.escapeHtml;
+window.esc = window.escapeHtml;
+var esc = window.escapeHtml;
+
 window._KNOWN_INVOICES = window._KNOWN_INVOICES || new Set();
 
 function checkInvoiceDuplicate() {
