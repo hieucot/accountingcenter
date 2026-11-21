@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <?!= include('Styles'); ?>
 </head>
 <body>
@@ -271,7 +272,7 @@
                   </div>
                   <div class="field">
                     <label>Địa chỉ</label>
-                    <input type="text" id="inv-cust-dia-chi" placeholder="Tự điền sau khi chọn" readonly style="background:#fafafa" />
+                    <input type="text" id="inv-cust-dia-chi" placeholder="Địa chỉ khách hàng (tự điền hoặc nhập tay)" style="background:#fff" />
                   </div>
                   <div style="display:flex;align-items:center;gap:10px;font-size:12px">
                     <label style="color:var(--muted)">Hình thức TT:</label>
@@ -357,8 +358,8 @@
                     </div>
 
                     <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px;padding-top:6px;border-top:1px solid var(--border-subtle,#f0f0f0)">
-                      <strong style="color:var(--text)">Tổng tiền thanh toán:</strong>
-                      <strong id="inv-total-amount" class="mono" style="font-size:1.25rem;color:var(--text)" data-raw="0">0 đ</strong>
+                      <strong style="color:var(--text);font-size:16px">Tổng cộng thanh toán:</strong>
+                      <strong id="inv-total-amount" class="mono" style="font-size:1.45rem;font-weight:800;color:var(--text)" data-raw="0">0 đ</strong>
                     </div>
 
                     <div style="text-align:right;font-size:12px;color:var(--muted);font-style:italic">
@@ -386,17 +387,6 @@
 
               <!-- CỘT PHẢI: STK BÊN MÌNH & WIDGET VIETQR REALTIME -->
               <div class="bp-inv-sidebar">
-                <!-- Thẻ Nội dung hướng dẫn thanh toán tùy chỉnh -->
-                <div class="bp-inv-qr-card">
-                  <div class="card-title">
-                    <span>Nội dung hướng dẫn thanh toán</span>
-                    <button type="button" class="btn btn-ghost btn-sm" onclick="togglePaymentNoteEdit()" style="font-size:11.5px;color:var(--muted);padding:0 6px">Sửa</button>
-                  </div>
-                  <div id="inv-payment-note-view" style="font-size:12.5px;line-height:1.75;color:var(--text);white-space:pre-line"></div>
-                  <textarea id="inv-payment-note-edit" rows="8" style="display:none;width:100%;box-sizing:border-box;font-size:12.5px;line-height:1.75;border:1px solid var(--border);border-radius:4px;padding:8px;resize:vertical;font-family:inherit"></textarea>
-                  <button type="button" id="inv-payment-note-save-btn" class="btn btn-outline btn-sm" onclick="savePaymentNoteEdit()" style="display:none;align-self:flex-end;font-size:12px">Xong</button>
-                </div>
-
                 <!-- Thẻ Chọn STK bên mình -->
                 <div class="bp-inv-qr-card">
                   <div class="card-title">
@@ -433,10 +423,18 @@
                   </div>
 
                   <div class="qr-meta" style="font-size:12.5px;gap:6px">
-                    <div class="qr-row"><span>Số tiền</span><strong id="inv-qr-money" class="mono" style="font-size:13.5px;color:var(--text)">0 đ</strong></div>
-                    <div class="qr-row"><span>Nội dung CK</span><strong id="inv-qr-memo" style="font-size:12.5px;color:var(--primary);word-break:break-all">TT BIEU PHI</strong></div>
+                    <div class="qr-row"><span>Số tiền</span><strong id="inv-qr-money" class="mono" style="font-size:15px;font-weight:800;color:var(--text)">0 đ</strong></div>
                     <div class="qr-row"><span>Ngân hàng</span><span id="inv-qr-bank-name">—</span></div>
                     <div class="qr-row"><span>Số tài khoản</span><span id="inv-qr-acc-no" class="mono">—</span></div>
+                  </div>
+
+                  <!-- Nội dung chuyển khoản tùy chỉnh / chỉnh sửa được -->
+                  <div style="margin-top:2px;display:flex;flex-direction:column;gap:3px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px">
+                      <span style="color:var(--muted);font-weight:500">Nội dung chuyển khoản:</span>
+                      <button type="button" class="btn btn-ghost btn-sm" onclick="resetQrMemo()" style="font-size:11px;padding:0 4px;color:var(--muted)" title="Khôi phục nội dung mặc định">↻ Mặc định</button>
+                    </div>
+                    <input type="text" id="inv-qr-memo-input" oninput="onCustomMemoInput()" style="width:100%;box-sizing:border-box;font-size:12.5px;font-weight:600;padding:6px 8px;border:1px solid var(--border);border-radius:4px;color:var(--primary)" placeholder="TT BIEU PHI..." />
                   </div>
 
                   <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
@@ -906,6 +904,14 @@
         <p class="bp-ws-sub">Bản in khổ A4 tiêu chuẩn tích hợp mã VietQR thanh toán</p>
       </div>
       <div style="display:flex;align-items:center;gap:8px">
+        <button type="button" class="btn btn-outline btn-sm" onclick="copyInvoicePreviewImage()" title="Sao chép toàn bộ ảnh biểu phí để dán gửi khách">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Sao chép ảnh biểu phí
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="downloadInvoicePreviewImage()" title="Tải ảnh PNG về máy">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Tải ảnh PNG
+        </button>
         <button type="button" class="btn btn-primary btn-sm" onclick="printInvoicePreview()">
           <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="margin-right:4px"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
           In ngay (Ctrl + P)

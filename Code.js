@@ -687,6 +687,7 @@ function getCustomerIndex_() {
         ma_kh: ma,
         ten_kh: String(pick_(it, ["ten_kh", "tenkh", "ten"]) || ""),
         mst: String(pick_(it, ["mst", "ma_so_thue"]) || ""),
+        dia_chi: String(pick_(it, ["dia_chi", "diachi", "dia_chi_cty", "address"]) || ""),
         loai_hinh: loaiHinh,
         loai_hinh_ten: lookupTen_(mapHinh, loaiHinh),
         loai_dv: loaiDv,
@@ -923,7 +924,7 @@ function apiGetCustomers(params) {
     }
 
     params.searchFields = [
-      "ma_kh", "ten_kh", "mst", "loai_hinh", "loai_hinh_ten",
+      "ma_kh", "ten_kh", "mst", "dia_chi", "loai_hinh", "loai_hinh_ten",
       "loai_dv", "loai_dv_ten", "ghi_chu", "trang_thai", "trang_thai_ten", "ten_nv"
     ];
     var page = paginate_(filtered, params);
