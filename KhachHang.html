@@ -235,10 +235,8 @@
 
   /* Loading skeleton */
   #page-khach-hang .kh-skel{
-    height:14px;border-radius:4px;background:linear-gradient(90deg,#f4f4f5 25%,#e4e4e7 50%,#f4f4f5 75%);
-    background-size:200% 100%;animation:khSkel 1.2s ease infinite;
+    height:14px;border-radius:4px;background:var(--raised, #f0f0f0);
   }
-  @keyframes khSkel{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
   /* Digital Accounts styling — adhering to design-taste-frontend app-screens rules */
   #page-khach-hang .kh-tk-sec {
@@ -311,9 +309,7 @@
   }
   #page-khach-hang .kh-skeleton-box,
   #page-khach-hang .kh-skeleton-line {
-    background: linear-gradient(90deg, #f4f4f5 25%, #e4e4e7 50%, #f4f4f5 75%);
-    background-size: 200% 100%;
-    animation: khShimmer 1.5s infinite;
+    background: var(--raised, #f0f0f0);
     border-radius: 4px;
   }
   #page-khach-hang .kh-skeleton-line {
@@ -441,7 +437,7 @@
     text-underline-offset: 2px;
   }
   #page-khach-hang .kh-tk-link:hover {
-    color: #2563eb;
+    color: var(--chart-3, #1d5fbf);
   }
   #page-khach-hang .kh-tk-filters .btn.active {
     background: var(--text, #09090b);
@@ -476,7 +472,7 @@
     background: #fff;
     color: #71717a;
     cursor: pointer;
-    transition: all .12s ease;
+    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
   }
   #page-khach-hang .kh-card-more-btn:hover {
     background: #f4f4f5;
@@ -586,7 +582,7 @@
     font-weight: 500;
     cursor: pointer;
     border-right: 1px solid var(--border,#e4e4e7);
-    transition: all .12s ease;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
   }
   #page-khach-hang .kh-st-btn:last-child {
     border-right: none;
@@ -610,7 +606,7 @@
     color: var(--text, #09090b);
     font-size: 12px;
     cursor: pointer;
-    transition: all .12s ease;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
   }
   #page-khach-hang .kh-chip-btn:hover {
     background: #f4f4f5;
@@ -767,7 +763,7 @@
             <button type="button" class="kh-st-btn" data-tk-status="ALL" title="Hiện tất cả trạng thái">Tất cả</button>
           </div>
           <button type="button" class="btn btn-outline btn-sm" id="kh-btn-catalog" title="Xem danh mục & cổng dịch vụ số">Danh mục nhà cung cấp</button>
-          <button type="button" class="btn btn-outline btn-sm" id="kh-btn-export-tk" style="display:none" title="Sao chép toàn bộ thông tin tài khoản để bàn giao cho khách (Dành cho Quản lý)">📋 Sao chép bàn giao</button>
+          <button type="button" class="btn btn-outline btn-sm" id="kh-btn-export-tk" style="display:none" title="Sao chép toàn bộ thông tin tài khoản để bàn giao cho khách (Dành cho Quản lý)">Sao chép bàn giao</button>
           <button type="button" class="btn btn-primary btn-sm" data-kh-add="taikhoan">+ Thêm tài khoản</button>
         </div>
       </div>
@@ -943,6 +939,7 @@
     { id: "theo_doi", label: "Theo dõi", on: false },
     { id: "ten_nv", label: "NV phụ trách", on: true },
     { id: "phi", label: "Mức phí", on: true },
+    { id: "ten_nhom", label: "Nhóm công ty", on: false },
     { id: "xuat_hoa_don", label: "Xuất HĐ", on: false },
     { id: "ma_kh_cha", label: "Công ty mẹ", on: false }
   ];
@@ -959,12 +956,13 @@
 
   var FORMS = {
     khach: { table: "DB_KHACH_HANG", title: "khách hàng", fields: [
-      { n: "ma_kh", l: "Mã khách hàng", t: "text", req: 1, once: 1 },
+      { n: "ma_kh", l: "Mã khách hàng", t: "text", req: 1 },
       { n: "ten_kh", l: "Tên đầy đủ", t: "text", req: 1 },
       { n: "mst", l: "MST", t: "text" },
       { n: "loai_hinh", l: "Loại hình", t: "select", opt: "LOAI_HINH", req: 1 },
       { n: "loai_dv", l: "Loại dịch vụ", t: "select", opt: "LOAI_DV" },
       { n: "ma_kh_cha", l: "Công ty mẹ", t: "select", opt: "KH", blank: 1 },
+      { n: "nhom_id", l: "Nhóm công ty", t: "select", opt: "NHOM_KH", blank: 1 },
       { n: "xuat_hoa_don", l: "Xuất hóa đơn", t: "bool" },
       { n: "ghi_chu", l: "Ghi chú", t: "textarea" }
     ]},
@@ -1207,11 +1205,11 @@
 
   function cellFor(c, row) {
     switch (c.id) {
-      case "ma_kh": return '<td class="mono">' + esc(row.ma_kh) + "</td>";
+      case "ma_kh": return '<td class="num" style="text-align:left;">' + esc(row.ma_kh) + "</td>";
       case "ten_kh":
         return "<td>" + esc(row.ten_kh) +
           (row.bo_theo_doi ? ' <span class="pill pill-mute">Bỏ theo dõi</span>' : "") + "</td>";
-      case "mst": return '<td class="mono">' + esc(row.mst || "—") + "</td>";
+      case "mst": return '<td class="num" style="text-align:left;">' + esc(row.mst || "—") + "</td>";
       case "loai_hinh": return "<td>" + esc(row.loai_hinh_ten || row.loai_hinh || "—") + "</td>";
       case "loai_dv": return "<td>" + esc(row.loai_dv_ten || row.loai_dv || "—") + "</td>";
       case "trang_thai": return '<td style="white-space:nowrap">' + pill(row.trang_thai, row.trang_thai_ten) + "</td>";
@@ -1219,9 +1217,10 @@
         return '<td style="white-space:nowrap;color:var(--muted)">' + (row.bo_theo_doi ? "Không" : "Có") + "</td>";
       case "ten_nv": return "<td>" + esc(row.ten_nv || "—") + "</td>";
       case "phi": return '<td class="num">' + esc(feeLabel(row.phi_hien_hanh)) + "</td>";
+      case "ten_nhom": return "<td>" + esc(row.ten_nhom ? row.ten_nhom + (row.ma_nhom ? " (" + row.ma_nhom + ")" : "") : "—") + "</td>";
       case "xuat_hoa_don":
         return '<td style="white-space:nowrap;color:var(--muted)">' + (row.xuat_hoa_don ? "Có" : "Không") + "</td>";
-      case "ma_kh_cha": return '<td class="mono">' + esc(row.ma_kh_cha || "—") + "</td>";
+      case "ma_kh_cha": return '<td class="num" style="text-align:left;">' + esc(row.ma_kh_cha || "—") + "</td>";
       default: return "<td>—</td>";
     }
   }
@@ -1477,9 +1476,9 @@
       $("kh-k-phi").textContent = summary.phi_hien_hanh ? feeLabel(summary.phi_hien_hanh) : "—";
       $("kh-k-xhd").textContent = summary.xuat_hoa_don ? "Có" : "Không";
       $("kh-info").innerHTML = [
-        ["Mã khách hàng", '<span class="mono">' + esc(summary.ma_kh) + "</span>"],
+        ["Mã khách hàng", '<span class="num" style="text-align:left;">' + esc(summary.ma_kh) + "</span>"],
         ["Tên đầy đủ", esc(summary.ten_kh)],
-        ["MST", '<span class="mono">' + esc(summary.mst || "—") + "</span>"],
+        ["MST", '<span class="num" style="text-align:left;">' + esc(summary.mst || "—") + "</span>"],
         ["Loại hình", esc(summary.loai_hinh_ten || summary.loai_hinh || "—")],
         ["Loại dịch vụ", esc(summary.loai_dv_ten || summary.loai_dv || "—")],
         ["Xuất hóa đơn", summary.xuat_hoa_don ? "Có" : "Không"]
@@ -1536,13 +1535,14 @@
     $("kh-k-xhd").textContent = kh.xuat_hoa_don ? "Có" : "Không";
 
     $("kh-info").innerHTML = [
-      ["Mã khách hàng", '<span class="mono">' + esc(kh.ma_kh) + "</span>"],
+      ["Mã khách hàng", '<span class="num" style="text-align:left;">' + esc(kh.ma_kh) + "</span>"],
       ["Tên đầy đủ", esc(kh.ten_kh)],
-      ["MST", '<span class="mono">' + esc(kh.mst || "—") + "</span>"],
+      ["MST", '<span class="num" style="text-align:left;">' + esc(kh.mst || "—") + "</span>"],
       ["Loại hình", esc(kh.loai_hinh_ten || kh.loai_hinh || "—")],
       ["Loại dịch vụ", esc(kh.loai_dv_ten || kh.loai_dv || "—")],
       ["Xuất hóa đơn", kh.xuat_hoa_don ? "Có" : "Không"],
       ["Công ty mẹ", esc(kh.ma_kh_cha ? kh.ma_kh_cha + (kh.ten_kh_cha ? " — " + kh.ten_kh_cha : "") : "—")],
+      ["Nhóm công ty", esc(kh.ten_nhom ? kh.ten_nhom + (kh.ma_nhom ? " (" + kh.ma_nhom + ")" : "") : "—")],
       ["Ghi chú", esc(kh.ghi_chu || "—")]
     ].map(function (r) { return "<dt style=\"color:var(--muted)\">" + r[0] + "</dt><dd style=\"margin:0\">" + r[1] + "</dd>"; }).join("");
 
@@ -1856,7 +1856,7 @@
       '</div>' : '') +
 
       (acc.ghi_chu ? '<div style="font-size:11.5px;color:var(--muted);background:#f8fafc;padding:6px 8px;border-radius:4px;line-height:1.35">' +
-        '<em>Ghi chú:</em> ' + esc(acc.ghi_chu) +
+        '<em>Ghi chú: </em>' + esc(acc.ghi_chu) +
       '</div>' : '') +
 
     '</div>';
@@ -1890,7 +1890,7 @@
     if (!acc) return;
     var meta = TK_META[acc.nhom_dv] || { title: acc.nhom_dv_ten || acc.nhom_dv };
     var lines = [];
-    lines.push("📌 " + (acc.nha_cung_cap || meta.title) + " (" + meta.title + "):");
+    lines.push("— " + (acc.nha_cung_cap || meta.title) + " (" + meta.title + "):");
     if (acc.tai_khoan) {
       var tkLbl = acc.nhom_dv === "NGAN_HANG" ? "Số tài khoản" : (acc.nhom_dv === "CKS" ? "Serial/Token" : "Tài khoản");
       lines.push("• " + tkLbl + ": " + acc.tai_khoan);
@@ -1953,7 +1953,7 @@
     }
 
     var lines = [];
-    lines.push("📋 THÔNG TIN TÀI KHOẢN DỊCH VỤ SỐ — " + (kh.ten_kh || kh.ma_kh));
+    lines.push("THÔNG TIN TÀI KHOẢN DỊCH VỤ SỐ — " + (kh.ten_kh || kh.ma_kh));
     if (kh.mst) lines.push("MST: " + kh.mst);
     lines.push("──────────────────────────────────────");
 
@@ -2967,7 +2967,11 @@
     $("kh-m-body").innerHTML = cfg.fields.map(function (f) {
       var val = row ? row[f.n] : "";
       if (f.t === "date" && val) val = isoOf(val);
-      return fieldHtml(f, val, editing && f.once);
+      var html = fieldHtml(f, val, editing && f.once);
+      if (cfg.table === "DB_KHACH_HANG" && editing && f.n === "ma_kh") {
+        html += '<p class="kh-hint" style="margin-top:2px;color:var(--muted)">Mã KH có thể chỉnh sửa. Hệ thống tự động liên kết dữ liệu cũ qua ID nội bộ.</p>';
+      }
+      return html;
     }).join("");
     setErr("kh-m-err", "");
     $("kh-m-bg").hidden = false;
@@ -2977,7 +2981,7 @@
   /* Wizard thêm KH: Mở biểu mẫu ngay, nạp lựa chọn nền nếu chưa có */
   function openCreateWizard() {
     if (!S.opts) loadOptions();
-    FORM = { mode: "wizard", onDone: function (res) { openDetail(res.key); } };
+    FORM = { mode: "wizard", onDone: function (res) { openDetail(res.ma_kh || res.key); } };
     $("kh-m-title").textContent = "Thêm khách hàng";
     $("kh-m-tabs").hidden = false;
     $("kh-m-tabs").innerHTML = [
@@ -2996,8 +3000,9 @@
         fieldHtml(FORMS.khach.fields[1], "") +
         '<div class="kh-m-row">' + fieldHtml(FORMS.khach.fields[2], "") + fieldHtml(FORMS.khach.fields[3], "") + "</div>" +
         '<div class="kh-m-row">' + fieldHtml(FORMS.khach.fields[4], "") + fieldHtml(FORMS.khach.fields[5], "") + "</div>" +
-        fieldHtml(FORMS.khach.fields[6], true) +
-        fieldHtml(FORMS.khach.fields[7], "") +
+        '<div class="kh-m-row">' + fieldHtml(FORMS.khach.fields[6], "") + "</div>" +
+        fieldHtml(FORMS.khach.fields[7], true) +
+        fieldHtml(FORMS.khach.fields[8], "") +
       "</div>" +
       '<div class="kh-m-panel" data-wpanel="lich">' +
         '<p class="kh-hint">Tạo giai đoạn trạng thái ban đầu (có thể bỏ trống và thêm sau).</p>' +
@@ -3113,7 +3118,7 @@
       }
     }
     Object.keys(FORM.extra).forEach(function (k) { data[k] = FORM.extra[k]; });
-    var key = FORM.row ? (FORM.cfg.table === "DB_KHACH_HANG" ? FORM.row.ma_kh : FORM.row.id) : "";
+    var key = FORM.row ? (FORM.cfg.table === "DB_KHACH_HANG" ? (FORM.row.id || FORM.row.ma_kh) : FORM.row.id) : "";
 
     // Kiểm tra trùng ngày phía trình duyệt cho DB_LICH_SU_HOAT_DONG
     if (FORM.cfg.table === "DB_LICH_SU_HOAT_DONG" && data.loai === "TRANG_THAI") {
@@ -3128,14 +3133,26 @@
     // Cập nhật lạc quan (Optimistic update) khi sửa khách hàng
     if (FORM.cfg.table === "DB_KHACH_HANG" && FORM.row) {
       var oldRow = Object.assign({}, FORM.row);
+      var oldMaKh = String(FORM.row.ma_kh || "").trim().toUpperCase();
+      var newMaKh = String(data.ma_kh || "").trim().toUpperCase();
+      data.ma_kh = newMaKh;
+      var khKey = FORM.row.id || FORM.row.ma_kh;
+
       Object.assign(FORM.row, data);
-      if (S.detail && S.detail.khach && S.detail.khach.ma_kh === key) {
+      if (S.detail && S.detail.khach && (S.detail.khach.id === khKey || S.detail.khach.ma_kh === oldMaKh)) {
         Object.assign(S.detail.khach, data);
+        if (newMaKh !== oldMaKh) {
+          S.ma = newMaKh;
+          if (S.detailCache) {
+            delete S.detailCache[oldMaKh];
+            S.detailCache[newMaKh] = S.detail;
+          }
+        }
         renderDetail();
       }
       if (S.pool) {
         for (var pIdx = 0; pIdx < S.pool.length; pIdx++) {
-          if (S.pool[pIdx].ma_kh === key) {
+          if ((FORM.row.id && S.pool[pIdx].id === FORM.row.id) || S.pool[pIdx].ma_kh === oldMaKh) {
             Object.assign(S.pool[pIdx], data);
             break;
           }
@@ -3144,12 +3161,19 @@
       }
       closeForm();
       toast("Đang lưu thay đổi…", "ok");
-      call("apiSaveRecord", { table: FORM.cfg.table, key: key, data: data }).then(function (res) {
-        toast("Đã lưu thông tin khách hàng " + key, "ok");
+      call("apiSaveRecord", { table: FORM.cfg.table, key: khKey, data: data }).then(function (res) {
+        toast("Đã lưu thông tin khách hàng " + newMaKh, "ok");
+        if (newMaKh !== oldMaKh) {
+          refreshDetail();
+          loadList();
+        }
       }).catch(function (err) {
         // Hoàn lại dữ liệu cũ nếu lỗi
         Object.assign(FORM.row, oldRow);
-        if (S.detail && S.detail.khach) Object.assign(S.detail.khach, oldRow);
+        if (S.detail && S.detail.khach) {
+          Object.assign(S.detail.khach, oldRow);
+          S.ma = oldMaKh;
+        }
         renderDetail();
         applyClientFilter();
         toast("Lỗi khi lưu: " + err.message, "err");
@@ -3172,7 +3196,7 @@
   }
 
   function submitWizard() {
-    var kh = collectNamed(["ma_kh", "ten_kh", "mst", "loai_hinh", "loai_dv", "ma_kh_cha", "xuat_hoa_don", "ghi_chu"]);
+    var kh = collectNamed(["ma_kh", "ten_kh", "mst", "loai_hinh", "loai_dv", "ma_kh_cha", "nhom_id", "xuat_hoa_don", "ghi_chu"]);
     if (!kh.ma_kh || !kh.ten_kh || !kh.loai_hinh) {
       setErr("kh-m-err", "Thiếu mã / tên / loại hình");
       var saveBtn = $("kh-m-save"); if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = "Lưu"; }
@@ -3193,7 +3217,7 @@
     }
 
     return call("apiSaveRecord", { table: "DB_KHACH_HANG", key: "", data: kh }).then(function (res) {
-      var ma = res.key;
+      var ma = res.ma_kh || kh.ma_kh || res.key;
       var chain = Promise.resolve();
 
       var lichTT = ($("kh-m-form").querySelector('[name="lich_trang_thai"]') || {}).value;
@@ -3273,7 +3297,10 @@
           ten_nv: tenNv,
           phi_hien_hanh: phiTien ? { so_tien: Number(phiTien), loai_phi: ($("kh-m-form").querySelector('[name="phi_loai_phi"]') || {}).value } : null,
           xuat_hoa_don: !!kh.xuat_hoa_don,
-          ma_kh_cha: kh.ma_kh_cha || ""
+          ma_kh_cha: kh.ma_kh_cha || "",
+          nhom_id: kh.nhom_id || "",
+          ten_nhom: "",
+          ma_nhom: ""
         };
 
         if (S.pool) S.pool.unshift(newCust);
@@ -3589,9 +3616,9 @@
             det.style.display = "block";
             det.innerHTML = res.results.map(function (r) {
               return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border,#e4e4e7)">' +
-                '<span class="mono"><strong>' + esc(r.ma_kh) + '</strong></span>' +
+                '<span class="num" style="text-align:left;"><strong>' + esc(r.ma_kh) + '</strong></span>' +
                 '<span style="color:' + (r.ok ? 'var(--positive,#16a34a)' : 'var(--negative,#dc2626)') + '">' +
-                (r.ok ? '✓ ' : '✗ ') + esc(r.msg || '') + '</span></div>';
+                (r.ok ? 'OK ' : 'Lỗi ') + esc(r.msg || '') + '</span></div>';
             }).join("");
           }
 

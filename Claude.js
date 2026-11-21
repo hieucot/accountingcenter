@@ -146,3 +146,468 @@ function writeLog_(ss, log) {
 
 function dryRun() { run_(true); }
 function migrate() { run_(false); }
+
+function dryRunMigrate_() {
+  var SPREADSHEET_ID = "1c1vsa12i7doVj6dpihAUITcDePYttDXhJrUkVJy19MY";
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+
+  var khSh = ss.getSheetByName("DB_KHACH_HANG");
+  var khData = khSh ? khSh.getDataRange().getValues() : [];
+  var khHeaders = khData[0] || [];
+  var khIdCol = khHeaders.indexOf("id");
+  var khMaCol = khHeaders.indexOf("ma_kh");
+  var khTenCol = khHeaders.indexOf("ten_kh");
+  var khMstCol = khHeaders.indexOf("mst");
+  var khNhomCol = khHeaders.indexOf("nhom_id");
+  var khGhiCol = khHeaders.indexOf("ghi_chu");
+
+  var byMa = {}, byMst = {}, byOrig = {}, allKh = [];
+  for (var i = 1; i < khData.length; i++) {
+    var r = khData[i];
+    var c = {
+      id: String(r[khIdCol] >= 0 ? r[khIdCol] : r[0] || ""),
+      ma: norm(r[khMaCol] >= 0 ? r[khMaCol] : r[1]),
+      ten: norm(r[khTenCol] >= 0 ? r[khTenCol] : r[2]),
+      mst: norm(r[khMstCol] >= 0 ? r[khMstCol] : r[3]).replace(/[\s.-]/g, ""),
+      nhom_id: String(r[khNhomCol] >= 0 ? r[khNhomCol] : ""),
+      ghi: norm(r[khGhiCol] >= 0 ? r[khGhiCol] : "")
+    };
+    allKh.push(c);
+    if (c.ma) byMa[c.ma] = c;
+    if (c.mst) byMst[c.mst] = c;
+    var origM = c.ghi.match(/Mã gốc:\s*([^\s.]+)/);
+    if (origM && origM[1]) byOrig[origM[1]] = c;
+  }
+
+  function findCustomer(ma, mst, ten) {
+    var m = norm(ma);
+    if (m && byMa[m]) return { cust: byMa[m], matchedBy: "ma" };
+    if (m && byOrig[m]) return { cust: byOrig[m], matchedBy: "orig_code" };
+    var cleanMst = norm(mst).replace(/[\s.-]/g, "");
+    if (cleanMst && byMst[cleanMst]) return { cust: byMst[cleanMst], matchedBy: "mst" };
+    return null;
+  }
+
+  // --- 1. DRY RUN DS_BIEU_PHI ---
+  var bpSh = ss.getSheetByName("DS_BIEU_PHI");
+  var bpData = bpSh ? bpSh.getDataRange().getValues() : [];
+  var bpTotal = bpData.length - 1;
+  var bpSuccess = 0, bpMatchedCust = 0, bpUnmatchedCust = 0;
+  var bpTotalAmount = 0;
+  var bpErrors = [];
+  var bpSample = [];
+
+  for (var i = 1; i < bpData.length; i++) {
+    var row = bpData[i];
+    var rowIdx = i + 1;
+    var ngayRaw = row[0];
+    var kyHieu = norm(row[1]);
+    var soHd = norm(row[2]);
+    var maKh = norm(row[3]);
+    var tenKh = norm(row[4]);
+    var mst = norm(row[5]);
+    var noiDung = norm(row[6]);
+    var soTienRaw = row[7];
+    var linkBp = norm(row[9]);
+
+    var amt = Number(soTienRaw) || 0;
+    if (amt <= 0 && soTienRaw !== 0) {
+      amt = parseFloat(String(soTienRaw).replace(/[^\d]/g, "")) || 0;
+    }
+    bpTotalAmount += amt;
+
+    var custMatch = findCustomer(maKh, mst, tenKh);
+    if (custMatch) {
+      bpMatchedCust++;
+    } else {
+      bpUnmatchedCust++;
+      if (bpErrors.length < 30) {
+        bpErrors.push({ row: rowIdx, ma: maKh, ten: tenKh, mst: mst, amt: amt });
+      }
+    }
+
+    if (bpSample.length < 5) {
+      bpSample.push({
+        row: rowIdx,
+        ngay: ngayRaw,
+        ky_hieu: kyHieu,
+        so_hd: soHd,
+        ma_kh: maKh,
+        matched_cust: custMatch ? custMatch.cust.ma + " (" + custMatch.matchedBy + ")" : "KHONG_KHOP",
+        kh_id: custMatch ? custMatch.cust.id : "",
+        so_tien: amt,
+        link: linkBp
+      });
+    }
+  }
+
+  // --- 2. DRY RUN DS_THANH_TOAN ---
+  var ttSh = ss.getSheetByName("DS_THANH_TOAN");
+  var ttData = ttSh ? ttSh.getDataRange().getValues() : [];
+  var ttTotal = ttData.length - 1;
+  var ttMatchedCust = 0, ttUnmatchedCust = 0;
+  var ttTotalAmount = 0;
+  var ttErrors = [];
+  var ttSample = [];
+
+  var mapHangMuc = {
+    "Kế toán": "KE_TOAN",
+    "GPKD": "GPKD",
+    "Thu khác": "THU_KHAC",
+    "Hoa hồng": "HOA_HONG"
+  };
+
+  for (var i = 1; i < ttData.length; i++) {
+    var row = ttData[i];
+    var rowIdx = i + 1;
+    var ngayRaw = row[0];
+    var kyHieu = norm(row[1]);
+    var soHd = norm(row[2]);
+    var maKh = norm(row[3]);
+    var tenKh = norm(row[4]);
+    var mst = norm(row[5]);
+    var noiDung = norm(row[6]);
+    var soTienRaw = row[8]; // Column 9: Tiền thanh toán
+    var unc = norm(row[10]); // Column 11: UNC
+    var tkNhan = norm(row[11]); // Column 12: Tài khoản nhận
+    var hangMucRaw = norm(row[13]); // Column 14: Hạng mục thu
+    var nguoiDamNhan = norm(row[14]); // Column 15: Người đảm nhận
+    var tyLeHh = norm(row[15]);
+    var tienHh = norm(row[16]);
+    var hhMoiNguoi = norm(row[17]);
+
+    var amt = Number(soTienRaw) || 0;
+    if (amt <= 0 && soTienRaw !== 0) {
+      amt = parseFloat(String(soTienRaw).replace(/[^\d]/g, "")) || 0;
+    }
+    ttTotalAmount += amt;
+
+    var custMatch = findCustomer(maKh, mst, tenKh);
+    if (custMatch) {
+      ttMatchedCust++;
+    } else {
+      ttUnmatchedCust++;
+      if (ttErrors.length < 30) {
+        ttErrors.push({ row: rowIdx, ma: maKh, ten: tenKh, mst: mst, amt: amt });
+      }
+    }
+
+    var hmCode = mapHangMuc[hangMucRaw] || "KE_TOAN";
+
+    if (ttSample.length < 5) {
+      ttSample.push({
+        row: rowIdx,
+        ngay: ngayRaw,
+        ky_hieu: kyHieu,
+        so_hd: soHd,
+        ma_kh: maKh,
+        matched_cust: custMatch ? custMatch.cust.ma + " (" + custMatch.matchedBy + ")" : "KHONG_KHOP",
+        kh_id: custMatch ? custMatch.cust.id : "",
+        so_tien: amt,
+        hang_muc: hmCode,
+        tk_nhan: tkNhan,
+        unc: unc,
+        nguoi_dam_nhan: nguoiDamNhan
+      });
+    }
+  }
+
+  return {
+    customerTotal: allKh.length,
+    bieuPhi: {
+      totalRows: bpTotal,
+      matched: bpMatchedCust,
+      unmatched: bpUnmatchedCust,
+      totalAmount: bpTotalAmount,
+      unmatchedDetails: bpErrors,
+      sample: bpSample
+    },
+    thanhToan: {
+      totalRows: ttTotal,
+      matched: ttMatchedCust,
+      unmatched: ttUnmatchedCust,
+      totalAmount: ttTotalAmount,
+      unmatchedDetails: ttErrors,
+      sample: ttSample
+    }
+  };
+}
+
+function executeMigration_() {
+  var SPREADSHEET_ID = "1c1vsa12i7doVj6dpihAUITcDePYttDXhJrUkVJy19MY";
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var log = [];
+  var now = new Date();
+
+  // 1. Sao lưu toàn bộ Spreadsheet trước khi ghi
+  var copyName = "BACKUP_MIGRATION_GD_" + Utilities.formatDate(now, "Asia/Ho_Chi_Minh", "yyyyMMdd_HHmmss");
+  var copy = ss.copy(copyName);
+  log.push(["SAO_LUU", copy.getUrl(), "Bản sao lưu trước khi ghi dữ liệu DB_GIAO_DICH"]);
+
+  // 2. Tải danh mục khách hàng
+  var khSh = ss.getSheetByName("DB_KHACH_HANG");
+  var khData = khSh ? khSh.getDataRange().getValues() : [];
+  var khHeaders = khData[0] || [];
+  var khIdCol = khHeaders.indexOf("id");
+  var khMaCol = khHeaders.indexOf("ma_kh");
+  var khTenCol = khHeaders.indexOf("ten_kh");
+  var khMstCol = khHeaders.indexOf("mst");
+  var khNhomCol = khHeaders.indexOf("nhom_id");
+  var khGhiCol = khHeaders.indexOf("ghi_chu");
+
+  var byMa = {}, byMst = {}, byOrig = {};
+  for (var i = 1; i < khData.length; i++) {
+    var r = khData[i];
+    var c = {
+      id: String(khIdCol >= 0 ? r[khIdCol] : r[0] || ""),
+      ma: norm(khMaCol >= 0 ? r[khMaCol] : r[1]),
+      ten: norm(khTenCol >= 0 ? r[khTenCol] : r[2]),
+      mst: norm(khMstCol >= 0 ? r[khMstCol] : r[3]).replace(/[\s.-]/g, ""),
+      nhom_id: String(khNhomCol >= 0 ? r[khNhomCol] : ""),
+      ghi: norm(khGhiCol >= 0 ? r[khGhiCol] : "")
+    };
+    if (c.ma) byMa[c.ma] = c;
+    if (c.mst) byMst[c.mst] = c;
+    var origM = c.ghi.match(/Mã gốc:\s*([^\s.]+)/);
+    if (origM && origM[1]) byOrig[origM[1]] = c;
+  }
+
+  function findCustomer(ma, mst, ten) {
+    var m = norm(ma);
+    if (m && byMa[m]) return byMa[m];
+    if (m && byOrig[m]) return byOrig[m];
+    var cleanMst = norm(mst).replace(/[\s.-]/g, "");
+    if (cleanMst && byMst[cleanMst]) return byMst[cleanMst];
+    return null;
+  }
+
+  function parseDateVal(val) {
+    if (!val) return null;
+    if (val instanceof Date && !isNaN(val.getTime())) return val;
+    var s = norm(val);
+    var m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+    var d = new Date(s);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function parseNumVal(val) {
+    if (typeof val === "number") return val;
+    var s = String(val == null ? "" : val).replace(/[^\d.-]/g, "");
+    return parseFloat(s) || 0;
+  }
+
+  var allRowsGD = [];
+  var bpCount = 0, bpTotal = 0;
+  var ttCount = 0, ttTotal = 0;
+
+  // 3. Xử lý DS_BIEU_PHI -> DB_GIAO_DICH
+  var bpSh = ss.getSheetByName("DS_BIEU_PHI");
+  var bpData = bpSh ? bpSh.getDataRange().getValues() : [];
+  for (var i = 1; i < bpData.length; i++) {
+    var r = bpData[i];
+    var ngayVal = parseDateVal(r[0]);
+    var kyHieu = norm(r[1]);
+    var soHd = norm(r[2]);
+    var maKh = norm(r[3]);
+    var tenKh = norm(r[4]);
+    var mst = norm(r[5]);
+    var noiDung = norm(r[6]);
+    var amt = parseNumVal(r[7]);
+    var linkBp = norm(r[9]);
+
+    // Bỏ qua dòng hoàn toàn rỗng
+    if (!kyHieu && !soHd && !maKh && !tenKh && amt === 0) continue;
+
+    bpCount++;
+    bpTotal += amt;
+    var cust = findCustomer(maKh, mst, tenKh);
+    var gdId = "GD-BP-" + ("0000" + bpCount).slice(-5);
+
+    var note = "";
+    if (!cust) {
+      note = "KH gốc: " + (maKh || tenKh || "Chưa rõ");
+      log.push(["BP_KH_KHONG_KHOP", maKh, "Dòng " + (i + 1) + ": " + tenKh]);
+    }
+
+    var rowGD = [
+      gdId,                                           // 0: id
+      ngayVal || now,                                 // 1: ngay
+      "PHAT_SINH",                                    // 2: loai_gd
+      cust ? cust.ma : (maKh || "KHONG_XAC_DINH"),    // 3: ma_kh
+      kyHieu,                                         // 4: ky_hieu
+      soHd,                                           // 5: so_hd
+      noiDung || ("Biểu phí số " + kyHieu + soHd),    // 6: noi_dung
+      amt,                                            // 7: so_tien
+      "KE_TOAN",                                      // 8: hang_muc
+      "",                                             // 9: ma_tk_nhan
+      linkBp,                                         // 10: link_unc
+      "",                                             // 11: nguoi_dam_nhan
+      "",                                             // 12: ty_le_hh
+      note,                                           // 13: ghi_chu
+      "MIGRATION",                                    // 14: nguoi_nhap
+      now,                                            // 15: ngay_nhap
+      now,                                            // 16: tao_luc
+      "MIGRATION",                                    // 17: tao_boi
+      now,                                            // 18: sua_luc
+      "",                                             // 19: sua_boi
+      false,                                          // 20: da_xoa
+      cust ? cust.id : "",                            // 21: kh_id
+      cust ? cust.nhom_id : ""                        // 22: nhom_id
+    ];
+    allRowsGD.push(rowGD);
+  }
+
+  // 4. Xử lý DS_THANH_TOAN -> DB_GIAO_DICH
+  var ttSh = ss.getSheetByName("DS_THANH_TOAN");
+  var ttData = ttSh ? ttSh.getDataRange().getValues() : [];
+  var mapHangMuc = {
+    "Kế toán": "KE_TOAN",
+    "GPKD": "GPKD",
+    "Thu khác": "THU_KHAC",
+    "Hoa hồng": "HOA_HONG"
+  };
+
+  var distinctTk = {};
+
+  for (var i = 1; i < ttData.length; i++) {
+    var r = ttData[i];
+    var ngayVal = parseDateVal(r[0]);
+    var kyHieu = norm(r[1]);
+    var soHd = norm(r[2]);
+    var maKh = norm(r[3]);
+    var tenKh = norm(r[4]);
+    var mst = norm(r[5]);
+    var noiDung = norm(r[6]);
+    var amt = parseNumVal(r[8]); // Column 9: Tiền thanh toán
+    var unc = norm(r[10]); // Column 11: UNC
+    var tkNhan = norm(r[11]); // Column 12: Tài khoản nhận
+    var hangMucRaw = norm(r[13]); // Column 14: Hạng mục thu
+    var nguoiDamNhan = norm(r[14]); // Column 15: Người đảm nhận
+    var tyLeHh = norm(r[15]);
+    var tienHh = norm(r[16]);
+    var hhMoiNguoi = norm(r[17]);
+
+    // Bỏ qua dòng hoàn toàn rỗng
+    if (!kyHieu && !soHd && !maKh && !tenKh && amt === 0) continue;
+
+    ttCount++;
+    ttTotal += amt;
+    if (tkNhan) distinctTk[tkNhan] = true;
+
+    var cust = findCustomer(maKh, mst, tenKh);
+    var gdId = "GD-TT-" + ("0000" + ttCount).slice(-5);
+
+    var notes = [];
+    if (!cust) {
+      notes.push("KH gốc: " + (maKh || tenKh || "Chưa rõ"));
+      log.push(["TT_KH_KHONG_KHOP", maKh, "Dòng " + (i + 1) + ": " + tenKh + " - " + amt.toLocaleString("vi-VN") + "đ"]);
+    }
+    if (tienHh) notes.push("Tiền HH: " + tienHh);
+    if (hhMoiNguoi) notes.push("HH/người: " + hhMoiNguoi);
+
+    var hmCode = mapHangMuc[hangMucRaw] || "KE_TOAN";
+
+    var rowGD = [
+      gdId,                                           // 0: id
+      ngayVal || now,                                 // 1: ngay
+      "THU",                                          // 2: loai_gd
+      cust ? cust.ma : (maKh || "KHONG_XAC_DINH"),    // 3: ma_kh
+      kyHieu,                                         // 4: ky_hieu
+      soHd,                                           // 5: so_hd
+      noiDung || ("Thanh toán biểu phí " + kyHieu + soHd), // 6: noi_dung
+      amt,                                            // 7: so_tien
+      hmCode,                                         // 8: hang_muc
+      tkNhan,                                         // 9: ma_tk_nhan
+      unc,                                            // 10: link_unc
+      nguoiDamNhan,                                   // 11: nguoi_dam_nhan
+      tyLeHh,                                         // 12: ty_le_hh
+      notes.join("; "),                               // 13: ghi_chu
+      "MIGRATION",                                    // 14: nguoi_nhap
+      now,                                            // 15: ngay_nhap
+      now,                                            // 16: tao_luc
+      "MIGRATION",                                    // 17: tao_boi
+      now,                                            // 18: sua_luc
+      "",                                             // 19: sua_boi
+      false,                                          // 20: da_xoa
+      cust ? cust.id : "",                            // 21: kh_id
+      cust ? cust.nhom_id : ""                        // 22: nhom_id
+    ];
+    allRowsGD.push(rowGD);
+  }
+
+  // 5. Ghi vào DB_GIAO_DICH
+  var gdSh = ss.getSheetByName("DB_GIAO_DICH");
+  if (!gdSh) {
+    throw new Error("Không tìm thấy tab DB_GIAO_DICH");
+  }
+  var gdLast = gdSh.getLastRow();
+  if (gdLast > 1) {
+    gdSh.getRange(2, 1, gdLast - 1, gdSh.getLastColumn()).clearContent();
+  }
+
+  if (allRowsGD.length > 0) {
+    gdSh.getRange(2, 1, allRowsGD.length, allRowsGD[0].length).setValues(allRowsGD);
+
+    // Định dạng cột
+    gdSh.getRange(2, 1, allRowsGD.length, 1).setNumberFormat("@"); // id
+    gdSh.getRange(2, 2, allRowsGD.length, 1).setNumberFormat("yyyy-mm-dd"); // ngay
+    gdSh.getRange(2, 4, allRowsGD.length, 3).setNumberFormat("@"); // ma_kh, ky_hieu, so_hd
+    gdSh.getRange(2, 8, allRowsGD.length, 1).setNumberFormat("#,##0"); // so_tien
+    gdSh.getRange(2, 22, allRowsGD.length, 2).setNumberFormat("@"); // kh_id, nhom_id
+  }
+
+  // 6. Cập nhật DB_TAI_KHOAN nếu chưa có
+  var tkSh = ss.getSheetByName("DB_TAI_KHOAN");
+  var tkAdded = 0;
+  if (tkSh) {
+    var existingTk = {};
+    var tkData = tkSh.getDataRange().getValues();
+    for (var i = 1; i < tkData.length; i++) {
+      var m = norm(tkData[i][0]);
+      if (m) existingTk[m] = true;
+    }
+    var newTkRows = [];
+    Object.keys(distinctTk).forEach(function(k) {
+      if (!existingTk[k]) {
+        var bankMatch = k.match(/(MBBANK|VIETCOMBANK|AGRIBANK|VPBANK|TECHCOMBANK|ACB|TPBANK|EXIMBANK|VIB|SEABANK)/i);
+        var bank = bankMatch ? bankMatch[1].toUpperCase() : "";
+        var thuoc = "CA_NHAN";
+        if (/^HKD/i.test(k)) thuoc = "HKD";
+        else if (/^ABS/i.test(k)) thuoc = "CONG_TY";
+
+        newTkRows.push([
+          k, bankMatch ? k.replace(bankMatch[0], "").trim() : k, "", bank, thuoc,
+          "Tự động trích xuất từ DS_THANH_TOAN", now, "MIGRATION", now, "", false
+        ]);
+        tkAdded++;
+      }
+    });
+    if (newTkRows.length > 0) {
+      tkSh.getRange(tkSh.getLastRow() + 1, 1, newTkRows.length, newTkRows[0].length).setValues(newTkRows);
+      bumpVer_("DB_TAI_KHOAN");
+    }
+  }
+
+  // 7. Ghi nhật ký vào DB_MIGRATION_LOG
+  log.push(["TONG_KET_BIEU_PHI", bpCount + " dòng", "Tổng phát sinh: " + bpTotal.toLocaleString("vi-VN") + " đ"]);
+  log.push(["TONG_KET_THANH_TOAN", ttCount + " dòng", "Tổng thu tiền: " + ttTotal.toLocaleString("vi-VN") + " đ"]);
+  log.push(["TONG_KET_TAI_KHOAN", tkAdded + " tài khoản mới", "Đã thêm vào DB_TAI_KHOAN"]);
+
+  writeLog_(ss, log);
+  bumpVer_("DB_GIAO_DICH");
+
+  return {
+    ok: true,
+    backupUrl: copy.getUrl(),
+    bieuPhiCount: bpCount,
+    bieuPhiTotal: bpTotal,
+    thanhToanCount: ttCount,
+    thanhToanTotal: ttTotal,
+    totalGiaoDich: allRowsGD.length,
+    taiKhoanAdded: tkAdded,
+    message: "Di chuyển dữ liệu thành công! Đã ghi " + allRowsGD.length + " giao dịch vào DB_GIAO_DICH."
+  };
+}
+
+
