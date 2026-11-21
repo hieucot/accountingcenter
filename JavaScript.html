@@ -241,12 +241,18 @@ function reloadTable(key) {
 }
 
 function showPage(id) {
-  document.querySelectorAll(".page").forEach(function (p) { p.classList.remove("active"); });
+  document.querySelectorAll(".page").forEach(function (p) {
+    p.classList.remove("active");
+    p.style.display = "none";
+  });
   document.querySelectorAll(".nav-item").forEach(function (b) { b.removeAttribute("aria-current"); });
   document.querySelectorAll(".topbar-tab").forEach(function (b) { b.classList.remove("active"); });
 
   var page = document.getElementById("page-" + id);
-  if (page) page.classList.add("active");
+  if (page) {
+    page.classList.add("active");
+    page.style.display = "block";
+  }
   var btn = document.querySelector('[data-page="' + id + '"]');
   if (btn) btn.setAttribute("aria-current", "page");
 
@@ -273,7 +279,10 @@ async function loadPageData(id) {
     if (id === "nhan-vien") await renderStaff();
     if (id === "ds-bieu-phi") await renderInvoices();
     if (id === "cong-no") await renderDebt();
-    if (id === "tao-bieu-phi") await prepareInvoiceForm();
+    if (id === "tao-bieu-phi") {
+      if (typeof prepareInvoiceForm === "function") prepareInvoiceForm();
+      else if (window.BP && typeof BP.prepareInvoiceForm === "function") BP.prepareInvoiceForm();
+    }
     if (id === "phan-cong") await renderPhanCong();
     if (id === "tai-khoan") await renderTaiKhoan();
   } catch (err) {

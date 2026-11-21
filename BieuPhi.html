@@ -922,7 +922,7 @@
 <!-- ==========================================================================
      1.1. GIAO DIỆN TẠO BIỂU PHÍ (MISA STYLE & VIETQR REALTIME)
      ========================================================================== -->
-<div id="page-tao-bieu-phi" class="page" style="display:none">
+<div id="page-tao-bieu-phi" class="page">
   <div class="page-head">
     <div>
       <h1>Tạo Biểu phí</h1>
@@ -3492,8 +3492,8 @@ window._COMPANY_BANKS = [];
 window._CUSTOMERS_CACHE = [];
 window._INVOICE_ROW_ID = 0;
 
-/* ===== KHỞI TẠO FORM LẬP HÓA ĐƠN (PREPARE INVOICE FORM) ===== */
-async function prepareInvoiceForm() {
+/* ===== KHỞI TẠO FORM LẬP HÓA ĐƠN (PREPARE INVOICE FORM - HIỂN THỊ TỨC THÌ 0MS) ===== */
+function prepareInvoiceForm() {
   try {
     bindInvoiceValidation();
 
@@ -3513,40 +3513,13 @@ async function prepareInvoiceForm() {
     var kyHieuInp = document.getElementById("inv-kyhieu");
     if (kyHieuInp && !kyHieuInp.value) kyHieuInp.value = defaultKyHieu;
 
-    // 3. Nạp danh sách khách hàng
-    var custRes = await SheetsAPI.getCustomers({ page: 1, pageSize: 500, q: "" });
-    window._CUSTOMERS_CACHE = (custRes && custRes.items) || [];
-    var selCust = document.getElementById("inv-customer");
-    if (selCust) {
-      var curVal = selCust.value;
-      selCust.innerHTML = '<option value="">-- Chọn khách hàng từ danh mục --</option>' +
-        window._CUSTOMERS_CACHE.map(function (c) {
-          return '<option value="' + escapeHtml(c.ma_kh) + '">' +
-            escapeHtml(c.ma_kh + " — " + (c.ten_kh || "")) + (c.mst ? " (" + c.mst + ")" : "") +
-          '</option>';
-        }).join("");
-      if (curVal) selCust.value = curVal;
+    // 3. Số hóa đơn mặc định ban đầu nếu trống
+    var soInput = document.getElementById("inv-so");
+    if (soInput && !soInput.value) {
+      soInput.value = "000001";
     }
 
-    // 4. Nạp danh sách tài khoản ngân hàng của bên mình (DB_TAI_KHOAN)
-    await loadBankAccountsForInvoice();
-
-    // 5. Tự động sinh số hóa đơn tiếp theo
-    await fetchNextInvoiceNumber();
-
-    // 6. Nạp nhóm khách hàng (hỗ trợ lập theo nhóm)
-    var grRes = await SheetsAPI.getGroups({});
-    var ginvSel = document.getElementById("ginv-group");
-    var debtSel = document.getElementById("debt-group");
-    var grHtml = '<option value="">Chọn nhóm…</option>' +
-      ((grRes && grRes.items) || []).map(function (g) {
-        return '<option value="' + escapeHtml(g.id) + '">' + escapeHtml(g.ten_nhom + (g.ma_nhom ? ' (' + g.ma_nhom + ')' : '') + ' — ' + g.so_thanh_vien + ' KH') + '</option>';
-      }).join("");
-    if (ginvSel) ginvSel.innerHTML = grHtml;
-    if (debtSel) debtSel.innerHTML = grHtml;
-    window._groupsCache = (grRes && grRes.items) || [];
-
-    // 7. Khởi tạo 2 dòng hàng hóa dịch vụ mẫu nếu bảng đang trống
+    // 4. Khởi tạo 2 dòng hàng hóa dịch vụ mẫu nếu bảng đang trống (hiển thị ngay lập tức)
     var tbody = document.getElementById("inv-items-body");
     if (tbody && tbody.children.length === 0) {
       addInvoiceRow({
@@ -3565,7 +3538,61 @@ async function prepareInvoiceForm() {
       });
     }
 
+    // 5. Tính toán tổng tiền & sinh VietQR ban đầu ngay tức thì
     calcInvoiceTotals();
+    updateLiveVietQr();
+
+    // 6. Tận dụng cache khách hàng & tài khoản ngân hàng nếu đã có từ trước
+    if (window._CUSTOMERS_CACHE && window._CUSTOMERS_CACHE.length > 0) {
+      var selCust = document.getElementById("inv-customer");
+      if (selCust) {
+        var curVal = selCust.value;
+        selCust.innerHTML = '<option value="">-- Chọn khách hàng từ danh mục --</option>' +
+          window._CUSTOMERS_CACHE.map(function (c) {
+            return '<option value="' + escapeHtml(c.ma_kh) + '">' +
+              escapeHtml(c.ma_kh + " — " + (c.ten_kh || "")) + (c.mst ? " (" + c.mst + ")" : "") +
+            '</option>';
+          }).join("");
+        if (curVal) selCust.value = curVal;
+      }
+    }
+    var selBank = document.getElementById("inv-my-bank-select");
+    if (selBank && window._COMPANY_BANKS && window._COMPANY_BANKS.length > 0) {
+      renderBankOptionsForInvoice(selBank, window._COMPANY_BANKS);
+    }
+
+    // 7. Chạy ngầm các request nạp dữ liệu cập nhật (Background Async - Không làm đơ giao diện)
+    SheetsAPI.getCustomers({ page: 1, pageSize: 500, q: "" }).then(function (custRes) {
+      window._CUSTOMERS_CACHE = (custRes && custRes.items) || [];
+      var selCust = document.getElementById("inv-customer");
+      if (selCust) {
+        var curVal = selCust.value;
+        selCust.innerHTML = '<option value="">-- Chọn khách hàng từ danh mục --</option>' +
+          window._CUSTOMERS_CACHE.map(function (c) {
+            return '<option value="' + escapeHtml(c.ma_kh) + '">' +
+              escapeHtml(c.ma_kh + " — " + (c.ten_kh || "")) + (c.mst ? " (" + c.mst + ")" : "") +
+            '</option>';
+          }).join("");
+        if (curVal) selCust.value = curVal;
+      }
+    }).catch(function (e) { console.warn("Lỗi tải khách hàng:", e); });
+
+    loadBankAccountsForInvoice().catch(function (e) { console.warn("Lỗi tải ngân hàng:", e); });
+    fetchNextInvoiceNumber().catch(function (e) { console.warn("Lỗi sinh số biểu phí:", e); });
+
+    SheetsAPI.getGroups({}).then(function (grRes) {
+      var items = (grRes && grRes.items) || [];
+      window._groupsCache = items;
+      var ginvSel = document.getElementById("ginv-group");
+      var debtSel = document.getElementById("debt-group");
+      var grHtml = '<option value="">Chọn nhóm…</option>' +
+        items.map(function (g) {
+          return '<option value="' + escapeHtml(g.id) + '">' + escapeHtml(g.ten_nhom + (g.ma_nhom ? ' (' + g.ma_nhom + ')' : '') + ' — ' + g.so_thanh_vien + ' KH') + '</option>';
+        }).join("");
+      if (ginvSel) ginvSel.innerHTML = grHtml;
+      if (debtSel) debtSel.innerHTML = grHtml;
+    }).catch(function (e) { console.warn("Lỗi tải nhóm:", e); });
+
   } catch (e) {
     console.error("Lỗi khởi tạo form lập biểu phí:", e);
   }
@@ -3964,23 +3991,30 @@ function calcInvoiceTotals() {
   updateLiveVietQr();
 }
 
+function renderBankOptionsForInvoice(sel, banks) {
+  if (!sel || !banks || !banks.length) return;
+  sel.innerHTML = banks.map(function (b, idx) {
+    var label = (b.ngan_hang_ten || b.ngan_hang || "Ngân hàng") + " - " + (b.so_tk || "—") + (b.chu_tk ? " (" + b.chu_tk + ")" : "");
+    return '<option value="' + escapeHtml(b.ma_tk || b.so_tk) + '" data-idx="' + idx + '">' + escapeHtml(label) + '</option>';
+  }).join("");
+  onInvoiceBankChange();
+}
+
 /* ===== CỘT PHẢI: NẠP STK BÊN MÌNH & VIETQR REALTIME ===== */
 async function loadBankAccountsForInvoice() {
   var sel = document.getElementById("inv-my-bank-select");
   if (!sel) return;
+  if (window._COMPANY_BANKS && window._COMPANY_BANKS.length > 0) {
+    renderBankOptionsForInvoice(sel, window._COMPANY_BANKS);
+  }
   try {
     var res = await SheetsAPI.getTaiKhoan({ page: 1, pageSize: 100 });
     window._COMPANY_BANKS = (res && res.items) || [];
     if (!window._COMPANY_BANKS.length) {
-      sel.innerHTML = '<option value="">Chưa có STK trong DB_TAI_KHOAN</option>';
+      if (!sel.options.length) sel.innerHTML = '<option value="">Chưa có STK trong DB_TAI_KHOAN</option>';
       return;
     }
-    sel.innerHTML = window._COMPANY_BANKS.map(function (b, idx) {
-      var label = (b.ngan_hang_ten || b.ngan_hang || "Ngân hàng") + " - " + (b.so_tk || "—") + (b.chu_tk ? " (" + b.chu_tk + ")" : "");
-      return '<option value="' + escapeHtml(b.ma_tk || b.so_tk) + '" data-idx="' + idx + '">' + escapeHtml(label) + '</option>';
-    }).join("");
-
-    onInvoiceBankChange();
+    renderBankOptionsForInvoice(sel, window._COMPANY_BANKS);
   } catch (e) {
     console.warn("Không tải được tài khoản ngân hàng:", e);
   }
