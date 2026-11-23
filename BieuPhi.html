@@ -4447,9 +4447,18 @@ function calcInvoiceTotals() {
 
 function renderBankOptionsForInvoice(sel, banks) {
   if (!sel || !banks || !banks.length) return;
+  var defTk = (window._COMPANY_PROFILE && window._COMPANY_PROFILE.ma_tk_mac_dinh) || "";
+  var currentVal = sel.value || "";
   sel.innerHTML = banks.map(function (b, idx) {
     var label = (b.bank_short_name || b.bank_code || "Ngân hàng") + " - " + (b.so_tk || "—") + (b.chu_tk ? " (" + b.chu_tk + ")" : "");
-    return '<option value="' + escapeHtml(b.id || b.ma_tk || b.so_tk) + '" data-idx="' + idx + '">' + escapeHtml(label) + '</option>';
+    var val = b.id || b.ma_tk || b.so_tk;
+    var isSelected = false;
+    if (currentVal && val === currentVal) {
+      isSelected = true;
+    } else if (!currentVal && defTk && (b.id === defTk || b.ma_tk === defTk || b.so_tk === defTk)) {
+      isSelected = true;
+    }
+    return '<option value="' + escapeHtml(val) + '" data-idx="' + idx + '"' + (isSelected ? ' selected' : '') + '>' + escapeHtml(label) + '</option>';
   }).join("");
   onInvoiceBankChange();
 }

@@ -390,29 +390,61 @@ async function renderPhanCong() {
   renderPager("pager-phancong", "phancong", res);
 }
 
+async function updateTaiKhoanKpis() {
+  try {
+    var all = await SheetsAPI.getTaiKhoan({ page: 1, pageSize: 500, include_inactive: true });
+    var items = (all && all.items) || [];
+    var total = items.length;
+    var caNhan = items.filter(function (r) { return r.thuoc === "CA_NHAN"; }).length;
+    var dn = items.filter(function (r) { return r.thuoc === "CONG_TY" || r.thuoc === "HKD"; }).length;
+    var active = items.filter(function (r) { return (r.trang_thai || "ACTIVE") === "ACTIVE"; }).length;
+
+    var elTotal = document.getElementById("kpi-tk-tong");
+    var elCaNhan = document.getElementById("kpi-tk-canhan");
+    var elDn = document.getElementById("kpi-tk-dn");
+    var elActive = document.getElementById("kpi-tk-active");
+
+    if (elTotal) elTotal.textContent = total;
+    if (elCaNhan) elCaNhan.textContent = caNhan;
+    if (elDn) elDn.textContent = dn;
+    if (elActive) elActive.textContent = active;
+  } catch (e) {}
+}
+
 async function renderTaiKhoan() {
   var st = tableState.taikhoan;
   var res = await SheetsAPI.getTaiKhoan({ page: st.page, pageSize: st.pageSize, q: st.q });
+  updateTaiKhoanKpis();
   var tbody = document.querySelector("#table-taikhoan tbody");
   if (!tbody) return;
   if (!res.items || !res.items.length) {
-    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:2rem">Không có dữ liệu</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2.5rem 1rem">Không có tài khoản nào</td></tr>';
   } else {
-    var thuocBadge = { CA_NHAN: '<span class="pill pill-blue" style="font-size:11px">Cá nhân</span>', CONG_TY: '<span class="pill pill-green" style="font-size:11px">Công ty</span>', HKD: '<span class="pill pill-orange" style="font-size:11px">HKD</span>' };
+    var thuocBadge = {
+      CA_NHAN: '<span class="pill" style="font-size:11px;font-weight:500;padding:2px 7px;background:#f8fafc;color:#1e293b;border:1px solid #e2e8f0;border-radius:4px;">Cá nhân</span>',
+      CONG_TY: '<span class="pill" style="font-size:11px;font-weight:500;padding:2px 7px;background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;border-radius:4px;">Công ty</span>',
+      HKD: '<span class="pill" style="font-size:11px;font-weight:500;padding:2px 7px;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:4px;">HKD</span>'
+    };
     tbody.innerHTML = res.items.map(function (r) {
-      var logo = r.bank_logo ? '<img src="' + escapeHtml(r.bank_logo) + '" alt="" style="width:20px;height:20px;border-radius:4px;vertical-align:middle;margin-right:6px;object-fit:contain">' : '';
-      var bankDisplay = logo + escapeHtml(r.bank_short_name || r.bank_code || "—");
+      var logo = r.bank_logo ? '<img src="' + escapeHtml(r.bank_logo) + '" alt="" style="width:20px;height:20px;border-radius:3px;vertical-align:middle;margin-right:8px;object-fit:contain;background:#fff;border:1px solid #f1f5f9;padding:1px">' : '';
+      var codeBadge = r.bank_code ? ' <span class="mono" style="font-size:11px;color:var(--muted)">(' + escapeHtml(r.bank_code) + ')</span>' : '';
+      var bankDisplay = '<div style="display:flex;align-items:center;">' + logo + '<span style="font-weight:500;">' + escapeHtml(r.bank_short_name || r.bank_code || "—") + '</span>' + codeBadge + '</div>';
       var badge = thuocBadge[r.thuoc] || escapeHtml(r.thuoc || "—");
-      var statusDot = (r.trang_thai || "ACTIVE") === "ACTIVE" ? '<span style="color:#22c55e;font-size:8px;margin-right:4px">●</span>' : '<span style="color:#a1a1aa;font-size:8px;margin-right:4px">●</span>';
+      var statusDot = (r.trang_thai || "ACTIVE") === "ACTIVE" ? '<span title="Đang hoạt động" style="color:#22c55e;font-size:9px;margin-right:6px">●</span>' : '<span title="Ngừng sử dụng" style="color:#a1a1aa;font-size:9px;margin-right:6px">●</span>';
+      var ownerHtml = '<div><strong style="font-weight:600;letter-spacing:0.2px;">' + escapeHtml(r.chu_tk || "—") + '</strong>' +
+        (r.ma_tk && r.ma_tk !== r.id ? '<div style="font-size:11px;color:var(--muted);font-family:var(--mono);margin-top:1px;">Mã cũ: ' + escapeHtml(r.ma_tk) + '</div>' : '') + '</div>';
+
       return '<tr>' +
-        '<td>' + statusDot + '<code style="font-size:11px;color:var(--muted)">' + escapeHtml(r.id || "—") + '</code></td>' +
-        '<td><strong>' + escapeHtml(r.chu_tk || "—") + '</strong></td>' +
-        '<td class="mono">' + escapeHtml(r.so_tk || "—") + '</td>' +
+        '<td>' + statusDot + '<code class="mono" style="font-size:11.5px;color:var(--text);font-weight:600">' + escapeHtml(r.id || "—") + '</code></td>' +
+        '<td>' + ownerHtml + '</td>' +
+        '<td class="mono" style="font-weight:600;letter-spacing:0.3px;">' + escapeHtml(r.so_tk || "—") + '</td>' +
         '<td>' + bankDisplay + '</td>' +
         '<td>' + badge + '</td>' +
-        '<td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHtml(r.ghi_chu || "") + '</td>' +
-        '<td><button class="btn btn-outline btn-xs" onclick="editTaiKhoan(\'' + escapeHtml(r.id) + '\')">Sửa</button> ' +
-        '<button class="btn btn-outline btn-xs" style="color:var(--danger)" onclick="deleteTaiKhoan(\'' + escapeHtml(r.id) + '\')">Xóa</button></td></tr>';
+        '<td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px;">' + escapeHtml(r.ghi_chu || "—") + '</td>' +
+        '<td><div style="display:flex;gap:4px;">' +
+        '<button type="button" class="btn btn-outline btn-xs" onclick="editTaiKhoan(\'' + escapeHtml(r.id) + '\')">Sửa</button>' +
+        '<button type="button" class="btn btn-outline btn-xs" style="color:var(--danger,#dc2626);border-color:#fecaca" onclick="deleteTaiKhoan(\'' + escapeHtml(r.id) + '\')">Xóa</button>' +
+        '</div></td></tr>';
     }).join("");
   }
   renderPager("pager-taikhoan", "taikhoan", res);
@@ -434,9 +466,10 @@ async function loadVietQrBanks() {
 }
 
 function openTaiKhoanModal(editData) {
+  var bg = document.getElementById("tk-modal-bg");
   var modal = document.getElementById("modal-tai-khoan");
-  if (!modal) return;
-  modal.hidden = false;
+  if (bg) bg.hidden = false;
+  if (modal) modal.hidden = false;
   document.getElementById("tk-edit-id").value = "";
   document.getElementById("tk-modal-title").textContent = "Thêm tài khoản ngân hàng";
   document.getElementById("tk-so-tk").value = "";
@@ -450,7 +483,7 @@ function openTaiKhoanModal(editData) {
 
   if (editData) {
     document.getElementById("tk-edit-id").value = editData.id || "";
-    document.getElementById("tk-modal-title").textContent = "Sửa tài khoản ngân hàng";
+    document.getElementById("tk-modal-title").textContent = "Sửa tài khoản ngân hàng (" + editData.id + ")";
     document.getElementById("tk-so-tk").value = editData.so_tk || "";
     document.getElementById("tk-chu-tk").value = editData.chu_tk || "";
     document.getElementById("tk-thuoc").value = editData.thuoc || "CA_NHAN";
@@ -473,7 +506,9 @@ function openTaiKhoanModal(editData) {
 }
 
 function closeTaiKhoanModal() {
+  var bg = document.getElementById("tk-modal-bg");
   var modal = document.getElementById("modal-tai-khoan");
+  if (bg) bg.hidden = true;
   if (modal) modal.hidden = true;
   var dd = document.getElementById("tk-bank-dropdown");
   if (dd) dd.hidden = true;
@@ -486,7 +521,7 @@ function resetBankSelection() {
   document.getElementById("tk-bank-bin").value = "";
   document.getElementById("tk-bank-logo").value = "";
   var sel = document.getElementById("tk-bank-selected");
-  if (sel) sel.innerHTML = '<span style="color:var(--muted);font-size:13px">-- Chọn ngân hàng --</span>';
+  if (sel) sel.innerHTML = '<span style="color:var(--muted,#71717a);font-size:13px">-- Nhấp để chọn ngân hàng --</span>';
 }
 
 function setBankSelection(bank) {
@@ -497,11 +532,16 @@ function setBankSelection(bank) {
   document.getElementById("tk-bank-logo").value = bank.logo || "";
   var sel = document.getElementById("tk-bank-selected");
   if (sel) {
-    var logoHtml = bank.logo ? '<img src="' + escapeHtml(bank.logo) + '" style="width:24px;height:24px;border-radius:4px;object-fit:contain">' : '';
-    sel.innerHTML = logoHtml +
-      '<span style="font-weight:600;font-size:13px">' + escapeHtml(bank.shortName || bank.code) + '</span>' +
-      '<span style="font-size:12px;color:var(--muted)">(' + escapeHtml(bank.code) + ')</span>' +
-      '<span style="font-size:12px;color:var(--muted);margin-left:4px">' + escapeHtml(bank.name) + '</span>';
+    var logoHtml = bank.logo ? '<img src="' + escapeHtml(bank.logo) + '" style="width:24px;height:24px;border-radius:4px;object-fit:contain;background:#fff;border:1px solid #f1f5f9;padding:1px;flex-shrink:0;">' : '';
+    sel.innerHTML = '<div style="display:flex;align-items:center;gap:10px;width:100%">' +
+      logoHtml +
+      '<div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px">' +
+        '<span style="font-weight:700;font-size:13px;color:var(--text,#18181b)">' + escapeHtml(bank.shortName || bank.code) + '</span>' +
+        '<span class="mono" style="font-size:11.5px;color:var(--muted,#71717a)">(' + escapeHtml(bank.code) + ')</span>' +
+        '<span style="font-size:12px;color:var(--muted,#71717a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(bank.name) + '</span>' +
+      '</div>' +
+      '<span style="font-size:11px;color:var(--muted,#71717a);cursor:pointer;white-space:nowrap" title="Đổi ngân hàng">Thay đổi</span>' +
+    '</div>';
   }
   var dd = document.getElementById("tk-bank-dropdown");
   if (dd) dd.hidden = true;
@@ -533,12 +573,12 @@ function renderBankList(banks, filter) {
   }
 
   list.innerHTML = filtered.map(function (b, idx) {
-    var logo = b.logo ? '<img src="' + escapeHtml(b.logo) + '" style="width:28px;height:28px;border-radius:4px;object-fit:contain;flex-shrink:0" loading="lazy">' : '<div style="width:28px;height:28px;border-radius:4px;background:var(--bg-muted);flex-shrink:0"></div>';
-    return '<div class="bank-option" onclick=\'selectBankFromList(' + JSON.stringify(b).replace(/'/g, "&#39;") + ')\' style="display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .1s" onmouseenter="this.style.background=\'var(--bg-muted)\'" onmouseleave="this.style.background=\'transparent\'">' +
+    var logo = b.logo ? '<img src="' + escapeHtml(b.logo) + '" style="width:24px;height:24px;border-radius:3px;object-fit:contain;flex-shrink:0;background:#fff;border:1px solid #f1f5f9;padding:1px;" loading="lazy">' : '<div style="width:24px;height:24px;border-radius:3px;background:#f1f5f9;flex-shrink:0"></div>';
+    return '<div class="bank-option" onclick=\'selectBankFromList(' + JSON.stringify(b).replace(/'/g, "&#39;") + ')\' style="display:flex;align-items:center;gap:10px;padding:7px 12px;cursor:pointer;border-bottom:1px solid #f1f5f9;transition:background .1s" onmouseenter="this.style.background=\'#f8fafc\'" onmouseleave="this.style.background=\'transparent\'">' +
       logo +
       '<div style="flex:1;min-width:0">' +
-        '<div style="font-size:13px;font-weight:600">' + escapeHtml(b.shortName) + ' <span style="font-weight:400;color:var(--muted)">(' + escapeHtml(b.code) + ')</span></div>' +
-        '<div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(b.name) + '</div>' +
+        '<div style="font-size:12.5px;font-weight:600;color:#09090b;">' + escapeHtml(b.shortName) + ' <span class="mono" style="font-weight:400;font-size:11.5px;color:var(--muted,#71717a)">(' + escapeHtml(b.code) + ')</span></div>' +
+        '<div style="font-size:11px;color:var(--muted,#71717a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(b.name) + '</div>' +
       '</div></div>';
   }).join("");
 }

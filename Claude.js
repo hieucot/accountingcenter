@@ -561,30 +561,75 @@ function executeMigration_() {
   var tkSh = ss.getSheetByName("DB_TAI_KHOAN");
   var tkAdded = 0;
   if (tkSh) {
+    var tkHeaders = tkSh.getRange(1, 1, 1, tkSh.getLastColumn()).getValues()[0].map(function (h) { return String(h).trim().toLowerCase(); });
+    var tkColId = tkHeaders.indexOf("id");
+    var tkColMa = tkHeaders.indexOf("ma_tk");
+    if (tkColMa < 0) tkColMa = 0;
+
     var existingTk = {};
     var tkData = tkSh.getDataRange().getValues();
+    var maxTkNum = 0;
     for (var i = 1; i < tkData.length; i++) {
-      var m = norm(tkData[i][0]);
+      var m = norm(tkData[i][tkColMa]) || (tkColId >= 0 ? norm(tkData[i][tkColId]) : "");
       if (m) existingTk[m] = true;
+      if (tkColId >= 0) {
+        var idVal = String(tkData[i][tkColId] || "");
+        var idM = idVal.match(/^TK(\d+)$/);
+        if (idM) maxTkNum = Math.max(maxTkNum, parseInt(idM[1], 10));
+      }
     }
+
+    var bankCodeMap = {
+      "MBBANK": "MB", "VIETCOMBANK": "VCB", "AGRIBANK": "VBA",
+      "VPBANK": "VPB", "TECHCOMBANK": "TCB", "ACB": "ACB",
+      "TPBANK": "TPB", "EXIMBANK": "EIB", "VIB": "VIB", "SEABANK": "SEAB"
+    };
+
     var newTkRows = [];
     Object.keys(distinctTk).forEach(function(k) {
       if (!existingTk[k]) {
         var bankMatch = k.match(/(MBBANK|VIETCOMBANK|AGRIBANK|VPBANK|TECHCOMBANK|ACB|TPBANK|EXIMBANK|VIB|SEABANK)/i);
-        var bank = bankMatch ? bankMatch[1].toUpperCase() : "";
+        var oldBank = bankMatch ? bankMatch[1].toUpperCase() : "";
+        var bankCode = bankCodeMap[oldBank] || oldBank;
         var thuoc = "CA_NHAN";
         if (/^HKD/i.test(k)) thuoc = "HKD";
         else if (/^ABS/i.test(k)) thuoc = "CONG_TY";
 
-        newTkRows.push([
-          k, bankMatch ? k.replace(bankMatch[0], "").trim() : k, "", bank, thuoc,
-          "Tự động trích xuất từ DS_THANH_TOAN", now, "MIGRATION", now, "", false
-        ]);
+        maxTkNum++;
+        var newId = "TK" + String(maxTkNum).padStart(6, "0");
+        var chuTk = bankMatch ? k.replace(bankMatch[0], "").trim() : k;
+
+        // Định dạng theo các cột mới
+        var rowObj = {
+          id: newId,
+          ma_tk: k,
+          chu_tk: chuTk,
+          so_tk: "",
+          bank_code: bankCode,
+          bank_name: oldBank,
+          bank_short_name: bankCode,
+          bank_bin: "",
+          bank_logo: bankCode ? ("https://api.vietqr.io/img/" + bankCode + ".png") : "",
+          thuoc: thuoc,
+          trang_thai: "ACTIVE",
+          ghi_chu: "Tự động trích xuất từ DS_THANH_TOAN",
+          tao_luc: now,
+          tao_boi: "MIGRATION",
+          sua_luc: now,
+          sua_boi: "",
+          da_xoa: false
+        };
+
+        var rowArr = tkHeaders.map(function (colName) {
+          return rowObj[colName] !== undefined ? rowObj[colName] : "";
+        });
+
+        newTkRows.push(rowArr);
         tkAdded++;
       }
     });
     if (newTkRows.length > 0) {
-      tkSh.getRange(tkSh.getLastRow() + 1, 1, newTkRows.length, newTkRows[0].length).setValues(newTkRows);
+      tkSh.getRange(tkSh.getLastRow() + 1, 1, newTkRows.length, tkHeaders.length).setValues(newTkRows);
       bumpVer_("DB_TAI_KHOAN");
     }
   }

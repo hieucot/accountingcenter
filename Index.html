@@ -392,17 +392,38 @@
           <div class="page-head">
             <div>
               <h1>Tài khoản ngân hàng</h1>
-              <p class="sub">DB_TAI_KHOAN</p>
+              <p class="sub">DB_TAI_KHOAN &bull; Tài khoản nhận tiền thanh toán</p>
             </div>
             <div style="display:flex;gap:8px">
               <button class="btn btn-primary btn-sm" onclick="openTaiKhoanModal()">+ Thêm tài khoản</button>
               <button class="btn btn-outline btn-sm" onclick="runTkMigration()" title="Sinh ID và map bank_code cho dữ liệu cũ">🔄 Migration</button>
             </div>
           </div>
+
+          <!-- KPI Tóm tắt tài khoản nhận tiền -->
+          <div class="tk-kpi-row" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:12px;margin-bottom:14px;">
+            <div style="background:var(--surface,#fff);border:1px solid var(--border,#e4e4e7);border-radius:8px;padding:12px 14px;">
+              <div style="font-size:11px;font-weight:600;color:var(--muted,#71717a);text-transform:uppercase;letter-spacing:0.3px;">Tổng tài khoản</div>
+              <div id="kpi-tk-tong" class="mono" style="font-size:20px;font-weight:700;color:var(--text,#18181b);margin-top:2px;">—</div>
+            </div>
+            <div style="background:var(--surface,#fff);border:1px solid var(--border,#e4e4e7);border-radius:8px;padding:12px 14px;">
+              <div style="font-size:11px;font-weight:600;color:var(--muted,#71717a);text-transform:uppercase;letter-spacing:0.3px;">Cá nhân</div>
+              <div id="kpi-tk-canhan" class="mono" style="font-size:20px;font-weight:700;color:#2563eb;margin-top:2px;">—</div>
+            </div>
+            <div style="background:var(--surface,#fff);border:1px solid var(--border,#e4e4e7);border-radius:8px;padding:12px 14px;">
+              <div style="font-size:11px;font-weight:600;color:var(--muted,#71717a);text-transform:uppercase;letter-spacing:0.3px;">Công ty / HKD</div>
+              <div id="kpi-tk-dn" class="mono" style="font-size:20px;font-weight:700;color:#059669;margin-top:2px;">—</div>
+            </div>
+            <div style="background:var(--surface,#fff);border:1px solid var(--border,#e4e4e7);border-radius:8px;padding:12px 14px;">
+              <div style="font-size:11px;font-weight:600;color:var(--muted,#71717a);text-transform:uppercase;letter-spacing:0.3px;">Đang hoạt động</div>
+              <div id="kpi-tk-active" class="mono" style="font-size:20px;font-weight:700;color:#16a34a;margin-top:2px;">—</div>
+            </div>
+          </div>
+
           <div class="table-toolbar">
             <div class="table-search">
               <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-              <input type="search" id="search-taikhoan" placeholder="Tìm kiếm…" onkeydown="if(event.key==='Enter'){this.blur();}" onchange="onTableSearch('search-taikhoan')" />
+              <input type="search" id="search-taikhoan" placeholder="Tìm theo ID, STK, Chủ TK, Ngân hàng…" onkeydown="if(event.key==='Enter'){this.blur();}" onchange="onTableSearch('search-taikhoan')" />
             </div>
           </div>
           <div class="card table-card">
@@ -410,7 +431,7 @@
               <table class="data" id="table-taikhoan">
                 <thead>
                   <tr>
-                    <th style="width:90px">ID</th><th>Chủ TK</th><th>Số TK</th><th>Ngân hàng</th><th>Thuộc</th><th>Ghi chú</th><th style="width:110px">Thao tác</th>
+                    <th style="width:90px">ID</th><th>Chủ tài khoản</th><th>Số tài khoản (STK)</th><th>Ngân hàng</th><th style="width:110px">Phân loại</th><th>Ghi chú</th><th style="width:110px">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -419,81 +440,80 @@
             <div class="pager" id="pager-taikhoan"></div>
           </div>
 
-          <!-- Modal Thêm/Sửa Tài khoản ngân hàng -->
-          <div id="modal-tai-khoan" class="modal-overlay" hidden style="z-index:1200">
-            <div class="modal-content" style="max-width:580px;border-radius:12px">
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px 12px">
-                <h3 id="tk-modal-title" style="margin:0;font-size:17px">Thêm tài khoản ngân hàng</h3>
-                <button class="btn-icon" onclick="closeTaiKhoanModal()" style="font-size:20px">✕</button>
-              </div>
-              <form id="form-tai-khoan" onsubmit="saveTaiKhoan(event)" style="padding:4px 24px 24px">
-                <input type="hidden" id="tk-edit-id" value="">
-                <input type="hidden" id="tk-bank-code" value="">
-                <input type="hidden" id="tk-bank-name" value="">
-                <input type="hidden" id="tk-bank-short" value="">
-                <input type="hidden" id="tk-bank-bin" value="">
-                <input type="hidden" id="tk-bank-logo" value="">
-
-                <!-- Chọn ngân hàng -->
-                <label style="font-size:13px;font-weight:600;margin-bottom:4px;display:block">Ngân hàng <span style="color:var(--danger)">*</span></label>
-                <div id="tk-bank-picker" style="position:relative;margin-bottom:14px">
-                  <div id="tk-bank-selected" onclick="toggleBankDropdown()" style="border:1px solid var(--border);border-radius:8px;padding:10px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:42px;background:var(--bg)">
-                    <span style="color:var(--muted);font-size:13px">-- Chọn ngân hàng --</span>
-                  </div>
-                  <div id="tk-bank-dropdown" hidden style="position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--bg);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:1300;max-height:320px;overflow:hidden;display:flex;flex-direction:column">
-                    <div style="padding:8px 10px;border-bottom:1px solid var(--border)">
-                      <input type="search" id="tk-bank-search" placeholder="Tìm ngân hàng..." oninput="filterBankList(this.value)" style="width:100%;border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-size:13px;outline:none" autocomplete="off">
-                    </div>
-                    <div id="tk-bank-list" style="overflow-y:auto;flex:1;max-height:260px"></div>
-                  </div>
-                </div>
-
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
-                  <div>
-                    <label style="font-size:13px;font-weight:600;margin-bottom:4px;display:block">Số tài khoản <span style="color:var(--danger)">*</span></label>
-                    <input type="text" id="tk-so-tk" required class="input" placeholder="VD: 0987654321" style="width:100%;font-family:var(--mono);letter-spacing:.5px">
-                  </div>
-                  <div>
-                    <label style="font-size:13px;font-weight:600;margin-bottom:4px;display:block">Chủ tài khoản <span style="color:var(--danger)">*</span></label>
-                    <input type="text" id="tk-chu-tk" required class="input" placeholder="VD: NGUYEN VAN A" style="width:100%;text-transform:uppercase">
-                  </div>
-                </div>
-
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
-                  <div>
-                    <label style="font-size:13px;font-weight:600;margin-bottom:4px;display:block">Thuộc <span style="color:var(--danger)">*</span></label>
-                    <select id="tk-thuoc" required class="input" style="width:100%">
-                      <option value="CA_NHAN">Cá nhân</option>
-                      <option value="CONG_TY">Công ty</option>
-                      <option value="HKD">Hộ kinh doanh</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label style="font-size:13px;font-weight:600;margin-bottom:4px;display:block">Trạng thái</label>
-                    <select id="tk-trang-thai" class="input" style="width:100%">
-                      <option value="ACTIVE">Hoạt động</option>
-                      <option value="INACTIVE">Ngừng sử dụng</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div style="margin-bottom:18px">
-                  <label style="font-size:13px;font-weight:600;margin-bottom:4px;display:block">Ghi chú</label>
-                  <textarea id="tk-ghi-chu" class="input" rows="2" placeholder="Ghi chú thêm..." style="width:100%;resize:vertical"></textarea>
-                </div>
-
-                <!-- Preview QR -->
-                <div id="tk-qr-preview" hidden style="text-align:center;padding:12px;border:1px dashed var(--border);border-radius:8px;margin-bottom:16px;background:var(--bg-muted)">
-                  <img id="tk-qr-img" alt="QR Preview" style="width:140px;height:140px;border-radius:8px">
-                  <p style="font-size:12px;color:var(--muted);margin:6px 0 0">Xem trước mã QR chuyển khoản</p>
-                </div>
-
-                <div style="display:flex;gap:8px;justify-content:flex-end">
-                  <button type="button" class="btn btn-outline btn-sm" onclick="closeTaiKhoanModal()">Hủy</button>
-                  <button type="submit" class="btn btn-primary btn-sm" id="tk-save-btn">Lưu tài khoản</button>
-                </div>
-              </form>
+          <!-- Backdrop + Modal Thêm/Sửa Tài khoản ngân hàng (chuẩn ledger) -->
+          <div id="tk-modal-bg" class="ui-overlay" hidden onclick="closeTaiKhoanModal()" style="z-index:1200"></div>
+          <div id="modal-tai-khoan" class="ui-confirm" hidden role="dialog" aria-modal="true" style="width:min(540px,calc(100vw - 32px));max-width:540px;z-index:1201;padding:0;border-radius:10px;overflow:hidden;background:#fff;border:1px solid var(--border,#e4e4e7);box-shadow:0 20px 45px rgba(0,0,0,0.15);">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border,#e4e4e7);background:#fafafa;">
+              <h3 id="tk-modal-title" style="margin:0;font-size:15px;font-weight:700;color:var(--text,#18181b)">Thêm tài khoản ngân hàng</h3>
+              <button type="button" onclick="closeTaiKhoanModal()" style="border:none;background:transparent;cursor:pointer;font-size:20px;color:var(--muted,#71717a);line-height:1;padding:0 4px;" title="Đóng">&times;</button>
             </div>
+            <form id="form-tai-khoan" onsubmit="saveTaiKhoan(event)" style="padding:16px 20px 20px;">
+              <input type="hidden" id="tk-edit-id" value="">
+              <input type="hidden" id="tk-bank-code" value="">
+              <input type="hidden" id="tk-bank-name" value="">
+              <input type="hidden" id="tk-bank-short" value="">
+              <input type="hidden" id="tk-bank-bin" value="">
+              <input type="hidden" id="tk-bank-logo" value="">
+
+              <!-- Chọn ngân hàng -->
+              <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;display:block">Ngân hàng thụ hưởng <span style="color:#dc2626">*</span></label>
+              <div id="tk-bank-picker" style="position:relative;margin-bottom:12px">
+                <div id="tk-bank-selected" onclick="toggleBankDropdown()" style="border:1px solid #cbd5e1;border-radius:6px;padding:9px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:42px;background:#fff;transition:border-color 0.15s ease;">
+                  <span style="color:var(--muted,#71717a);font-size:13px">-- Nhấp để chọn ngân hàng --</span>
+                </div>
+                <div id="tk-bank-dropdown" hidden style="position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.15);z-index:1300;max-height:300px;overflow:hidden;display:flex;flex-direction:column">
+                  <div style="padding:8px 10px;border-bottom:1px solid #e2e8f0;background:#fafafa;">
+                    <input type="search" id="tk-bank-search" placeholder="Gõ tên viết tắt hoặc tên đầy đủ để tìm ngân hàng..." oninput="filterBankList(this.value)" style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:6px;padding:7px 10px;font-size:13px;outline:none;" autocomplete="off">
+                  </div>
+                  <div id="tk-bank-list" style="overflow-y:auto;flex:1;max-height:240px"></div>
+                </div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+                <div>
+                  <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;display:block">Số tài khoản (STK) <span style="color:#dc2626">*</span></label>
+                  <input type="text" id="tk-so-tk" required class="input mono" placeholder="0987654321" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;letter-spacing:.3px;">
+                </div>
+                <div>
+                  <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;display:block">Chủ tài khoản (người nhận) <span style="color:#dc2626">*</span></label>
+                  <input type="text" id="tk-chu-tk" required class="input" placeholder="NGUYEN VAN A" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;text-transform:uppercase;">
+                </div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+                <div>
+                  <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;display:block">Phân loại <span style="color:#dc2626">*</span></label>
+                  <select id="tk-thuoc" required class="input" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;">
+                    <option value="CA_NHAN">Cá nhân</option>
+                    <option value="CONG_TY">Công ty</option>
+                    <option value="HKD">Hộ kinh doanh</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;display:block">Trạng thái</label>
+                  <select id="tk-trang-thai" class="input" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;">
+                    <option value="ACTIVE">Đang hoạt động</option>
+                    <option value="INACTIVE">Ngừng sử dụng</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="margin-bottom:14px">
+                <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;display:block">Ghi chú</label>
+                <textarea id="tk-ghi-chu" class="input" rows="2" placeholder="Ghi chú thêm về mục đích sử dụng tài khoản này..." style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;resize:vertical;"></textarea>
+              </div>
+
+              <!-- Preview VietQR realtime -->
+              <div id="tk-qr-preview" hidden style="text-align:center;padding:12px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:14px;background:#f8fafc;">
+                <img id="tk-qr-img" alt="QR Preview" style="width:130px;height:130px;border-radius:6px;margin:0 auto;display:block;">
+                <div style="font-size:11px;color:var(--muted,#71717a);margin-top:6px;">Mã QR chuyển khoản chuẩn VietQR (quét thử kiểm tra)</div>
+              </div>
+
+              <div style="display:flex;gap:8px;justify-content:flex-end;border-top:1px solid #f1f5f9;padding-top:14px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeTaiKhoanModal()">Hủy</button>
+                <button type="submit" class="btn btn-primary btn-sm" id="tk-save-btn">Lưu tài khoản</button>
+              </div>
+            </form>
           </div>
         </div>
       </div>
