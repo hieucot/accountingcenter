@@ -1140,8 +1140,23 @@
             <span>Tài khoản nhận tiền</span>
             <span style="font-size:11px;font-weight:400;color:var(--muted)">Bên mình</span>
           </div>
-          <div class="field" style="margin:0">
-            <select id="inv-my-bank-select" onchange="onInvoiceBankChange()" style="width:100%"></select>
+          <div class="field" style="margin:0;position:relative;">
+            <!-- Giữ hidden select để tương thích code cũ -->
+            <select id="inv-my-bank-select" onchange="onInvoiceBankChange()" style="display:none"></select>
+            
+            <!-- Custom searchable dropdown có logo và tìm kiếm theo chuẩn tk-bank -->
+            <div id="inv-bank-picker" style="position:relative;margin-bottom:8px">
+              <div id="inv-bank-selected" onclick="toggleInvoiceBankDropdown()" style="border:1px solid var(--border,#cbd5e1);border-radius:6px;padding:8px 10px;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:38px;background:#fff;transition:border-color 0.15s ease;">
+                <span id="inv-bank-selected-content" style="color:var(--muted,#71717a);font-size:12.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">-- Nhấp để chọn tài khoản nhận tiền --</span>
+                <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" style="color:#94a3b8;flex-shrink:0"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+              </div>
+              <div id="inv-bank-dropdown" hidden style="position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid var(--border,#cbd5e1);border-radius:8px;box-shadow:0 12px 28px rgba(0,0,0,.14);z-index:1300;max-height:280px;overflow:hidden;display:flex;flex-direction:column">
+                <div style="padding:8px 10px;border-bottom:1px solid #e2e8f0;background:#fafafa;">
+                  <input type="search" id="inv-bank-search" placeholder="Gõ tên ngân hàng, STK, chủ TK để tìm..." oninput="filterInvoiceBankList(this.value)" style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;font-size:12px;outline:none;" autocomplete="off">
+                </div>
+                <div id="inv-bank-list" style="overflow-y:auto;flex:1;max-height:220px"></div>
+              </div>
+            </div>
           </div>
           <div id="inv-my-bank-preview" style="background:#fafafa;border:1px solid #e4e4e7;border-radius:6px;padding:10px;font-size:12.5px;display:flex;flex-direction:column;gap:4px">
             <div style="display:flex;align-items:center;gap:6px">
@@ -1573,9 +1588,35 @@
       <input type="text" id="bp-adv-noi-dung" placeholder="Ví dụ: Tạm ứng phí dịch vụ kế toán..." style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font:inherit;" />
     </div>
 
-    <div class="field">
-      <label>Chứng từ UNC (Link Drive hoặc dán link)</label>
-      <input type="text" id="bp-adv-link" placeholder="https://drive.google.com/..." style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font:inherit;" />
+    <!-- Chứng từ UNC & Paste Ảnh Tạm Ứng -->
+    <div class="field" style="margin-bottom:0;">
+      <label style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span>Chứng từ UNC tạm ứng</span>
+        <span style="font-size:11px;font-weight:400;color:var(--muted)">Ảnh hoặc link Drive</span>
+      </label>
+
+      <div class="bp-paste-dropzone" id="bp-adv-dropzone" onclick="$('bp-adv-file').click()" title="Nhấp để chọn tệp hoặc nhấn Ctrl + V để dán ảnh chụp màn hình" style="border:1.5px dashed var(--border,#cbd5e1);border-radius:6px;padding:12px;text-align:center;background:#fafafa;cursor:pointer;transition:all .15s ease;">
+        <input type="file" id="bp-adv-file" accept="image/*,application/pdf" style="display:none;" onchange="BP.onAdvanceProofFileSelected(event)" />
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" style="width:24px;height:24px;color:#64748b;margin:0 auto 4px;display:block;"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <div style="font-size:12px;color:var(--text,#334155);">
+          <strong>Nhấn Ctrl + V để dán ảnh UNC tạm ứng</strong> hoặc nhấp để chọn tệp
+        </div>
+      </div>
+
+      <div id="bp-adv-thumb-wrap" hidden style="margin-top:8px;">
+        <div style="display:flex;align-items:center;gap:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:8px 10px;">
+          <img id="bp-adv-thumb-img" src="" alt="UNC Tạm ứng" style="width:40px;height:40px;object-fit:cover;border-radius:4px;border:1px solid #cbd5e1;background:#fff;" />
+          <div style="flex:1;min-width:0;">
+            <div id="bp-adv-file-name" style="font-size:12px;font-weight:600;color:#15803d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Ảnh chứng từ</div>
+            <div id="bp-adv-file-size" style="font-size:11px;color:#4b5563;">—</div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="BP.removeAdvanceProofFile()" title="Gỡ tệp này" style="color:var(--bp-danger,#dc2626);font-size:16px;padding:2px 6px;">&times;</button>
+        </div>
+      </div>
+
+      <div style="margin-top:8px;">
+        <input type="text" id="bp-adv-link" placeholder="Hoặc dán link Google Drive nếu có sẵn..." style="width:100%;box-sizing:border-box;padding:7px 10px;font-size:12px;border:1px solid var(--border);border-radius:6px;font:inherit;" />
+      </div>
     </div>
   </div>
   <div class="bp-ws-foot">
@@ -1701,12 +1742,12 @@
           <thead>
             <tr>
               <th>Ngày thu</th>
-              <th class="num">Số tiền</th>
+              <th class="num" style="text-align:right;">Số tiền</th>
               <th>Tài khoản nhận</th>
-              <th>Chứng từ (UNC)</th>
               <th>Nội dung / Ghi chú tháng</th>
               <th>Người nhập</th>
-              <th style="width:90px;text-align:center;">Thao tác</th>
+              <th style="width:70px;text-align:center;">Chứng từ</th>
+              <th style="width:50px;text-align:center;">Thao tác</th>
             </tr>
           </thead>
           <tbody id="bp-v-history-body">
@@ -1758,9 +1799,49 @@
       <textarea id="bp-ep-noi-dung" rows="2" style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--border);border-radius:6px;font:inherit;"></textarea>
     </div>
 
-    <div class="field">
-      <label>Link chứng từ UNC (Google Drive)</label>
-      <input type="text" id="bp-ep-link" placeholder="https://drive.google.com/..." style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--border);border-radius:6px;" />
+    <!-- KHU VỰC CHỨNG TỪ UNC & DÁN ẢNH -->
+    <div class="field" style="margin-bottom:0;">
+      <label style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span>Chứng từ UNC</span>
+        <span style="font-size:11px;font-weight:400;color:var(--muted)">Ảnh hoặc link Drive</span>
+      </label>
+
+      <!-- Khối hiển thị ảnh UNC hiện tại (nếu đã có link_unc) -->
+      <div id="bp-ep-current-wrap" hidden style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px;margin-bottom:8px;display:flex;align-items:center;gap:10px;">
+        <img id="bp-ep-current-img" src="" alt="UNC" style="width:42px;height:42px;object-fit:cover;border-radius:4px;border:1px solid #cbd5e1;background:#fff;" onerror="this.style.display='none'">
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:12px;font-weight:600;color:#09090b;">Chứng từ hiện tại</div>
+          <a id="bp-ep-current-link" href="#" target="_blank" rel="noopener" style="font-size:11.5px;color:var(--bp-primary,#0284c7);text-decoration:underline;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Xem link chứng từ</a>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="BP.removeCurrentEditProof()" title="Xóa chứng từ hiện tại để đổi ảnh mới" style="color:var(--bp-danger,#dc2626);font-size:12px;padding:4px 8px;">
+          Xóa
+        </button>
+      </div>
+
+      <!-- Dropzone dán ảnh hoặc chọn file mới -->
+      <div class="bp-paste-dropzone" id="bp-ep-dropzone" onclick="$('bp-ep-file').click()" title="Nhấp để chọn tệp hoặc nhấn Ctrl + V để dán ảnh chụp màn hình" style="border:1.5px dashed var(--border,#cbd5e1);border-radius:6px;padding:12px;text-align:center;background:#fafafa;cursor:pointer;transition:all .15s ease;">
+        <input type="file" id="bp-ep-file" accept="image/*,application/pdf" style="display:none;" onchange="BP.onEditProofFileSelected(event)" />
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" style="width:24px;height:24px;color:#64748b;margin:0 auto 4px;display:block;"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <div style="font-size:12px;color:var(--text,#334155);">
+          <strong>Nhấn Ctrl + V để dán ảnh UNC mới</strong> hoặc nhấp để chọn tệp
+        </div>
+      </div>
+
+      <!-- Preview ảnh mới dán/chọn -->
+      <div id="bp-ep-thumb-wrap" hidden style="margin-top:8px;">
+        <div style="display:flex;align-items:center;gap:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:8px 10px;">
+          <img id="bp-ep-thumb-img" src="" alt="UNC Mới" style="width:40px;height:40px;object-fit:cover;border-radius:4px;border:1px solid #cbd5e1;background:#fff;" />
+          <div style="flex:1;min-width:0;">
+            <div id="bp-ep-file-name" style="font-size:12px;font-weight:600;color:#15803d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Ảnh mới</div>
+            <div id="bp-ep-file-size" style="font-size:11px;color:#4b5563;">—</div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="BP.removeEditProofFile()" title="Gỡ ảnh mới này" style="color:var(--bp-danger,#dc2626);font-size:16px;padding:2px 6px;">&times;</button>
+        </div>
+      </div>
+
+      <div style="margin-top:8px;">
+        <input type="text" id="bp-ep-link" placeholder="Hoặc dán URL chứng từ nếu có..." style="width:100%;box-sizing:border-box;padding:6px 10px;font-size:12px;border:1px solid var(--border);border-radius:6px;" />
+      </div>
     </div>
   </div>
   <div class="bp-ws-foot">
@@ -1954,10 +2035,10 @@
               <th style="padding:10px 12px;text-align:left;">Ngày thu</th>
               <th style="padding:10px 12px;text-align:right;">Số tiền</th>
               <th style="padding:10px 12px;text-align:left;">Tài khoản nhận</th>
-              <th style="padding:10px 12px;text-align:center;">Chứng từ (UNC)</th>
               <th style="padding:10px 12px;text-align:left;">Nội dung thu</th>
               <th style="padding:10px 12px;text-align:left;">Người thu</th>
-              <th style="padding:10px 12px;text-align:center;width:80px;">Thao tác</th>
+              <th style="padding:10px 12px;text-align:center;width:70px;">Chứng từ</th>
+              <th style="padding:10px 12px;text-align:center;width:50px;">Thao tác</th>
             </tr>
           </thead>
           <tbody id="invoice-preview-history-body">
@@ -2212,7 +2293,7 @@
       case "ky_hieu":
         return '<td><span class="pill pill-mute" style="font-weight:600;">' + esc(it.ky_hieu || "—") + '</span></td>';
       case "so":
-        return '<td><strong style="color:var(--bp-text-main);">' + esc(it.so || "—") + '</strong></td>';
+        return '<td><a href="javascript:void(0)" onclick="BP.viewRow(\'' + esc(it.id) + '\')" style="color:var(--bp-primary,#0284c7);font-weight:700;text-decoration:none;border-bottom:1px dashed currentColor;cursor:pointer;" title="Nhấp để xem chi tiết biểu phí ' + esc(it.so || "") + '">' + esc(it.so || "—") + '</a></td>';
       case "ten_kh":
         return '<td style="max-width:260px;"><div style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="' + esc(it.ten_kh) + '">' + esc(it.ten_kh || "—") + '</div>' +
           (it.ma_kh ? '<div style="font-size:11px;color:var(--bp-text-muted);">' + esc(it.ma_kh) + '</div>' : '') + '</td>';
@@ -2569,6 +2650,49 @@
     }
   }
 
+  /* Định dạng tiền tệ rút gọn theo yêu cầu: 100k, 1tr, 4.5tr, 4.62tr... */
+  function formatCompactVND(num) {
+    var n = Number(num);
+    if (isNaN(n) || n === 0) return "0 đ";
+    var sign = n < 0 ? "-" : "";
+    var abs = Math.abs(n);
+    if (abs >= 1e9) {
+      var v = abs / 1e9;
+      var str = v >= 10 ? v.toFixed(1) : v.toFixed(2);
+      str = str.replace(/\.?0+$/, "");
+      return sign + str + " tỷ";
+    }
+    if (abs >= 1e6) {
+      var v = abs / 1e6;
+      var str = v >= 100 ? v.toFixed(0) : (v >= 10 ? v.toFixed(1) : v.toFixed(2));
+      str = str.replace(/\.?0+$/, "");
+      return sign + str + "tr";
+    }
+    if (abs >= 1e3) {
+      var v = abs / 1e3;
+      var str = v >= 100 ? v.toFixed(0) : (v >= 10 ? v.toFixed(1) : v.toFixed(2));
+      str = str.replace(/\.?0+$/, "");
+      return sign + str + "k";
+    }
+    return sign + abs.toLocaleString("vi-VN") + " đ";
+  }
+
+  function togglePayMenu(e, id) {
+    if (e) e.stopPropagation();
+    var menu = document.getElementById("bp-pay-menu-" + id);
+    var wasHidden = menu ? menu.hidden : true;
+    closeAllPayMenus();
+    if (menu && wasHidden) {
+      menu.hidden = false;
+    }
+  }
+
+  function closeAllPayMenus() {
+    document.querySelectorAll(".bp-pay-dropdown-menu").forEach(function (m) {
+      m.hidden = true;
+    });
+  }
+
   async function loadPaymentHistory(kyHieu, soHd) {
     var tbodies = [
       $("bp-v-history-body"),
@@ -2598,18 +2722,34 @@
 
       var rowsHtml = items.map(function (p) {
         var isDrive = /^https?:\/\//i.test(p.link_unc);
-        var uncHtml = p.link_unc ? '<a href="' + (isDrive ? esc(p.link_unc) : '#') + '" target="' + (isDrive ? '_blank' : '_self') + '" style="color:var(--bp-accent);text-decoration:underline;font-weight:500;">Xem UNC</a>' : '—';
+        var uncHtml = p.link_unc ?
+          '<a href="' + (isDrive ? esc(p.link_unc) : '#') + '" target="' + (isDrive ? '_blank' : '_self') + '" rel="noopener" class="btn btn-ghost btn-sm" title="Xem chứng từ UNC" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:4px;color:var(--bp-primary,#0284c7);padding:0;" onclick="if(!' + isDrive + '){UI.toast(\'Chứng từ: ' + esc(p.link_unc) + '\', \'ok\');return false;}">' +
+            '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>' +
+          '</a>' : '<span style="color:var(--bp-text-muted,#94a3b8)">—</span>';
+
+        var compactAmt = formatCompactVND(p.so_tien);
+        var fullAmt = moneyFull(p.so_tien) + " đ";
+
         return '<tr>' +
           '<td>' + esc(formatVNDate(p.ngay)) + '</td>' +
-          '<td class="num" style="font-weight:700;color:var(--bp-success);text-align:right;">' + moneyFull(p.so_tien) + ' đ</td>' +
+          '<td class="num mono" style="font-weight:700;color:var(--bp-success,#16a34a);text-align:right;" title="' + esc(fullAmt) + '">' + esc(compactAmt) + '</td>' +
           '<td>' + esc(p.tk_display || p.ma_tk_nhan || "—") + '</td>' +
-          '<td style="text-align:center;">' + uncHtml + '</td>' +
           '<td><span style="font-weight:500;" title="' + esc(p.noi_dung) + '">' + esc(p.noi_dung || "—") + '</span></td>' +
           '<td style="font-size:12px;color:var(--bp-text-muted);">' + esc(p.tao_boi || "—") + '</td>' +
-          '<td style="text-align:center;">' +
-            '<div style="display:inline-flex;gap:4px;">' +
-              '<button type="button" class="btn btn-ghost btn-sm" onclick=\'BP.openEditPaymentModal(' + JSON.stringify(p) + ')\' title="Chỉnh sửa đợt thu này" style="padding:4px 6px;color:var(--text);"><svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg></button>' +
-              '<button type="button" class="btn btn-ghost btn-sm" onclick="BP.deletePayment(\'' + p.id + '\')" title="Xóa đợt thu này (hoàn lại nợ)" style="padding:4px 6px;color:var(--negative);"><svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>' +
+          '<td style="text-align:center;">' + uncHtml + '</td>' +
+          '<td style="text-align:center;position:relative;">' +
+            '<div class="bp-dropdown" style="position:relative;display:inline-block;">' +
+              '<button type="button" class="btn btn-ghost btn-sm" onclick="BP.togglePayMenu(event, \'' + esc(p.id) + '\')" title="Thao tác" style="width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;color:var(--bp-text-muted,#64748b);">' +
+                '<svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg>' +
+              '</button>' +
+              '<div id="bp-pay-menu-' + esc(p.id) + '" class="bp-pay-dropdown-menu" hidden style="position:absolute;right:0;top:calc(100% + 2px);background:#fff;border:1px solid #e2e8f0;border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,0.12);z-index:1100;min-width:130px;padding:4px 0;text-align:left;">' +
+                '<button type="button" class="dropdown-item" onclick=\'BP.openEditPaymentModal(' + JSON.stringify(p).replace(/'/g, "&#39;") + '); BP.closeAllPayMenus();\' style="width:100%;border:none;background:none;padding:7px 12px;font-size:12.5px;display:flex;align-items:center;gap:8px;cursor:pointer;color:#334155;text-align:left;" onmouseenter="this.style.background=\'#f8fafc\'" onmouseleave="this.style.background=\'transparent\'">' +
+                  '<svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg> Chỉnh sửa' +
+                '</button>' +
+                '<button type="button" class="dropdown-item" onclick="BP.deletePayment(\'' + esc(p.id) + '\'); BP.closeAllPayMenus();" style="width:100%;border:none;background:none;padding:7px 12px;font-size:12.5px;display:flex;align-items:center;gap:8px;cursor:pointer;color:#dc2626;text-align:left;" onmouseenter="this.style.background=\'#fef2f2\'" onmouseleave="this.style.background=\'transparent\'">' +
+                  '<svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg> Xóa đợt thu' +
+                '</button>' +
+              '</div>' +
             '</div>' +
           '</td>' +
         '</tr>';
@@ -2639,6 +2779,28 @@
     $("bp-ep-noi-dung").value = paymentObj.noi_dung || "";
     $("bp-ep-link").value = paymentObj.link_unc || "";
 
+    // Reset tệp mới chọn/dán
+    removeEditProofFile();
+
+    // Hiển thị chứng từ hiện tại nếu có
+    var currentLink = paymentObj.link_unc || "";
+    var curWrap = $("bp-ep-current-wrap");
+    var curImg = $("bp-ep-current-img");
+    var curLinkEl = $("bp-ep-current-link");
+    if (currentLink) {
+      if (curWrap) curWrap.hidden = false;
+      if (curLinkEl) {
+        curLinkEl.href = currentLink;
+        curLinkEl.textContent = currentLink;
+      }
+      if (curImg) {
+        curImg.style.display = "block";
+        curImg.src = currentLink;
+      }
+    } else {
+      if (curWrap) curWrap.hidden = true;
+    }
+
     await loadBankAccountsToSelect($("bp-ep-tk-nhan"));
     if ($("bp-ep-tk-nhan")) $("bp-ep-tk-nhan").value = paymentObj.ma_tk_nhan || "";
 
@@ -2650,6 +2812,65 @@
     $("bp-m-edit-pay-bg").hidden = true;
     $("bp-m-edit-pay").hidden = true;
     S.currentEditingPayment = null;
+    removeEditProofFile();
+  }
+
+  function removeCurrentEditProof() {
+    $("bp-ep-link").value = "";
+    var curWrap = $("bp-ep-current-wrap");
+    if (curWrap) curWrap.hidden = true;
+    var curImg = $("bp-ep-current-img");
+    if (curImg) { curImg.src = ""; curImg.style.display = "none"; }
+    UI.toast("Đã gỡ chứng từ hiện tại. Hãy dán ảnh hoặc nhập link mới.", "info");
+  }
+
+  function onEditProofFileSelected(e) {
+    var file = e.target.files && e.target.files[0];
+    if (file) {
+      handleEditProofFile(file, file.name);
+    }
+  }
+
+  function handleEditProofFile(file, name) {
+    if (file.size > 15 * 1024 * 1024) {
+      UI.toast("Kích thước tệp chứng từ vượt quá 15MB", "warn");
+      return;
+    }
+
+    var reader = new FileReader();
+    reader.onload = function (evt) {
+      var base64 = evt.target.result;
+      S.editPayProofFile = {
+        name: name,
+        size: file.size,
+        type: file.type || "image/png",
+        base64: base64
+      };
+
+      if ($("bp-ep-file-name")) $("bp-ep-file-name").textContent = name;
+      if ($("bp-ep-file-size")) $("bp-ep-file-size").textContent = (file.size / 1024).toFixed(1) + " KB";
+      var thumbImg = $("bp-ep-thumb-img");
+      if (thumbImg) {
+        if (file.type && file.type.indexOf("image") !== -1) {
+          thumbImg.src = base64;
+          thumbImg.style.display = "block";
+        } else {
+          thumbImg.style.display = "none";
+        }
+      }
+      if ($("bp-ep-thumb-wrap")) $("bp-ep-thumb-wrap").hidden = false;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeEditProofFile() {
+    S.editPayProofFile = null;
+    var fileInput = $("bp-ep-file");
+    if (fileInput) fileInput.value = "";
+    var wrap = $("bp-ep-thumb-wrap");
+    if (wrap) wrap.hidden = true;
+    var img = $("bp-ep-thumb-img");
+    if (img) img.src = "";
   }
 
   async function saveEditPayment() {
@@ -2669,6 +2890,22 @@
     btn.textContent = "Đang lưu…";
 
     try {
+      if (S.editPayProofFile && S.editPayProofFile.base64) {
+        btn.textContent = "Đang tải ảnh UNC…";
+        var upRes = await SheetsAPI.uploadPaymentProof({
+          fileName: S.editPayProofFile.name,
+          mimeType: S.editPayProofFile.type,
+          base64: S.editPayProofFile.base64
+        });
+        if (upRes && upRes.url) {
+          linkUnc = upRes.url;
+          $("bp-ep-link").value = linkUnc;
+        } else if (upRes && upRes.error) {
+          throw new Error("Lỗi tải ảnh chứng từ: " + upRes.error);
+        }
+      }
+
+      btn.textContent = "Đang cập nhật…";
       var res = await SheetsAPI.updatePayment({
         id: id,
         ngay: ngay,
@@ -2716,6 +2953,55 @@
   }
 
   /* ===== THU TIỀN TRƯỚC / TẠM ỨNG (KHI CHƯA CÓ BIỂU PHÍ) ===== */
+  function onAdvanceProofFileSelected(e) {
+    var file = e.target.files && e.target.files[0];
+    if (file) {
+      handleAdvanceProofFile(file, file.name);
+    }
+  }
+
+  function handleAdvanceProofFile(file, name) {
+    if (file.size > 15 * 1024 * 1024) {
+      UI.toast("Kích thước tệp chứng từ vượt quá 15MB", "warn");
+      return;
+    }
+
+    var reader = new FileReader();
+    reader.onload = function (evt) {
+      var base64 = evt.target.result;
+      S.advancePayProofFile = {
+        name: name,
+        size: file.size,
+        type: file.type || "image/png",
+        base64: base64
+      };
+
+      if ($("bp-adv-file-name")) $("bp-adv-file-name").textContent = name;
+      if ($("bp-adv-file-size")) $("bp-adv-file-size").textContent = (file.size / 1024).toFixed(1) + " KB";
+      var thumbImg = $("bp-adv-thumb-img");
+      if (thumbImg) {
+        if (file.type && file.type.indexOf("image") !== -1) {
+          thumbImg.src = base64;
+          thumbImg.style.display = "block";
+        } else {
+          thumbImg.style.display = "none";
+        }
+      }
+      if ($("bp-adv-thumb-wrap")) $("bp-adv-thumb-wrap").hidden = false;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeAdvanceProofFile() {
+    S.advancePayProofFile = null;
+    var fileInput = $("bp-adv-file");
+    if (fileInput) fileInput.value = "";
+    var wrap = $("bp-adv-thumb-wrap");
+    if (wrap) wrap.hidden = true;
+    var img = $("bp-adv-thumb-img");
+    if (img) img.src = "";
+  }
+
   async function openAdvanceModal() {
     var todayIso = new Date().toISOString().split("T")[0];
     $("bp-adv-ngay").value = todayIso;
@@ -2723,6 +3009,7 @@
     $("bp-adv-noi-dung").value = "Thu tiền tạm ứng / đặt cọc dịch vụ";
     $("bp-adv-link").value = "";
     $("bp-adv-phuong-thuc").value = "CHUYEN_KHOAN";
+    removeAdvanceProofFile();
 
     // Nạp tài khoản nhận & danh sách khách hàng
     await loadBankAccountsToSelect($("bp-adv-tk-nhan"));
@@ -2735,6 +3022,7 @@
   function closeAdvanceModal() {
     $("bp-m-advance-bg").hidden = true;
     $("bp-m-advance").hidden = true;
+    removeAdvanceProofFile();
   }
 
   async function loadCustomersToSelect(selectEl) {
@@ -2783,6 +3071,22 @@
     btn.textContent = "Đang lưu…";
 
     try {
+      if (S.advancePayProofFile && S.advancePayProofFile.base64) {
+        btn.textContent = "Đang tải ảnh UNC…";
+        var upRes = await SheetsAPI.uploadPaymentProof({
+          fileName: S.advancePayProofFile.name,
+          mimeType: S.advancePayProofFile.type,
+          base64: S.advancePayProofFile.base64
+        });
+        if (upRes && upRes.url) {
+          linkUnc = upRes.url;
+          $("bp-adv-link").value = linkUnc;
+        } else if (upRes && upRes.error) {
+          throw new Error("Lỗi tải ảnh chứng từ: " + upRes.error);
+        }
+      }
+
+      btn.textContent = "Đang ghi nhận…";
       var res = await SheetsAPI.saveAdvancePayment({
         ma_kh: maKh,
         ngay_thu: ngay,
@@ -3273,19 +3577,57 @@
 
       // 2. Kiểm tra modal phân bổ nhiều hóa đơn
       var payModal = $("bp-m-payment");
-      if (!payModal || payModal.hidden) return;
+      if (payModal && !payModal.hidden) {
+        var items = e.clipboardData && e.clipboardData.items;
+        if (items) {
+          for (var i = 0; i < items.length; i++) {
+            if (items[i].type.indexOf("image") !== -1) {
+              var file = items[i].getAsFile();
+              if (file) {
+                handleImageFile(file, "UNC_Paste_" + new Date().toISOString().replace(/[:.]/g, "-") + ".png");
+                UI.toast("Đã dán ảnh chứng từ UNC từ Clipboard thành công!", "ok");
+                e.preventDefault();
+                return;
+              }
+            }
+          }
+        }
+      }
 
-      var items = e.clipboardData && e.clipboardData.items;
-      if (!items) return;
+      // 3. Kiểm tra modal chỉnh sửa đợt thu tiền
+      var editPayModal = $("bp-m-edit-pay");
+      if (editPayModal && !editPayModal.hidden) {
+        var items = e.clipboardData && e.clipboardData.items;
+        if (items) {
+          for (var i = 0; i < items.length; i++) {
+            if (items[i].type.indexOf("image") !== -1) {
+              var file = items[i].getAsFile();
+              if (file) {
+                handleEditProofFile(file, "UNC_Edit_" + new Date().toISOString().replace(/[:.]/g, "-") + ".png");
+                UI.toast("Đã dán ảnh chứng từ UNC từ Clipboard thành công!", "ok");
+                e.preventDefault();
+                return;
+              }
+            }
+          }
+        }
+      }
 
-      for (var i = 0; i < items.length; i++) {
-        if (items[i].type.indexOf("image") !== -1) {
-          var file = items[i].getAsFile();
-          if (file) {
-            handleImageFile(file, "UNC_Paste_" + new Date().toISOString().replace(/[:.]/g, "-") + ".png");
-            UI.toast("Đã dán ảnh chứng từ UNC từ Clipboard thành công!", "ok");
-            e.preventDefault();
-            return;
+      // 4. Kiểm tra modal thu tiền tạm ứng
+      var advModal = $("bp-m-advance");
+      if (advModal && !advModal.hidden) {
+        var items = e.clipboardData && e.clipboardData.items;
+        if (items) {
+          for (var i = 0; i < items.length; i++) {
+            if (items[i].type.indexOf("image") !== -1) {
+              var file = items[i].getAsFile();
+              if (file) {
+                handleAdvanceProofFile(file, "UNC_Advance_" + new Date().toISOString().replace(/[:.]/g, "-") + ".png");
+                UI.toast("Đã dán ảnh chứng từ UNC tạm ứng từ Clipboard thành công!", "ok");
+                e.preventDefault();
+                return;
+              }
+            }
           }
         }
       }
@@ -3311,6 +3653,54 @@
         var files = dt && dt.files;
         if (files && files.length) {
           handleSinglePayProofFile(files[0], files[0].name);
+        }
+      });
+    }
+
+    // Kéo thả tệp cho modal chỉnh sửa đợt thu tiền
+    var editDropzone = $("bp-ep-dropzone");
+    if (editDropzone) {
+      ["dragenter", "dragover"].forEach(function (eventName) {
+        editDropzone.addEventListener(eventName, function (e) {
+          e.preventDefault();
+          editDropzone.classList.add("dragover");
+        }, false);
+      });
+      ["dragleave", "drop"].forEach(function (eventName) {
+        editDropzone.addEventListener(eventName, function (e) {
+          e.preventDefault();
+          editDropzone.classList.remove("dragover");
+        }, false);
+      });
+      editDropzone.addEventListener("drop", function (e) {
+        var dt = e.dataTransfer;
+        var files = dt && dt.files;
+        if (files && files.length) {
+          handleEditProofFile(files[0], files[0].name);
+        }
+      });
+    }
+
+    // Kéo thả tệp cho modal thu tiền tạm ứng
+    var advDropzone = $("bp-adv-dropzone");
+    if (advDropzone) {
+      ["dragenter", "dragover"].forEach(function (eventName) {
+        advDropzone.addEventListener(eventName, function (e) {
+          e.preventDefault();
+          advDropzone.classList.add("dragover");
+        }, false);
+      });
+      ["dragleave", "drop"].forEach(function (eventName) {
+        advDropzone.addEventListener(eventName, function (e) {
+          e.preventDefault();
+          advDropzone.classList.remove("dragover");
+        }, false);
+      });
+      advDropzone.addEventListener("drop", function (e) {
+        var dt = e.dataTransfer;
+        var files = dt && dt.files;
+        if (files && files.length) {
+          handleAdvanceProofFile(files[0], files[0].name);
         }
       });
     }
@@ -3759,11 +4149,18 @@
     openAdvanceModal: openAdvanceModal,
     closeAdvanceModal: closeAdvanceModal,
     submitAdvancePayment: submitAdvancePayment,
+    onAdvanceProofFileSelected: onAdvanceProofFileSelected,
+    removeAdvanceProofFile: removeAdvanceProofFile,
     // Sửa & Xóa đợt thu
     openEditPaymentModal: openEditPaymentModal,
     closeEditPaymentModal: closeEditPaymentModal,
+    removeCurrentEditProof: removeCurrentEditProof,
+    onEditProofFileSelected: onEditProofFileSelected,
+    removeEditProofFile: removeEditProofFile,
     saveEditPayment: saveEditPayment,
-    deletePayment: deletePayment
+    deletePayment: deletePayment,
+    togglePayMenu: togglePayMenu,
+    closeAllPayMenus: closeAllPayMenus
   };
 
   // Khởi tạo tự động khi DOM sẵn sàng
@@ -4444,6 +4841,88 @@ function calcInvoiceTotals() {
   if (typeof autoSuggestNoiDung === "function") autoSuggestNoiDung();
 }
 
+function toggleInvoiceBankDropdown(forceOpen) {
+  var dd = document.getElementById("inv-bank-dropdown");
+  if (!dd) return;
+  if (typeof forceOpen === "boolean") {
+    dd.hidden = !forceOpen;
+  } else {
+    dd.hidden = !dd.hidden;
+  }
+  if (!dd.hidden) {
+    var search = document.getElementById("inv-bank-search");
+    if (search) {
+      search.value = "";
+      setTimeout(function () { search.focus(); }, 50);
+    }
+    if (window._COMPANY_BANKS) {
+      renderInvoiceBankList(window._COMPANY_BANKS);
+    }
+  }
+}
+
+function renderInvoiceBankList(banks, filter) {
+  var list = document.getElementById("inv-bank-list");
+  if (!list) return;
+  var q = (filter || "").toLowerCase().trim();
+  var filtered = q ? banks.filter(function (b) {
+    return ((b.bank_short_name || "") + " " + (b.bank_code || "") + " " + (b.ngan_hang || "") + " " + (b.so_tk || "") + " " + (b.chu_tk || "")).toLowerCase().indexOf(q) >= 0;
+  }) : banks;
+
+  if (!filtered.length) {
+    list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted,#71717a);font-size:12px">Không tìm thấy tài khoản phù hợp</div>';
+    return;
+  }
+
+  var sel = document.getElementById("inv-my-bank-select");
+  var curVal = sel ? sel.value : "";
+  var selIdx = sel ? sel.selectedIndex : -1;
+
+  list.innerHTML = filtered.map(function (b) {
+    var realIdx = banks.indexOf(b);
+    var val = b.id || b.ma_tk || b.so_tk;
+    var isSel = (curVal && val === curVal) || (selIdx === realIdx);
+    var logoHtml = b.bank_logo
+      ? '<img src="' + escapeHtml(b.bank_logo) + '" style="width:26px;height:26px;border-radius:4px;object-fit:contain;flex-shrink:0;background:#fff;border:1px solid #f1f5f9;padding:1px;" loading="lazy">'
+      : '<div style="width:26px;height:26px;border-radius:4px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#64748b;flex-shrink:0">' + escapeHtml((b.bank_code || "NH").slice(0, 3)) + '</div>';
+
+    var tagThuoc = "";
+    if (b.thuoc === "CONG_TY") tagThuoc = '<span style="font-size:10px;padding:1px 5px;background:#e0e7ff;color:#3730a3;border-radius:3px;font-weight:500;">Công ty</span>';
+    else if (b.thuoc === "HKD") tagThuoc = '<span style="font-size:10px;padding:1px 5px;background:#fef3c7;color:#92400e;border-radius:3px;font-weight:500;">HKD</span>';
+    else if (b.thuoc === "CA_NHAN") tagThuoc = '<span style="font-size:10px;padding:1px 5px;background:#f1f5f9;color:#475569;border-radius:3px;font-weight:500;">Cá nhân</span>';
+
+    return '<div class="inv-bank-item" onclick="selectInvoiceBank(' + realIdx + ')" style="display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;border-bottom:1px solid #f1f5f9;background:' + (isSel ? '#f0fdf4' : 'transparent') + ';transition:background .1s" onmouseenter="this.style.background=\'#f8fafc\'" onmouseleave="this.style.background=\'' + (isSel ? '#f0fdf4' : 'transparent') + '\'">' +
+      logoHtml +
+      '<div style="flex:1;min-width:0">' +
+        '<div style="display:flex;align-items:center;gap:6px;">' +
+          '<span style="font-size:12.5px;font-weight:600;color:#09090b;">' + escapeHtml(b.bank_short_name || b.bank_code || b.ngan_hang || "Ngân hàng") + '</span>' +
+          (b.bank_code ? '<span class="mono" style="font-size:11px;color:#71717a">(' + escapeHtml(b.bank_code) + ')</span>' : '') +
+          tagThuoc +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:#52525b;margin-top:2px;">' +
+          '<span class="mono" style="font-weight:600;color:#0f172a">' + escapeHtml(b.so_tk || "—") + '</span>' +
+          '<span style="color:#94a3b8">•</span>' +
+          '<span style="text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHtml(b.chu_tk || "—") + '</span>' +
+        '</div>' +
+      '</div>' +
+      (isSel ? '<span style="color:#16a34a;font-size:14px;font-weight:700">✓</span>' : '') +
+    '</div>';
+  }).join("");
+}
+
+function filterInvoiceBankList(q) {
+  if (!window._COMPANY_BANKS) return;
+  renderInvoiceBankList(window._COMPANY_BANKS, q);
+}
+
+function selectInvoiceBank(idx) {
+  var sel = document.getElementById("inv-my-bank-select");
+  if (!sel || !window._COMPANY_BANKS || !window._COMPANY_BANKS[idx]) return;
+  sel.selectedIndex = idx;
+  toggleInvoiceBankDropdown(false);
+  onInvoiceBankChange();
+}
+
 function renderBankOptionsForInvoice(sel, banks) {
   if (!sel || !banks || !banks.length) return;
   var defTk = (window._COMPANY_PROFILE && window._COMPANY_PROFILE.ma_tk_mac_dinh) || "";
@@ -4459,6 +4938,7 @@ function renderBankOptionsForInvoice(sel, banks) {
     }
     return '<option value="' + escapeHtml(val) + '" data-idx="' + idx + '"' + (isSelected ? ' selected' : '') + '>' + escapeHtml(label) + '</option>';
   }).join("");
+  renderInvoiceBankList(banks);
   onInvoiceBankChange();
 }
 
@@ -4487,7 +4967,8 @@ function onInvoiceBankChange() {
   if (!sel) return;
   var opt = sel.selectedOptions && sel.selectedOptions[0];
   var idx = opt ? parseInt(opt.getAttribute("data-idx"), 10) : 0;
-  var bank = window._COMPANY_BANKS[idx] || window._COMPANY_BANKS[0];
+  if (isNaN(idx) || idx < 0) idx = sel.selectedIndex >= 0 ? sel.selectedIndex : 0;
+  var bank = (window._COMPANY_BANKS && window._COMPANY_BANKS[idx]) || (window._COMPANY_BANKS && window._COMPANY_BANKS[0]);
   if (!bank) return;
 
   var shortEl = document.getElementById("inv-bank-shortname");
@@ -4505,6 +4986,20 @@ function onInvoiceBankChange() {
     } else {
       logoEl.innerHTML = '<span style="font-weight:700;color:var(--primary)">[' + escapeHtml(bank.bank_code || "Bank") + ']</span>';
     }
+  }
+
+  // Cập nhật nhãn của ô custom dropdown
+  var selectedContent = document.getElementById("inv-bank-selected-content");
+  if (selectedContent) {
+    var logoHtml = bank.bank_logo
+      ? '<img src="' + escapeHtml(bank.bank_logo) + '" alt="" style="width:20px;height:20px;border-radius:3px;object-fit:contain;vertical-align:middle;margin-right:6px;">'
+      : '<span style="font-weight:700;color:var(--primary);margin-right:6px">[' + escapeHtml(bank.bank_code || "Bank") + ']</span>';
+    selectedContent.innerHTML = '<div style="display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;">' +
+      logoHtml +
+      '<strong style="color:#09090b;font-size:12.5px;">' + escapeHtml(bankName) + '</strong>' +
+      '<span class="mono" style="font-size:12px;color:#0f172a;font-weight:600;">' + escapeHtml(bank.so_tk || "") + '</span>' +
+      (bank.chu_tk ? '<span style="color:#71717a;font-size:11.5px;text-transform:uppercase;">(' + escapeHtml(bank.chu_tk) + ')</span>' : '') +
+      '</div>';
   }
 
   updateLiveVietQr();
@@ -4720,11 +5215,30 @@ function editInvoiceInForm(item) {
   }
   onVatModeChange();
   calcInvoiceTotals();
+
+  // Chọn tài khoản nhận tiền cũ nếu có
+  if (item.ma_tk_nhan) {
+    var selBank = document.getElementById("inv-my-bank-select");
+    if (selBank) {
+      selBank.value = item.ma_tk_nhan;
+      onInvoiceBankChange();
+    }
+  }
+
   updateLiveVietQr();
 }
 
 /* ===== XEM TRƯỚC VÀ IN BIỂU PHÍ A4 (HỖ TRỢ XEM TRỰC TIẾP TỪ TABLE HOẶC FORM TẠO) ===== */
-function openInvoicePreviewModal(invoiceData) {
+async function openInvoicePreviewModal(invoiceData) {
+  if (!window._COMPANY_BANKS || !window._COMPANY_BANKS.length) {
+    try {
+      var res = await SheetsAPI.getTaiKhoan({ page: 1, pageSize: 100 });
+      window._COMPANY_BANKS = (res && res.items) || [];
+    } catch (e) {
+      console.warn("Không tải được tài khoản ngân hàng:", e);
+    }
+  }
+
   var cp = window._COMPANY_PROFILE || {};
   var kyHieu, soHD, dateStr, custTen, mst, diaChi, maKH;
   var vatMode, subtotalTxt, vatAmountTxt, vatRateTxt, totalAmountTxt, wordsAmountTxt;
@@ -4748,9 +5262,12 @@ function openInvoicePreviewModal(invoiceData) {
 
     if (invoiceData.ma_tk_nhan && window._COMPANY_BANKS) {
       var bMatched = window._COMPANY_BANKS.filter(function (b) {
-        return (b.ma_tk === invoiceData.ma_tk_nhan || b.so_tk === invoiceData.ma_tk_nhan);
+        return (b.id === invoiceData.ma_tk_nhan || b.ma_tk === invoiceData.ma_tk_nhan || b.so_tk === invoiceData.ma_tk_nhan);
       })[0];
       if (bMatched) bank = bMatched;
+    }
+    if (!bank || !bank.so_tk) {
+      bank = (window._COMPANY_BANKS && window._COMPANY_BANKS[0]) || {};
     }
 
     var items = [];
@@ -4875,8 +5392,9 @@ function openInvoicePreviewModal(invoiceData) {
   // Tạo URL VietQR chuẩn theo vietqr.app/img
   var qrSrc = "";
   var bankCode = bank.bank_code || bank.ma_bin || bank.bin || bank.ngan_hang || "MB";
-  var soTK = bank.so_tk || "";
-  var chuTK = bank.chu_tk || "";
+  var soTK = String(bank.so_tk || "").trim();
+  var chuTK = String(bank.chu_tk || "").trim();
+  var bankName = bank.bank_short_name || bank.bank_code || bank.ngan_hang_ten || bank.ngan_hang || "—";
   if (soTK && totalAmount > 0) {
     qrSrc = "https://vietqr.app/img?acc=" + encodeURIComponent(soTK) +
             "&bank=" + encodeURIComponent(bankCode) +
@@ -4950,13 +5468,13 @@ function openInvoicePreviewModal(invoiceData) {
         '<div style="font-size:12px;font-weight:700;text-transform:uppercase;color:#52525b;letter-spacing:0.5px;margin-bottom:12px">Thông tin thanh toán chuyển khoản</div>' +
         '<div style="display:grid;grid-template-columns:185px 1fr;gap:20px;align-items:center;border:1px solid #e4e4e7;border-radius:6px;padding:14px 18px;background:#fafafa">' +
           '<div style="text-align:center">' +
-            (qrSrc ? '<img src="' + qrSrc + '" crossorigin="anonymous" style="width:175px;height:175px;object-fit:contain;background:#fff;padding:4px;border:1px solid #e4e4e7;border-radius:6px;display:block;margin:0 auto" alt="VietQR" />' : '<div style="width:175px;height:175px;border:1px dashed #ccc;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#888;text-align:center">Chưa có mã QR</div>') +
+            (qrSrc ? '<img id="inv-preview-qr-img" src="' + qrSrc + '" style="width:175px;height:175px;object-fit:contain;background:#fff;padding:4px;border:1px solid #e4e4e7;border-radius:6px;display:block;margin:0 auto" alt="VietQR" onerror="if(this.dataset.fb!==\'1\'){this.dataset.fb=\'1\';this.src=\'https://img.vietqr.io/image/' + encodeURIComponent(bankCode) + '-' + encodeURIComponent(soTK) + '-compact2.png?amount=' + totalAmount + '&addInfo=' + encodeURIComponent(memo) + '&accountName=' + encodeURIComponent(chuTK) + '\';}" />' : '<div style="width:175px;height:175px;border:1px dashed #ccc;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#888;text-align:center">Chưa có mã QR</div>') +
             '<div style="font-size:11px;color:#71717a;margin-top:5px">Quét mã VietQR Napas247</div>' +
           '</div>' +
           '<div style="display:flex;flex-direction:column;gap:7px;font-size:13px;line-height:1.6">' +
-            '<div style="display:flex;gap:8px"><span style="color:#71717a;min-width:115px">Ngân hàng:</span><strong>' + escapeHtml(bank.ngan_hang_ten || bank.ngan_hang || "—") + '</strong></div>' +
-            '<div style="display:flex;gap:8px;align-items:center"><span style="color:#71717a;min-width:115px">Số tài khoản:</span><strong class="mono" style="font-size:15px;letter-spacing:0.5px;color:#09090b">' + escapeHtml(bank.so_tk || "—") + '</strong></div>' +
-            '<div style="display:flex;gap:8px"><span style="color:#71717a;min-width:115px">Chủ tài khoản:</span><strong style="text-transform:uppercase;color:#09090b">' + escapeHtml(bank.chu_tk || "—") + '</strong></div>' +
+            '<div style="display:flex;gap:8px"><span style="color:#71717a;min-width:115px">Ngân hàng:</span><strong>' + escapeHtml(bankName) + (bank.bank_code ? ' (' + escapeHtml(bank.bank_code) + ')' : '') + '</strong></div>' +
+            '<div style="display:flex;gap:8px;align-items:center"><span style="color:#71717a;min-width:115px">Số tài khoản:</span><strong class="mono" style="font-size:15px;letter-spacing:0.5px;color:#09090b">' + escapeHtml(soTK || "—") + '</strong></div>' +
+            '<div style="display:flex;gap:8px"><span style="color:#71717a;min-width:115px">Chủ tài khoản:</span><strong style="text-transform:uppercase;color:#09090b">' + escapeHtml(chuTK || "—") + '</strong></div>' +
             '<div style="display:flex;gap:8px;align-items:center"><span style="color:#71717a;min-width:115px">Tổng số tiền:</span><strong class="mono" style="font-size:16px;font-weight:800;color:#09090b">' + escapeHtml(totalAmountTxt) + '</strong></div>' +
             '<div style="display:flex;gap:8px;align-items:center"><span style="color:#71717a;min-width:115px">Nội dung CK:</span><strong class="mono" style="display:inline-block;padding:3px 8px;background:#e4e4e7;border-radius:4px;font-size:13px;letter-spacing:0.5px;color:#09090b">' + escapeHtml(memo) + '</strong></div>' +
           '</div>' +
@@ -5526,6 +6044,24 @@ window.setInvoiceMode = setInvoiceMode;
 window.onGroupChange = onGroupChange;
 window.updateGroupTotal = updateGroupTotal;
 window.submitGroupInvoice = submitGroupInvoice;
+window.toggleInvoiceBankDropdown = toggleInvoiceBankDropdown;
+window.filterInvoiceBankList = filterInvoiceBankList;
+window.selectInvoiceBank = selectInvoiceBank;
+window.renderInvoiceBankList = renderInvoiceBankList;
+
+// Đóng dropdown khi nhấp ra ngoài
+document.addEventListener("click", function (e) {
+  var picker = document.getElementById("inv-bank-picker");
+  var dd = document.getElementById("inv-bank-dropdown");
+  if (picker && dd && !dd.hidden && !picker.contains(e.target)) {
+    dd.hidden = true;
+  }
+  if (!e.target.closest || !e.target.closest(".bp-dropdown")) {
+    document.querySelectorAll(".bp-pay-dropdown-menu").forEach(function (m) {
+      m.hidden = true;
+    });
+  }
+});
 
 if (window.BP) {
   window.BP.prepareInvoiceForm = prepareInvoiceForm;
@@ -5535,5 +6071,8 @@ if (window.BP) {
   window.BP.openInvoicePreviewModal = openInvoicePreviewModal;
   window.BP.switchPreviewTab = switchPreviewTab;
   window.BP.onPreviewQuickPay = onPreviewQuickPay;
+  window.BP.toggleInvoiceBankDropdown = toggleInvoiceBankDropdown;
+  window.BP.filterInvoiceBankList = filterInvoiceBankList;
+  window.BP.selectInvoiceBank = selectInvoiceBank;
 }
 </script>
