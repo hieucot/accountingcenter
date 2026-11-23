@@ -105,6 +105,16 @@ window.UI = (function () {
   return { toast: toast, confirm: confirm, confirmDelete: confirmDelete, deleteRecord: deleteRecord };
 })();
 
+function uiToast(msg, type) {
+  var t = (type === "error" ? "err" : (type || "ok"));
+  if (window.UI && UI.toast) {
+    UI.toast(msg, t);
+  } else {
+    alert(msg);
+  }
+}
+window.uiToast = uiToast;
+
 
 /**
  * Sheets API — gọi google.script.run
@@ -158,7 +168,9 @@ window.SheetsAPI = (function () {
     getCompanyProfile: function () { return run("apiGetCompanyProfile"); },
     saveCompanyProfile: function (payload) { return run("apiSaveCompanyProfile", payload); },
     getNextInvoiceNumber: function (params) { return run("apiGetNextInvoiceNumber", params || {}); },
-    saveDetailedInvoice: function (payload) { return run("apiSaveDetailedInvoice", payload); }
+    saveDetailedInvoice: function (payload) { return run("apiSaveDetailedInvoice", payload); },
+    saveRecord: function (payload) { return run("apiSaveRecord", payload); },
+    deleteRecord: function (payload) { return run("apiDeleteRecord", payload); }
   };
 })();
 
