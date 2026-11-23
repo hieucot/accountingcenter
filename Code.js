@@ -1257,14 +1257,212 @@ function apiGetPhanCong(params) {
 function apiGetTaiKhoan(params) {
   params = params || {};
   var items = getSheetObjects_("DB_TAI_KHOAN");
-  var mapNh = getDanhMucMap_("NGAN_HANG");
-  var mapThuoc = getDanhMucMap_("THUOC");
-  for (var i = 0; i < items.length; i++) {
-    items[i].ngan_hang_ten = lookupTen_(mapNh, items[i].ngan_hang);
-    items[i].thuoc_ten = lookupTen_(mapThuoc, items[i].thuoc);
+  // Lọc bỏ bản ghi INACTIVE nếu không yêu cầu tất cả
+  if (!params.include_inactive) {
+    items = items.filter(function (r) { return String(r.trang_thai || "ACTIVE") !== "INACTIVE"; });
   }
-  params.searchFields = ["ma_tk", "chu_tk", "so_tk", "ngan_hang", "ngan_hang_ten", "thuoc", "thuoc_ten"];
+  // Enrich thuoc_ten label
+  var thuocLabels = { CA_NHAN: "Cá nhân", CONG_TY: "Công ty", HKD: "Hộ kinh doanh" };
+  for (var i = 0; i < items.length; i++) {
+    items[i].thuoc_ten = thuocLabels[items[i].thuoc] || items[i].thuoc || "";
+  }
+  params.searchFields = ["id", "ma_tk", "chu_tk", "so_tk", "bank_code", "bank_short_name", "bank_name", "thuoc"];
   return paginate_(items, params);
+}
+
+/**
+ * Lấy danh sách ngân hàng VN từ VietQR API, cache 6 giờ.
+ * Trả về: { ok, banks: [{ code, shortName, name, logo, bin }] }
+ */
+function apiGetVietQrBanks() {
+  var cacheKey = "VIETQR_BANKS_V2";
+  var cache = CacheService.getScriptCache();
+  var cached = cache.get(cacheKey);
+  if (cached) {
+    try { return JSON.parse(cached); } catch (e) { /* fallthrough */ }
+  }
+
+  try {
+    var resp = UrlFetchApp.fetch("https://api.vietqr.io/v2/banks", { muteHttpExceptions: true });
+    var json = JSON.parse(resp.getContentText());
+    if (json.code !== "00" || !json.data) throw new Error("VietQR API error");
+
+    var banks = json.data.filter(function (b) { return b.transferSupported === 1; }).map(function (b) {
+      return {
+        code: String(b.code || ""),
+        shortName: String(b.shortName || b.short_name || ""),
+        name: String(b.name || ""),
+        logo: String(b.logo || ""),
+        bin: String(b.bin || "")
+      };
+    });
+    banks.sort(function (a, b) { return a.shortName.localeCompare(b.shortName); });
+
+    var result = { ok: true, banks: banks };
+    // Cache 6 giờ (21600 giây)
+    try { cache.put(cacheKey, JSON.stringify(result), 21600); } catch (e) { /* ignore cache error */ }
+    return result;
+  } catch (e) {
+    return { ok: false, error: e.message, banks: [] };
+  }
+}
+
+/**
+ * Migration: Sinh id cho bản ghi cũ trong DB_TAI_KHOAN,
+ * map ngan_hang cũ → bank_code chuẩn VietQR,
+ * cập nhật DB_GIAO_DICH.ma_tk_nhan từ ma_tk cũ → id mới.
+ */
+function apiMigrateTaiKhoan() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName("DB_TAI_KHOAN");
+  if (!sh) return { ok: false, error: "Không tìm thấy DB_TAI_KHOAN" };
+
+  // Lấy danh sách ngân hàng VietQR để map
+  var vqrResult = apiGetVietQrBanks();
+  var banksByCode = {}, banksByAlias = {};
+  if (vqrResult.ok && vqrResult.banks) {
+    vqrResult.banks.forEach(function (b) {
+      banksByCode[b.code.toUpperCase()] = b;
+      banksByCode[b.shortName.toUpperCase()] = b;
+    });
+  }
+
+  // Map tên cũ trong DB → code VietQR
+  var aliasMap = {
+    "MBBANK": "MB", "VIETCOMBANK": "VCB", "AGRIBANK": "VBA",
+    "VPBANK": "VPB", "TECHCOMBANK": "TCB", "ACB": "ACB",
+    "TPBANK": "TPB", "EXIMBANK": "EIB", "VIB": "VIB",
+    "SEABANK": "SEAB", "BIDV": "BIDV", "VIETINBANK": "ICB",
+    "SACOMBANK": "STB", "HDBANK": "HDB", "OCEANBANK": "OCB",
+    "SCBANK": "SCB", "ABBANK": "ABB", "BACABANK": "BAB",
+    "BAOVIETBANK": "BVB", "CBBANK": "CBB", "DONGABANK": "DOB",
+    "GPBANK": "GPB", "KIENLONGBANK": "KLB", "NAMABANK": "NAB",
+    "NCBBANK": "NVB", "PGBANK": "PGB", "PVCOMBANK": "PVC",
+    "SHBANK": "SHB", "VIETABANK": "VAB", "VIETBANK": "VBB",
+    "VPBANK2": "VPB", "MSBANK": "MSB", "CAKE": "CAKE",
+    "UBANK": "UBANK", "TNEX": "TNEX"
+  };
+
+  var headers = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  var data = sh.getDataRange().getValues();
+  var colIdx = {};
+  headers.forEach(function (h, i) { colIdx[String(h).trim().toLowerCase()] = i; });
+
+  // Đảm bảo các cột mới tồn tại
+  var newCols = ["id", "ma_tk", "chu_tk", "so_tk", "bank_code", "bank_name", "bank_short_name",
+                 "bank_bin", "bank_logo", "thuoc", "trang_thai", "ghi_chu",
+                 "tao_luc", "tao_boi", "sua_luc", "sua_boi", "da_xoa"];
+  newCols.forEach(function (col) {
+    if (colIdx[col] === undefined) {
+      var newIdx = headers.length;
+      headers.push(col);
+      colIdx[col] = newIdx;
+    }
+  });
+  sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+
+  // Tìm max id hiện tại
+  var maxNum = 0;
+  for (var i = 1; i < data.length; i++) {
+    var existId = String(data[i][colIdx["id"]] || "").trim();
+    var m = existId.match(/^TK(\d+)$/);
+    if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+  }
+
+  var oldToNewId = {}; // ma_tk cũ → id mới
+  var migrated = 0;
+  var now = new Date();
+
+  for (var i = 1; i < data.length; i++) {
+    var row = i + 1; // Sheet row (1-indexed)
+    var existId = String(data[i][colIdx["id"]] || "").trim();
+    var maTk = String(data[i][colIdx["ma_tk"]] || "").trim();
+    var oldNganHang = String(data[i][colIdx["ngan_hang"] !== undefined ? colIdx["ngan_hang"] : -1] || "").trim().toUpperCase();
+
+    // Sinh id nếu chưa có
+    if (!existId) {
+      maxNum++;
+      existId = "TK" + String(maxNum).padStart(6, "0");
+      sh.getRange(row, colIdx["id"] + 1).setValue(existId);
+    }
+
+    if (maTk) oldToNewId[maTk] = existId;
+
+    // Map ngân hàng cũ → bank_code VietQR
+    var existBankCode = String(data[i][colIdx["bank_code"]] || "").trim();
+    if (!existBankCode && oldNganHang) {
+      var vqrCode = aliasMap[oldNganHang] || oldNganHang;
+      var bankInfo = banksByCode[vqrCode.toUpperCase()] || banksByCode[oldNganHang] || null;
+      if (bankInfo) {
+        sh.getRange(row, colIdx["bank_code"] + 1).setValue(bankInfo.code);
+        sh.getRange(row, colIdx["bank_name"] + 1).setValue(bankInfo.name);
+        sh.getRange(row, colIdx["bank_short_name"] + 1).setValue(bankInfo.shortName);
+        sh.getRange(row, colIdx["bank_bin"] + 1).setValue(bankInfo.bin);
+        sh.getRange(row, colIdx["bank_logo"] + 1).setValue(bankInfo.logo);
+        migrated++;
+      }
+    }
+
+    // Set trang_thai mặc định
+    var existStatus = String(data[i][colIdx["trang_thai"]] || "").trim();
+    if (!existStatus) {
+      sh.getRange(row, colIdx["trang_thai"] + 1).setValue("ACTIVE");
+    }
+  }
+
+  // Cập nhật DB_GIAO_DICH: ma_tk_nhan cũ → id mới
+  var gdSh = ss.getSheetByName("DB_GIAO_DICH");
+  var gdUpdated = 0;
+  if (gdSh && Object.keys(oldToNewId).length > 0) {
+    var gdData = gdSh.getDataRange().getValues();
+    var gdHeaders = gdData[0];
+    var gdMaTkCol = -1;
+    for (var j = 0; j < gdHeaders.length; j++) {
+      if (String(gdHeaders[j]).trim().toLowerCase() === "ma_tk_nhan") { gdMaTkCol = j; break; }
+    }
+    if (gdMaTkCol >= 0) {
+      for (var i = 1; i < gdData.length; i++) {
+        var oldVal = String(gdData[i][gdMaTkCol] || "").trim();
+        if (oldVal && oldToNewId[oldVal] && oldVal !== oldToNewId[oldVal]) {
+          gdSh.getRange(i + 1, gdMaTkCol + 1).setValue(oldToNewId[oldVal]);
+          gdUpdated++;
+        }
+      }
+    }
+  }
+
+  // Cập nhật DB_THONG_TIN_DN.ma_tk_mac_dinh
+  var dnSh = ss.getSheetByName("DB_THONG_TIN_DN");
+  var dnUpdated = 0;
+  if (dnSh) {
+    var dnData = dnSh.getDataRange().getValues();
+    var dnHeaders = dnData[0];
+    var dnMaTkCol = -1;
+    for (var j = 0; j < dnHeaders.length; j++) {
+      if (String(dnHeaders[j]).trim().toLowerCase() === "ma_tk_mac_dinh") { dnMaTkCol = j; break; }
+    }
+    if (dnMaTkCol >= 0) {
+      for (var i = 1; i < dnData.length; i++) {
+        var oldVal = String(dnData[i][dnMaTkCol] || "").trim();
+        if (oldVal && oldToNewId[oldVal]) {
+          dnSh.getRange(i + 1, dnMaTkCol + 1).setValue(oldToNewId[oldVal]);
+          dnUpdated++;
+        }
+      }
+    }
+  }
+
+  bumpVer_("DB_TAI_KHOAN");
+  if (gdUpdated > 0) bumpVer_("DB_GIAO_DICH");
+
+  return {
+    ok: true,
+    tkMigrated: migrated,
+    gdUpdated: gdUpdated,
+    dnUpdated: dnUpdated,
+    mapping: oldToNewId,
+    message: "Migration hoàn tất! " + migrated + " tài khoản đã map bank_code, " + gdUpdated + " giao dịch đã cập nhật ma_tk_nhan → id mới."
+  };
 }
 
 function apiGetGroups(params) {
@@ -2205,10 +2403,10 @@ function apiGetInvoicePayments(params) {
   var soHd = String(params.so_hd || "").trim();
   if (!soHd && !kyHieu) return { ok: true, items: [] };
 
-  var mapNh = getDanhMucMap_("NGAN_HANG");
   var allTk = getSheetObjects_("DB_TAI_KHOAN") || [];
   var mapTk = {};
   allTk.forEach(function (tk) {
+    if (tk.id) mapTk[String(tk.id)] = tk;
     if (tk.ma_tk) mapTk[String(tk.ma_tk)] = tk;
   });
 
@@ -2220,7 +2418,7 @@ function apiGetInvoicePayments(params) {
     return matchKh && matchSo;
   }).map(function (r) {
     var tkInfo = mapTk[String(r.ma_tk_nhan)] || {};
-    var nhTen = lookupTen_(mapNh, tkInfo.ngan_hang) || tkInfo.ngan_hang || "";
+    var nhTen = tkInfo.bank_short_name || tkInfo.bank_name || "";
     var tkDisplay = tkInfo.so_tk ? (nhTen ? nhTen + " - " : "") + tkInfo.so_tk + (tkInfo.chu_tk ? " (" + tkInfo.chu_tk + ")" : "") : (r.ma_tk_nhan || "—");
 
     return {
@@ -2680,14 +2878,19 @@ var TABLES_ = {
     }
   },
   DB_TAI_KHOAN: {
-    key: "ma_tk", prefix: "",
+    key: "id", prefix: "TK",
     fields: {
-      ma_tk: { t: "text", req: true, createOnly: true },
-      chu_tk: { t: "text" },
-      so_tk: { t: "text" },
-      ngan_hang: { t: "text" },
-      thuoc: { t: "text" },
-      ghi_chu: { t: "text" }
+      ma_tk:           { t: "text" },
+      chu_tk:          { t: "text", req: true },
+      so_tk:           { t: "text", req: true },
+      bank_code:       { t: "text", req: true },
+      bank_name:       { t: "text" },
+      bank_short_name: { t: "text" },
+      bank_bin:        { t: "text" },
+      bank_logo:       { t: "text" },
+      thuoc:           { t: "text", req: true },
+      trang_thai:      { t: "text" },
+      ghi_chu:         { t: "text" }
     }
   },
   DB_GIAO_DICH: {
