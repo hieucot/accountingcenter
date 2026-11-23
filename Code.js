@@ -1011,7 +1011,7 @@ function parseToIsoDate_(v) {
 function apiGetInvoices(params) {
   params = params || {};
   var mapKh = {};
-  (getSheetObjects_("DB_KHACH_HANG") || []).forEach(function (k) {
+  (getSheetObjects_("DB_KHACH_HANG", true) || []).forEach(function (k) {
     if (k.ma_kh) mapKh[String(k.ma_kh)] = k;
     if (k.id) mapKh[String(k.id)] = k;
   });
@@ -1577,7 +1577,7 @@ function apiGetDebt(params) {
     };
   }
 
-  var kh = getSheetObjects_("DB_KHACH_HANG").filter(function (k) {
+  var kh = getSheetObjects_("DB_KHACH_HANG", true).filter(function (k) {
     return String(k.ma_kh) === maKH || String(k.id) === maKH;
   })[0];
   var khId = kh ? String(kh.id || "") : "";
