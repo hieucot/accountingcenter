@@ -3,70 +3,72 @@
   /* Force hidden (HtmlService sometimes ignores [hidden] alone) */
   #page-khach-hang [hidden]{display:none!important}
 
-  /* Modal shell */
+  /* Modal shell (shadcn Dialog tokens) */
   #page-khach-hang .kh-m-bg{
-    position:fixed;inset:0;background:rgba(9,9,11,.45);z-index:60;
+    position:fixed;inset:0;background:rgb(0 0 0 / 0.5);backdrop-filter:blur(1px);z-index:60;
   }
   #page-khach-hang .kh-m{
     position:fixed;z-index:61;top:50%;left:50%;transform:translate(-50%,-50%);
     width:min(520px,calc(100vw - 32px));max-height:min(86vh,680px);
     display:flex;flex-direction:column;
-    background:#fff;color:var(--text,#09090b);
-    border:1px solid var(--border,#e4e4e7);border-radius:10px;
-    box-shadow:0 20px 40px rgba(0,0,0,.12);overflow:hidden;
+    background:var(--popover);color:var(--popover-foreground);
+    border:1px solid var(--border);border-radius:var(--radius);
+    box-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1),0 8px 10px -6px rgb(0 0 0 / 0.1);overflow:hidden;
   }
   #page-khach-hang .kh-m[hidden],
   #page-khach-hang .kh-m-bg[hidden]{display:none!important}
 
   #page-khach-hang .kh-m-head{
     display:flex;align-items:center;justify-content:space-between;gap:12px;
-    padding:16px 20px;border-bottom:1px solid var(--border,#e4e4e7);flex-shrink:0;
+    padding:16px 20px;border-bottom:1px solid var(--border);flex-shrink:0;
   }
   #page-khach-hang .kh-m-head h2{
     margin:0;font-size:1rem;font-weight:600;letter-spacing:-0.01em;line-height:1.3;
   }
   #page-khach-hang .kh-m-x{
-    width:32px;height:32px;border:0;border-radius:6px;background:transparent;
-    color:var(--muted,#71717a);display:inline-flex;align-items:center;justify-content:center;padding:0;
+    width:32px;height:32px;border:0;border-radius:var(--radius-sm);background:transparent;
+    color:var(--muted-foreground);display:inline-flex;align-items:center;justify-content:center;padding:0;
   }
-  #page-khach-hang .kh-m-x:hover{background:var(--raised,#f4f4f5);color:var(--text)}
+  #page-khach-hang .kh-m-x:hover{background:var(--accent-bg);color:var(--accent-foreground)}
   #page-khach-hang .kh-m-x svg{width:16px;height:16px}
 
   #page-khach-hang .kh-m-tabs{
-    display:flex;gap:0;padding:0 12px;border-bottom:1px solid var(--border,#e4e4e7);
+    display:flex;gap:0;padding:0 12px;border-bottom:1px solid var(--border);
     overflow-x:auto;flex-shrink:0;scrollbar-width:none;
   }
   #page-khach-hang .kh-m-tab{
     height:40px;padding:0 12px;border:0;background:transparent;
-    color:var(--muted,#71717a);font-size:13px;font-weight:500;
+    color:var(--muted-foreground);font-size:13px;font-weight:500;
     border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;
   }
-  #page-khach-hang .kh-m-tab:hover{color:var(--text)}
-  #page-khach-hang .kh-m-tab.active{color:var(--text);border-bottom-color:var(--text)}
+  #page-khach-hang .kh-m-tab:hover{color:var(--foreground)}
+  #page-khach-hang .kh-m-tab.active{color:var(--foreground);border-bottom-color:var(--foreground)}
 
   #page-khach-hang .kh-m-scroll{flex:1 1 auto;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
   #page-khach-hang .kh-m-body{padding:20px;display:flex;flex-direction:column;gap:16px}
   #page-khach-hang .kh-m-panel{display:none;flex-direction:column;gap:16px}
   #page-khach-hang .kh-m-panel.active{display:flex}
 
-  /* Form controls — shadcn-like */
+  /* Form controls — shadcn/ui */
   #page-khach-hang .kh-field{display:flex;flex-direction:column;gap:6px;min-width:0}
   #page-khach-hang .kh-field > span{
-    font-size:13px;font-weight:500;color:var(--text,#09090b);line-height:1;
+    font-size:13px;font-weight:500;color:var(--foreground);line-height:1;
   }
   #page-khach-hang .kh-field > span em{
-    font-style:normal;color:var(--muted,#71717a);font-weight:400;margin-left:2px;
+    font-style:normal;color:var(--muted-foreground);font-weight:400;margin-left:2px;
   }
   #page-khach-hang .kh-field input,
   #page-khach-hang .kh-field select,
   #page-khach-hang .kh-field textarea{
     width:100%;height:36px;padding:0 12px;margin:0;
-    border:1px solid var(--border,#e4e4e7);border-radius:6px;
-    background:#fff;color:var(--text,#09090b);font:inherit;font-size:14px;
+    border:1px solid var(--input);border-radius:var(--radius-md);
+    background:var(--card);color:var(--foreground);font:inherit;font-size:14px;
+    box-shadow:var(--shadow-xs);
     box-sizing:border-box;outline:none;appearance:none;-webkit-appearance:none;
+    transition:border-color 0.15s ease,box-shadow 0.15s ease;
   }
   #page-khach-hang .kh-field select{
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
     background-repeat:no-repeat;background-position:right 10px center;padding-right:32px;
   }
   #page-khach-hang .kh-field textarea{
@@ -75,140 +77,211 @@
   #page-khach-hang .kh-field input:focus,
   #page-khach-hang .kh-field select:focus,
   #page-khach-hang .kh-field textarea:focus{
-    border-color:var(--text,#09090b);box-shadow:0 0 0 1px var(--text,#09090b);
+    border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch, var(--ring) 30%, transparent);
   }
   #page-khach-hang .kh-field input:disabled,
-  #page-khach-hang .kh-field select:disabled{opacity:.6;background:var(--raised,#f4f4f5)}
+  #page-khach-hang .kh-field select:disabled{opacity:.6;background:var(--muted-bg)}
   #page-khach-hang .kh-check-field{
     display:flex;align-items:center;gap:10px;height:36px;
-    font-size:14px;color:var(--text);cursor:pointer;user-select:none;
+    font-size:14px;color:var(--foreground);cursor:pointer;user-select:none;
   }
   #page-khach-hang .kh-check-field input{
-    width:16px;height:16px;margin:0;accent-color:var(--text,#09090b);
+    width:16px;height:16px;margin:0;accent-color:var(--primary);
   }
   #page-khach-hang .kh-m-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media(max-width:520px){#page-khach-hang .kh-m-row{grid-template-columns:1fr}}
 
   #page-khach-hang .kh-m-foot{
     display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;
-    border-top:1px solid var(--border,#e4e4e7);background:#fafafa;flex-shrink:0;
+    border-top:1px solid var(--border);background:var(--muted-bg);flex-shrink:0;
   }
   #page-khach-hang .kh-err{
-    color:var(--negative,#dc2626);font-size:13px;margin:0;padding:0 20px 10px;flex-shrink:0;
+    color:var(--destructive);font-size:13px;margin:0;padding:0 20px 10px;flex-shrink:0;
   }
-  #page-khach-hang .kh-hint{font-size:12px;color:var(--muted,#71717a);margin:0;line-height:1.4}
-  #page-khach-hang .kh-msg{color:var(--muted);font-size:.8125rem;padding:1.5rem;text-align:center}
+  #page-khach-hang .kh-hint{font-size:12px;color:var(--muted-foreground);margin:0;line-height:1.4}
+  #page-khach-hang .kh-msg{color:var(--muted-foreground);font-size:.8125rem;padding:1.5rem;text-align:center}
+
+  /* Merged MST under Customer Name */
+  #page-khach-hang .kh-cell-name{font-weight:500;color:var(--foreground);line-height:1.35}
+  #page-khach-hang .kh-cell-mst{font-size:11.5px;color:var(--muted-foreground);margin-top:2px;font-variant-numeric:tabular-nums}
+
+  /* Locked tabs & new customer hint */
+  #page-khach-hang .detail-tab.is-locked,
+  #page-khach-hang .detail-tab:disabled{
+    opacity:.45;cursor:not-allowed;display:inline-flex;align-items:center;gap:5px;
+  }
+  #page-khach-hang .detail-tab.is-locked:hover{color:var(--muted-foreground)}
+  #page-khach-hang .kh-new-hint{
+    display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:12px;
+    border:1px solid var(--border);background:var(--secondary);color:var(--secondary-foreground);
+    border-radius:var(--radius-md);font-size:13px;line-height:1.45;
+  }
+  #page-khach-hang .kh-new-hint[hidden]{display:none!important}
+
+  /* Structured Info Sections & Inline Edit Form */
+  #page-khach-hang .kh-info-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  @media(max-width:860px){#page-khach-hang .kh-info-wrap{grid-template-columns:1fr}}
+  #page-khach-hang .kh-info-card{padding:18px 20px}
+  #page-khach-hang .kh-info-title{
+    margin:0 0 14px;font-size:13px;font-weight:600;color:var(--foreground);
+    padding-bottom:10px;border-bottom:1px solid var(--border);
+  }
+  #page-khach-hang .kh-info-dl{
+    display:grid;grid-template-columns:145px 1fr;gap:10px 14px;margin:0;font-size:13.5px;
+  }
+  #page-khach-hang .kh-info-dl dt{color:var(--muted-foreground);font-weight:400}
+  #page-khach-hang .kh-info-dl dd{margin:0;color:var(--foreground);word-break:break-word}
+  #page-khach-hang .kh-info-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:520px){#page-khach-hang .kh-info-form{grid-template-columns:1fr}}
+  #page-khach-hang .kh-info-form .kh-span-2{grid-column:1 / -1}
+
+  /* File attachment input */
+  #page-khach-hang .kh-file-row{display:flex;gap:8px;align-items:center}
+  #page-khach-hang .kh-file-row input[type="text"]{flex:1;min-width:0}
+  #page-khach-hang .kh-att-link{
+    display:inline-flex;align-items:center;gap:4px;font-size:12.5px;
+    color:var(--foreground);text-decoration:underline;text-underline-offset:3px;font-weight:500;
+  }
+  #page-khach-hang .kh-att-link:hover{opacity:0.75}
+
+  /* Inline table editing */
+  #page-khach-hang tr.kh-inline-row td{background:var(--muted-bg);vertical-align:middle;padding:6px 8px}
+  #page-khach-hang .kh-inline-inp{
+    width:100%;min-width:80px;height:30px;padding:0 8px;margin:0;
+    border:1px solid var(--input);border-radius:var(--radius-sm);
+    background:var(--card);color:var(--foreground);font:inherit;font-size:12.5px;
+    box-shadow:var(--shadow-xs);
+    box-sizing:border-box;outline:none;
+    transition:border-color 0.15s ease,box-shadow 0.15s ease;
+  }
+  #page-khach-hang .kh-inline-inp:focus{
+    border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch, var(--ring) 30%, transparent);
+  }
+  #page-khach-hang .kh-inline-chk{width:16px;height:16px;margin:0;accent-color:var(--primary);cursor:pointer}
+  #page-khach-hang .kh-inline-file{display:flex;gap:4px;align-items:center;min-width:150px}
+  #page-khach-hang .kh-inline-file .kh-inline-inp{flex:1;min-width:0}
 
   #page-khach-hang .kh-toolbar{align-items:flex-end;flex-wrap:wrap;gap:10px}
+  #page-khach-hang .kh-toolbar-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
+  #page-khach-hang .kh-icon-btn{
+    width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;
+    border-radius:var(--radius-sm);flex-shrink:0;
+  }
+  #page-khach-hang .kh-icon-btn svg{width:16px;height:16px}
+  #page-khach-hang .kh-icon-btn.is-busy{opacity:.65;pointer-events:none}
+  @keyframes khSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  #page-khach-hang .kh-spin{animation:khSpin .8s linear infinite}
   #page-khach-hang .kh-actions{white-space:nowrap;text-align:right}
   #page-khach-hang .kh-actions .btn + .btn{margin-left:4px}
   #page-khach-hang .kh-pager{
     display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
-    font-size:.8125rem;color:var(--muted);margin-top:12px;
+    font-size:.8125rem;color:var(--muted-foreground);margin-top:12px;
   }
   #page-khach-hang .kh-pager-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   #page-khach-hang .kh-pager-nums{display:flex;gap:2px;align-items:center}
   #page-khach-hang .kh-page-btn{
-    min-width:2rem;height:2rem;padding:0 6px;border:1px solid transparent;border-radius:6px;
-    background:transparent;color:var(--muted);font-size:.8125rem;font-weight:500;
+    min-width:2rem;height:2rem;padding:0 6px;border:1px solid transparent;border-radius:var(--radius-sm);
+    background:transparent;color:var(--muted-foreground);font-size:.8125rem;font-weight:500;
   }
-  #page-khach-hang .kh-page-btn:hover{background:var(--raised,#f4f4f5);color:var(--text)}
+  #page-khach-hang .kh-page-btn:hover{background:var(--accent-bg);color:var(--foreground)}
   #page-khach-hang .kh-page-btn.active{
-    background:var(--text,#09090b);color:#fafafa;border-color:var(--text);
+    background:var(--primary);color:var(--primary-foreground);border-color:var(--primary);
   }
   #page-khach-hang .kh-page-btn:disabled{opacity:.4;cursor:default}
   #page-khach-hang .kh-page-size{
-    height:2rem;padding:0 8px;border:1px solid var(--border);border-radius:6px;
-    background:#fff;font-size:.8125rem;color:var(--text);
+    height:2rem;padding:0 8px;border:1px solid var(--input);border-radius:var(--radius-md);
+    background:var(--card);box-shadow:var(--shadow-xs);font-size:.8125rem;color:var(--foreground);
   }
   #page-khach-hang .kh-hero-btns{display:flex;gap:8px;flex-wrap:wrap}
   #page-khach-hang .kh-sec-bar{display:flex;justify-content:flex-end;margin-bottom:12px}
 
-  /* Switch */
+  /* Switch (shadcn Switch tokens) */
   #page-khach-hang .kh-switch{
     display:inline-flex;align-items:center;gap:8px;cursor:pointer;
-    font-size:.8125rem;color:var(--muted);user-select:none;height:36px;
+    font-size:.8125rem;color:var(--muted-foreground);user-select:none;height:36px;
   }
   #page-khach-hang .kh-switch input{position:absolute;opacity:0;width:0;height:0}
   #page-khach-hang .kh-switch-track{
-    width:36px;height:20px;border-radius:999px;background:var(--border);
+    width:36px;height:20px;border-radius:999px;background:var(--input);
     position:relative;transition:background .15s;flex-shrink:0;
   }
   #page-khach-hang .kh-switch-track::after{
     content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;
-    border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15);
+    border-radius:999px;background:var(--background);box-shadow:var(--shadow-xs);
     transition:transform .15s;
   }
-  #page-khach-hang .kh-switch input:checked + .kh-switch-track{background:var(--text)}
+  #page-khach-hang .kh-switch input:checked + .kh-switch-track{background:var(--primary)}
   #page-khach-hang .kh-switch input:checked + .kh-switch-track::after{transform:translateX(16px)}
 
   /* Columns */
   #page-khach-hang .kh-col-wrap{position:relative}
   #page-khach-hang .kh-col-menu{
     position:absolute;right:0;top:calc(100% + 4px);z-index:40;min-width:220px;
-    background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px;
-    box-shadow:0 8px 24px rgba(0,0,0,.1);
+    background:var(--popover);color:var(--popover-foreground);
+    border:1px solid var(--border);border-radius:var(--radius-md);padding:8px;
+    box-shadow:0 10px 15px -3px rgb(0 0 0 / 0.08),0 4px 6px -4px rgb(0 0 0 / 0.04);
   }
   #page-khach-hang .kh-col-menu label{
-    display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;
-    font-size:.8125rem;color:var(--text);cursor:pointer;
+    display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:var(--radius-sm);
+    font-size:.8125rem;color:var(--popover-foreground);cursor:pointer;
   }
-  #page-khach-hang .kh-col-menu label:hover{background:var(--raised,#f4f4f5)}
+  #page-khach-hang .kh-col-menu label:hover{background:var(--accent-bg);color:var(--accent-foreground)}
   #page-khach-hang th.num,#page-khach-hang td.num{text-align:right}
 
   /* Row actions */
   #page-khach-hang .kh-row-act{width:1px;padding:0!important;position:relative;vertical-align:middle}
   #page-khach-hang .kh-row-act-inner{
     position:absolute;right:8px;top:50%;transform:translateY(-50%);
-    display:none;align-items:center;gap:2px;background:#fff;
-    border:1px solid var(--border);border-radius:8px;padding:2px;
-    box-shadow:0 2px 8px rgba(0,0,0,.06);
+    display:none;align-items:center;gap:2px;background:var(--card);
+    border:1px solid var(--border);border-radius:var(--radius-md);padding:2px;
+    box-shadow:var(--shadow-xs);
   }
   #page-khach-hang tr.row-click:hover .kh-row-act-inner,
   #page-khach-hang tr.row-click:focus-within .kh-row-act-inner{display:inline-flex}
   #page-khach-hang .kh-icon-btn{
-    width:28px;height:28px;border:0;border-radius:6px;background:transparent;
-    color:var(--muted);display:inline-flex;align-items:center;justify-content:center;padding:0;
+    width:28px;height:28px;border:0;border-radius:var(--radius-sm);background:transparent;
+    color:var(--muted-foreground);display:inline-flex;align-items:center;justify-content:center;padding:0;
   }
-  #page-khach-hang .kh-icon-btn:hover{background:var(--raised,#f4f4f5);color:var(--text)}
+  #page-khach-hang .kh-icon-btn:hover{background:var(--accent-bg);color:var(--accent-foreground)}
   #page-khach-hang .kh-icon-btn svg{width:15px;height:15px}
-  #page-khach-hang .kh-icon-btn.danger:hover{color:var(--negative);background:#fef2f2}
+  #page-khach-hang .kh-icon-btn.danger:hover{color:var(--destructive);background:var(--pill-err-bg)}
   #page-khach-hang .kh-bulk{
     display:flex;align-items:center;gap:10px;flex-wrap:wrap;
     padding:10px 12px;margin-bottom:10px;border:1px solid var(--border);
-    border-radius:8px;background:var(--raised,#f4f4f5);font-size:13px;
+    border-radius:var(--radius-md);background:var(--secondary);font-size:13px;
   }
   #page-khach-hang .kh-bulk[hidden]{display:none!important}
-  #page-khach-hang .kh-bulk span{font-weight:500;color:var(--text)}
+  #page-khach-hang .kh-bulk span{font-weight:500;color:var(--foreground)}
   #page-khach-hang .kh-check-col{width:36px;text-align:center}
-  #page-khach-hang .kh-check-col input{width:14px;height:14px;accent-color:var(--text);cursor:pointer}
+  #page-khach-hang .kh-check-col input{width:14px;height:14px;accent-color:var(--primary);cursor:pointer}
   #page-khach-hang .kh-menu-wrap{position:relative;display:inline-flex}
   #page-khach-hang .kh-menu{
     position:absolute;right:0;top:calc(100% + 4px);z-index:30;min-width:168px;
-    background:#fff;border:1px solid var(--border);border-radius:8px;padding:4px;
-    box-shadow:0 8px 20px rgba(0,0,0,.1);
+    background:var(--popover);color:var(--popover-foreground);
+    border:1px solid var(--border);border-radius:var(--radius-md);padding:4px;
+    box-shadow:0 10px 15px -3px rgb(0 0 0 / 0.08),0 4px 6px -4px rgb(0 0 0 / 0.04);
   }
   #page-khach-hang .kh-menu button{
     display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;
-    padding:8px 10px;border-radius:6px;font-size:13px;color:var(--text);text-align:left;cursor:pointer;
+    padding:8px 10px;border-radius:var(--radius-sm);font-size:13px;color:var(--popover-foreground);text-align:left;cursor:pointer;
   }
-  #page-khach-hang .kh-menu button:hover{background:var(--raised,#f4f4f5)}
-  #page-khach-hang .kh-menu button.danger{color:var(--negative)}
+  #page-khach-hang .kh-menu button:hover{background:var(--accent-bg);color:var(--accent-foreground)}
+  #page-khach-hang .kh-menu button.danger{color:var(--destructive)}
   #page-khach-hang .kh-menu button svg{width:14px;height:14px;flex-shrink:0}
-  #page-khach-hang tr.kh-selected td{background:#f4f4f5}
-
+  #page-khach-hang tr.kh-selected td{background:var(--accent-bg)}
 
   /* Confirm dialog */
   #page-khach-hang .kh-confirm{
     position:fixed;z-index:70;top:50%;left:50%;transform:translate(-50%,-50%);
-    width:min(400px,calc(100vw - 32px));background:#fff;border:1px solid var(--border);
-    border-radius:10px;padding:20px;box-shadow:0 20px 40px rgba(0,0,0,.14);
+    width:min(400px,calc(100vw - 32px));background:var(--popover);color:var(--popover-foreground);
+    border:1px solid var(--border);border-radius:var(--radius);padding:20px;
+    box-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1),0 8px 10px -6px rgb(0 0 0 / 0.1);
   }
   #page-khach-hang .kh-confirm h3{margin:0 0 8px;font-size:1rem;font-weight:600}
-  #page-khach-hang .kh-confirm p{margin:0 0 16px;font-size:14px;color:var(--muted);line-height:1.5}
+  #page-khach-hang .kh-confirm p{margin:0 0 16px;font-size:14px;color:var(--muted-foreground);line-height:1.5}
   #page-khach-hang .kh-confirm-actions{display:flex;justify-content:flex-end;gap:8px}
   #page-khach-hang .kh-confirm.danger #kh-c-ok{
-    background:var(--negative,#dc2626);border-color:var(--negative,#dc2626);color:#fff;
+    background:var(--destructive);border-color:var(--destructive);color:var(--primary-foreground);
   }
   #page-khach-hang .kh-confirm.danger #kh-c-ok:hover{filter:brightness(.95)}
 
@@ -219,26 +292,27 @@
   }
   #page-khach-hang .kh-toast{
     pointer-events:auto;display:flex;align-items:flex-start;gap:10px;
-    padding:12px 14px;border-radius:8px;border:1px solid var(--border);
-    background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.1);
-    font-size:13px;line-height:1.4;color:var(--text);
+    padding:12px 14px;border-radius:var(--radius);border:1px solid var(--border);
+    background:var(--popover);color:var(--popover-foreground);
+    box-shadow:0 10px 15px -3px rgb(0 0 0 / 0.08),0 4px 6px -4px rgb(0 0 0 / 0.04);
+    font-size:13px;line-height:1.4;
     animation:khToastIn .18s ease-out;
   }
-  #page-khach-hang .kh-toast.ok{border-color:#bbf7d0}
-  #page-khach-hang .kh-toast.err{border-color:#fecaca}
+  #page-khach-hang .kh-toast.ok{border-color:color-mix(in srgb, var(--positive) 35%, var(--border))}
+  #page-khach-hang .kh-toast.err{border-color:color-mix(in oklch, var(--destructive) 35%, var(--border))}
   #page-khach-hang .kh-toast-dot{
-    width:8px;height:8px;border-radius:999px;margin-top:5px;flex-shrink:0;background:var(--muted);
+    width:8px;height:8px;border-radius:999px;margin-top:5px;flex-shrink:0;background:var(--muted-foreground);
   }
-  #page-khach-hang .kh-toast.ok .kh-toast-dot{background:var(--positive,#16a34a)}
-  #page-khach-hang .kh-toast.err .kh-toast-dot{background:var(--negative,#dc2626)}
+  #page-khach-hang .kh-toast.ok .kh-toast-dot{background:var(--positive)}
+  #page-khach-hang .kh-toast.err .kh-toast-dot{background:var(--destructive)}
   @keyframes khToastIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
   /* Loading skeleton */
   #page-khach-hang .kh-skel{
-    height:14px;border-radius:4px;background:var(--raised, #f0f0f0);
+    height:14px;border-radius:var(--radius-xs);background:var(--secondary);
   }
 
-  /* Digital Accounts styling — adhering to design-taste-frontend app-screens rules */
+  /* Digital Accounts styling */
   #page-khach-hang .kh-tk-sec {
     display: flex;
     flex-direction: column;
@@ -250,12 +324,12 @@
     align-items: center;
     justify-content: space-between;
     padding-bottom: 8px;
-    border-bottom: 1px solid var(--border, #e4e4e7);
+    border-bottom: 1px solid var(--border);
   }
   #page-khach-hang .kh-tk-sec-title {
     font-size: 13.5px;
     font-weight: 600;
-    color: var(--text, #09090b);
+    color: var(--foreground);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -263,18 +337,18 @@
   #page-khach-hang .kh-tk-sec-cnt {
     font-size: 11.5px;
     font-weight: 400;
-    color: var(--muted, #71717a);
+    color: var(--muted-foreground);
   }
   #page-khach-hang .kh-tk-sec-empty {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 10px 14px;
-    background: #fafafa;
-    border: 1px dashed var(--border, #e4e4e7);
-    border-radius: 6px;
+    background: var(--muted-bg);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-md);
     font-size: 12.5px;
-    color: var(--muted, #71717a);
+    color: var(--muted-foreground);
   }
   #page-khach-hang .kh-tk-grid {
     display: grid;
@@ -299,9 +373,9 @@
     100% { background-position: 200% 0; }
   }
   #page-khach-hang .kh-skeleton-card {
-    background: #fff;
-    border: 1px solid var(--border, #e4e4e7);
-    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
     padding: 16px 18px;
     display: flex;
     flex-direction: column;
@@ -309,18 +383,18 @@
   }
   #page-khach-hang .kh-skeleton-box,
   #page-khach-hang .kh-skeleton-line {
-    background: var(--raised, #f0f0f0);
-    border-radius: 4px;
+    background: var(--secondary);
+    border-radius: var(--radius-xs);
   }
   #page-khach-hang .kh-skeleton-line {
     height: 12px;
   }
 
-
   #page-khach-hang .kh-tk-card {
-    background: #fff;
-    border: 1px solid var(--border, #e4e4e7);
-    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-xs);
     padding: 16px 18px;
     display: flex;
     flex-direction: column;
@@ -328,7 +402,7 @@
     transition: border-color .15s ease;
   }
   #page-khach-hang .kh-tk-card:hover {
-    border-color: #a1a1aa;
+    border-color: var(--ring);
   }
   #page-khach-hang .kh-tk-head {
     display: flex;
@@ -336,12 +410,12 @@
     justify-content: space-between;
     gap: 10px;
     padding-bottom: 8px;
-    border-bottom: 1px solid var(--border, #e4e4e7);
+    border-bottom: 1px solid var(--border);
   }
   #page-khach-hang .kh-tk-title {
     font-size: 14px;
     font-weight: 600;
-    color: var(--text, #09090b);
+    color: var(--foreground);
     display: flex;
     align-items: center;
     gap: 6px;
@@ -350,10 +424,10 @@
   #page-khach-hang .kh-tk-badge {
     font-size: 11px;
     font-weight: 500;
-    padding: 2px 7px;
-    border-radius: 12px;
-    background: #f4f4f5;
-    color: #52525b;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
   }
   #page-khach-hang .kh-tk-row {
     display: flex;
@@ -363,7 +437,7 @@
     line-height: 1.4;
   }
   #page-khach-hang .kh-tk-lbl {
-    color: var(--muted, #71717a);
+    color: var(--muted-foreground);
     font-size: 13px;
     flex-shrink: 0;
     margin-right: 8px;
@@ -374,7 +448,7 @@
     align-items: center;
     gap: 6px;
     font-size: 13px;
-    color: var(--text, #09090b);
+    color: var(--foreground);
     font-weight: 500;
     word-break: break-all;
     text-align: right;
@@ -382,10 +456,10 @@
   }
   #page-khach-hang .kh-copy-btn, #page-khach-hang .kh-toggle-pw-btn {
     padding: 2px 7px;
-    border: 1px solid #e4e4e7;
-    border-radius: 4px;
-    background: #fafafa;
-    color: #52525b;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    background: var(--muted-bg);
+    color: var(--muted-foreground);
     font-size: 11px;
     font-weight: 500;
     cursor: pointer;
@@ -393,56 +467,56 @@
     display: inline-flex;
     align-items: center;
     font-family: inherit;
-    transition: background .12s, border-color .12s;
+    transition: background .12s, border-color .12s, color .12s;
   }
   #page-khach-hang .kh-copy-btn:hover, #page-khach-hang .kh-toggle-pw-btn:hover {
-    background: #f4f4f5;
-    border-color: #d4d4d8;
-    color: #09090b;
+    background: var(--accent-bg);
+    border-color: var(--ring);
+    color: var(--foreground);
   }
   #page-khach-hang .kh-tk-exp-ok {
-    background: #dcfce7;
-    color: #15803d;
+    background: var(--pill-ok-bg);
+    color: var(--pill-ok-ink);
     font-size: 11px;
     font-weight: 500;
-    padding: 2px 7px;
-    border-radius: 12px;
+    padding: 2px 8px;
+    border-radius: 9999px;
     display: inline-flex;
     align-items: center;
   }
   #page-khach-hang .kh-tk-exp-warn {
-    background: #fef9c3;
-    color: #a16207;
+    background: var(--pill-warn-bg);
+    color: var(--pill-warn-ink);
     font-size: 11px;
     font-weight: 500;
-    padding: 2px 7px;
-    border-radius: 12px;
+    padding: 2px 8px;
+    border-radius: 9999px;
     display: inline-flex;
     align-items: center;
   }
   #page-khach-hang .kh-tk-exp-err {
-    background: #fee2e2;
-    color: #b91c1c;
+    background: var(--pill-err-bg);
+    color: var(--pill-err-ink);
     font-size: 11px;
     font-weight: 500;
-    padding: 2px 7px;
-    border-radius: 12px;
+    padding: 2px 8px;
+    border-radius: 9999px;
     display: inline-flex;
     align-items: center;
   }
   #page-khach-hang .kh-tk-link {
     font-size: 12px;
-    color: #09090b;
+    color: var(--foreground);
     text-decoration: underline;
     text-underline-offset: 2px;
   }
   #page-khach-hang .kh-tk-link:hover {
-    color: var(--chart-3, #1d5fbf);
+    opacity: 0.75;
   }
   #page-khach-hang .kh-tk-filters .btn.active {
-    background: var(--text, #09090b);
-    color: #fff;
-    border-color: var(--text, #09090b);
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
   }
   #page-khach-hang .kh-m.kh-m-lg {
     max-width: 720px;
@@ -451,12 +525,12 @@
   #page-khach-hang .kh-form-sec-head {
     font-size: 11.5px;
     font-weight: 600;
-    color: var(--muted, #71717a);
+    color: var(--muted-foreground);
     text-transform: uppercase;
     letter-spacing: 0.04em;
     padding-bottom: 5px;
     margin: 16px 0 10px;
-    border-bottom: 1px solid var(--border, #e4e4e7);
+    border-bottom: 1px solid var(--border);
   }
   #page-khach-hang .kh-form-sec-head:first-child {
     margin-top: 0;
@@ -467,27 +541,28 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--border, #e4e4e7);
-    border-radius: 6px;
-    background: #fff;
-    color: #71717a;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    color: var(--muted-foreground);
     cursor: pointer;
     transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
   }
   #page-khach-hang .kh-card-more-btn:hover {
-    background: #f4f4f5;
-    color: #09090b;
-    border-color: #d4d4d8;
+    background: var(--accent-bg);
+    color: var(--accent-foreground);
+    border-color: var(--ring);
   }
   #page-khach-hang .kh-card-dropdown {
     position: absolute;
     top: calc(100% + 4px);
     right: 0;
     min-width: 160px;
-    background: #fff;
-    border: 1px solid var(--border, #e4e4e7);
-    border-radius: 8px;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.04);
     padding: 4px;
     z-index: 50;
     display: flex;
@@ -501,26 +576,27 @@
     padding: 6px 10px;
     border: none;
     background: transparent;
-    border-radius: 5px;
+    border-radius: var(--radius-sm);
     font-size: 12px;
-    color: #18181b;
+    color: var(--popover-foreground);
     cursor: pointer;
     text-align: left;
     width: 100%;
     transition: background .12s;
   }
   #page-khach-hang .kh-dropdown-item:hover {
-    background: #f4f4f5;
+    background: var(--accent-bg);
+    color: var(--accent-foreground);
   }
   #page-khach-hang .kh-dropdown-item.is-danger {
-    color: #dc2626;
+    color: var(--destructive);
   }
   #page-khach-hang .kh-dropdown-item.is-danger:hover {
-    background: #fef2f2;
+    background: var(--pill-err-bg);
   }
   #page-khach-hang .kh-dropdown-div {
     height: 1px;
-    background: #f1f5f9;
+    background: var(--rule);
     margin: 3px 0;
   }
   #page-khach-hang .kh-m-row2 {
@@ -537,9 +613,9 @@
     width: 22px;
     height: 22px;
     object-fit: contain;
-    border-radius: 4px;
-    background: #fff;
-    border: 1px solid #f1f5f9;
+    border-radius: var(--radius-xs);
+    background: var(--card);
+    border: 1px solid var(--rule);
     flex-shrink: 0;
   }
   #page-khach-hang .kh-prov-tag {
@@ -549,78 +625,79 @@
     min-width: 22px;
     height: 22px;
     padding: 0 4px;
-    background: #f4f4f5;
-    color: #18181b;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
     font-size: 10px;
     font-weight: 600;
-    border-radius: 4px;
-    border: 1px solid #e4e4e7;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border);
     flex-shrink: 0;
     text-transform: uppercase;
   }
   #page-khach-hang .kh-tk-card.is-inactive {
-    background: #fafafa;
+    background: var(--muted-bg);
     border-style: dashed;
-    border-color: #d4d4d8;
+    border-color: var(--ring);
     opacity: 0.85;
   }
   #page-khach-hang .kh-tk-status-badge {
     font-size: 10.5px;
     font-weight: 500;
-    padding: 1px 6px;
-    border-radius: 10px;
-    background: #f4f4f5;
-    color: #71717a;
-    border: 1px solid #e4e4e7;
+    padding: 1px 7px;
+    border-radius: 9999px;
+    background: var(--secondary);
+    color: var(--muted-foreground);
+    border: 1px solid var(--border);
   }
   #page-khach-hang .kh-st-btn {
     padding: 4px 10px;
     border: none;
-    background: #fff;
-    color: #52525b;
+    background: var(--card);
+    color: var(--muted-foreground);
     font-size: 11.5px;
     font-weight: 500;
     cursor: pointer;
-    border-right: 1px solid var(--border,#e4e4e7);
+    border-right: 1px solid var(--border);
     transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
   }
   #page-khach-hang .kh-st-btn:last-child {
     border-right: none;
   }
   #page-khach-hang .kh-st-btn:hover {
-    background: #f4f4f5;
-    color: #09090b;
+    background: var(--accent-bg);
+    color: var(--accent-foreground);
   }
   #page-khach-hang .kh-st-btn.active {
-    background: var(--text, #09090b);
-    color: #fff;
+    background: var(--primary);
+    color: var(--primary-foreground);
   }
   #page-khach-hang .kh-chip-btn {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 3px 8px;
-    border: 1px solid var(--border, #e4e4e7);
-    border-radius: 6px;
-    background: #fff;
-    color: var(--text, #09090b);
+    padding: 3px 9px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    color: var(--foreground);
     font-size: 12px;
     cursor: pointer;
     transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
   }
   #page-khach-hang .kh-chip-btn:hover {
-    background: #f4f4f5;
-    border-color: #d4d4d8;
+    background: var(--accent-bg);
+    border-color: var(--ring);
   }
   #page-khach-hang .kh-chip-btn.active {
-    background: #f4f4f5;
-    border-color: #09090b;
+    background: var(--secondary);
+    border-color: var(--primary);
     font-weight: 600;
   }
   #page-khach-hang .kh-cat-card {
-    border: 1px solid var(--border, #e4e4e7);
-    border-radius: 8px;
-    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow-xs);
     padding: 12px;
     display: flex;
     flex-direction: column;
@@ -628,11 +705,17 @@
     transition: border-color .15s ease;
   }
   #page-khach-hang .kh-cat-card:hover {
-    border-color: #a1a1aa;
+    border-color: var(--ring);
   }
 </style>
 
 <div id="page-khach-hang" class="page">
+
+  <!-- TOP TABS: Khách hàng (mặc định) | Nhóm khách hàng -->
+  <div id="kh-top-tabs" class="detail-tabs" style="margin-bottom:14px">
+    <button type="button" class="detail-tab active" data-kh-main="list" onclick="switchKhMainTab('list')">Khách hàng</button>
+    <button type="button" class="detail-tab" data-kh-main="groups" onclick="switchKhMainTab('groups')">Nhóm khách hàng</button>
+  </div>
 
   <!-- DANH SÁCH -->
   <div id="kh-list">
@@ -642,15 +725,43 @@
         <p class="sub">Danh sách khách hàng</p>
       </div>
       <div class="page-actions">
-        <button type="button" class="btn btn-primary" id="kh-btn-new">+ Thêm khách hàng</button>
+        <button type="button" class="btn btn-primary" id="kh-btn-new" data-perm-module="khach_hang" data-perm-action="create">+ Thêm khách hàng</button>
       </div>
     </div>
 
     <div class="grid" style="margin-bottom:1rem">
-      <div class="card span-3"><div class="card-head"><span class="label">Tổng khách hàng</span></div><div class="kpi-val" style="font-size:1.5rem" id="kh-st-total">—</div></div>
-      <div class="card span-3"><div class="card-head"><span class="label">Đang theo dõi</span></div><div class="kpi-val pos" style="font-size:1.5rem" id="kh-st-follow">—</div></div>
-      <div class="card span-3"><div class="card-head"><span class="label">Nợ xấu</span></div><div class="kpi-val" style="font-size:1.5rem;color:var(--negative)" id="kh-st-noxau">—</div></div>
-      <div class="card span-3"><div class="card-head"><span class="label">Thuế khóa</span></div><div class="kpi-val" style="font-size:1.5rem;color:var(--warning)" id="kh-st-thuekhoa">—</div></div>
+      <div class="card span-3">
+        <div class="card-head">
+          <span class="label">Tổng khách hàng</span>
+          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg></span>
+        </div>
+        <div class="kpi-val" id="kh-st-total">—</div>
+        <div class="kpi-delta">Tất cả hồ sơ</div>
+      </div>
+      <div class="card span-3">
+        <div class="card-head">
+          <span class="label">Đang theo dõi</span>
+          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+        </div>
+        <div class="kpi-val pos" id="kh-st-follow">—</div>
+        <div class="kpi-delta">Khách hàng hoạt động</div>
+      </div>
+      <div class="card span-3">
+        <div class="card-head">
+          <span class="label">Nợ xấu</span>
+          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></span>
+        </div>
+        <div class="kpi-val neg" id="kh-st-noxau">—</div>
+        <div class="kpi-delta">Cần nhắc thanh toán</div>
+      </div>
+      <div class="card span-3">
+        <div class="card-head">
+          <span class="label">Thuế khóa</span>
+          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></span>
+        </div>
+        <div class="kpi-val warn" id="kh-st-thuekhoa">—</div>
+        <div class="kpi-delta">MST bị khóa / tạm ngừng</div>
+      </div>
     </div>
 
     <!-- Bulk bar -->
@@ -672,9 +783,9 @@
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         <input type="search" id="kh-q" placeholder="Tìm mã, tên, MST…" />
       </div>
-      <div class="field" style="min-width:9.5rem"><label>Trạng thái</label><select id="kh-f-status"></select></div>
-      <div class="field" style="min-width:9rem"><label>Loại hình</label><select id="kh-f-loai"></select></div>
-      <div class="field" style="min-width:10.5rem"><label>NV phụ trách</label><select id="kh-f-nv"></select></div>
+      <div class="field" style="min-width:9.5rem"><label>Trạng thái</label><select id="kh-f-status"><option value="">Mọi trạng thái</option></select></div>
+      <div class="field" style="min-width:9rem"><label>Loại hình</label><select id="kh-f-loai"><option value="">Mọi loại hình</option></select></div>
+      <div class="field" style="min-width:10.5rem"><label>NV phụ trách</label><select id="kh-f-nv"><option value="">Mọi nhân viên</option></select></div>
       <label class="kh-switch" title="Hiện cả khách đã bỏ theo dõi">
         <input type="checkbox" id="kh-f-unf" />
         <span class="kh-switch-track" aria-hidden="true"></span>
@@ -683,6 +794,14 @@
       <div class="kh-col-wrap">
         <button type="button" class="btn btn-outline btn-sm" id="kh-col-btn">Cột hiển thị</button>
         <div id="kh-col-menu" class="kh-col-menu" hidden></div>
+      </div>
+      <div class="kh-toolbar-actions">
+        <button type="button" class="btn btn-outline kh-icon-btn" id="kh-btn-refresh" title="Làm mới dữ liệu" aria-label="Làm mới dữ liệu">
+          <svg id="kh-refresh-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </button>
+        <button type="button" class="btn btn-outline kh-icon-btn" id="kh-btn-export-excel" data-perm-module="khach_hang" data-perm-action="export" title="Xuất Excel chi tiết đầy đủ" aria-label="Xuất Excel chi tiết đầy đủ">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        </button>
       </div>
     </div>
 
@@ -725,8 +844,7 @@
         </div>
       </div>
       <div class="kh-hero-btns">
-        <button type="button" class="btn btn-outline btn-sm" id="kh-d-edit">Sửa thông tin</button>
-        <button type="button" class="btn btn-outline btn-sm" id="kh-d-follow">Bỏ theo dõi</button>
+        <button type="button" class="btn btn-outline btn-sm" id="kh-d-follow" data-perm-module="khach_hang" data-perm-action="edit">Bỏ theo dõi</button>
       </div>
     </div>
 
@@ -741,9 +859,9 @@
       <button type="button" class="detail-tab active" data-kh-tab="taikhoan">Tài khoản</button>
       <button type="button" class="detail-tab" data-kh-tab="info">Thông tin</button>
       <button type="button" class="detail-tab" data-kh-tab="lich">Lịch sử hoạt động</button>
-      <button type="button" class="detail-tab" data-kh-tab="phi">Lịch sử phí</button>
+      <button type="button" class="detail-tab" data-kh-tab="phi">Dịch vụ cung cấp</button>
       <button type="button" class="detail-tab" data-kh-tab="pc">Phân công</button>
-      <button type="button" class="detail-tab" data-kh-tab="gd">Giao dịch</button>
+      <button type="button" class="detail-tab" data-kh-tab="gd">Công nợ</button>
     </div>
 
     <div class="detail-panel active" id="kh-p-taikhoan">
@@ -757,36 +875,58 @@
           <button type="button" class="btn btn-outline btn-sm" data-tk-filter="NGAN_HANG">Ngân hàng</button>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <div class="kh-tk-status-filters" id="kh-tk-status-bar" style="display:inline-flex;border:1px solid var(--border,#e4e4e7);border-radius:6px;overflow:hidden;background:#fff">
+          <div class="kh-tk-status-filters" id="kh-tk-status-bar" style="display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:var(--card);box-shadow:var(--shadow-xs)">
             <button type="button" class="kh-st-btn active" data-tk-status="DANG_DUNG" title="Chỉ hiện tài khoản đang sử dụng">Đang dùng</button>
             <button type="button" class="kh-st-btn" data-tk-status="NGUNG_DUNG" title="Hiện tài khoản ngưng sử dụng">Ngưng dùng <span id="kh-cnt-ngung-dung" style="font-size:11px;opacity:0.8">(0)</span></button>
             <button type="button" class="kh-st-btn" data-tk-status="ALL" title="Hiện tất cả trạng thái">Tất cả</button>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" id="kh-btn-catalog" title="Xem danh mục & cổng dịch vụ số">Danh mục nhà cung cấp</button>
+          <button type="button" class="btn btn-outline btn-sm" id="kh-btn-catalog" data-perm-module="khach_hang" data-perm-action="edit" title="Xem danh mục & cổng dịch vụ số">Danh mục nhà cung cấp</button>
           <button type="button" class="btn btn-outline btn-sm" id="kh-btn-export-tk" style="display:none" title="Sao chép toàn bộ thông tin tài khoản để bàn giao cho khách (Dành cho Quản lý)">Sao chép bàn giao</button>
-          <button type="button" class="btn btn-primary btn-sm" data-kh-add="taikhoan">+ Thêm tài khoản</button>
+          <button type="button" class="btn btn-primary btn-sm" data-kh-add="taikhoan" data-perm-module="khach_hang" data-perm-action="edit">+ Thêm tài khoản</button>
         </div>
       </div>
       <div id="kh-tk-list" style="margin-top:14px;display:flex;flex-direction:column;gap:18px"></div>
     </div>
     <div class="detail-panel" id="kh-p-info">
-      <div class="card" style="padding:16px"><dl id="kh-info" style="display:grid;grid-template-columns:150px 1fr;gap:10px 16px;margin:0"></dl></div>
+      <div class="kh-new-hint" id="kh-new-hint" hidden>
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Bước 1: Nhập thông tin cơ bản bên dưới và bấm <strong>Tạo khách hàng</strong> để lưu. Sau khi tạo xong, hệ thống sẽ mở khóa các mục Tài khoản, Lịch sử, Dịch vụ và Phân công.</span>
+      </div>
+      <div class="kh-sec-bar" style="gap:8px">
+        <button type="button" class="btn btn-outline btn-sm" id="kh-info-edit" data-perm-module="khach_hang" data-perm-action="edit">Sửa thông tin</button>
+        <button type="button" class="btn btn-outline btn-sm" id="kh-info-cancel" hidden>Hủy</button>
+        <button type="button" class="btn btn-primary btn-sm" id="kh-info-save" hidden>Lưu thông tin</button>
+      </div>
+      <div id="kh-info"></div>
     </div>
     <div class="detail-panel" id="kh-p-lich">
-      <div class="kh-sec-bar"><button type="button" class="btn btn-primary btn-sm" data-kh-add="lich">+ Thêm giai đoạn</button></div>
+      <div class="kh-sec-bar"><button type="button" class="btn btn-primary btn-sm" data-kh-add="lich" data-perm-module="khach_hang" data-perm-action="edit">+ Thêm giai đoạn</button></div>
       <div class="card table-card"><div class="table-wrap"><table class="data"><thead></thead><tbody></tbody></table></div></div>
     </div>
     <div class="detail-panel" id="kh-p-phi">
-      <div class="kh-sec-bar"><button type="button" class="btn btn-primary btn-sm" data-kh-add="phi">+ Chốt phí mới</button></div>
+      <div class="kh-sec-bar"><button type="button" class="btn btn-primary btn-sm" data-kh-add="phi" data-perm-module="khach_hang" data-perm-action="edit">+ Thêm dịch vụ</button></div>
       <div class="card table-card"><div class="table-wrap"><table class="data"><thead></thead><tbody></tbody></table></div></div>
     </div>
     <div class="detail-panel" id="kh-p-pc">
-      <div class="kh-sec-bar"><button type="button" class="btn btn-primary btn-sm" data-kh-add="pc">+ Phân công</button></div>
+      <div class="kh-sec-bar"><button type="button" class="btn btn-primary btn-sm" data-kh-add="pc" data-perm-module="khach_hang" data-perm-action="edit">+ Phân công</button></div>
       <div class="card table-card"><div class="table-wrap"><table class="data"><thead></thead><tbody></tbody></table></div></div>
     </div>
     <div class="detail-panel" id="kh-p-gd">
+      <div class="card" style="padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px">
+          <span style="color:var(--muted);font-weight:500">Từ ngày:</span>
+          <input type="date" id="kh-gd-from" style="height:30px;border:1px solid var(--input);border-radius:var(--radius-sm);background:var(--card);color:var(--foreground);padding:0 8px;font-size:12.5px" />
+          <span style="color:var(--muted-foreground);font-weight:500">Đến ngày:</span>
+          <input type="date" id="kh-gd-to" style="height:30px;border:1px solid var(--input);border-radius:var(--radius-sm);background:var(--card);color:var(--foreground);padding:0 8px;font-size:12.5px" />
+          <button type="button" class="btn btn-primary btn-sm" id="kh-gd-btn-filter">Xem</button>
+          <button type="button" class="btn btn-outline btn-xs" data-gd-preset="month">Tháng này</button>
+          <button type="button" class="btn btn-outline btn-xs" data-gd-preset="year">Năm nay</button>
+          <button type="button" class="btn btn-outline btn-xs" data-gd-preset="all">Tất cả</button>
+        </div>
+        <div id="kh-gd-summary" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12.5px"></div>
+      </div>
       <div class="card table-card"><div class="table-wrap"><table class="data">
-        <thead><tr><th>Ngày</th><th>Loại</th><th>Số HĐ</th><th>Nội dung</th><th class="num">Số tiền</th></tr></thead>
+        <thead><tr><th style="width:100px">Ngày</th><th style="width:110px">Loại</th><th style="width:110px">Số HĐ</th><th>Nội dung</th><th class="num" style="width:125px">PS nợ</th><th class="num" style="width:125px">PS có</th><th class="num" style="width:130px">Số dư</th></tr></thead>
         <tbody></tbody>
       </table></div></div>
     </div>
@@ -837,10 +977,10 @@
     </div>
     <div class="kh-m-body" style="padding:16px 20px;gap:12px">
       <div id="kh-bulk-msg" style="font-size:13px;color:var(--text)">Đang chuẩn bị gửi yêu cầu…</div>
-      <div style="background:var(--raised,#f4f4f5);border-radius:999px;height:8px;overflow:hidden">
-        <div id="kh-bulk-bar" style="background:var(--text,#09090b);height:100%;width:0%;transition:width .3s ease"></div>
+      <div style="background:var(--secondary);border-radius:999px;height:8px;overflow:hidden">
+        <div id="kh-bulk-bar" style="background:var(--primary);height:100%;width:0%;transition:width .3s ease"></div>
       </div>
-      <div id="kh-bulk-details" style="max-height:160px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;padding:8px;font-size:12px;display:none"></div>
+      <div id="kh-bulk-details" style="max-height:160px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px;font-size:12px;display:none"></div>
     </div>
     <div class="kh-m-foot" id="kh-bulk-foot" hidden>
       <button type="button" class="btn btn-primary btn-sm" id="kh-bulk-done">Xong</button>
@@ -862,8 +1002,8 @@
         </button>
       </div>
     </div>
-    <div style="padding:10px 18px;border-bottom:1px solid var(--border,#e4e4e7);display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fafafa">
-      <input type="text" id="kh-cat-search" placeholder="Tìm nhanh nhà cung cấp, mã ngân hàng..." style="flex:1;min-width:180px;height:32px;padding:0 10px;border:1px solid #e4e4e7;border-radius:6px;font-size:12.5px" />
+    <div style="padding:10px 18px;border-bottom:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--muted-bg)">
+      <input type="text" id="kh-cat-search" placeholder="Tìm nhanh nhà cung cấp, mã ngân hàng..." style="flex:1;min-width:180px;height:32px;padding:0 10px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);color:var(--foreground);box-shadow:var(--shadow-xs);font-size:12.5px" />
       <div id="kh-cat-tabs" style="display:flex;gap:4px;flex-wrap:wrap">
         <button type="button" class="btn btn-outline btn-sm active" data-cat-tab="ALL">Tất cả</button>
         <button type="button" class="btn btn-outline btn-sm" data-cat-tab="THUE">Thuế</button>
@@ -873,7 +1013,7 @@
         <button type="button" class="btn btn-outline btn-sm" data-cat-tab="NGAN_HANG">Ngân hàng</button>
       </div>
     </div>
-    <div id="kh-cat-form-box" style="display:none;padding:14px 18px;background:#f8fafc;border-bottom:1px solid var(--border,#e4e4e7)">
+    <div id="kh-cat-form-box" style="display:none;padding:14px 18px;background:var(--muted-bg);border-bottom:1px solid var(--border)">
       <div style="font-weight:600;font-size:13px;margin-bottom:8px" id="kh-cat-form-title">Thêm nhà cung cấp mới vào DB</div>
       <form id="kh-cat-form" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <input type="hidden" name="cat_id" value="" />
@@ -910,6 +1050,169 @@
     <div id="kh-cat-body" style="padding:16px 18px;overflow-y:auto;flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px"></div>
   </div>
 
+  <!-- NHÓM KHÁCH HÀNG (Gom chung trong module Khách hàng) -->
+  <div id="kh-groups" hidden>
+    <div class="page-head">
+      <div>
+        <h1>Nhóm khách hàng</h1>
+        <p class="sub">Quản lý các nhóm công ty và người đại diện quản lý</p>
+      </div>
+      <button type="button" class="btn btn-primary" data-perm-module="khach_hang" data-perm-action="create" onclick="openGroupModal()">+ Thêm nhóm</button>
+    </div>
+
+    <div class="grid" style="margin-bottom:1rem">
+      <div class="card span-4">
+        <div class="card-head">
+          <span class="label">Tổng số nhóm</span>
+          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
+        </div>
+        <div class="kpi-val" id="gr-kpi-groups">—</div>
+        <div class="kpi-delta">Nhóm khách hàng</div>
+      </div>
+      <div class="card span-4">
+        <div class="card-head">
+          <span class="label">Tổng công ty trong nhóm</span>
+          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/></svg></span>
+        </div>
+        <div class="kpi-val" id="gr-kpi-members">—</div>
+        <div class="kpi-delta">Thành viên thuộc nhóm</div>
+      </div>
+      <div class="card span-4">
+        <div class="card-head">
+          <span class="label">Tổng phí định kỳ / tháng</span>
+          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+        </div>
+        <div class="kpi-val pos" id="gr-kpi-fee">—</div>
+        <div class="kpi-delta">Phí hàng tháng cộng gộp</div>
+      </div>
+    </div>
+
+    <div class="table-toolbar">
+      <div class="table-search">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input type="search" id="search-groups" placeholder="Tìm theo mã nhóm, tên nhóm, người quản lý, SĐT…" oninput="onGroupSearch()" />
+      </div>
+    </div>
+
+    <div class="card table-card">
+      <div class="table-wrap">
+        <table class="data" id="table-groups">
+          <thead>
+            <tr>
+              <th style="width:110px">Mã nhóm</th>
+              <th>Tên nhóm công ty</th>
+              <th>Người quản lý</th>
+              <th>SĐT / Email</th>
+              <th style="width:120px">Thành viên</th>
+              <th class="num" style="width:140px">Tổng phí/tháng</th>
+              <th style="width:48px;text-align:right"></th>
+            </tr>
+          </thead>
+          <tbody id="table-groups-body">
+            <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">Đang tải dữ liệu…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Thêm / Sửa Nhóm Khách Hàng -->
+  <div id="group-modal-bg" class="ui-overlay" hidden onclick="closeGroupModal()"></div>
+  <div id="group-modal" class="ui-confirm" style="width:min(560px,calc(100vw - 32px));padding:0;border-radius:var(--radius);overflow:hidden;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border)" hidden role="dialog" aria-modal="true">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--muted-bg)">
+      <h3 id="group-modal-title" style="margin:0;font-size:15px;font-weight:600;color:var(--foreground)">Thêm nhóm khách hàng</h3>
+      <button type="button" onclick="closeGroupModal()" style="border:0;background:transparent;cursor:pointer;font-size:20px;color:var(--muted-foreground);line-height:1;padding:0 4px" aria-label="Đóng">&times;</button>
+    </div>
+    <form id="group-form" onsubmit="event.preventDefault(); saveGroup();" style="margin:0;padding:16px 20px 20px;display:flex;flex-direction:column;gap:12px;max-height:78vh;overflow-y:auto">
+      <input type="hidden" id="gr-form-id" />
+      <div class="field-row" style="gap:12px">
+        <div class="field" style="flex:0 0 150px">
+          <label>Mã nhóm</label>
+          <input type="text" id="gr-form-ma" class="mono" placeholder="Tự sinh nếu trống" />
+        </div>
+        <div class="field" style="flex:1">
+          <label>Tên nhóm công ty <span style="color:var(--negative)">*</span></label>
+          <input type="text" id="gr-form-ten" placeholder="Nhóm Công ty A" required />
+        </div>
+      </div>
+      <div class="field-row" style="gap:12px">
+        <div class="field" style="flex:1">
+          <label>Người đại diện / quản lý</label>
+          <input type="text" id="gr-form-ql" placeholder="Họ và tên" />
+        </div>
+        <div class="field" style="flex:1">
+          <label>Số điện thoại</label>
+          <input type="text" id="gr-form-sdt" placeholder="09xxxx" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Email liên hệ</label>
+        <input type="email" id="gr-form-email" placeholder="email@congty.com" />
+      </div>
+
+      <!-- Chọn nhiều công ty vào nhóm (dạng input tìm kiếm + chip có nút xóa) -->
+      <div class="field">
+        <label>Khách hàng thành viên trong nhóm (<span id="gr-member-count">0</span> đã chọn)</label>
+        <div style="position:relative;width:100%">
+          <input type="search" id="gr-member-search" style="width:100%;box-sizing:border-box" placeholder="Gõ mã KH, tên công ty hoặc MST để chọn thêm…" autocomplete="off"
+            oninput="renderGroupMemberPicker(this.value)" onfocus="renderGroupMemberPicker(this.value)" />
+          <div id="gr-member-dropdown" hidden style="position:absolute;top:calc(100% + 4px);left:0;right:0;width:100%;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:var(--radius-md);max-height:190px;overflow-y:auto;z-index:1300;box-shadow:0 10px 15px -3px rgb(0 0 0 / 0.08),0 4px 6px -4px rgb(0 0 0 / 0.04)"></div>
+        </div>
+        <div id="gr-selected-members" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;min-height:28px"></div>
+      </div>
+
+      <div class="field">
+        <label>Ghi chú</label>
+        <textarea id="gr-form-ghichu" rows="2" placeholder="Ghi chú thêm…" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);color:var(--foreground);box-shadow:var(--shadow-xs);font:inherit;font-size:13.5px;resize:vertical;outline:none"></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--rule);padding-top:12px">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeGroupModal()">Hủy</button>
+        <button type="submit" class="btn btn-primary btn-sm" id="gr-btn-save">Lưu nhóm</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal Xem & Quản lý Thành Viên Nhóm -->
+  <div id="group-members-bg" class="ui-overlay" hidden onclick="closeGroupMembersModal()"></div>
+  <div id="group-members-modal" class="ui-confirm" style="width:min(680px,calc(100vw - 32px))" hidden role="dialog" aria-modal="true">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+      <div>
+        <h3 id="grm-title" style="margin:0;font-size:1.05rem;font-weight:600">Thành viên nhóm</h3>
+        <p id="grm-sub" style="margin:2px 0 0;font-size:0.8rem;color:var(--muted)"></p>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeGroupMembersModal()" style="border:0;padding:4px 8px;font-size:1.2rem;line-height:1" aria-label="Đóng">&times;</button>
+    </div>
+    <div class="field" style="margin-bottom:1rem">
+      <label>Thêm khách hàng vào nhóm</label>
+      <div style="position:relative;width:100%">
+        <input type="search" id="grm-member-search" style="width:100%;box-sizing:border-box" placeholder="Gõ mã KH, tên công ty hoặc MST để chọn thêm…" autocomplete="off"
+          oninput="renderGroupMembersModalPicker(this.value)" onfocus="renderGroupMembersModalPicker(this.value)" />
+        <div id="grm-member-dropdown" hidden style="position:absolute;top:calc(100% + 4px);left:0;right:0;width:100%;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:var(--radius-md);max-height:190px;overflow-y:auto;z-index:1300;box-shadow:0 10px 15px -3px rgb(0 0 0 / 0.08),0 4px 6px -4px rgb(0 0 0 / 0.04)"></div>
+      </div>
+    </div>
+    <div class="table-wrap" style="max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-md)">
+      <table class="data" id="table-group-members">
+        <thead>
+          <tr>
+            <th style="width:90px">Mã KH</th>
+            <th>Tên khách hàng</th>
+            <th style="width:120px">MST</th>
+            <th class="num" style="width:120px">Phí tháng</th>
+            <th style="width:70px;text-align:center">Gỡ</th>
+          </tr>
+        </thead>
+        <tbody id="table-group-members-body"></tbody>
+      </table>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem">
+      <span id="grm-summary" style="font-size:0.85rem;font-weight:600;color:var(--primary)"></span>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeGroupMembersModal()">Đóng</button>
+        <button type="button" class="btn btn-primary btn-sm" id="grm-btn-save" onclick="saveGroupMembers()">Lưu</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toasts -->
   <div id="kh-toasts" class="kh-toasts" aria-live="polite"></div>
 
@@ -932,20 +1235,20 @@
   var COLS = [
     { id: "ma_kh", label: "Mã KH", on: true, locked: true },
     { id: "ten_kh", label: "Tên khách hàng", on: true, locked: true },
-    { id: "mst", label: "MST", on: true },
     { id: "loai_hinh", label: "Loại hình", on: true },
     { id: "loai_dv", label: "Loại DV", on: false },
     { id: "trang_thai", label: "Trạng thái", on: true },
     { id: "theo_doi", label: "Theo dõi", on: false },
     { id: "ten_nv", label: "NV phụ trách", on: true },
     { id: "phi", label: "Mức phí", on: true },
+    { id: "cong_no", label: "Công nợ", on: true },
     { id: "ten_nhom", label: "Nhóm công ty", on: false },
     { id: "xuat_hoa_don", label: "Xuất HĐ", on: false },
     { id: "ma_kh_cha", label: "Công ty mẹ", on: false }
   ];
 
   try {
-    var saved = localStorage.getItem("kh_cols_v1");
+    var saved = localStorage.getItem("kh_cols_v2");
     if (saved) {
       var map = JSON.parse(saved);
       COLS.forEach(function (c) {
@@ -954,6 +1257,16 @@
     }
   } catch (e) {}
 
+  var GTGT_OPTS = [
+    { ma: "THANG", ten: "Theo tháng" },
+    { ma: "QUY", ten: "Theo quý" }
+  ];
+
+  var VAT_OPTS = [
+    { ma: "CHUA_VAT", ten: "Chưa bao gồm VAT" },
+    { ma: "BAO_GOM_VAT", ten: "Bao gồm VAT" }
+  ];
+
   var FORMS = {
     khach: { table: "DB_KHACH_HANG", title: "khách hàng", fields: [
       { n: "ma_kh", l: "Mã khách hàng", t: "text", req: 1 },
@@ -961,16 +1274,28 @@
       { n: "mst", l: "MST", t: "text" },
       { n: "loai_hinh", l: "Loại hình", t: "select", opt: "LOAI_HINH", req: 1 },
       { n: "loai_dv", l: "Loại dịch vụ", t: "select", opt: "LOAI_DV" },
+      { n: "ke_khai_gtgt", l: "Kê khai thuế GTGT", t: "select", opt: "GTGT", blank: 1 },
+      { n: "ngay_thanh_lap", l: "Ngày thành lập", t: "date" },
+      { n: "dia_chi", l: "Địa chỉ", t: "textarea" },
       { n: "ma_kh_cha", l: "Công ty mẹ", t: "select", opt: "KH", blank: 1 },
       { n: "nhom_id", l: "Nhóm công ty", t: "select", opt: "NHOM_KH", blank: 1 },
       { n: "xuat_hoa_don", l: "Xuất hóa đơn", t: "bool" },
-      { n: "ghi_chu", l: "Ghi chú", t: "textarea" }
+      { n: "ghi_chu", l: "Ghi chú", t: "textarea" },
+      { n: "nguoi_lien_he", l: "Họ và tên người liên hệ", t: "text" },
+      { n: "chuc_danh_nlh", l: "Chức danh", t: "text" },
+      { n: "sdt_nlh", l: "Số điện thoại", t: "text" },
+      { n: "email_nlh", l: "Email", t: "text" }
     ]},
-    phi: { table: "DB_PHI_DV", title: "mức phí", fields: [
+    phi: { table: "DB_PHI_DV", title: "dịch vụ cung cấp", fields: [
+      { n: "ten_dich_vu", l: "Tên dịch vụ", t: "select", opt: "LOAI_DV", req: 1 },
+      { n: "mo_ta", l: "Mô tả", t: "text" },
+      { n: "xuat_hoa_don", l: "Xuất hóa đơn", t: "bool" },
       { n: "ngay_chot", l: "Ngày chốt", t: "date", req: 1 },
       { n: "ngay_ap_dung", l: "Áp dụng từ", t: "date", req: 1 },
       { n: "loai_phi", l: "Chu kỳ", t: "select", opt: "LOAI_PHI", req: 1 },
       { n: "so_tien", l: "Số tiền (đ)", t: "number", req: 1 },
+      { n: "loai_vat", l: "Thuế VAT", t: "select", opt: "VAT" },
+      { n: "tai_lieu", l: "Tài liệu đính kèm", t: "file_url" },
       { n: "ghi_chu", l: "Ghi chú", t: "text" }
     ]},
     lich: { table: "DB_LICH_SU_HOAT_DONG", title: "giai đoạn", fields: [
@@ -1009,25 +1334,93 @@
     opts: null,
     data: null,
     pool: null,          // Danh sách đầy đủ khách hàng trong bộ nhớ để tìm kiếm, lọc tức thì
+    filtered: null,
     ma: null,
     detail: null,
+    editingInfo: false,
+    creatingNew: false,
+    inlineEdit: { lich: null, phi: null, pc: null },
     tab: "taikhoan",
     gd: {},
     detailCache: {},     // Bản đệm chi tiết khách hàng trong phiên
+    detailReq: 0,
     listReq: 0,
     page: 1,
     pageSize: PAGE_SIZE_DEFAULT,
+    filters: null,
     filtersLoaded: false,
     selected: {}
   };
 
-  function $(id) { return document.getElementById(id); }
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
+  var DETAIL_CACHE_KEY = "kh_detail_cache_v1";
+  var DETAIL_CACHE_TTL = 5 * 60 * 1000;
+  var DETAIL_CACHE_MAX = 30;
+
+  function readDetailStorage_() {
+    try {
+      var raw = sessionStorage.getItem(DETAIL_CACHE_KEY);
+      if (!raw) return {};
+      var parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === "object") ? parsed : {};
+    } catch (e) { return {}; }
   }
-  function money(n) { return n ? Number(n).toLocaleString("vi-VN") + " đ" : "—"; }
+
+  function writeDetailStorage_(map) {
+    try {
+      var keys = Object.keys(map);
+      if (keys.length > DETAIL_CACHE_MAX) {
+        keys.sort(function (a, b) { return (map[b].savedAt || 0) - (map[a].savedAt || 0); });
+        var trimmed = {};
+        for (var i = 0; i < DETAIL_CACHE_MAX; i++) trimmed[keys[i]] = map[keys[i]];
+        map = trimmed;
+      }
+      sessionStorage.setItem(DETAIL_CACHE_KEY, JSON.stringify(map));
+    } catch (e) {}
+  }
+
+  function getCachedDetail(ma) {
+    if (!ma) return null;
+    var mem = S.detailCache[ma];
+    if (mem && mem._full) return mem;
+    var store = readDetailStorage_();
+    var entry = store[ma];
+    if (entry && entry.data && entry.data._full) {
+      if (Date.now() - (entry.savedAt || 0) <= DETAIL_CACHE_TTL) {
+        S.detailCache[ma] = entry.data;
+        return entry.data;
+      }
+      delete store[ma];
+      writeDetailStorage_(store);
+    }
+    return null;
+  }
+
+  function setCachedDetail(ma, data) {
+    if (!ma || !data) return;
+    data._full = true;
+    S.detailCache[ma] = data;
+    var store = readDetailStorage_();
+    store[ma] = { data: data, savedAt: Date.now() };
+    writeDetailStorage_(store);
+  }
+
+  function invalidateCachedDetail(ma) {
+    if (!ma) {
+      S.detailCache = {};
+      try { sessionStorage.removeItem(DETAIL_CACHE_KEY); } catch (e) {}
+      return;
+    }
+    delete S.detailCache[ma];
+    var store = readDetailStorage_();
+    if (store[ma]) {
+      delete store[ma];
+      writeDetailStorage_(store);
+    }
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return AppUtils.esc(s); }
+  function money(n) { return n ? AppUtils.moneyFull(n, { suffix: " đ", empty: "—" }) : "—"; }
   function moneyShort(n) {
     if (!n) return "—";
     var v = Number(n);
@@ -1043,10 +1436,7 @@
     var m = String(s || "").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
     return m ? m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2) : "";
   }
-  function todayIso() {
-    var d = new Date();
-    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
-  }
+  function todayIso() { return AppUtils.todayIso(); }
   
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
   function toYmd(s) {
@@ -1121,6 +1511,9 @@
         if (settled) return;
         settled = true;
         clearTimeout(timer);
+        if (r && r.auth_required && window.AC_AUTH && typeof AC_AUTH.onSessionExpired === "function") {
+          AC_AUTH.onSessionExpired(r.error);
+        }
         if (r && r.error) reject(new Error(r.error));
         else resolve(r);
       }
@@ -1139,8 +1532,17 @@
           fail(new Error("API không tồn tại: " + fn + " — Deploy lại Code.gs (New version)"));
           return;
         }
-        if (arg === undefined) runner[fn]();
-        else runner[fn](arg);
+        var tok = window._SESSION_TOKEN || "";
+        if (!tok) { try { tok = sessionStorage.getItem("ac_session_token_v1") || localStorage.getItem("ac_session_token_v1") || ""; } catch (eT) {} }
+        if (arg === undefined) {
+          runner[fn](tok ? { _session_token: tok } : undefined);
+        } else if (arg && typeof arg === "object" && !Array.isArray(arg)) {
+          var payload = Object.assign({}, arg);
+          if (tok && !payload._session_token) payload._session_token = tok;
+          runner[fn](payload);
+        } else {
+          runner[fn](arg);
+        }
       } catch (err) {
         fail(err);
       }
@@ -1167,7 +1569,7 @@
       var cols = activeCols();
       for (var c = 0; c < cols.length; c++) {
         var w = widths[c % widths.length];
-        var isNum = (cols[c].id === "phi");
+        var isNum = (cols[c].id === "phi" || cols[c].id === "cong_no");
         html += '<td' + (isNum ? ' class="num"' : '') + '><div class="kh-skel" style="width:' + w + (isNum ? ';margin-left:auto' : '') + '"></div></td>';
       }
       html += '<td style="width:40px"><div class="kh-skel" style="width:16px"></div></td></tr>';
@@ -1180,7 +1582,7 @@
     try {
       var map = {};
       COLS.forEach(function (c) { map[c.id] = c.on; });
-      localStorage.setItem("kh_cols_v1", JSON.stringify(map));
+      localStorage.setItem("kh_cols_v2", JSON.stringify(map));
     } catch (e) {}
   }
 
@@ -1197,7 +1599,7 @@
     $("kh-head").innerHTML =
       '<th class="kh-check-col"><input type="checkbox" id="kh-check-all" title="Chọn tất cả trang này"/></th>' +
       activeCols().map(function (c) {
-        var cls = (c.id === "phi") ? ' class="num"' : "";
+        var cls = (c.id === "phi" || c.id === "cong_no") ? ' class="num"' : "";
         return "<th" + cls + ">" + esc(c.label) + "</th>";
       }).join("") +
       '<th class="kh-act-th" style="width:40px;padding:0"></th>';
@@ -1207,9 +1609,12 @@
     switch (c.id) {
       case "ma_kh": return '<td class="num" style="text-align:left;">' + esc(row.ma_kh) + "</td>";
       case "ten_kh":
-        return "<td>" + esc(row.ten_kh) +
-          (row.bo_theo_doi ? ' <span class="pill pill-mute">Bỏ theo dõi</span>' : "") + "</td>";
-      case "mst": return '<td class="num" style="text-align:left;">' + esc(row.mst || "—") + "</td>";
+        return "<td>" +
+          '<div class="kh-cell-name">' + esc(row.ten_kh) +
+            (row.bo_theo_doi ? ' <span class="pill pill-mute">Bỏ theo dõi</span>' : "") +
+          "</div>" +
+          (row.mst ? '<div class="kh-cell-mst">MST: ' + esc(row.mst) + "</div>" : "") +
+        "</td>";
       case "loai_hinh": return "<td>" + esc(row.loai_hinh_ten || row.loai_hinh || "—") + "</td>";
       case "loai_dv": return "<td>" + esc(row.loai_dv_ten || row.loai_dv || "—") + "</td>";
       case "trang_thai": return '<td style="white-space:nowrap">' + pill(row.trang_thai, row.trang_thai_ten) + "</td>";
@@ -1217,6 +1622,11 @@
         return '<td style="white-space:nowrap;color:var(--muted)">' + (row.bo_theo_doi ? "Không" : "Có") + "</td>";
       case "ten_nv": return "<td>" + esc(row.ten_nv || "—") + "</td>";
       case "phi": return '<td class="num">' + esc(feeLabel(row.phi_hien_hanh)) + "</td>";
+      case "cong_no":
+        var cn = Number(row.cong_no) || 0;
+        var cnColor = cn > 0 ? "color:#dc2626;font-weight:600" : (cn < 0 ? "color:#16a34a;font-weight:600" : "color:var(--muted)");
+        var cnText = cn === 0 ? "0 đ" : AppUtils.moneyFull(cn, { suffix: " đ", empty: "0 đ" });
+        return '<td class="num" style="' + cnColor + '">' + esc(cnText) + "</td>";
       case "ten_nhom": return "<td>" + esc(row.ten_nhom ? row.ten_nhom + (row.ma_nhom ? " (" + row.ma_nhom + ")" : "") : "—") + "</td>";
       case "xuat_hoa_don":
         return '<td style="white-space:nowrap;color:var(--muted)">' + (row.xuat_hoa_don ? "Có" : "Không") + "</td>";
@@ -1282,6 +1692,7 @@
       filters: S.data ? S.data.filters : null,
       _ms: 0
     };
+    S.filtered = filtered;
     S.data = res;
     renderList(res);
     return true;
@@ -1301,6 +1712,7 @@
     if (!$("kh-rows").querySelector("tr[data-ma]")) {
       $("kh-rows").innerHTML = skeletonRows(n, 7);
       $("kh-count").textContent = "Đang tải…";
+      if (window.AppUtils) AppUtils.skeletonKpis(["kh-st-total", "kh-st-follow", "kh-st-noxau", "kh-st-thuekhoa"]);
     }
 
     // Tải toàn bộ pool khách để trình duyệt tự lọc/tìm kiếm tức thì
@@ -1317,6 +1729,10 @@
 
     call("apiGetCustomers", params, { timeoutMs: 60000 }).then(function (res) {
       if (req !== S.listReq) return;
+      var spin = $("kh-refresh-icon");
+      if (spin) spin.classList.remove("kh-spin");
+      var rfBtn = $("kh-btn-refresh");
+      if (rfBtn) rfBtn.classList.remove("is-busy");
       if (!res) {
         $("kh-rows").innerHTML = msgRow(n, "API không trả dữ liệu");
         $("kh-count").textContent = "";
@@ -1330,20 +1746,32 @@
       }
 
       S.pool = res.items || [];
+      if (window.AppQuery) {
+        AppQuery.set("customers:pool", S.pool, { tables: ["DB_KHACH_HANG", "DB_NHOM_KH"] });
+      }
+      if (res.filters) S.filters = res.filters;
+      var activeFilters = res.filters || S.filters || null;
       try {
         sessionStorage.setItem("kh_pool_cache", JSON.stringify({
           pool: S.pool,
           stats: res.stats,
-          filters: res.filters,
+          filters: activeFilters,
           savedAt: Date.now()
         }));
       } catch (e) {}
 
-      if (res.filters && !S.filtersLoaded) {
-        fillSelect("kh-f-status", res.filters.trang_thai, $("kh-f-status").value, "Mọi trạng thái");
-        fillSelect("kh-f-loai", res.filters.loai_hinh, $("kh-f-loai").value, "Mọi loại hình");
-        fillSelect("kh-f-nv", res.filters.nhan_vien, $("kh-f-nv").value, "Mọi nhân viên");
-        S.filtersLoaded = true;
+      if (activeFilters) {
+        var hasFilterItems = !!(
+          (activeFilters.trang_thai && activeFilters.trang_thai.length) ||
+          (activeFilters.loai_hinh && activeFilters.loai_hinh.length) ||
+          (activeFilters.nhan_vien && activeFilters.nhan_vien.length)
+        );
+        if (!S.filtersLoaded || res.filters) {
+          fillSelect("kh-f-status", activeFilters.trang_thai, $("kh-f-status").value, "Mọi trạng thái");
+          fillSelect("kh-f-loai", activeFilters.loai_hinh, $("kh-f-loai").value, "Mọi loại hình");
+          fillSelect("kh-f-nv", activeFilters.nhan_vien, $("kh-f-nv").value, "Mọi nhân viên");
+          if (hasFilterItems) S.filtersLoaded = true;
+        }
       }
 
       if (res.stats) {
@@ -1354,9 +1782,149 @@
       applyClientFilter();
     }).catch(function (e) {
       if (req !== S.listReq) return;
+      var spin = $("kh-refresh-icon");
+      if (spin) spin.classList.remove("kh-spin");
+      var rfBtn = $("kh-btn-refresh");
+      if (rfBtn) rfBtn.classList.remove("is-busy");
       $("kh-rows").innerHTML = msgRow(n, "Không tải được: " + e.message);
       $("kh-count").textContent = "";
       toast(e.message, "err");
+    });
+  }
+
+  function refreshList() {
+    var spin = $("kh-refresh-icon");
+    if (spin) spin.classList.add("kh-spin");
+    var rfBtn = $("kh-btn-refresh");
+    if (rfBtn) rfBtn.classList.add("is-busy");
+    try { sessionStorage.removeItem("kh_pool_cache"); } catch (e) {}
+    if (window.AppQuery) AppQuery.invalidate("customers:pool");
+    invalidateCachedDetail();
+    S.filtersLoaded = false;
+    loadList(true);
+  }
+
+  function exportFullExcel() {
+    if (!window.XLSX || !XLSX.utils || !XLSX.writeFile) {
+      toast("Thư viện xuất Excel (XLSX) chưa sẵn sàng", "err");
+      return;
+    }
+    var list = S.filtered || (S.data && S.data.items) || [];
+    if (!list.length) {
+      toast("Không có khách hàng nào theo bộ lọc hiện tại để xuất", "err");
+      return;
+    }
+    var btn = $("kh-btn-export-excel");
+    if (btn) btn.classList.add("is-busy");
+    toast("Đang tổng hợp dữ liệu chi tiết để xuất Excel…");
+
+    var maKhs = list.map(function (it) { return it.ma_kh; }).filter(Boolean);
+    call("apiExportCustomersFull", { ma_khs: maKhs }, { timeoutMs: 60000 }).then(function (res) {
+      if (btn) btn.classList.remove("is-busy");
+      if (!res || res.error) {
+        toast((res && res.error) || "Không xuất được dữ liệu", "err");
+        return;
+      }
+
+      var sKh = (res.khach || []).map(function (k) {
+        return {
+          "Mã KH": k.ma_kh,
+          "Tên khách hàng": k.ten_kh,
+          "MST": k.mst,
+          "Trạng thái": k.trang_thai_ten,
+          "Loại hình": k.loai_hinh_ten,
+          "Dịch vụ": k.loai_dv_ten,
+          "Phí hiện hành": k.phi_hien_hanh,
+          "Chu kỳ phí": k.chu_ky_phi,
+          "Xuất hóa đơn": k.xuat_hoa_don ? "Có" : "Không",
+          "NV phụ trách": k.nv_phu_trach,
+          "Nhóm KH": k.ten_nhom,
+          "Công ty mẹ": k.ten_kh_cha,
+          "Địa chỉ": k.dia_chi,
+          "Kê khai GTGT": k.ke_khai_gtgt,
+          "Ngày thành lập": k.ngay_thanh_lap,
+          "Người liên hệ": k.nguoi_lien_he,
+          "Chức danh NLH": k.chuc_danh_nlh,
+          "SĐT liên hệ": k.sdt_nlh,
+          "Email liên hệ": k.email_nlh,
+          "Đang theo dõi": k.theo_doi ? "Có" : "Không",
+          "Ghi chú": k.ghi_chu
+        };
+      });
+
+      var sTk = (res.tai_khoan || []).map(function (t) {
+        return {
+          "Mã KH": t.ma_kh,
+          "Tên khách hàng": t.ten_kh,
+          "Nhóm DV": t.nhom_dv_ten,
+          "Nhà cung cấp": t.nha_cung_cap,
+          "Tên tài khoản": t.ten_tai_khoan,
+          "Tài khoản": t.tai_khoan,
+          "Mật khẩu": t.mat_khau,
+          "Mã PIN": t.ma_pin,
+          "Link đăng nhập": t.link_dang_nhap,
+          "Cơ quan quản lý": t.co_quan_quan_ly,
+          "Email": t.email,
+          "Trạng thái": t.trang_thai,
+          "Ngày hết hạn": t.ngay_het_han,
+          "Nơi lưu trữ": t.noi_luu_tru,
+          "Ghi chú": t.ghi_chu
+        };
+      });
+
+      var sPhi = (res.phi || []).map(function (p) {
+        return {
+          "Mã KH": p.ma_kh,
+          "Tên khách hàng": p.ten_kh,
+          "Tên dịch vụ": p.ten_dich_vu_ten,
+          "Chu kỳ": p.loai_phi_ten,
+          "Số tiền": p.so_tien,
+          "Thuế VAT": p.loai_vat,
+          "Xuất HĐ": p.xuat_hoa_don ? "Có" : "Không",
+          "Ngày chốt": p.ngay_chot,
+          "Ngày áp dụng": p.ngay_ap_dung,
+          "Mô tả": p.mo_ta,
+          "Ghi chú": p.ghi_chu
+        };
+      });
+
+      var sPc = (res.phan_cong || []).map(function (c) {
+        return {
+          "Mã KH": c.ma_kh,
+          "Tên khách hàng": c.ten_kh,
+          "Mã NV": c.ma_nv,
+          "Tên nhân viên": c.ten_nv,
+          "Vai trò": c.vai_tro_ten,
+          "Từ ngày": c.tu_ngay,
+          "Đến ngày": c.den_ngay || "Đang phụ trách"
+        };
+      });
+
+      var sLich = (res.lich || []).map(function (l) {
+        return {
+          "Mã KH": l.ma_kh,
+          "Tên khách hàng": l.ten_kh,
+          "Loại": l.loai_ten,
+          "Trạng thái": l.trang_thai_ten,
+          "Từ ngày": l.tu_ngay,
+          "Đến ngày": l.den_ngay || "Đang kéo dài",
+          "Ghi chú": l.ghi_chu
+        };
+      });
+
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sKh.length ? sKh : [{}]), "Khach_hang");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sTk.length ? sTk : [{}]), "Tai_khoan_so");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sPhi.length ? sPhi : [{}]), "Lich_su_phi");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sPc.length ? sPc : [{}]), "Phan_cong");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sLich.length ? sLich : [{}]), "Lich_su_hoat_dong");
+
+      var fileName = "Danh_sach_khach_hang_chi_tiet_" + new Date().toISOString().slice(0, 10) + ".xlsx";
+      XLSX.writeFile(wb, fileName);
+      toast("Đã xuất " + sKh.length + " khách hàng ra file Excel", "ok");
+    }).catch(function (e) {
+      if (btn) btn.classList.remove("is-busy");
+      toast("Lỗi xuất Excel: " + e.message, "err");
     });
   }
 
@@ -1379,6 +1947,7 @@
         var unfollow = !c.bo_theo_doi;
         var checked = S.selected[c.ma_kh] ? " checked" : "";
         var selCls = S.selected[c.ma_kh] ? " kh-selected" : "";
+        var canKhEdit = !window.AppUtils || AppUtils.can("khach_hang", "edit");
         var menu =
           '<td class="kh-row-act" style="width:40px">' +
             '<div class="kh-menu-wrap">' +
@@ -1388,11 +1957,11 @@
               '<div class="kh-menu" hidden data-menu-for="' + ma + '">' +
                 '<button type="button" data-act="view" data-ma="' + ma + '">' +
                   '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg> Xem</button>' +
-                '<button type="button" data-act="edit" data-ma="' + ma + '">' +
+                (canKhEdit ? '<button type="button" data-act="edit" data-ma="' + ma + '">' +
                   '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg> Sửa</button>' +
                 '<button type="button" data-act="follow" data-ma="' + ma + '" data-follow="' + (unfollow ? "0" : "1") + '"' + (unfollow ? ' class="danger"' : "") + '>' +
                   (unfollow ? "Bỏ theo dõi" : "Theo dõi lại") +
-                '</button>' +
+                '</button>' : '') +
               '</div>' +
             '</div>' +
           '</td>';
@@ -1403,7 +1972,7 @@
           cols.map(function (col) { return cellFor(col, c); }).join("") + menu + "</tr>";
       }).join("");
     }
-    $("kh-count").textContent = (res.total || 0) + " khách" + (res._ms != null && res._ms > 0 ? " · " + res._ms + "ms" : "");
+    $("kh-count").textContent = (res.total || 0) + " khách" + (res._ms != null && res._ms > 0 ? " - " + res._ms + "ms" : "");
     renderPagerNums(res);
     syncBulkBar();
     var all = $("kh-check-all");
@@ -1443,17 +2012,272 @@
   }
 
   /* ---------- Chi tiết ---------- */
-  function openDetail(ma) {
-    S.ma = ma;
+  function syncCreatingTabsLock() {
+    var hint = $("kh-new-hint");
+    if (hint) hint.hidden = !S.creatingNew;
+    document.querySelectorAll("#page-khach-hang [data-kh-tab]").forEach(function (btn) {
+      var tab = btn.getAttribute("data-kh-tab");
+      if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent.trim();
+      var locked = !!(S.creatingNew && tab !== "info");
+      btn.disabled = locked;
+      btn.classList.toggle("is-locked", locked);
+      if (locked) {
+        btn.title = "Vui lòng nhập và lưu thông tin khách hàng trước";
+        btn.innerHTML = '<svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg><span>' + esc(btn.dataset.origLabel) + '</span>';
+      } else {
+        btn.removeAttribute("title");
+        btn.textContent = btn.dataset.origLabel;
+      }
+    });
+  }
+
+  function setInfoEditMode(editing) {
+    S.editingInfo = !!editing;
+    var canEdit = !window.AppUtils || AppUtils.can("khach_hang", "edit");
+    if ($("kh-info-edit")) $("kh-info-edit").hidden = S.editingInfo || !canEdit;
+    if ($("kh-info-save")) {
+      $("kh-info-save").hidden = !S.editingInfo;
+      $("kh-info-save").textContent = S.creatingNew ? "Tạo khách hàng" : "Lưu thông tin";
+    }
+    if ($("kh-info-cancel")) $("kh-info-cancel").hidden = !S.editingInfo;
+    if ($("kh-d-follow")) $("kh-d-follow").hidden = S.creatingNew || !canEdit;
+    if (S.editingInfo && !S.opts) loadOptions();
+    if (S.detail && S.detail.khach) {
+      renderInfoSection(S.detail.khach);
+    }
+  }
+
+  function vatLabel(v) {
+    if (v === "BAO_GOM_VAT") return "Bao gồm VAT";
+    return "Chưa bao gồm VAT";
+  }
+
+  function gtgtLabel(v) {
+    if (v === "THANG") return "Theo tháng";
+    if (v === "QUY") return "Theo quý";
+    return v ? esc(v) : "—";
+  }
+
+  function attachmentHtml(val) {
+    var s = String(val || "").trim();
+    if (!s) return "—";
+    var name = "Xem tài liệu", url = s;
+    if (s.indexOf("|") > 0) {
+      var parts = s.split("|");
+      name = parts[0] || "Xem tài liệu";
+      url = parts.slice(1).join("|");
+    }
+    if (!/^https?:\/\//i.test(url)) return esc(s);
+    return '<a class="kh-att-link" href="' + esc(url) + '" target="_blank" rel="noopener">' +
+      '<svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>' +
+      '<span>' + esc(name) + '</span></a>';
+  }
+
+  function renderInfoSection(kh) {
+    var box = $("kh-info");
+    if (!box) return;
+    kh = kh || {};
+    if (!S.editingInfo) {
+      var dlRows = function (rows) {
+        return '<dl class="kh-info-dl">' + rows.map(function (r) {
+          return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>";
+        }).join("") + "</dl>";
+      };
+      var doanhNghiep = [
+        ["Mã khách hàng", '<span class="num" style="text-align:left">' + esc(kh.ma_kh || "—") + "</span>"],
+        ["Tên đầy đủ", esc(kh.ten_kh || "—")],
+        ["MST", '<span class="num" style="text-align:left">' + esc(kh.mst || "—") + "</span>"],
+        ["Loại hình", esc(kh.loai_hinh_ten || kh.loai_hinh || "—")],
+        ["Kê khai thuế GTGT", gtgtLabel(kh.ke_khai_gtgt)],
+        ["Ngày thành lập", esc(kh.ngay_thanh_lap || "—")],
+        ["Địa chỉ", esc(kh.dia_chi || "—")],
+        ["Công ty mẹ", esc(kh.ma_kh_cha ? kh.ma_kh_cha + (kh.ten_kh_cha ? " — " + kh.ten_kh_cha : "") : "—")],
+        ["Nhóm công ty", esc(kh.ten_nhom ? kh.ten_nhom + (kh.ma_nhom ? " (" + kh.ma_nhom + ")" : "") : "—")],
+        ["Ghi chú", esc(kh.ghi_chu || "—")]
+      ];
+      var nguoiLienHe = [
+        ["Họ và tên", esc(kh.nguoi_lien_he || "—")],
+        ["Chức danh", esc(kh.chuc_danh_nlh || "—")],
+        ["Số điện thoại", '<span class="num" style="text-align:left">' + esc(kh.sdt_nlh || "—") + "</span>"],
+        ["Email", kh.email_nlh ? '<a href="mailto:' + esc(kh.email_nlh) + '" style="color:#2563eb;text-decoration:none">' + esc(kh.email_nlh) + "</a>" : "—"]
+      ];
+      box.innerHTML =
+        '<div class="kh-info-wrap">' +
+          '<div class="card kh-info-card"><h3 class="kh-info-title">Thông tin doanh nghiệp</h3>' + dlRows(doanhNghiep) + '</div>' +
+          '<div class="card kh-info-card"><h3 class="kh-info-title">Thông tin người liên hệ</h3>' + dlRows(nguoiLienHe) + '</div>' +
+        '</div>';
+      return;
+    }
+
+    var fMap = {};
+    FORMS.khach.fields.forEach(function (f) { fMap[f.n] = f; });
+    var renderF = function (name, span2) {
+      var f = fMap[name];
+      if (!f) return "";
+      var val = kh[name] != null ? kh[name] : "";
+      if (f.t === "date" && val) val = isoOf(val);
+      return '<div' + (span2 ? ' class="kh-span-2"' : '') + '>' + fieldHtml(f, val, false) + '</div>';
+    };
+    box.innerHTML =
+      '<div class="kh-info-wrap" id="kh-info-edit-form">' +
+        '<div class="card kh-info-card">' +
+          '<h3 class="kh-info-title">Thông tin doanh nghiệp</h3>' +
+          '<div class="kh-info-form">' +
+            renderF("ma_kh") + renderF("mst") +
+            renderF("ten_kh", true) +
+            renderF("loai_hinh") + renderF("ke_khai_gtgt") +
+            renderF("ngay_thanh_lap") + renderF("nhom_id") +
+            renderF("dia_chi", true) +
+            renderF("ma_kh_cha", true) +
+            renderF("ghi_chu", true) +
+          '</div>' +
+        '</div>' +
+        '<div class="card kh-info-card">' +
+          '<h3 class="kh-info-title">Thông tin người liên hệ</h3>' +
+          '<div class="kh-info-form">' +
+            renderF("nguoi_lien_he", true) +
+            renderF("chuc_danh_nlh") + renderF("sdt_nlh") +
+            renderF("email_nlh", true) +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function saveDetailInfo() {
+    var kh = (S.detail && S.detail.khach) || {};
+    var formWrap = $("kh-info-edit-form");
+    if (!formWrap) {
+      setInfoEditMode(false);
+      return;
+    }
+    var data = {};
+    FORMS.khach.fields.forEach(function (f) {
+      var el = formWrap.querySelector('[name="' + f.n + '"]');
+      if (!el) return;
+      data[f.n] = f.t === "bool" ? el.checked : el.value;
+    });
+    data.ma_kh = String(data.ma_kh || "").trim().toUpperCase();
+    data.ten_kh = String(data.ten_kh || "").trim();
+    if (!data.ma_kh || !data.ten_kh || !String(data.loai_hinh || "").trim()) {
+      toast("Vui lòng nhập đủ Mã KH, Tên đầy đủ và Loại hình", "err");
+      showTab("info");
+      return;
+    }
+
+    if (S.creatingNew) {
+      if (S.pool && S.pool.some(function (x) { return String(x.ma_kh).trim().toUpperCase() === data.ma_kh; })) {
+        toast("Mã khách hàng '" + data.ma_kh + "' đã tồn tại!", "err");
+        showTab("info");
+        return;
+      }
+      var saveBtnNew = $("kh-info-save");
+      if (saveBtnNew) { saveBtnNew.disabled = true; saveBtnNew.innerHTML = '<span class="kh-btn-spinner"></span> Đang tạo...'; }
+      call("apiSaveRecord", { table: "DB_KHACH_HANG", key: "", data: data }).then(function (res) {
+        var maNew = res.ma_kh || data.ma_kh;
+        S.creatingNew = false;
+        S.ma = maNew;
+        syncCreatingTabsLock();
+        toast("Đã tạo khách hàng " + maNew + ". Bạn có thể tiếp tục nhập tài khoản, dịch vụ, phân công...", "ok");
+        loadList();
+        return call("apiGetCustomerDetail", { ma_kh: maNew }).then(function (d) {
+          S.detail = d;
+          setCachedDetail(maNew, d);
+          setInfoEditMode(false);
+          renderDetail();
+          showTab("taikhoan");
+        });
+      }).catch(function (err) {
+        toast("Lỗi khi tạo khách hàng: " + err.message, "err");
+      }).then(function () {
+        if (saveBtnNew) { saveBtnNew.disabled = false; saveBtnNew.textContent = S.creatingNew ? "Tạo khách hàng" : "Lưu thông tin"; }
+      });
+      return;
+    }
+
+    var saveBtn = $("kh-info-save");
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.innerHTML = '<span class="kh-btn-spinner"></span> Đang lưu...'; }
+
+    var oldRow = Object.assign({}, kh);
+    var oldMaKh = String(kh.ma_kh || "").trim().toUpperCase();
+    var newMaKh = data.ma_kh;
+    var khKey = kh.id || kh.ma_kh;
+
+    Object.assign(kh, data);
+    if (newMaKh !== oldMaKh) {
+      S.ma = newMaKh;
+      invalidateCachedDetail(oldMaKh);
+      if (S.detail && S.detail._full) setCachedDetail(newMaKh, S.detail);
+    } else if (S.detail && S.detail._full) {
+      setCachedDetail(newMaKh, S.detail);
+    }
+    if (S.pool) {
+      for (var pIdx = 0; pIdx < S.pool.length; pIdx++) {
+        if ((kh.id && S.pool[pIdx].id === kh.id) || S.pool[pIdx].ma_kh === oldMaKh) {
+          Object.assign(S.pool[pIdx], data);
+          break;
+        }
+      }
+      applyClientFilter();
+    }
+    setInfoEditMode(false);
+    renderDetail();
+    toast("Đang lưu thay đổi…", "ok");
+
+    call("apiSaveRecord", { table: "DB_KHACH_HANG", key: khKey, data: data }).then(function () {
+      toast("Đã lưu thông tin khách hàng " + newMaKh, "ok");
+      refreshDetail();
+      if (newMaKh !== oldMaKh) loadList();
+    }).catch(function (err) {
+      Object.assign(kh, oldRow);
+      S.ma = oldMaKh;
+      renderDetail();
+      applyClientFilter();
+      toast("Lỗi khi lưu: " + err.message, "err");
+    }).then(function () {
+      if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = "Lưu thông tin"; }
+    });
+  }
+
+  function openNewCustomerDetail() {
+    S.creatingNew = true;
+    S.ma = null;
     S.gd = {};
-    S.tab = "taikhoan";
+    S.inlineEdit = { lich: null, phi: null, pc: null };
+    S.detail = { khach: {}, lich: [], phi: [], phan_cong: [], tai_khoan: [] };
     $("kh-list").hidden = true;
     $("kh-detail").hidden = false;
-    showTab("taikhoan");
+    syncCreatingTabsLock();
+    setInfoEditMode(true);
+    showTab("info");
 
-    // 1. Kiểm tra bản đệm chi tiết trong phiên: hiển thị tức thì
-    if (S.detailCache[ma]) {
-      S.detail = S.detailCache[ma];
+    $("kh-d-ten").textContent = "Thêm khách hàng mới";
+    $("kh-d-ma").textContent = "Mới";
+    $("kh-d-mst").textContent = "—";
+    $("kh-d-status").innerHTML = "";
+    $("kh-k-hinh").textContent = "—";
+    $("kh-k-dv").textContent = "—";
+    $("kh-k-phi").textContent = "—";
+    $("kh-k-xhd").textContent = "—";
+    renderDetail();
+  }
+
+  function openDetail(ma, startEdit) {
+    S.creatingNew = false;
+    S.inlineEdit = { lich: null, phi: null, pc: null };
+    S.ma = ma;
+    S.gd = {};
+    S.detail = null;
+    S.tab = startEdit ? "info" : "taikhoan";
+    $("kh-list").hidden = true;
+    $("kh-detail").hidden = false;
+    syncCreatingTabsLock();
+    setInfoEditMode(!!startEdit);
+    showTab(S.tab);
+
+    // 1. Kiểm tra bản đệm chi tiết (bộ nhớ + sessionStorage): hiển thị tức thì
+    var cached = getCachedDetail(ma);
+    if (cached) {
+      S.detail = cached;
       renderDetail();
       return;
     }
@@ -1475,40 +2299,94 @@
       $("kh-k-dv").textContent = summary.loai_dv_ten || summary.loai_dv || "—";
       $("kh-k-phi").textContent = summary.phi_hien_hanh ? feeLabel(summary.phi_hien_hanh) : "—";
       $("kh-k-xhd").textContent = summary.xuat_hoa_don ? "Có" : "Không";
-      $("kh-info").innerHTML = [
-        ["Mã khách hàng", '<span class="num" style="text-align:left;">' + esc(summary.ma_kh) + "</span>"],
-        ["Tên đầy đủ", esc(summary.ten_kh)],
-        ["MST", '<span class="num" style="text-align:left;">' + esc(summary.mst || "—") + "</span>"],
-        ["Loại hình", esc(summary.loai_hinh_ten || summary.loai_hinh || "—")],
-        ["Loại dịch vụ", esc(summary.loai_dv_ten || summary.loai_dv || "—")],
-        ["Xuất hóa đơn", summary.xuat_hoa_don ? "Có" : "Không"]
-      ].map(function (r) { return "<dt style=\"color:var(--muted)\">" + r[0] + "</dt><dd style=\"margin:0\">" + r[1] + "</dd>"; }).join("");
+      renderInfoSection(summary);
     } else {
       $("kh-d-ten").textContent = "Đang tải…";
     }
+    if (S.tab === "taikhoan") renderTaiKhoanSkeleton();
+    if (window.AppUtils) {
+      var skL = document.querySelector("#kh-p-lich tbody");
+      if (skL) skL.innerHTML = AppUtils.skeletonRows(6, 4);
+      var skP = document.querySelector("#kh-p-phi tbody");
+      if (skP) skP.innerHTML = AppUtils.skeletonRows(11, 4);
+      var skC = document.querySelector("#kh-p-pc tbody");
+      if (skC) skC.innerHTML = AppUtils.skeletonRows(5, 4);
+    }
 
-    // 3. Tải đầy đủ thông tin + lịch sử
-    call("apiGetCustomerDetail", { ma_kh: ma }).then(function (d) {
-      if (S.ma !== ma) return;
-      S.detail = d;
-      S.detailCache[ma] = d;
-      renderDetail();
+    var req = ++S.detailReq;
+    var extraBuf = null;
+
+    // 3. Nhịp 1: Tải nhanh phần cốt lõi (Thông tin KH + Chi nhánh + Tài khoản số)
+    call("apiGetCustomerDetail", { ma_kh: ma, mode: "core" }).then(function (d) {
+      if (S.ma !== ma || req !== S.detailReq) return;
+      if (d && d.error) {
+        $("kh-d-ten").textContent = "Lỗi";
+        $("kh-info").innerHTML = '<div class="kh-err">' + esc(d.error) + "</div>";
+        toast(d.error, "err");
+        return;
+      }
+      if (extraBuf) {
+        d.lich = extraBuf.lich || [];
+        d.phi = extraBuf.phi || [];
+        d.phi_hien_hanh = extraBuf.phi_hien_hanh || null;
+        d.phan_cong = extraBuf.phan_cong || [];
+        if (d.khach && extraBuf.trang_thai) {
+          d.khach.trang_thai = extraBuf.trang_thai;
+          d.khach.trang_thai_ten = extraBuf.trang_thai_ten;
+        }
+        S.detail = d;
+        setCachedDetail(ma, d);
+        renderDetail();
+      } else {
+        if (d.khach && summary && !d.khach.trang_thai && summary.trang_thai) {
+          d.khach.trang_thai = summary.trang_thai;
+          d.khach.trang_thai_ten = summary.trang_thai_ten;
+        }
+        S.detail = d;
+        renderDetail();
+      }
       if (S.tab === "gd") loadGd();
     }).catch(function (e) {
-      if (S.ma !== ma) return;
+      if (S.ma !== ma || req !== S.detailReq) return;
       $("kh-d-ten").textContent = "Lỗi";
-      $("kh-info").innerHTML = '<dd class="kh-err">' + esc(e.message) + "</dd>";
+      $("kh-info").innerHTML = '<div class="kh-err">' + esc(e.message) + "</div>";
       toast(e.message, "err");
     });
+
+    // 4. Nhịp 2: Tải song song Lịch sử hoạt động + Phí DV + Phân công
+    call("apiGetCustomerDetail", { ma_kh: ma, mode: "extra" }).then(function (ex) {
+      if (S.ma !== ma || req !== S.detailReq || !ex || ex.error) return;
+      if (S.detail && S.detail.khach) {
+        S.detail.lich = ex.lich || [];
+        S.detail.phi = ex.phi || [];
+        S.detail.phi_hien_hanh = ex.phi_hien_hanh || null;
+        S.detail.phan_cong = ex.phan_cong || [];
+        if (ex.trang_thai) {
+          S.detail.khach.trang_thai = ex.trang_thai;
+          S.detail.khach.trang_thai_ten = ex.trang_thai_ten;
+        }
+        setCachedDetail(ma, S.detail);
+        renderDetail({ skipTaiKhoan: true });
+      } else {
+        extraBuf = ex;
+      }
+    }).catch(function () {});
   }
 
   function backToList() {
+    S.creatingNew = false;
+    syncCreatingTabsLock();
+    setInfoEditMode(false);
     $("kh-detail").hidden = true;
     $("kh-list").hidden = false;
     S.ma = null;
   }
 
   function showTab(tab) {
+    if (S.creatingNew && tab !== "info") {
+      toast("Vui lòng nhập và bấm 'Tạo khách hàng' để lưu thông tin chung trước", "err");
+      tab = "info";
+    }
     S.tab = tab;
     document.querySelectorAll("#page-khach-hang [data-kh-tab]").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-kh-tab") === tab);
@@ -1522,60 +2400,230 @@
     if (tab === "taikhoan" && S.detail) renderTaiKhoan();
   }
 
-  function renderDetail() {
+  function renderDetail(opts) {
+    opts = opts || {};
     var d = S.detail, kh = (d && d.khach) || {};
-    $("kh-d-ten").textContent = kh.ten_kh || "—";
-    $("kh-d-ma").textContent = kh.ma_kh || "—";
-    $("kh-d-mst").textContent = kh.mst || "—";
-    $("kh-d-status").innerHTML = pill(kh.trang_thai, kh.trang_thai_ten);
-    $("kh-d-follow").textContent = kh.bo_theo_doi ? "Theo dõi lại" : "Bỏ theo dõi";
-    $("kh-k-hinh").textContent = kh.loai_hinh_ten || kh.loai_hinh || "—";
-    $("kh-k-dv").textContent = kh.loai_dv_ten || kh.loai_dv || "—";
-    $("kh-k-phi").textContent = d && d.phi_hien_hanh ? money(d.phi_hien_hanh.so_tien) + (CHU_KY[d.phi_hien_hanh.loai_phi] || "") : "—";
-    $("kh-k-xhd").textContent = kh.xuat_hoa_don ? "Có" : "Không";
+    var phiHienHanh = d && d.phi_hien_hanh;
+    if (!S.creatingNew) {
+      $("kh-d-ten").textContent = kh.ten_kh || "—";
+      $("kh-d-ma").textContent = kh.ma_kh || "—";
+      $("kh-d-mst").textContent = kh.mst || "—";
+      $("kh-d-status").innerHTML = pill(kh.trang_thai, kh.trang_thai_ten);
+      $("kh-d-follow").textContent = kh.bo_theo_doi ? "Theo dõi lại" : "Bỏ theo dõi";
+      $("kh-k-hinh").textContent = kh.loai_hinh_ten || kh.loai_hinh || "—";
+      $("kh-k-dv").textContent = phiHienHanh ? (phiHienHanh.ten_dich_vu_ten || phiHienHanh.ten_dich_vu || "—") : (kh.loai_dv_ten || kh.loai_dv || "—");
+      $("kh-k-phi").textContent = phiHienHanh ? money(phiHienHanh.so_tien) + (CHU_KY[phiHienHanh.loai_phi] || "") : "—";
+      $("kh-k-xhd").textContent = phiHienHanh ? (phiHienHanh.xuat_hoa_don ? "Có" : "Không") : (kh.xuat_hoa_don ? "Có" : "Không");
+    }
 
-    $("kh-info").innerHTML = [
-      ["Mã khách hàng", '<span class="num" style="text-align:left;">' + esc(kh.ma_kh) + "</span>"],
-      ["Tên đầy đủ", esc(kh.ten_kh)],
-      ["MST", '<span class="num" style="text-align:left;">' + esc(kh.mst || "—") + "</span>"],
-      ["Loại hình", esc(kh.loai_hinh_ten || kh.loai_hinh || "—")],
-      ["Loại dịch vụ", esc(kh.loai_dv_ten || kh.loai_dv || "—")],
-      ["Xuất hóa đơn", kh.xuat_hoa_don ? "Có" : "Không"],
-      ["Công ty mẹ", esc(kh.ma_kh_cha ? kh.ma_kh_cha + (kh.ten_kh_cha ? " — " + kh.ten_kh_cha : "") : "—")],
-      ["Nhóm công ty", esc(kh.ten_nhom ? kh.ten_nhom + (kh.ma_nhom ? " (" + kh.ma_nhom + ")" : "") : "—")],
-      ["Ghi chú", esc(kh.ghi_chu || "—")]
-    ].map(function (r) { return "<dt style=\"color:var(--muted)\">" + r[0] + "</dt><dd style=\"margin:0\">" + r[1] + "</dd>"; }).join("");
+    renderInfoSection(kh);
 
-    renderChild("lich", ["Loại", "Trạng thái", "Từ ngày", "Đến ngày", "Ghi chú"], (d && d.lich) || [], function (r) {
+    if (!d || d._mode !== "core" || d._full) {
+      renderChild("lich", ["Loại", "Trạng thái", "Từ ngày", "Đến ngày", "Ghi chú"], (d && d.lich) || [], function (r) {
       return "<td>" + esc(r.loai_ten || r.loai) + "</td><td>" + pill(r.trang_thai, r.trang_thai_ten) + "</td>" +
         "<td>" + esc(r.tu_ngay) + "</td><td>" + esc(r.den_ngay || "Đang kéo dài") + "</td><td>" + esc(r.ghi_chu) + "</td>";
+    }, function (r) {
+      return "<td>" + inlineCellInput("lich", "loai", r.loai || "TRANG_THAI") + "</td>" +
+        "<td>" + inlineCellInput("lich", "trang_thai", r.trang_thai || "DANG_HOAT_DONG") + "</td>" +
+        "<td>" + inlineCellInput("lich", "tu_ngay", r.tu_ngay || todayIso()) + "</td>" +
+        "<td>" + inlineCellInput("lich", "den_ngay", r.den_ngay || "") + "</td>" +
+        "<td>" + inlineCellInput("lich", "ghi_chu", r.ghi_chu || "") + "</td>";
     });
-    renderChild("phi", ["Ngày chốt", "Áp dụng", "Chu kỳ", "Số tiền", "Ghi chú"], (d && d.phi) || [], function (r) {
-      return "<td>" + esc(r.ngay_chot) + "</td><td>" + esc(r.ngay_ap_dung) + "</td><td>" + esc(r.loai_phi_ten || r.loai_phi) +
-        '</td><td class="num">' + money(r.so_tien) + "</td><td>" + esc(r.ghi_chu) + "</td>";
+    renderChild("phi", ["Tên dịch vụ", "Mô tả", "Xuất HĐ", "Ngày chốt", "Áp dụng", "Chu kỳ", "Số tiền", "Thuế VAT", "Tài liệu đính kèm", "Ghi chú"], (d && d.phi) || [], function (r) {
+      return '<td style="font-weight:500">' + esc(r.ten_dich_vu_ten || r.ten_dich_vu || "—") + "</td>" +
+        '<td style="max-width:200px;white-space:normal">' + esc(r.mo_ta || "—") + "</td>" +
+        '<td style="white-space:nowrap">' + (r.xuat_hoa_don ? "Có" : "Không") + "</td>" +
+        "<td>" + esc(r.ngay_chot) + "</td><td>" + esc(r.ngay_ap_dung) + "</td><td>" + esc(r.loai_phi_ten || r.loai_phi) +
+        '</td><td class="num">' + money(r.so_tien) + "</td>" +
+        '<td style="white-space:nowrap">' + esc(vatLabel(r.loai_vat)) + "</td>" +
+        "<td>" + attachmentHtml(r.tai_lieu) + "</td>" +
+        "<td>" + esc(r.ghi_chu) + "</td>";
+    }, function (r) {
+      return "<td>" + inlineCellInput("phi", "ten_dich_vu", r.ten_dich_vu || "") + "</td>" +
+        "<td>" + inlineCellInput("phi", "mo_ta", r.mo_ta || "") + "</td>" +
+        '<td style="text-align:center">' + inlineCellInput("phi", "xuat_hoa_don", !!r.xuat_hoa_don) + "</td>" +
+        "<td>" + inlineCellInput("phi", "ngay_chot", r.ngay_chot || todayIso()) + "</td>" +
+        "<td>" + inlineCellInput("phi", "ngay_ap_dung", r.ngay_ap_dung || todayIso()) + "</td>" +
+        "<td>" + inlineCellInput("phi", "loai_phi", r.loai_phi || "THANG") + "</td>" +
+        "<td>" + inlineCellInput("phi", "so_tien", r.so_tien || "") + "</td>" +
+        "<td>" + inlineCellInput("phi", "loai_vat", r.loai_vat || "CHUA_VAT") + "</td>" +
+        "<td>" + inlineCellInput("phi", "tai_lieu", r.tai_lieu || "") + "</td>" +
+        "<td>" + inlineCellInput("phi", "ghi_chu", r.ghi_chu || "") + "</td>";
     });
     renderChild("pc", ["Nhân viên", "Vai trò", "Từ ngày", "Đến ngày"], (d && d.phan_cong) || [], function (r) {
       return "<td>" + esc(r.ten_nv || r.ma_nv) + "</td><td>" + esc(r.vai_tro_ten || r.vai_tro) + "</td><td>" +
         esc(r.tu_ngay) + "</td><td>" + esc(r.den_ngay || "Đang phụ trách") + "</td>";
+    }, function (r) {
+      return "<td>" + inlineCellInput("pc", "ma_nv", r.ma_nv || "") + "</td>" +
+        "<td>" + inlineCellInput("pc", "vai_tro", r.vai_tro || "CHINH") + "</td>" +
+        "<td>" + inlineCellInput("pc", "tu_ngay", r.tu_ngay || todayIso()) + "</td>" +
+        "<td>" + inlineCellInput("pc", "den_ngay", r.den_ngay || "") + "</td>";
     });
-    renderTaiKhoan();
+    }
+    if (!opts.skipTaiKhoan) renderTaiKhoan();
   }
 
-  function renderChild(kind, cols, rows, cells) {
+  function inlineCellInput(kind, fieldName, val) {
+    var cfg = FORMS[kind];
+    var f = null;
+    if (cfg && cfg.fields) {
+      for (var i = 0; i < cfg.fields.length; i++) {
+        if (cfg.fields[i].n === fieldName) { f = cfg.fields[i]; break; }
+      }
+    }
+    if (!f) return "";
+    if (f.t === "bool") {
+      return '<input type="checkbox" class="kh-inline-chk" name="' + f.n + '"' + (val ? " checked" : "") + "/>";
+    }
+    if (f.t === "select") {
+      var list = f.opt === "VAT" ? VAT_OPTS : (f.opt === "GTGT" ? GTGT_OPTS : ((S.opts && S.opts[f.opt]) || []));
+      return '<select class="kh-inline-inp" name="' + f.n + '">' +
+        '<option value="">Chọn…</option>' +
+        list.map(function (o) {
+          return '<option value="' + esc(o.ma) + '"' + (String(val) === String(o.ma) ? " selected" : "") + ">" + esc(o.ten) + "</option>";
+        }).join("") + "</select>";
+    }
+    if (f.t === "date") {
+      return '<input type="date" class="kh-inline-inp" name="' + f.n + '" value="' + esc(toYmd(val)) + '"/>';
+    }
+    if (f.t === "number") {
+      return '<input type="number" class="kh-inline-inp" min="0" step="1000" name="' + f.n + '" value="' + esc(val || "") + '" placeholder="0"/>';
+    }
+    if (f.t === "file_url") {
+      return '<div class="kh-inline-file">' +
+        '<input type="text" class="kh-inline-inp" name="' + f.n + '" value="' + esc(val || "") + '" placeholder="Link / Tệp…"/>' +
+        '<input type="file" class="kh-file-hidden" style="display:none"/>' +
+        '<button type="button" class="btn btn-outline btn-xs kh-inline-pick">Tải lên</button>' +
+      "</div>";
+    }
+    return '<input type="text" class="kh-inline-inp" name="' + f.n + '" value="' + esc(val || "") + '"/>';
+  }
+
+  function renderChild(kind, cols, rows, cells, editCells) {
     var panel = $("kh-p-" + kind);
     if (!panel) return;
     var table = panel.querySelector("table");
     if (!table) return;
+    var canSubEdit = !window.AppUtils || AppUtils.can("khach_hang", "edit");
+    var canSubDel = !window.AppUtils || AppUtils.can("khach_hang", "delete");
+    var showActCol = canSubEdit || canSubDel;
     table.querySelector("thead").innerHTML = "<tr>" + cols.map(function (c) { return "<th>" + c + "</th>"; }).join("") +
-      '<th class="num">Thao tác</th></tr>';
-    table.querySelector("tbody").innerHTML = rows.length ? rows.map(function (r) {
-      return '<tr data-kind="' + kind + '" data-id="' + esc(r.id) + '">' + cells(r) +
-        '<td class="kh-actions"><button type="button" class="btn btn-outline btn-sm" data-kh-edit="' + kind + '">Sửa</button>' +
-        '<button type="button" class="btn btn-outline btn-sm" data-kh-del="' + kind + '">Xóa</button></td></tr>';
-    }).join("") : msgRow(cols.length + 1, "Chưa có dữ liệu");
+      (showActCol ? '<th class="num kh-th-actions">Thao tác</th>' : '') + "</tr>";
+    var editId = S.inlineEdit[kind];
+    var htmlRows = "";
+    if (editId === "__NEW__" && editCells) {
+      htmlRows += '<tr class="kh-inline-row" data-kind="' + kind + '" data-id="__NEW__">' + editCells({}) +
+        '<td class="kh-actions">' +
+          '<button type="button" class="btn btn-primary btn-sm" data-kh-inline-save="' + kind + '">Lưu</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-kh-inline-cancel="' + kind + '">Hủy</button>' +
+        "</td></tr>";
+    }
+    if (rows.length) {
+      htmlRows += rows.map(function (r) {
+        if (editId && String(editId) === String(r.id) && editCells) {
+          return '<tr class="kh-inline-row" data-kind="' + kind + '" data-id="' + esc(r.id) + '">' + editCells(r) +
+            '<td class="kh-actions">' +
+              '<button type="button" class="btn btn-primary btn-sm" data-kh-inline-save="' + kind + '">Lưu</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" data-kh-inline-cancel="' + kind + '">Hủy</button>' +
+            "</td></tr>";
+        }
+        return '<tr data-kind="' + kind + '" data-id="' + esc(r.id) + '">' + cells(r) +
+          (showActCol ? ('<td class="kh-actions">' +
+          (canSubEdit ? '<button type="button" class="btn btn-outline btn-sm" data-kh-edit="' + kind + '">Sửa</button>' : '') +
+          (canSubDel ? '<button type="button" class="btn btn-outline btn-sm" data-kh-del="' + kind + '">Xóa</button>' : '') +
+          '</td>') : '') + '</tr>';
+      }).join("");
+    } else if (editId !== "__NEW__") {
+      htmlRows = msgRow(cols.length + (showActCol ? 1 : 0), "Chưa có dữ liệu");
+    }
+    var tbody = table.querySelector("tbody");
+    tbody.innerHTML = htmlRows;
+    tbody.querySelectorAll(".kh-inline-pick").forEach(function (btn) {
+      btn.onclick = function () {
+        var wrap = btn.closest(".kh-inline-file");
+        var fileInp = wrap && wrap.querySelector(".kh-file-hidden");
+        var textInp = wrap && wrap.querySelector('[name="tai_lieu"]');
+        if (!fileInp || !textInp) return;
+        fileInp.onchange = function () {
+          var file = fileInp.files && fileInp.files[0];
+          if (!file) return;
+          if (file.size > 10 * 1024 * 1024) { toast("Tệp đính kèm tối đa 10MB", "err"); return; }
+          btn.disabled = true; btn.textContent = "Đang tải…";
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            call("apiUploadServiceAttachment", {
+              base64: ev.target.result,
+              fileName: file.name,
+              mimeType: file.type || "application/octet-stream"
+            }).then(function (res) {
+              if (res && res.ok && res.url) {
+                textInp.value = (res.name || file.name) + "|" + res.url;
+                toast("Đã tải lên tài liệu đính kèm", "ok");
+              } else {
+                toast((res && res.error) || "Upload thất bại", "err");
+              }
+            }).catch(function (err) {
+              toast(err.message, "err");
+            }).then(function () {
+              btn.disabled = false; btn.textContent = "Tải lên";
+            });
+          };
+          reader.readAsDataURL(file);
+        };
+        fileInp.click();
+      };
+    });
   }
 
   function childClick(e) {
+    var saveBtn = e.target.closest("[data-kh-inline-save]");
+    if (saveBtn) {
+      var kindSave = saveBtn.getAttribute("data-kh-inline-save");
+      var trSave = saveBtn.closest("tr");
+      if (!trSave) return;
+      var idSave = trSave.getAttribute("data-id");
+      var isNew = (idSave === "__NEW__");
+      var cfg = FORMS[kindSave];
+      if (!cfg) return;
+      var data = { ma_kh: S.ma };
+      if (S.detail && S.detail.khach && S.detail.khach.id) data.kh_id = S.detail.khach.id;
+      for (var i = 0; i < cfg.fields.length; i++) {
+        var f = cfg.fields[i];
+        var el = trSave.querySelector('[name="' + f.n + '"]');
+        if (!el) continue;
+        data[f.n] = f.t === "bool" ? el.checked : el.value;
+        if (f.req && !String(data[f.n] == null ? "" : data[f.n]).trim()) {
+          toast("Vui lòng nhập " + f.l, "err");
+          el.focus();
+          return;
+        }
+      }
+      if (kindSave === "lich" && data.loai === "TRANG_THAI") {
+        var overlapErr = checkDateOverlapClient(data.tu_ngay, data.den_ngay, isNew ? "" : idSave);
+        if (overlapErr) { toast(overlapErr, "err"); return; }
+      }
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Đang lưu…";
+      call("apiSaveRecord", { table: cfg.table, key: isNew ? "" : idSave, data: data }).then(function () {
+        S.inlineEdit[kindSave] = null;
+        toast("Đã lưu thành công", "ok");
+        refreshDetail();
+      }).catch(function (err) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Lưu";
+        toast(err.message, "err");
+      });
+      return;
+    }
+
+    var cancelBtn = e.target.closest("[data-kh-inline-cancel]");
+    if (cancelBtn) {
+      var kindCancel = cancelBtn.getAttribute("data-kh-inline-cancel");
+      S.inlineEdit[kindCancel] = null;
+      renderDetail();
+      return;
+    }
+
     var editBtn = e.target.closest("[data-kh-edit]");
     var delBtn = e.target.closest("[data-kh-del]");
     if (editBtn) {
@@ -1583,8 +2631,14 @@
       var itemEl = editBtn.closest("[data-id]");
       if (!itemEl) return;
       var id = itemEl.getAttribute("data-id");
-      var row = findRow(kind, id);
-      if (row) openForm(FORMS[kind], row, { ma_kh: S.ma }, refreshDetail);
+      if (kind === "taikhoan") {
+        var row = findRow(kind, id);
+        if (row) openForm(FORMS[kind], row, { ma_kh: S.ma }, refreshDetail);
+      } else {
+        if (!S.opts) loadOptions();
+        S.inlineEdit[kind] = id;
+        renderDetail();
+      }
       return;
     }
     if (delBtn) {
@@ -1663,15 +2717,75 @@
     if (!raw) return '<span class="kh-prov-tag">' + (nhom || "DV").substring(0, 3) + '</span>';
 
     if (nhom === "NGAN_HANG") {
-      var low = raw.toLowerCase();
       var foundBank = null;
-      for (var i = 0; i < VIETQR_BANKS.length; i++) {
-        var b = VIETQR_BANKS[i];
-        if (low.indexOf(b.code.toLowerCase()) >= 0 || low.indexOf(b.shortName.toLowerCase()) >= 0) {
-          foundBank = b;
-          break;
+      var rawCode = "";
+      // Trích xuất mã trong ngoặc nếu có: ví dụ "Vietcombank (VCB)" -> "VCB"
+      var mCode = raw.match(/\(([A-Za-z0-9_-]+)\)/);
+      if (mCode) rawCode = mCode[1].toLowerCase().trim();
+
+      var low = raw.toLowerCase().trim();
+
+      // 1. Khớp chính xác mã ngân hàng trích xuất
+      if (rawCode) {
+        for (var i = 0; i < VIETQR_BANKS.length; i++) {
+          var b1 = VIETQR_BANKS[i];
+          if ((b1.code && b1.code.toLowerCase() === rawCode) || (b1.shortName && b1.shortName.toLowerCase() === rawCode)) {
+            foundBank = b1;
+            break;
+          }
         }
       }
+
+      // 2. Khớp chính xác mã hoặc tên rút gọn với chuỗi
+      if (!foundBank) {
+        for (var j = 0; j < VIETQR_BANKS.length; j++) {
+          var b2 = VIETQR_BANKS[j];
+          if ((b2.code && b2.code.toLowerCase() === low) || (b2.shortName && b2.shortName.toLowerCase() === low)) {
+            foundBank = b2;
+            break;
+          }
+        }
+      }
+
+      // 3. Khớp theo ranh giới từ độc lập \bCODE\b hoặc \bSHORTNAME\b (tránh trùng lặp chuỗi con như VCB bị trùng CB)
+      if (!foundBank) {
+        for (var k = 0; k < VIETQR_BANKS.length; k++) {
+          var b3 = VIETQR_BANKS[k];
+          if (b3.code) {
+            var reCode = new RegExp('\\b' + b3.code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+            if (reCode.test(raw)) {
+              foundBank = b3;
+              break;
+            }
+          }
+          if (b3.shortName && b3.shortName.length >= 3) {
+            var reShort = new RegExp('\\b' + b3.shortName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+            if (reShort.test(raw)) {
+              foundBank = b3;
+              break;
+            }
+          }
+        }
+      }
+
+      // 4. Khớp tên ngân hàng dài nhất
+      if (!foundBank) {
+        var bestLen = 0;
+        for (var l = 0; l < VIETQR_BANKS.length; l++) {
+          var b4 = VIETQR_BANKS[l];
+          var sName = (b4.shortName || "").toLowerCase();
+          var fName = (b4.name || "").toLowerCase();
+          if (sName.length >= 3 && low.indexOf(sName) >= 0 && sName.length > bestLen) {
+            foundBank = b4;
+            bestLen = sName.length;
+          }
+          if (fName.length >= 5 && low.indexOf(fName) >= 0 && fName.length > bestLen) {
+            foundBank = b4;
+            bestLen = fName.length;
+          }
+        }
+      }
+
       if (foundBank && foundBank.logo) {
         return '<img src="' + esc(foundBank.logo) + '" alt="' + esc(foundBank.shortName) + '" class="kh-prov-logo" onerror="this.style.display=\'none\'" />';
       }
@@ -1768,26 +2882,26 @@
           (acc.nha_cung_cap ? '<span class="kh-tk-badge">' + esc(meta.title) + '</span>' : '') +
           (isInactive ? '<span class="kh-tk-status-badge">Ngưng dùng</span>' : '') +
         '</div>' +
-        '<div class="kh-card-menu-wrap" style="position:relative">' +
+        ((!window.AppUtils || AppUtils.can("khach_hang", "edit") || AppUtils.can("khach_hang", "delete")) ? '<div class="kh-card-menu-wrap" style="position:relative">' +
           '<button type="button" class="kh-card-more-btn" title="Thao tác" data-toggle-card-menu>' +
             '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>' +
           '</button>' +
           '<div class="kh-card-dropdown" style="display:none">' +
-            '<button type="button" class="kh-dropdown-item" data-kh-edit="taikhoan">' +
+            ((!window.AppUtils || AppUtils.can("khach_hang", "edit")) ? '<button type="button" class="kh-dropdown-item" data-kh-edit="taikhoan">' +
               '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>' +
               '<span>Sửa thông tin</span>' +
             '</button>' +
             '<button type="button" class="kh-dropdown-item" data-kh-toggle-status="taikhoan" data-id="' + esc(acc.id) + '" data-status="' + (isInactive ? 'DANG_DUNG' : 'NGUNG_DUNG') + '">' +
               '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>' +
               '<span>' + (isInactive ? 'Kích hoạt lại' : 'Ngưng sử dụng') + '</span>' +
-            '</button>' +
-            '<div class="kh-dropdown-div"></div>' +
+            '</button>' : '') +
+            ((!window.AppUtils || AppUtils.can("khach_hang", "delete")) ? '<div class="kh-dropdown-div"></div>' +
             '<button type="button" class="kh-dropdown-item is-danger" data-kh-del-hard="taikhoan" data-id="' + esc(acc.id) + '" data-label="' + esc(acc.tai_khoan || acc.nha_cung_cap) + '">' +
               '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>' +
               '<span>Xóa tài khoản</span>' +
-            '</button>' +
+            '</button>' : '') +
           '</div>' +
-        '</div>' +
+        '</div>' : '') +
       '</div>' +
 
       (acc.tai_khoan ? '<div class="kh-tk-row">' +
@@ -1850,12 +2964,12 @@
         '<span class="' + expInfo.cls + '">' + esc(expInfo.text) + '</span>' +
       '</div>' : '') +
 
-      (link ? '<div class="kh-tk-row" style="margin-top:2px;padding-top:6px;border-top:1px dashed #f1f5f9">' +
+      (link ? '<div class="kh-tk-row" style="margin-top:2px;padding-top:6px;border-top:1px dashed var(--rule)">' +
         '<span class="kh-tk-lbl">Link đăng nhập:</span>' +
         '<a href="' + esc(link) + '" target="_blank" rel="noopener noreferrer" class="kh-tk-link">Mở link →</a>' +
       '</div>' : '') +
 
-      (acc.ghi_chu ? '<div style="font-size:11.5px;color:var(--muted);background:#f8fafc;padding:6px 8px;border-radius:4px;line-height:1.35">' +
+      (acc.ghi_chu ? '<div style="font-size:11.5px;color:var(--muted-foreground);background:var(--muted-bg);padding:6px 8px;border-radius:var(--radius-xs);line-height:1.35">' +
         '<em>Ghi chú: </em>' + esc(acc.ghi_chu) +
       '</div>' : '') +
 
@@ -2149,6 +3263,7 @@
 
   /* ---------- Quản lý Nhà cung cấp (DB_NHA_CUNG_CAP) ---------- */
   function openProviderCatalog(defaultTab) {
+    if (window.AppUtils && !AppUtils.can("khach_hang", "edit")) return;
     var catM = $("kh-cat-m");
     var catBg = $("kh-cat-bg");
     if (!catM || !catBg) return;
@@ -2230,20 +3345,20 @@
       var meta = TK_META[p.nhom] || { title: p.nhom };
       return '<div class="kh-cat-card" data-cat-id="' + esc(p.id) + '">' +
         '<div style="display:flex;align-items:center;gap:10px">' +
-          (p.logo ? '<img src="' + esc(p.logo) + '" style="width:32px;height:32px;object-fit:contain;border-radius:4px;background:#fff;border:1px solid #f1f5f9" onerror="this.style.display=\'none\'" />' : '<span class="kh-prov-tag">' + esc(p.short.substring(0,3)) + '</span>') +
+          (p.logo ? '<img src="' + esc(p.logo) + '" style="width:32px;height:32px;object-fit:contain;border-radius:var(--radius-xs);background:var(--card);border:1px solid var(--rule)" onerror="this.style.display=\'none\'" />' : '<span class="kh-prov-tag">' + esc(p.short.substring(0,3)) + '</span>') +
           '<div style="flex:1;min-width:0">' +
-            '<div style="font-weight:600;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + esc(p.name) + '">' + esc(p.short) + '</div>' +
-            '<div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(p.name) + '</div>' +
+            '<div style="font-weight:600;font-size:13px;color:var(--foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + esc(p.name) + '">' + esc(p.short) + '</div>' +
+            '<div style="font-size:11px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(p.name) + '</div>' +
           '</div>' +
         '</div>' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px dashed #f1f5f9">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px dashed var(--rule)">' +
           '<span class="kh-tk-badge" style="font-size:10.5px">' + esc(meta.title) + '</span>' +
           (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer" class="kh-tk-link" style="font-size:11px">Mở link →</a>' : '') +
         '</div>' +
         '<div style="display:flex;gap:4px;margin-top:2px">' +
           '<button type="button" class="btn btn-primary btn-sm" data-cat-pick-nhom="' + esc(p.nhom) + '" data-cat-pick-name="' + esc(p.name) + '" data-cat-pick-url="' + esc(p.url || '') + '" style="flex:1;font-size:11.5px;padding:3px 0">+ Chọn</button>' +
-          (p.isDb ? '<button type="button" class="btn btn-outline btn-sm" data-cat-edit="' + esc(p.id) + '" style="padding:2px 6px;font-size:11px">Sửa</button>' +
-                    '<button type="button" class="btn btn-outline btn-sm" data-cat-del="' + esc(p.id) + '" style="padding:2px 6px;font-size:11px;color:#dc2626">Xóa</button>' : '') +
+          (p.isDb && (!window.AppUtils || AppUtils.can("khach_hang", "edit")) ? '<button type="button" class="btn btn-outline btn-sm" data-cat-edit="' + esc(p.id) + '" style="padding:2px 6px;font-size:11px">Sửa</button>' : '') +
+          (p.isDb && (!window.AppUtils || AppUtils.can("khach_hang", "delete")) ? '<button type="button" class="btn btn-outline btn-sm" data-cat-del="' + esc(p.id) + '" style="padding:2px 6px;font-size:11px;color:var(--destructive)">Xóa</button>' : '') +
         '</div>' +
       '</div>';
     }).join("");
@@ -2384,35 +3499,144 @@
     updateLogo();
   }
 
+  function toggleKhBankDropdown(force) {
+    var dd = $("kh-bank-dropdown");
+    if (!dd) return;
+    if (typeof force === "boolean") {
+      dd.hidden = !force;
+    } else {
+      dd.hidden = !dd.hidden;
+    }
+    if (!dd.hidden) {
+      var search = $("kh-bank-search");
+      if (search) {
+        search.value = "";
+        setTimeout(function () { search.focus(); }, 50);
+      }
+      renderKhBankList(VIETQR_BANKS);
+    }
+  }
+
+  function renderKhBankList(banks, filter) {
+    var list = $("kh-bank-list");
+    if (!list) return;
+    var q = (filter || "").toLowerCase().trim();
+    var filtered = q ? banks.filter(function (b) {
+      return ((b.shortName || "") + " " + (b.code || "") + " " + (b.name || "")).toLowerCase().indexOf(q) >= 0;
+    }) : banks;
+
+    if (!filtered.length) {
+      list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted,#71717a);font-size:12px">Không tìm thấy ngân hàng phù hợp</div>';
+      return;
+    }
+
+    var sel = $("kh-bank-picker-sel");
+    var curVal = sel ? sel.value : "";
+
+    list.innerHTML = filtered.map(function (b) {
+      var realIdx = banks.indexOf(b);
+      var val = b.shortName + ' (' + b.code + ')';
+      var isSel = (curVal && (curVal === val || curVal.indexOf('(' + b.code + ')') >= 0));
+      var logoHtml = b.logo
+        ? '<img src="' + esc(b.logo) + '" style="width:26px;height:26px;border-radius:var(--radius-xs);object-fit:contain;flex-shrink:0;background:var(--card);border:1px solid var(--rule);padding:1px;" loading="lazy">'
+        : '<div style="width:26px;height:26px;border-radius:var(--radius-xs);background:var(--secondary);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--muted-foreground);flex-shrink:0">' + esc((b.code || "NH").slice(0, 3)) + '</div>';
+
+      return '<div class="inv-bank-item" onclick="selectKhBank(' + realIdx + ')" style="display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;border-bottom:1px solid var(--rule);background:' + (isSel ? 'var(--secondary)' : 'transparent') + ';transition:background .1s" onmouseenter="this.style.background=\'var(--accent-bg)\'" onmouseleave="this.style.background=\'' + (isSel ? 'var(--secondary)' : 'transparent') + '\'">' +
+        logoHtml +
+        '<div style="flex:1;min-width:0">' +
+          '<div style="display:flex;align-items:center;gap:6px;">' +
+            '<span style="font-size:12.5px;font-weight:600;color:var(--foreground);">' + esc(b.shortName || b.code) + '</span>' +
+            (b.code ? '<span class="mono" style="font-size:11px;color:var(--muted-foreground)">(' + esc(b.code) + ')</span>' : '') +
+          '</div>' +
+          '<div style="font-size:11.5px;color:var(--muted-foreground);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' +
+            esc(b.name || "—") +
+          '</div>' +
+        '</div>' +
+        (isSel ? '<span style="color:var(--positive);font-size:14px;font-weight:700">✓</span>' : '') +
+      '</div>';
+    }).join("");
+  }
+
+  function filterKhBankList(q) {
+    renderKhBankList(VIETQR_BANKS, q);
+  }
+
+  function selectKhBank(idx) {
+    var b = VIETQR_BANKS[idx];
+    if (!b) return;
+    var sel = $("kh-bank-picker-sel");
+    var val = b.shortName + ' (' + b.code + ')';
+    if (sel) {
+      sel.value = val;
+    }
+    updateKhBankSelectedDisplay(b);
+    toggleKhBankDropdown(false);
+  }
+
+  function updateKhBankSelectedDisplay(b) {
+    var contentEl = $("kh-bank-selected-content");
+    if (!contentEl) return;
+    if (!b) {
+      contentEl.innerHTML = '<span style="color:var(--muted,#71717a);font-size:12.5px">-- Nhấp để chọn ngân hàng --</span>';
+      return;
+    }
+    var logoHtml = b.logo
+      ? '<img src="' + esc(b.logo) + '" alt="" style="width:22px;height:22px;border-radius:var(--radius-xs);object-fit:contain;vertical-align:middle;margin-right:6px;border:1px solid var(--rule);padding:1px;background:var(--card);">'
+      : '<span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:var(--radius-xs);background:var(--secondary);font-weight:700;font-size:10px;margin-right:6px;color:var(--muted-foreground);">' + esc((b.code || "NH").slice(0, 3)) + '</span>';
+    contentEl.innerHTML = '<div style="display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;">' +
+      logoHtml +
+      '<strong style="color:var(--foreground);font-size:12.5px;">' + esc(b.shortName || b.code) + '</strong>' +
+      (b.code ? '<span class="mono" style="font-size:11.5px;color:var(--muted-foreground)">(' + esc(b.code) + ')</span>' : '') +
+      '<span style="color:var(--muted-foreground);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:4px;">— ' + esc(b.name || "") + '</span>' +
+    '</div>';
+  }
+
+  window.toggleKhBankDropdown = toggleKhBankDropdown;
+  window.filterKhBankList = filterKhBankList;
+  window.selectKhBank = selectKhBank;
+
+  document.addEventListener("click", function (e) {
+    var customPicker = $("kh-bank-custom-picker");
+    var dd = $("kh-bank-dropdown");
+    if (customPicker && dd && !dd.hidden) {
+      if (!customPicker.contains(e.target)) {
+        dd.hidden = true;
+      }
+    }
+  });
+
   function populateBankPicker(curVal) {
     var sel = $("kh-bank-picker-sel");
-    var preview = $("kh-bank-picker-logo");
     if (!sel) return;
 
-    sel.innerHTML = '<option value="">-- Chọn ngân hàng từ hệ thống VietQR --</option>' +
-      VIETQR_BANKS.map(function (b) {
-        var isMatch = curVal && (curVal.indexOf(b.shortName) >= 0 || curVal.indexOf(b.code) >= 0);
+    var foundIdx = -1;
+    var rawCode = "";
+    if (curVal) {
+      var m = curVal.match(/\(([A-Za-z0-9_-]+)\)/);
+      if (m) rawCode = m[1].toLowerCase().trim();
+    }
+
+    sel.innerHTML = '<option value="">-- Chọn ngân hàng --</option>' +
+      VIETQR_BANKS.map(function (b, idx) {
+        var isMatch = false;
+        if (rawCode && (b.code.toLowerCase() === rawCode || b.shortName.toLowerCase() === rawCode)) {
+          isMatch = true;
+        } else if (curVal && (curVal === (b.shortName + ' (' + b.code + ')') || curVal.toLowerCase() === b.code.toLowerCase() || curVal.toLowerCase() === b.shortName.toLowerCase())) {
+          isMatch = true;
+        }
+        if (isMatch && foundIdx === -1) foundIdx = idx;
         return '<option value="' + esc(b.shortName + ' (' + b.code + ')') + '" data-code="' + esc(b.code) + '" data-name="' + esc(b.shortName) + '" data-logo="' + esc(b.logo) + '"' + (isMatch ? ' selected' : '') + '>' +
           esc(b.shortName) + ' (' + esc(b.code) + ') — ' + esc(b.name) +
         '</option>';
       }).join("");
 
-    function updatePreview() {
-      var opt = sel.selectedOptions && sel.selectedOptions[0];
-      var logo = opt ? opt.getAttribute("data-logo") : "";
-      if (logo && preview) {
-        preview.src = logo;
-        preview.style.display = "block";
-      } else if (preview) {
-        preview.style.display = "none";
-      }
+    if (foundIdx >= 0) {
+      var b = VIETQR_BANKS[foundIdx];
+      sel.value = b.shortName + ' (' + b.code + ')';
+      updateKhBankSelectedDisplay(b);
+    } else {
+      updateKhBankSelectedDisplay(null);
     }
-
-    sel.onchange = function () {
-      updatePreview();
-    };
-
-    updatePreview();
   }
 
   function syncAccountFormFields(nhom, isInit) {
@@ -2643,13 +3867,20 @@
 
       '<!-- Bộ chọn nhà cung cấp / Ngân hàng (chọn từ danh mục, không nhập tay) -->' +
       '<div style="margin-bottom:12px">' +
-        '<div id="kh-bank-picker-wrap" style="display:none;align-items:center;gap:8px">' +
-          '<img id="kh-bank-picker-logo" src="" style="width:32px;height:26px;object-fit:contain;border:1px solid #e4e4e7;border-radius:4px;display:none;background:#fff;padding:1px" />' +
-          '<div style="flex:1">' +
-            '<label class="kh-field"><span>Ngân hàng (VietQR) <em>*</em></span>' +
-            '<select id="kh-bank-picker-sel" style="width:100%">' +
-              '<option value="">-- Chọn ngân hàng --</option>' +
-            '</select></label>' +
+        '<div id="kh-bank-picker-wrap" style="display:none;flex-direction:column;gap:4px">' +
+          '<label class="kh-field" style="margin-bottom:2px;"><span>Ngân hàng (VietQR) <em>*</em></span></label>' +
+          '<select id="kh-bank-picker-sel" style="display:none"></select>' +
+          '<div id="kh-bank-custom-picker" style="position:relative;width:100%;">' +
+            '<div id="kh-bank-selected" onclick="toggleKhBankDropdown()" style="border:1px solid #cbd5e1;border-radius:6px;padding:7px 10px;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:38px;background:#fff;transition:border-color 0.15s ease;">' +
+              '<span id="kh-bank-selected-content" style="color:#71717a;font-size:12.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">-- Nhấp để chọn ngân hàng --</span>' +
+              '<svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" style="color:#94a3b8;flex-shrink:0"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>' +
+            '</div>' +
+            '<div id="kh-bank-dropdown" hidden style="position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 12px 28px rgba(0,0,0,.15);z-index:1500;max-height:280px;overflow:hidden;display:flex;flex-direction:column">' +
+              '<div style="padding:8px 10px;border-bottom:1px solid #e2e8f0;background:#fafafa;">' +
+                '<input type="search" id="kh-bank-search" placeholder="Gõ tên ngân hàng, mã (VCB, ACB, MB...) để tìm..." oninput="filterKhBankList(this.value)" style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;font-size:12px;outline:none;" autocomplete="off">' +
+              '</div>' +
+              '<div id="kh-bank-list" style="overflow-y:auto;flex:1;max-height:220px"></div>' +
+            '</div>' +
           '</div>' +
         '</div>' +
         '<div id="kh-prov-select-wrap" style="display:flex;align-items:flex-end;gap:8px">' +
@@ -2660,7 +3891,7 @@
               '<option value="">-- Chọn nhà cung cấp --</option>' +
             '</select></label>' +
           '</div>' +
-          '<button type="button" class="btn btn-outline btn-sm" id="kh-btn-mng-prov" style="margin-bottom:3px;white-space:nowrap" title="Mở danh mục quản lý thêm/sửa/xóa nhà cung cấp">+ Quản lý NCC</button>' +
+          ((!window.AppUtils || AppUtils.can("khach_hang", "edit")) ? '<button type="button" class="btn btn-outline btn-sm" id="kh-btn-mng-prov" style="margin-bottom:3px;white-space:nowrap" title="Mở danh mục quản lý thêm/sửa/xóa nhà cung cấp">+ Quản lý NCC</button>' : '') +
         '</div>' +
       '</div>' +
 
@@ -2818,24 +4049,58 @@
     });
   }
 
-  function loadGd() {
-    var ma = S.ma, tb = document.querySelector("#kh-p-gd tbody");
-    if (!tb) return;
-    if (S.gd[ma]) { renderGd(S.gd[ma]); return; }
-    tb.innerHTML = msgRow(5, "Đang tải giao dịch…");
-    call("apiGetCustomerTransactions", { ma_kh: ma }).then(function (r) {
-      S.gd[ma] = r.items || [];
-      if (S.ma === ma) renderGd(S.gd[ma]);
-    }).catch(function (e) { tb.innerHTML = msgRow(5, "Không tải được: " + e.message); });
+  function initGdDatesIfEmpty() {
+    var fromEl = document.getElementById("kh-gd-from");
+    var toEl = document.getElementById("kh-gd-to");
+    if (fromEl && toEl && !fromEl.dataset.init) {
+      fromEl.dataset.init = "1";
+      var d = new Date();
+      var yyyy = d.getFullYear();
+      var mm = ("0" + (d.getMonth() + 1)).slice(-2);
+      var dd = ("0" + d.getDate()).slice(-2);
+      fromEl.value = yyyy + "-" + mm + "-01";
+      toEl.value = yyyy + "-" + mm + "-" + dd;
+    }
   }
 
-  function renderGd(items) {
+  function loadGd(force) {
+    initGdDatesIfEmpty();
+    var ma = S.ma, tb = document.querySelector("#kh-p-gd tbody");
+    if (!tb) return;
+    var tuNgay = (document.getElementById("kh-gd-from") || {}).value || "";
+    var denNgay = (document.getElementById("kh-gd-to") || {}).value || "";
+    var cacheKey = ma + "|" + tuNgay + "|" + denNgay;
+    if (!force && S.gd[cacheKey]) { renderGd(S.gd[cacheKey]); return; }
+    tb.innerHTML = window.AppUtils ? AppUtils.skeletonRows(7, 5) : msgRow(7, "Đang tải giao dịch…");
+    if (document.getElementById("kh-gd-summary")) document.getElementById("kh-gd-summary").innerHTML = "";
+    call("apiGetCustomerTransactions", { ma_kh: ma, kh_id: S.kh_id || "", tu_ngay: tuNgay, den_ngay: denNgay }).then(function (r) {
+      S.gd[cacheKey] = r;
+      if (S.ma === ma) renderGd(r);
+    }).catch(function (e) { tb.innerHTML = msgRow(7, "Không tải được: " + e.message); });
+  }
+
+  function renderGd(res) {
     var tb = document.querySelector("#kh-p-gd tbody");
     if (!tb) return;
+    var items = (res && res.items) ? res.items : (Array.isArray(res) ? res : []);
+    var sumEl = document.getElementById("kh-gd-summary");
+    if (sumEl && res && !Array.isArray(res)) {
+      sumEl.innerHTML =
+        '<span>Đầu kỳ: <strong class="mono">' + money(res.dau_ky || 0) + '</strong></span>' +
+        '<span>PS nợ: <strong class="mono">' + money(res.phat_sinh_no || 0) + '</strong></span>' +
+        '<span>PS có: <strong class="mono" style="color:#16a34a">' + money(res.phat_sinh_co || 0) + '</strong></span>' +
+        '<span>Số dư: <strong class="mono" style="color:#dc2626">' + money(res.cuoi_ky || 0) + '</strong></span>';
+    }
     tb.innerHTML = items.length ? items.map(function (r) {
-      return "<tr><td>" + esc(r.ngay) + "</td><td>" + esc(r.loai_gd_ten) + "</td><td>" + esc(r.so_hd) +
-        "</td><td>" + esc(r.noi_dung) + '</td><td class="num">' + money(r.so_tien) + "</td></tr>";
-    }).join("") : msgRow(5, "Chưa có giao dịch");
+      var ngayTxt = r.ngay && /^\d{4}-\d{2}-\d{2}/.test(r.ngay)
+        ? r.ngay.slice(8, 10) + "/" + r.ngay.slice(5, 7) + "/" + r.ngay.slice(0, 4)
+        : (r.ngay || "—");
+      return "<tr><td class=\"mono\" style=\"font-size:12px\">" + esc(ngayTxt) + "</td><td>" + esc(r.loai_gd_ten || r.loai_gd) + "</td><td class=\"mono\">" + esc(r.so_hd || "—") +
+        "</td><td>" + esc(r.noi_dung) +
+        '</td><td class="num mono">' + (r.ps_no != null ? money(r.ps_no) : "—") +
+        '</td><td class="num mono" style="color:#16a34a">' + (r.ps_co != null ? money(r.ps_co) : "—") +
+        '</td><td class="num mono" style="font-weight:600">' + money(r.so_du) + "</td></tr>";
+    }).join("") : msgRow(7, "Không có giao dịch trong khoảng thời gian đã chọn");
   }
 
   /* ---------- Form fields ---------- */
@@ -2850,7 +4115,7 @@
     var lab = esc(f.l) + (f.req ? ' <em>*</em>' : "");
     var input;
     if (f.t === "select") {
-      var list = (S.opts && S.opts[f.opt]) || [];
+      var list = f.opt === "VAT" ? VAT_OPTS : (f.opt === "GTGT" ? GTGT_OPTS : ((S.opts && S.opts[f.opt]) || []));
       if (f.opt === "KH" && FORM && FORM.row) list = list.filter(function (x) { return x.ma !== FORM.row.ma_kh; });
       input = '<select name="' + f.n + '"' + dis + ">" +
         '<option value="">' + (f.blank ? "— Không có —" : "Chọn…") + "</option>" +
@@ -2858,6 +4123,12 @@
           var label = f.opt === "KH" ? o.ma + " — " + o.ten : o.ten;
           return '<option value="' + esc(o.ma) + '"' + (String(val) === String(o.ma) ? " selected" : "") + ">" + esc(label) + "</option>";
         }).join("") + "</select>";
+    } else if (f.t === "file_url") {
+      input = '<div class="kh-file-row">' +
+        '<input type="text" name="' + f.n + '" value="' + esc(val || "") + '" placeholder="Dán link hoặc chọn tệp tải lên…"' + dis + "/>" +
+        '<input type="file" class="kh-file-hidden" data-file-for="' + f.n + '" style="display:none"/>' +
+        '<button type="button" class="btn btn-outline btn-sm kh-file-pick" data-pick-for="' + f.n + '"' + dis + '>Tải lên</button>' +
+      '</div>';
     } else if (f.t === "textarea") {
       input = '<textarea name="' + f.n + '" rows="3"' + dis + ">" + esc(val || "") + "</textarea>";
     } else if (f.t === "date") {
@@ -2976,6 +4247,47 @@
     setErr("kh-m-err", "");
     $("kh-m-bg").hidden = false;
     $("kh-m").hidden = false;
+
+    $("kh-m-body").querySelectorAll(".kh-file-pick").forEach(function (btn) {
+      btn.onclick = function () {
+        var fieldName = btn.getAttribute("data-pick-for");
+        var fileInp = $("kh-m-body").querySelector('.kh-file-hidden[data-file-for="' + fieldName + '"]');
+        var textInp = $("kh-m-body").querySelector('[name="' + fieldName + '"]');
+        if (!fileInp || !textInp) return;
+        fileInp.onchange = function () {
+          var file = fileInp.files && fileInp.files[0];
+          if (!file) return;
+          if (file.size > 10 * 1024 * 1024) {
+            setErr("kh-m-err", "Tệp đính kèm tối đa 10MB");
+            return;
+          }
+          btn.disabled = true;
+          btn.textContent = "Đang tải…";
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            call("apiUploadServiceAttachment", {
+              base64: ev.target.result,
+              fileName: file.name,
+              mimeType: file.type || "application/octet-stream"
+            }).then(function (res) {
+              if (res && res.ok && res.url) {
+                textInp.value = (res.name || file.name) + "|" + res.url;
+                toast("Đã tải lên tài liệu đính kèm", "ok");
+              } else {
+                setErr("kh-m-err", (res && res.error) || "Upload thất bại");
+              }
+            }).catch(function (err) {
+              setErr("kh-m-err", err.message);
+            }).then(function () {
+              btn.disabled = false;
+              btn.textContent = "Tải lên";
+            });
+          };
+          reader.readAsDataURL(file);
+        };
+        fileInp.click();
+      };
+    });
   }
 
   /* Wizard thêm KH: Mở biểu mẫu ngay, nạp lựa chọn nền nếu chưa có */
@@ -2994,15 +4306,21 @@
     }).join("");
 
     var today = todayIso();
+    var wf = {};
+    FORMS.khach.fields.forEach(function (f) { wf[f.n] = f; });
     $("kh-m-body").innerHTML =
       '<div class="kh-m-panel active" data-wpanel="info">' +
-        fieldHtml(FORMS.khach.fields[0], "") +
-        fieldHtml(FORMS.khach.fields[1], "") +
-        '<div class="kh-m-row">' + fieldHtml(FORMS.khach.fields[2], "") + fieldHtml(FORMS.khach.fields[3], "") + "</div>" +
-        '<div class="kh-m-row">' + fieldHtml(FORMS.khach.fields[4], "") + fieldHtml(FORMS.khach.fields[5], "") + "</div>" +
-        '<div class="kh-m-row">' + fieldHtml(FORMS.khach.fields[6], "") + "</div>" +
-        fieldHtml(FORMS.khach.fields[7], true) +
-        fieldHtml(FORMS.khach.fields[8], "") +
+        fieldHtml(wf.ma_kh, "") +
+        fieldHtml(wf.ten_kh, "") +
+        '<div class="kh-m-row">' + fieldHtml(wf.mst, "") + fieldHtml(wf.loai_hinh, "") + "</div>" +
+        '<div class="kh-m-row">' + fieldHtml(wf.loai_dv, "") + fieldHtml(wf.ke_khai_gtgt, "") + "</div>" +
+        '<div class="kh-m-row">' + fieldHtml(wf.ngay_thanh_lap, "") + fieldHtml(wf.nhom_id, "") + "</div>" +
+        fieldHtml(wf.dia_chi, "") +
+        '<div class="kh-m-row">' + fieldHtml(wf.ma_kh_cha, "") + fieldHtml(wf.nguoi_lien_he, "") + "</div>" +
+        '<div class="kh-m-row">' + fieldHtml(wf.chuc_danh_nlh, "") + fieldHtml(wf.sdt_nlh, "") + "</div>" +
+        fieldHtml(wf.email_nlh, "") +
+        fieldHtml(wf.xuat_hoa_don, true) +
+        fieldHtml(wf.ghi_chu, "") +
       "</div>" +
       '<div class="kh-m-panel" data-wpanel="lich">' +
         '<p class="kh-hint">Tạo giai đoạn trạng thái ban đầu (có thể bỏ trống và thêm sau).</p>' +
@@ -3143,10 +4461,10 @@
         Object.assign(S.detail.khach, data);
         if (newMaKh !== oldMaKh) {
           S.ma = newMaKh;
-          if (S.detailCache) {
-            delete S.detailCache[oldMaKh];
-            S.detailCache[newMaKh] = S.detail;
-          }
+          invalidateCachedDetail(oldMaKh);
+          if (S.detail._full) setCachedDetail(newMaKh, S.detail);
+        } else if (S.detail._full) {
+          setCachedDetail(newMaKh, S.detail);
         }
         renderDetail();
       }
@@ -3196,7 +4514,12 @@
   }
 
   function submitWizard() {
-    var kh = collectNamed(["ma_kh", "ten_kh", "mst", "loai_hinh", "loai_dv", "ma_kh_cha", "nhom_id", "xuat_hoa_don", "ghi_chu"]);
+    var kh = collectNamed([
+      "ma_kh", "ten_kh", "mst", "loai_hinh", "loai_dv",
+      "ke_khai_gtgt", "ngay_thanh_lap", "dia_chi",
+      "nguoi_lien_he", "chuc_danh_nlh", "sdt_nlh", "email_nlh",
+      "ma_kh_cha", "nhom_id", "xuat_hoa_don", "ghi_chu"
+    ]);
     if (!kh.ma_kh || !kh.ten_kh || !kh.loai_hinh) {
       setErr("kh-m-err", "Thiếu mã / tên / loại hình");
       var saveBtn = $("kh-m-save"); if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = "Lưu"; }
@@ -3320,12 +4643,20 @@
   function refreshDetail() {
     var ma = S.ma;
     if (!ma) return;
-    delete S.detailCache[ma];
+    invalidateCachedDetail(ma);
     S.gd[ma] = null;
     if (S.tab === "taikhoan") renderTaiKhoanSkeleton();
+    if (window.AppUtils) {
+      var skL = document.querySelector("#kh-p-lich tbody");
+      if (skL) skL.innerHTML = AppUtils.skeletonRows(6, 4);
+      var skP = document.querySelector("#kh-p-phi tbody");
+      if (skP) skP.innerHTML = AppUtils.skeletonRows(11, 4);
+      var skC = document.querySelector("#kh-p-pc tbody");
+      if (skC) skC.innerHTML = AppUtils.skeletonRows(5, 4);
+    }
     call("apiGetCustomerDetail", { ma_kh: ma }).then(function (d) {
       S.detail = d;
-      S.detailCache[ma] = d;
+      setCachedDetail(ma, d);
       renderDetail();
       if (S.tab === "gd") loadGd();
     }).catch(function (e) {
@@ -3499,6 +4830,13 @@
     if (S.opts) return Promise.resolve(S.opts);
     return call("apiGetOptions").then(function (o) {
       S.opts = o;
+      if (!S.filtersLoaded && o) {
+        var hasAny = false;
+        if (o.TRANG_THAI_KH && o.TRANG_THAI_KH.length) { fillSelect("kh-f-status", o.TRANG_THAI_KH, $("kh-f-status").value, "Mọi trạng thái"); hasAny = true; }
+        if (o.LOAI_HINH && o.LOAI_HINH.length) { fillSelect("kh-f-loai", o.LOAI_HINH, $("kh-f-loai").value, "Mọi loại hình"); hasAny = true; }
+        if (o.NV && o.NV.length) { fillSelect("kh-f-nv", o.NV, $("kh-f-nv").value, "Mọi nhân viên"); hasAny = true; }
+        if (hasAny) S.filtersLoaded = true;
+      }
       return o;
     }).catch(function () {});
   }
@@ -3718,7 +5056,7 @@
       else loadList();
     });
 
-    on("kh-btn-new", "click", openCreateWizard);
+    on("kh-btn-new", "click", openNewCustomerDetail);
 
     on("kh-rows", "click", function (e) {
       var actBtn = e.target.closest("[data-act]");
@@ -3735,27 +5073,9 @@
           return;
         }
         closeAllMenus();
-        if (act === "view") openDetail(ma);
-        else if (act === "edit") {
-          if (S.detailCache[ma]) {
-            S.detail = S.detailCache[ma];
-            S.ma = ma;
-            $("kh-list").hidden = true;
-            $("kh-detail").hidden = false;
-            renderDetail();
-            openForm(FORMS.khach, S.detail.khach, {}, function () { refreshDetail(); });
-          } else {
-            call("apiGetCustomerDetail", { ma_kh: ma }).then(function (d) {
-              S.detail = d;
-              S.detailCache[ma] = d;
-              S.ma = ma;
-              $("kh-list").hidden = true;
-              $("kh-detail").hidden = false;
-              renderDetail();
-              openForm(FORMS.khach, d.khach, {}, function () { refreshDetail(); });
-            }).catch(function (err) { toast(err.message, "err"); });
-          }
-        } else if (act === "follow") {
+        if (act === "view") openDetail(ma, false);
+        else if (act === "edit") openDetail(ma, true);
+        else if (act === "follow") {
           toggleFollow(ma);
         }
         return;
@@ -3810,17 +5130,62 @@
       b.addEventListener("click", function () { showTab(b.getAttribute("data-kh-tab")); });
     });
 
-    on("kh-d-edit", "click", function () {
-      var kh = S.detail && S.detail.khach;
-      if (kh) openForm(FORMS.khach, kh, {}, function () { refreshDetail(); });
+    on("kh-gd-btn-filter", "click", function () { loadGd(true); });
+    document.querySelectorAll("#kh-p-gd [data-gd-preset]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var preset = b.getAttribute("data-gd-preset");
+        var fromEl = $("kh-gd-from"), toEl = $("kh-gd-to");
+        var d = new Date();
+        var yyyy = d.getFullYear(), mm = ("0" + (d.getMonth() + 1)).slice(-2), dd = ("0" + d.getDate()).slice(-2);
+        var today = yyyy + "-" + mm + "-" + dd;
+        if (fromEl) fromEl.dataset.init = "1";
+        if (preset === "month") {
+          if (fromEl) fromEl.value = yyyy + "-" + mm + "-01";
+          if (toEl) toEl.value = today;
+        } else if (preset === "year") {
+          if (fromEl) fromEl.value = yyyy + "-01-01";
+          if (toEl) toEl.value = today;
+        } else {
+          if (fromEl) fromEl.value = "";
+          if (toEl) toEl.value = "";
+        }
+        loadGd(true);
+      });
+    });
+
+    on("kh-info-edit", "click", function () {
+      setInfoEditMode(true);
+    });
+
+    on("kh-info-save", "click", function () {
+      saveDetailInfo();
+    });
+
+    on("kh-info-cancel", "click", function () {
+      if (S.creatingNew) {
+        backToList();
+      } else {
+        setInfoEditMode(false);
+      }
     });
 
     on("kh-d-follow", "click", function () { toggleFollow(); });
 
     document.querySelectorAll("#page-khach-hang [data-kh-add]").forEach(function (b) {
       b.addEventListener("click", function () {
+        if (S.creatingNew) {
+          toast("Vui lòng bấm 'Tạo khách hàng' để lưu thông tin chung trước", "err");
+          showTab("info");
+          return;
+        }
         var kind = b.getAttribute("data-kh-add");
-        openForm(FORMS[kind], null, { ma_kh: S.ma }, refreshDetail);
+        if (kind === "taikhoan") {
+          openForm(FORMS[kind], null, { ma_kh: S.ma }, refreshDetail);
+        } else {
+          if (!S.opts) loadOptions();
+          S.inlineEdit[kind] = "__NEW__";
+          renderDetail();
+        }
       });
     });
 
@@ -3946,6 +5311,8 @@
     on("kh-cat-form-cancel", "click", function () { $("kh-cat-form-box").style.display = "none"; });
     on("kh-cat-form", "submit", saveProviderForm);
 
+    on("kh-btn-refresh", "click", refreshList);
+    on("kh-btn-export-excel", "click", exportFullExcel);
     on("kh-btn-export-tk", "click", exportAccountsSummary);
     on("kh-btn-catalog", "click", function () { openProviderCatalog(); });
     on("kh-cat-close", "click", closeProviderCatalog);
@@ -3997,6 +5364,7 @@
     onShow: function () {
       try { bindEventsOnce(); } catch (e) { console.error(e); }
       try { forceCloseAllModals(); } catch (e) {}
+      if (typeof switchKhMainTab === "function") switchKhMainTab("list");
       if (!S.ma) backToList();
       try { renderHead(); } catch (e) {}
       try { renderColMenu(); } catch (e) {}
@@ -4011,22 +5379,478 @@
             S.pool = cData.pool;
             S.data = S.data || {};
             if (cData.stats) S.data.stats = cData.stats;
-            if (cData.filters && !S.filtersLoaded) {
-              fillSelect("kh-f-status", cData.filters.trang_thai, $("kh-f-status").value, "Mọi trạng thái");
-              fillSelect("kh-f-loai", cData.filters.loai_hinh, $("kh-f-loai").value, "Mọi loại hình");
-              fillSelect("kh-f-nv", cData.filters.nhan_vien, $("kh-f-nv").value, "Mọi nhân viên");
-              S.filtersLoaded = true;
+            if (cData.filters) {
+              var hasF = !!(
+                (cData.filters.trang_thai && cData.filters.trang_thai.length) ||
+                (cData.filters.loai_hinh && cData.filters.loai_hinh.length) ||
+                (cData.filters.nhan_vien && cData.filters.nhan_vien.length)
+              );
+              if (hasF) S.filters = cData.filters;
+              if (hasF && !S.filtersLoaded) {
+                fillSelect("kh-f-status", cData.filters.trang_thai, $("kh-f-status").value, "Mọi trạng thái");
+                fillSelect("kh-f-loai", cData.filters.loai_hinh, $("kh-f-loai").value, "Mọi loại hình");
+                fillSelect("kh-f-nv", cData.filters.nhan_vien, $("kh-f-nv").value, "Mọi nhân viên");
+                S.filtersLoaded = true;
+              }
             }
+            applyClientFilter();
+            hasCached = true;
+          }
+        }
+        if (!hasCached && window.AppQuery) {
+          var aqCust = AppQuery.get("customers:pool");
+          if (Array.isArray(aqCust) && aqCust.length) {
+            S.pool = aqCust;
             applyClientFilter();
             hasCached = true;
           }
         }
       } catch (eCache) {}
 
-      // Nạp dữ liệu mới nhất (chạy nền nếu đã có cache)
-      loadList(!hasCached);
-      if (!S.opts) setTimeout(loadOptions, 400);
+      // Nạp dữ liệu mới nhất (chạy nền nếu đã có cache, bắt buộc gọi server nếu chưa có bộ lọc)
+      loadList(!hasCached || !S.filtersLoaded);
+      if (!S.opts || !S.filtersLoaded) setTimeout(loadOptions, 250);
     }
   };
 })();
+</script>
+
+<script>
+function switchKhMainTab(tab) {
+  document.querySelectorAll("#kh-top-tabs [data-kh-main]").forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-kh-main") === tab);
+  });
+  var listEl = document.getElementById("kh-list");
+  var detEl = document.getElementById("kh-detail");
+  var grEl = document.getElementById("kh-groups");
+  if (tab === "groups") {
+    if (listEl) listEl.hidden = true;
+    if (detEl) detEl.hidden = true;
+    if (grEl) grEl.hidden = false;
+    renderGroups();
+  } else {
+    if (grEl) grEl.hidden = true;
+    if (listEl) listEl.hidden = false;
+    if (detEl) detEl.hidden = true;
+  }
+}
+
+/* ===== Quản lý Nhóm Khách Hàng (tích hợp trong Khách hàng) ===== */
+var _allGroups = [];
+var _allCustomersCache = [];
+var _currentViewingGroupId = null;
+
+async function renderGroups() {
+  var tbody = document.getElementById("table-groups-body");
+  if (tbody) tbody.innerHTML = window.AppUtils ? AppUtils.skeletonRows(7, 5) : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">Đang tải dữ liệu…</td></tr>';
+  if (window.AppUtils) AppUtils.skeletonKpis(["gr-kpi-groups", "gr-kpi-members", "gr-kpi-fee"]);
+  try {
+    var res = await SheetsAPI.getGroups({});
+    _allGroups = (res && res.items) || [];
+    window._groupsCache = _allGroups;
+
+    if (!_allCustomersCache.length) {
+      try {
+        var cRes = await SheetsAPI.getCustomers({ page: 1, pageSize: 500, q: "" });
+        _allCustomersCache = (cRes && cRes.items) || [];
+      } catch (eC) {}
+    }
+
+    var totalMembers = 0, totalFee = 0;
+    _allGroups.forEach(function (g) {
+      totalMembers += (g.so_thanh_vien || 0);
+      totalFee += (g.tong_phi || 0);
+    });
+    var elKpiGr = document.getElementById("gr-kpi-groups");
+    var elKpiMem = document.getElementById("gr-kpi-members");
+    var elKpiFee = document.getElementById("gr-kpi-fee");
+    if (elKpiGr) elKpiGr.textContent = _allGroups.length;
+    if (elKpiMem) elKpiMem.textContent = totalMembers;
+    if (elKpiFee) elKpiFee.textContent = moneyFull(totalFee) + " đ";
+
+    renderGroupRows(_allGroups);
+  } catch (err) {
+    if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--negative);padding:2rem">Lỗi tải danh sách: ' + escapeHtml(err.message) + '</td></tr>';
+  }
+}
+
+function renderGroupRows(list) {
+  var tbody = document.getElementById("table-groups-body");
+  if (!tbody) return;
+  if (!list || !list.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2.5rem 1rem">Chưa có nhóm công ty nào. Nhấn "+ Thêm nhóm" để tạo nhóm đầu tiên.</td></tr>';
+    return;
+  }
+  var canGrEdit = !window.AppUtils || AppUtils.can("khach_hang", "edit");
+  var canGrDel = !window.AppUtils || AppUtils.can("khach_hang", "delete");
+  tbody.innerHTML = list.map(function (g) {
+    var idEsc = escapeHtml(g.id);
+    var tenEsc = escapeHtml(g.ten_nhom || "");
+    var menuItems =
+      (canGrEdit ? '<button type="button" onclick="closeAllGroupMenus();openGroupModal(\'' + idEsc + '\')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>Sửa</button>' : '') +
+      (canGrDel ? '<button type="button" class="danger" onclick="closeAllGroupMenus();deleteGroup(\'' + idEsc + '\', \'' + tenEsc + '\')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>Xóa</button>' : '');
+    return '<tr>' +
+      '<td class="mono font-semibold">' + escapeHtml(g.ma_nhom || g.id) + '</td>' +
+      '<td><strong>' + tenEsc + '</strong>' +
+        (g.ghi_chu ? '<div style="font-size:0.75rem;color:var(--muted);margin-top:2px">' + escapeHtml(g.ghi_chu) + '</div>' : '') +
+      '</td>' +
+      '<td>' + escapeHtml(g.nguoi_quan_ly || "—") + '</td>' +
+      '<td>' +
+        (g.sdt ? escapeHtml(g.sdt) : '<span style="color:var(--muted)">—</span>') +
+        (g.email ? '<div style="font-size:0.75rem;color:var(--muted);margin-top:2px">' + escapeHtml(g.email) + '</div>' : '') +
+      '</td>' +
+      '<td>' +
+        '<button type="button" class="btn btn-outline btn-sm" onclick="openGroupMembersModal(\'' + idEsc + '\')" style="padding:2px 8px;font-size:0.8rem;white-space:nowrap">' +
+          (g.so_thanh_vien || 0) + ' thành viên' +
+        '</button>' +
+      '</td>' +
+      '<td class="num">' + moneyFull(g.tong_phi || 0) + ' đ</td>' +
+      '<td style="text-align:right;white-space:nowrap">' +
+        (menuItems
+          ? '<div class="kh-menu-wrap kh-group-menu-wrap">' +
+              '<button type="button" class="kh-icon-btn" title="Thao tác" aria-label="Thao tác" onclick="toggleGroupRowMenu(this, event)">' +
+                '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v.01M12 12v.01M12 19v.01"/></svg>' +
+              '</button>' +
+              '<div class="kh-menu kh-group-menu" hidden>' + menuItems + '</div>' +
+            '</div>'
+          : '') +
+      '</td>' +
+    '</tr>';
+  }).join("");
+}
+
+function onGroupSearch() {
+  var q = ((document.getElementById("search-groups") || {}).value || "").trim().toLowerCase();
+  if (!q) { renderGroupRows(_allGroups); return; }
+  var filtered = _allGroups.filter(function (g) {
+    return (String(g.ma_nhom || g.id || "").toLowerCase().indexOf(q) >= 0) ||
+      (String(g.ten_nhom || "").toLowerCase().indexOf(q) >= 0) ||
+      (String(g.nguoi_quan_ly || "").toLowerCase().indexOf(q) >= 0) ||
+      (String(g.sdt || "").toLowerCase().indexOf(q) >= 0) ||
+      (String(g.email || "").toLowerCase().indexOf(q) >= 0);
+  });
+  renderGroupRows(filtered);
+}
+
+var _grOriginalMembers = [];
+var _grSelectedMembers = [];
+
+async function ensureGroupCustomersLoaded() {
+  if (!_allCustomersCache.length) {
+    try {
+      var cRes = await SheetsAPI.getCustomers({ page: 1, pageSize: 500, q: "" });
+      _allCustomersCache = (cRes && cRes.items) || [];
+    } catch (eC) {}
+  }
+}
+
+function closeAllGroupMenus() {
+  document.querySelectorAll(".kh-group-menu").forEach(function (m) { m.hidden = true; });
+}
+
+function toggleGroupRowMenu(btn, ev) {
+  if (ev) ev.stopPropagation();
+  var wrap = btn && btn.closest(".kh-group-menu-wrap");
+  var menu = wrap && wrap.querySelector(".kh-group-menu");
+  if (!menu) return;
+  var wasOpen = !menu.hidden;
+  closeAllGroupMenus();
+  menu.hidden = wasOpen;
+}
+
+if (!window._khGroupMenuBound) {
+  window._khGroupMenuBound = true;
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest(".kh-group-menu-wrap")) closeAllGroupMenus();
+  });
+}
+
+function openGroupModal(id) {
+  var modal = document.getElementById("group-modal");
+  var bg = document.getElementById("group-modal-bg");
+  var title = document.getElementById("group-modal-title");
+  var g = id ? _allGroups.filter(function (x) { return x.id === id; })[0] : null;
+  if (title) title.textContent = g ? "Chỉnh sửa nhóm khách hàng" : "Thêm nhóm khách hàng";
+  document.getElementById("gr-form-id").value = g ? (g.id || "") : "";
+  document.getElementById("gr-form-ma").value = g ? (g.ma_nhom || "") : "";
+  document.getElementById("gr-form-ten").value = g ? (g.ten_nhom || "") : "";
+  document.getElementById("gr-form-ql").value = g ? (g.nguoi_quan_ly || "") : "";
+  document.getElementById("gr-form-sdt").value = g ? (g.sdt || "") : "";
+  document.getElementById("gr-form-email").value = g ? (g.email || "") : "";
+  document.getElementById("gr-form-ghichu").value = g ? (g.ghi_chu || "") : "";
+  document.getElementById("gr-member-search").value = "";
+  var dd = document.getElementById("gr-member-dropdown");
+  if (dd) dd.hidden = true;
+
+  _grOriginalMembers = g && g.members ? g.members.map(function (m) { return String(m.ma_kh); }) : [];
+  _grSelectedMembers = _grOriginalMembers.slice();
+  renderSelectedGroupMembers();
+  ensureGroupCustomersLoaded();
+
+  if (bg) bg.hidden = false;
+  if (modal) modal.hidden = false;
+}
+
+function renderCustomerDropdown(ddId, query, excludedIds, onSelectFnName) {
+  var dd = document.getElementById(ddId);
+  if (!dd) return;
+  var q = (query || "").trim().toLowerCase();
+  var available = _allCustomersCache.filter(function (c) {
+    if (excludedIds.indexOf(String(c.ma_kh)) >= 0) return false;
+    if (!q) return true;
+    return String(c.ma_kh || "").toLowerCase().indexOf(q) >= 0 ||
+           String(c.ten_kh || "").toLowerCase().indexOf(q) >= 0 ||
+           String(c.mst || "").toLowerCase().indexOf(q) >= 0;
+  }).slice(0, 25);
+
+  if (!available.length) {
+    dd.innerHTML = '<div style="padding:10px 12px;font-size:12.5px;color:var(--muted)">Không tìm thấy công ty phù hợp</div>';
+  } else {
+    dd.innerHTML = available.map(function (c) {
+      return '<div onmousedown="event.preventDefault(); ' + onSelectFnName + '(\'' + escapeHtml(c.ma_kh) + '\')" style="padding:8px 12px;cursor:pointer;border-bottom:1px solid #f4f4f5;font-size:13px" onmouseenter="this.style.background=\'#f4f4f5\'" onmouseleave="this.style.background=\'transparent\'">' +
+        '<div style="font-weight:600;color:var(--text)">' + escapeHtml(c.ten_kh || "—") + '</div>' +
+        '<div style="font-size:11.5px;color:var(--muted)" class="mono">' + escapeHtml(c.ma_kh) + (c.mst ? ' - MST: ' + escapeHtml(c.mst) : '') + '</div>' +
+      '</div>';
+    }).join("");
+  }
+  dd.hidden = false;
+}
+
+function renderGroupMemberPicker(query) {
+  renderCustomerDropdown("gr-member-dropdown", query, _grSelectedMembers, "addMemberChipToGroupModal");
+}
+
+function addMemberChipToGroupModal(maKH) {
+  if (!maKH || _grSelectedMembers.indexOf(maKH) >= 0) return;
+  _grSelectedMembers.push(maKH);
+  var inp = document.getElementById("gr-member-search");
+  if (inp) {
+    inp.value = "";
+    inp.focus();
+  }
+  var dd = document.getElementById("gr-member-dropdown");
+  if (dd) dd.hidden = true;
+  renderSelectedGroupMembers();
+}
+
+function removeMemberChipFromGroupModal(maKH) {
+  _grSelectedMembers = _grSelectedMembers.filter(function (m) { return m !== maKH; });
+  renderSelectedGroupMembers();
+}
+
+function renderSelectedGroupMembers() {
+  var box = document.getElementById("gr-selected-members");
+  var cntEl = document.getElementById("gr-member-count");
+  if (cntEl) cntEl.textContent = _grSelectedMembers.length;
+  if (!box) return;
+  if (!_grSelectedMembers.length) {
+    box.innerHTML = '<span style="font-size:12px;color:var(--muted)">Chưa chọn công ty nào. Tìm kiếm ở ô trên để thêm.</span>';
+    return;
+  }
+  box.innerHTML = _grSelectedMembers.map(function (ma) {
+    var c = _allCustomersCache.filter(function (x) { return String(x.ma_kh) === String(ma); })[0];
+    var label = c ? (c.ma_kh + " — " + c.ten_kh) : ma;
+    return '<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 8px;background:var(--raised,#f4f4f5);border:1px solid var(--border,#e4e4e7);border-radius:6px;font-size:12px;color:var(--text,#09090b)">' +
+      '<span>' + escapeHtml(label) + '</span>' +
+      '<button type="button" onclick="removeMemberChipFromGroupModal(\'' + escapeHtml(ma) + '\')" title="Xóa khỏi nhóm" style="border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:0 2px">&times;</button>' +
+    '</span>';
+  }).join("");
+}
+
+document.addEventListener("mousedown", function (e) {
+  var dd = document.getElementById("gr-member-dropdown");
+  var inp = document.getElementById("gr-member-search");
+  if (dd && !dd.hidden && e.target !== inp && !dd.contains(e.target)) {
+    dd.hidden = true;
+  }
+  var grmDd = document.getElementById("grm-member-dropdown");
+  var grmInp = document.getElementById("grm-member-search");
+  if (grmDd && !grmDd.hidden && e.target !== grmInp && !grmDd.contains(e.target)) {
+    grmDd.hidden = true;
+  }
+});
+
+function closeGroupModal() {
+  if (document.getElementById("group-modal")) document.getElementById("group-modal").hidden = true;
+  if (document.getElementById("group-modal-bg")) document.getElementById("group-modal-bg").hidden = true;
+}
+
+async function saveGroup() {
+  var id = (document.getElementById("gr-form-id").value || "").trim();
+  var ten = (document.getElementById("gr-form-ten").value || "").trim();
+  if (!ten) { UI.toast("Vui lòng nhập tên nhóm công ty", "err"); return; }
+  var btn = document.getElementById("gr-btn-save");
+  if (btn) { btn.disabled = true; btn.textContent = "Đang lưu…"; }
+  var addMembers = _grSelectedMembers.filter(function (m) { return _grOriginalMembers.indexOf(m) < 0; });
+  var removeMembers = _grOriginalMembers.filter(function (m) { return _grSelectedMembers.indexOf(m) < 0; });
+  try {
+    var res = await SheetsAPI.saveGroup({
+      id: id,
+      ma_nhom: (document.getElementById("gr-form-ma").value || "").trim(),
+      ten_nhom: ten,
+      nguoi_quan_ly: (document.getElementById("gr-form-ql").value || "").trim(),
+      sdt: (document.getElementById("gr-form-sdt").value || "").trim(),
+      email: (document.getElementById("gr-form-email").value || "").trim(),
+      ghi_chu: (document.getElementById("gr-form-ghichu").value || "").trim(),
+      add_members: addMembers,
+      remove_members: removeMembers
+    });
+    if (res && res.error) UI.toast(res.error, "err");
+    else {
+      UI.toast(res.message || "Đã lưu nhóm thành công!", "ok");
+      var savedId = res.id || id;
+      _allCustomersCache.forEach(function (c) {
+        if (addMembers.indexOf(String(c.ma_kh)) >= 0) c.nhom_id = savedId;
+        else if (removeMembers.indexOf(String(c.ma_kh)) >= 0) c.nhom_id = "";
+      });
+      closeGroupModal();
+      await renderGroups();
+    }
+  } catch (err) {
+    UI.toast("Lỗi khi lưu nhóm: " + err.message, "err");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Lưu nhóm"; }
+  }
+}
+
+async function deleteGroup(id, name) {
+  var ok = await UI.confirm("Xác nhận xóa nhóm", "Bạn có chắc muốn xóa nhóm '" + (name || id) + "'?", { danger: true, okText: "Xóa nhóm" });
+  if (!ok) return;
+  try {
+    var res = await SheetsAPI.deleteGroup({ id: id });
+    if (res && res.error) UI.toast(res.error, "err");
+    else { UI.toast("Đã xóa nhóm thành công!", "ok"); await renderGroups(); }
+  } catch (err) {
+    UI.toast("Lỗi khi xóa nhóm: " + err.message, "err");
+  }
+}
+
+var _grmOriginalMembers = [];
+var _grmDraftMembers = [];
+
+function openGroupMembersModal(id) {
+  _currentViewingGroupId = id;
+  var g = _allGroups.filter(function (x) { return x.id === id; })[0];
+  if (!g) return;
+  document.getElementById("grm-title").textContent = "Thành viên nhóm: " + g.ten_nhom;
+  document.getElementById("grm-sub").textContent = "Mã nhóm: " + (g.ma_nhom || g.id) + " | Người quản lý: " + (g.nguoi_quan_ly || "—");
+  var inp = document.getElementById("grm-member-search");
+  if (inp) inp.value = "";
+  var dd = document.getElementById("grm-member-dropdown");
+  if (dd) dd.hidden = true;
+  _grmOriginalMembers = (g.members || []).map(function (m) { return String(m.ma_kh); });
+  _grmDraftMembers = (g.members || []).map(function (m) { return Object.assign({}, m); });
+  renderGroupMembersTable(_grmDraftMembers);
+  ensureGroupCustomersLoaded();
+  document.getElementById("group-members-bg").hidden = false;
+  document.getElementById("group-members-modal").hidden = false;
+}
+
+function renderGroupMembersTable(members) {
+  var tbody = document.getElementById("table-group-members-body");
+  var summary = document.getElementById("grm-summary");
+  var list = Array.isArray(members) ? members : ((members && members.members) || []);
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem">Chưa có công ty nào trong nhóm này.</td></tr>';
+    if (summary) summary.textContent = "0 công ty";
+    return;
+  }
+  var totalFee = 0;
+  tbody.innerHTML = list.map(function (m) {
+    totalFee += (m.so_tien || 0);
+    return '<tr>' +
+      '<td class="mono font-semibold">' + escapeHtml(m.ma_kh) + '</td>' +
+      '<td>' + escapeHtml(m.ten_kh || "") + '</td>' +
+      '<td class="mono">' + escapeHtml(m.mst || "—") + '</td>' +
+      '<td class="num">' + moneyFull(m.so_tien || 0) + ' đ</td>' +
+      '<td style="text-align:center"><button type="button" class="btn btn-outline btn-xs" onclick="removeCustomerFromGroup(\'' + escapeHtml(m.ma_kh) + '\')" style="color:var(--negative,#dc2626)">Gỡ</button></td>' +
+    '</tr>';
+  }).join("");
+  if (summary) summary.textContent = "Tổng: " + list.length + " công ty | " + moneyFull(totalFee) + " đ/tháng";
+}
+
+function renderGroupMembersModalPicker(query) {
+  var memberIds = _grmDraftMembers.map(function (m) { return String(m.ma_kh); });
+  renderCustomerDropdown("grm-member-dropdown", query, memberIds, "addCustomerToCurrentGroup");
+}
+
+function closeGroupMembersModal() {
+  document.getElementById("group-members-modal").hidden = true;
+  document.getElementById("group-members-bg").hidden = true;
+  var dd = document.getElementById("grm-member-dropdown");
+  if (dd) dd.hidden = true;
+  _currentViewingGroupId = null;
+  _grmOriginalMembers = [];
+  _grmDraftMembers = [];
+}
+
+function addCustomerToCurrentGroup(maKH) {
+  if (!maKH || !_currentViewingGroupId) return;
+  var inp = document.getElementById("grm-member-search");
+  if (inp) {
+    inp.value = "";
+    inp.focus();
+  }
+  var dd = document.getElementById("grm-member-dropdown");
+  if (dd) dd.hidden = true;
+  if (_grmDraftMembers.some(function (m) { return String(m.ma_kh) === String(maKH); })) return;
+  var c = _allCustomersCache.filter(function (x) { return String(x.ma_kh) === String(maKH); })[0];
+  _grmDraftMembers.push({
+    ma_kh: c ? c.ma_kh : maKH,
+    ten_kh: c ? (c.ten_kh || "") : maKH,
+    mst: c ? (c.mst || "") : "",
+    so_tien: c ? (c.so_tien || 0) : 0
+  });
+  renderGroupMembersTable(_grmDraftMembers);
+}
+
+function removeCustomerFromGroup(maKH) {
+  if (!maKH || !_currentViewingGroupId) return;
+  _grmDraftMembers = _grmDraftMembers.filter(function (m) { return String(m.ma_kh) !== String(maKH); });
+  renderGroupMembersTable(_grmDraftMembers);
+}
+
+async function saveGroupMembers() {
+  if (!_currentViewingGroupId) return;
+  var g = _allGroups.filter(function (x) { return x.id === _currentViewingGroupId; })[0];
+  if (!g) return;
+  var currentIds = _grmDraftMembers.map(function (m) { return String(m.ma_kh); });
+  var addMembers = currentIds.filter(function (m) { return _grmOriginalMembers.indexOf(m) < 0; });
+  var removeMembers = _grmOriginalMembers.filter(function (m) { return currentIds.indexOf(m) < 0; });
+  if (!addMembers.length && !removeMembers.length) {
+    closeGroupMembersModal();
+    return;
+  }
+  var btn = document.getElementById("grm-btn-save");
+  if (btn) { btn.disabled = true; btn.textContent = "Đang lưu…"; }
+  try {
+    var res = await SheetsAPI.saveGroup({
+      id: g.id,
+      ma_nhom: g.ma_nhom || "",
+      ten_nhom: g.ten_nhom || "",
+      nguoi_quan_ly: g.nguoi_quan_ly || "",
+      sdt: g.sdt || "",
+      email: g.email || "",
+      ghi_chu: g.ghi_chu || "",
+      add_members: addMembers,
+      remove_members: removeMembers
+    });
+    if (res && res.error) {
+      UI.toast(res.error, "err");
+    } else {
+      UI.toast("Đã lưu thành viên nhóm!", "ok");
+      var savedId = g.id;
+      _allCustomersCache.forEach(function (c) {
+        if (addMembers.indexOf(String(c.ma_kh)) >= 0) c.nhom_id = savedId;
+        else if (removeMembers.indexOf(String(c.ma_kh)) >= 0) c.nhom_id = "";
+      });
+      closeGroupMembersModal();
+      await renderGroups();
+    }
+  } catch (err) {
+    UI.toast("Lỗi khi lưu thành viên nhóm: " + err.message, "err");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Lưu"; }
+  }
+}
 </script>

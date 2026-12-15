@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <?!= include('Styles'); ?>
 </head>
 <body>
@@ -23,55 +24,67 @@
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
-        <div class="logo">
+        <div class="logo" id="sidebar-logo">
           <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
           </svg>
         </div>
         <div>
-          <div class="logo-text">Accounting</div>
-          <div class="logo-sub">Center</div>
+          <div class="logo-text" id="sidebar-brand-name">Accounting</div>
+          <div class="logo-sub" id="sidebar-brand-sub">Center</div>
         </div>
       </div>
 
       <nav class="sidebar-nav">
         <div class="nav-group">
-          <div class="nav-group-label">Chung</div>
-          <button type="button" class="nav-item" data-page="dashboard" onclick="showPage('dashboard')">
+          <button type="button" class="nav-item" data-page="dashboard" data-perm-module="dashboard" data-perm-action="view" title="Dashboard" onclick="showPage('dashboard')">
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"/></svg>
             Dashboard
           </button>
-          <button type="button" class="nav-item" data-page="ds-bieu-phi" onclick="showPage('ds-bieu-phi')">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
-            Danh sách Biểu phí
+          <button type="button" class="nav-item" data-page="ds-bieu-phi" data-perm-module="bieu_phi" data-perm-action="view" title="Bán hàng" onclick="showPage('ds-bieu-phi')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            Bán hàng
           </button>
-          <button type="button" class="nav-item" data-page="cong-no" onclick="showPage('cong-no')">
+          <button type="button" class="nav-item" data-page="cong-no" data-perm-module="cong_no" data-perm-action="view" title="Công nợ" onclick="showPage('cong-no')">
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             Công nợ
           </button>
+          <button type="button" class="nav-item" data-page="chi-phi" data-perm-module="chi_phi" data-perm-action="view" title="Chi phí" onclick="showPage('chi-phi')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+            Chi phí
+          </button>
         </div>
         <div class="nav-group">
-          <div class="nav-group-label">Danh mục</div>
-          <button type="button" class="nav-item" data-page="khach-hang" onclick="showPage('khach-hang')">
+          <button type="button" class="nav-item" data-page="khach-hang" data-perm-module="khach_hang" data-perm-action="view" title="Khách hàng & Nhóm KH" onclick="showPage('khach-hang')">
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
             Khách hàng
           </button>
-          <button type="button" class="nav-item" data-page="nhom-khach-hang" onclick="showPage('nhom-khach-hang')">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-            Nhóm khách hàng
-          </button>
-          <button type="button" class="nav-item" data-page="phan-cong" onclick="showPage('phan-cong')">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            Phân công
-          </button>
-          <button type="button" class="nav-item" data-page="tai-khoan" onclick="showPage('tai-khoan')">
+          <button type="button" class="nav-item" data-page="tai-khoan" data-perm-module="tai_khoan" data-perm-action="view" title="Tài khoản NH" onclick="showPage('tai-khoan')">
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
             Tài khoản NH
           </button>
-          <button type="button" class="nav-item" data-page="nhan-vien" onclick="showPage('nhan-vien')">
+          <button type="button" class="nav-item" data-page="nhan-vien" data-perm-module="nhan_vien" data-perm-action="view" title="Nhân viên" onclick="showPage('nhan-vien')">
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
             Nhân viên
           </button>
+          <div class="nav-sub-wrap" id="nav-sys-group">
+            <button type="button" class="nav-item" id="nav-sys-toggle" title="Hệ thống" onclick="toggleSystemMenu()">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              <span>Hệ thống</span>
+              <svg class="nav-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <div class="nav-sub-list" id="nav-sys-sub" hidden>
+              <button type="button" class="nav-item nav-sub-item" data-page="thong-tin-dn" data-perm-module="thong_tin_dn" data-perm-action="view" onclick="showPage('thong-tin-dn')">
+                Thông tin DN
+              </button>
+              <button type="button" class="nav-item nav-sub-item" data-page="he-thong" data-sys-sub="audit" data-perm-module="he_thong" data-perm-action="view_audit" onclick="showSystemSub('audit')">
+                Nhật ký hệ thống
+              </button>
+              <button type="button" class="nav-item nav-sub-item" data-page="he-thong" data-sys-sub="archive" data-perm-module="he_thong" data-perm-action="archive_data" onclick="showSystemSub('archive')">
+                Lưu trữ theo năm
+              </button>
+            </div>
+          </div>
         </div>
       </nav>
 
@@ -80,11 +93,21 @@
           <span class="conn-dot" id="conn-dot"></span>
           <span id="conn-label">Đang kiểm tra…</span>
         </div>
-        <div class="user-card">
-          <div class="avatar">NV</div>
-          <div>
-            <div class="user-name">Nguyễn Văn A</div>
-            <div class="user-role">Quản trị viên</div>
+        <div class="user-card" style="justify-content:space-between;gap:8px">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+            <div class="avatar" id="sidebar-user-avatar">—</div>
+            <div style="min-width:0">
+              <div class="user-name" id="sidebar-user-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Chưa đăng nhập</div>
+              <div class="user-role" id="sidebar-user-role">—</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:2px;flex-shrink:0">
+            <button type="button" class="icon-btn" onclick="AC_AUTH.openChangePasswordModal()" title="Đổi mật khẩu" style="width:26px;height:26px;padding:0">
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+            </button>
+            <button type="button" class="icon-btn" onclick="AC_AUTH.logout()" title="Đăng xuất" style="width:26px;height:26px;padding:0;color:#dc2626">
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            </button>
           </div>
         </div>
       </div>
@@ -93,11 +116,14 @@
     <!-- MAIN -->
     <div class="main">
       <header class="topbar">
+        <button type="button" class="icon-btn" id="btn-sidebar-collapse" onclick="toggleSidebarCollapse()" title="Thu gọn / Mở rộng thanh bên" aria-label="Thu gọn / Mở rộng thanh bên" style="margin-right:4px">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h16"/></svg>
+        </button>
         <div class="topbar-tabs">
-          <button type="button" class="topbar-tab active" onclick="showPage('dashboard')">Overview</button>
-          <button type="button" class="topbar-tab" onclick="showPage('khach-hang')">Customers</button>
-          <button type="button" class="topbar-tab" onclick="showPage('ds-bieu-phi')">Invoices</button>
-          <button type="button" class="topbar-tab" onclick="showPage('cong-no')">Receivables</button>
+          <button type="button" class="topbar-tab active" data-perm-module="dashboard" data-perm-action="view" onclick="showPage('dashboard')">Overview</button>
+          <button type="button" class="topbar-tab" data-perm-module="khach_hang" data-perm-action="view" onclick="showPage('khach-hang')">Customers</button>
+          <button type="button" class="topbar-tab" data-perm-module="bieu_phi" data-perm-action="view" onclick="showPage('ds-bieu-phi')">Invoices</button>
+          <button type="button" class="topbar-tab" data-perm-module="cong_no" data-perm-action="view" onclick="showPage('cong-no')">Receivables</button>
         </div>
         <div class="topbar-spacer"></div>
         <div class="search">
@@ -110,7 +136,7 @@
         <button type="button" class="icon-btn" title="Settings">
           <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         </button>
-        <div class="top-avatar">NV</div>
+        <div class="top-avatar" id="topbar-user-avatar" onclick="AC_AUTH.openChangePasswordModal()" title="Đổi mật khẩu" style="cursor:pointer">—</div>
       </header>
 
       <div class="content">
@@ -125,16 +151,29 @@
               <button type="button" class="btn btn-primary">Download</button>
             </div>
           </div>
-          <div class="seg">
-            <button type="button" class="active">Overview</button>
-            <button type="button">Analytics</button>
-            <button type="button">Reports</button>
+          <div class="seg" role="tablist" aria-label="Dashboard tabs">
+            <button type="button" class="active" id="dash-seg-overview" onclick="switchDashboardTab('overview')">Overview</button>
+            <button type="button" id="dash-seg-analytics" onclick="switchDashboardTab('analytics')">Analytics</button>
+            <button type="button" id="dash-seg-reports" onclick="switchDashboardTab('reports')">Reports</button>
           </div>
 
+          <div id="dash-tab-overview">
+          <div class="dash-kpi-bar">
+            <span class="dash-kpi-bar-title">Chỉ số tổng quan</span>
+            <div class="dash-filter-inline">
+              <label for="dash-kpi-from">Từ ngày</label>
+              <input type="date" id="dash-kpi-from" class="dash-date-ctrl" onchange="refreshDashboardSection('kpi')" />
+              <label for="dash-kpi-to">Đến ngày</label>
+              <input type="date" id="dash-kpi-to" class="dash-date-ctrl" onchange="refreshDashboardSection('kpi')" />
+              <button type="button" class="btn btn-outline btn-sm dash-icon-btn" id="dash-kpi-refresh-btn" onclick="refreshDashboardSection('kpi')" title="Làm mới chỉ số tổng quan" aria-label="Làm mới chỉ số tổng quan">
+                <svg id="dash-kpi-refresh-icon" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              </button>
+            </div>
+          </div>
           <div class="grid" style="margin-bottom:1rem">
             <div class="card span-3">
               <div class="card-head">
-                <span class="label">Doanh thu</span>
+                <span class="label">Doanh thu (thực thu)</span>
                 <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
               </div>
               <div class="kpi-val" id="kpi-revenue">—</div>
@@ -146,7 +185,7 @@
                 <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg></span>
               </div>
               <div class="kpi-val" id="kpi-expense">—</div>
-              <div class="kpi-delta">BHXH · Lương · Thuế</div>
+              <div class="kpi-delta"><span id="kpi-expense-delta">—</span></div>
             </div>
             <div class="card span-3">
               <div class="card-head">
@@ -154,7 +193,7 @@
                 <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg></span>
               </div>
               <div class="kpi-val pos" id="kpi-profit">—</div>
-              <div class="kpi-delta">Biên lợi nhuận</div>
+              <div class="kpi-delta"><span id="kpi-profit-delta">—</span></div>
             </div>
             <div class="card span-3">
               <div class="card-head">
@@ -168,224 +207,209 @@
 
           <div class="grid">
             <div class="card span-7">
-              <div class="card-title-row">
+              <div class="card-title-row" style="flex-wrap:wrap;gap:8px">
                 <div>
                   <div class="card-title">Overview</div>
-                  <div class="card-desc">Doanh thu theo tháng · 2026</div>
+                  <div class="card-desc" id="dash-chart-desc">Số tiền thu được theo tháng</div>
+                </div>
+                <div class="dash-filter-inline">
+                  <label for="dash-chart-from">Từ ngày</label>
+                  <input type="date" id="dash-chart-from" class="dash-date-ctrl" onchange="refreshDashboardSection('chart')" />
+                  <label for="dash-chart-to">Đến ngày</label>
+                  <input type="date" id="dash-chart-to" class="dash-date-ctrl" onchange="refreshDashboardSection('chart')" />
+                  <button type="button" class="btn btn-outline btn-sm dash-icon-btn" id="dash-chart-refresh-btn" onclick="refreshDashboardSection('chart')" title="Làm mới biểu đồ" aria-label="Làm mới biểu đồ">
+                    <svg id="dash-chart-refresh-icon" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                  </button>
                 </div>
               </div>
               <div class="bars" id="chart-monthly"></div>
             </div>
             <div class="card span-5">
-              <div class="card-title-row">
+              <div class="card-title-row" style="flex-wrap:wrap;gap:8px">
                 <div>
-                  <div class="card-title">Biểu phí gần đây</div>
-                  <div class="card-desc">Các giao dịch mới nhất</div>
+                  <div class="card-title">Top 5 khách hàng</div>
+                  <div class="card-desc">Doanh thu thu được cao nhất</div>
+                </div>
+                <div class="dash-filter-inline">
+                  <label for="dash-top-from">Từ</label>
+                  <input type="date" id="dash-top-from" class="dash-date-ctrl" style="width:118px" onchange="refreshDashboardSection('top')" />
+                  <label for="dash-top-to">Đến</label>
+                  <input type="date" id="dash-top-to" class="dash-date-ctrl" style="width:118px" onchange="refreshDashboardSection('top')" />
+                  <button type="button" class="btn btn-outline btn-sm dash-icon-btn" id="dash-top-refresh-btn" onclick="refreshDashboardSection('top')" title="Làm mới Top 5 khách hàng" aria-label="Làm mới Top 5 khách hàng">
+                    <svg id="dash-top-refresh-icon" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                  </button>
                 </div>
               </div>
               <div class="list" id="recent-list"></div>
             </div>
           </div>
-        </div>
+          </div>
 
-        <!-- ========================================== -->
-        <!-- MODULE BIỂU PHÍ & THU TIỀN (BieuPhi.html) -->
-        <!-- ========================================== -->
-        <?!= include('BieuPhi'); ?>
-
-        <!-- CÔNG NỢ -->
-        <div id="page-cong-no" class="page">
-          <div class="page-head">
-            <div>
-              <h1>Công nợ</h1>
-              <p class="sub" id="debt-sub">Chi tiết phát sinh theo khách hàng</p>
-            </div>
-            <div class="page-actions">
-              <div style="display:flex;gap:0.5rem">
-                <button type="button" class="btn btn-outline" id="debt-mode-kh" onclick="setDebtMode('kh')" style="font-size:0.8rem">Theo khách hàng</button>
-                <button type="button" class="btn btn-primary" id="debt-mode-nhom" onclick="setDebtMode('nhom')" style="font-size:0.8rem">Theo nhóm công ty</button>
+          <!-- TAB ANALYTICS -->
+          <div id="dash-tab-analytics" hidden>
+            <div class="card" style="padding:0;overflow:hidden">
+              <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                <div>
+                  <div class="card-title">Phân tích thu chi theo hạng mục từng tháng</div>
+                  <div class="card-desc">Tổng hợp chi phí (BHXH, Lương, Thuế) và doanh thu thực thu (GPKD, Hoa hồng, Kế toán, Thu khác)</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                  <div class="dash-filter-inline">
+                    <label for="dash-analytics-from">Từ ngày</label>
+                    <input type="date" id="dash-analytics-from" class="dash-date-ctrl" onchange="refreshDashboardSection('analytics')" />
+                    <label for="dash-analytics-to">Đến ngày</label>
+                    <input type="date" id="dash-analytics-to" class="dash-date-ctrl" onchange="refreshDashboardSection('analytics')" />
+                    <button type="button" class="btn btn-outline btn-sm dash-icon-btn" id="dash-analytics-refresh-btn" onclick="refreshDashboardSection('analytics')" title="Làm mới phân tích" aria-label="Làm mới phân tích">
+                      <svg id="dash-analytics-refresh-icon" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    </button>
+                  </div>
+                  <div class="mono" style="font-size:0.875rem;color:var(--muted)">Tổng thu kỳ: <strong id="dash-analytics-year-total" style="color:var(--text)">0 đ</strong></div>
+                </div>
               </div>
-            </div>
-          </div>
-          <div class="filters">
-            <div class="field" id="debt-field-kh" style="min-width:16rem">
-              <label>Khách hàng</label>
-              <select id="debt-customer">
-                <option value="">Chọn khách hàng…</option>
-              </select>
-            </div>
-            <div class="field" id="debt-field-nhom" style="min-width:16rem;display:none">
-              <label>Nhóm công ty</label>
-              <select id="debt-group">
-                <option value="">Chọn nhóm…</option>
-              </select>
-            </div>
-            <button type="button" class="btn btn-primary" onclick="renderDebt()">Xem</button>
-          </div>
-          <!-- Tóm tắt nợ từng công ty trong nhóm (ẩn khi xem theo KH) -->
-          <div id="debt-by-customer-wrap" style="display:none;margin-bottom:1rem">
-            <div class="card table-card">
-              <div style="font-weight:600;margin-bottom:0.5rem;color:var(--muted)">Tóm tắt nợ từng công ty trong nhóm</div>
               <div class="table-wrap">
-                <table class="data" id="table-debt-by-cust">
-                  <thead><tr><th>Mã KH</th><th>Tên công ty</th><th class="num">PS nợ</th><th class="num">PS có</th><th class="num">Số dư</th></tr></thead>
-                  <tbody></tbody>
+                <table class="data" id="dash-analytics-table">
+                  <thead>
+                    <tr>
+                      <th style="min-width:110px">Tháng</th>
+                      <th class="num" style="color:#b91c1c">Chi BHXH</th>
+                      <th class="num" style="color:#b91c1c">Chi Lương</th>
+                      <th class="num" style="color:#b91c1c">Chi Thuế</th>
+                      <th class="num" style="color:#1d4ed8">GPKD</th>
+                      <th class="num" style="color:#b45309">Hoa hồng</th>
+                      <th class="num" style="color:#15803d">Kế toán</th>
+                      <th class="num" style="color:#6d28d9">Thu khác</th>
+                      <th class="num">Tổng thu</th>
+                      <th class="num">Tổng chi</th>
+                      <th class="num">Chênh lệch</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dash-analytics-tbody">
+                    <tr><td colspan="11" style="text-align:center;color:var(--muted);padding:2rem">Đang tải dữ liệu…</td></tr>
+                  </tbody>
+                  <tfoot id="dash-analytics-tfoot"></tfoot>
                 </table>
               </div>
             </div>
           </div>
-          <div class="grid" style="margin-bottom:1rem">
-            <div class="card span-3">
-              <div class="card-head"><span class="label">Số dư đầu kỳ</span></div>
-              <div class="kpi-val" style="font-size:1.25rem" id="debt-dau-ky">—</div>
+
+          <!-- TAB REPORTS: Bảng Hoa hồng nhân viên theo tháng -->
+          <div id="dash-tab-reports" hidden>
+          <div class="card" style="padding:0;overflow:visible">
+            <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
+              <div>
+                <div class="card-title">Hoa hồng nhân viên theo tháng</div>
+                <div class="card-desc" id="dash-hh-sub">Tổng hợp hoa hồng theo tháng và nhân viên — nhấp vào từng nhân viên để xem chi tiết</div>
+              </div>
+              <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+                <div style="text-align:right">
+                  <div style="font-size:0.75rem;color:var(--muted)">Số giao dịch</div>
+                  <div class="mono" style="font-weight:700;font-size:0.9375rem" id="dash-hh-kpi-cnt">0</div>
+                </div>
+                <div style="width:1px;height:26px;background:var(--border)"></div>
+                <div style="text-align:right">
+                  <div style="font-size:0.75rem;color:var(--muted)">Tổng tiền thu</div>
+                  <div class="mono" style="font-weight:700;font-size:0.9375rem" id="dash-hh-kpi-thu">0 đ</div>
+                </div>
+                <div style="width:1px;height:26px;background:var(--border)"></div>
+                <div style="text-align:right">
+                  <div style="font-size:0.75rem;color:var(--muted)">Tổng hoa hồng</div>
+                  <div class="mono" style="font-weight:700;font-size:0.9375rem;color:var(--positive)" id="dash-hh-kpi-hh">0 đ</div>
+                </div>
+              </div>
             </div>
-            <div class="card span-3">
-              <div class="card-head"><span class="label">Phát sinh nợ</span></div>
-              <div class="kpi-val" style="font-size:1.25rem" id="debt-ps-no">—</div>
+
+            <!-- Bộ lọc hoa hồng (đã bỏ từ ngày / đến ngày, bên phải có nút icon làm mới + xuất Excel chi tiết) -->
+            <div class="dash-hh-bar">
+              <div class="dash-hh-field" style="min-width:220px;flex:1;max-width:290px">
+                <label>Nhân viên (chọn nhiều)</label>
+                <div class="dash-multi-wrap" id="dash-hh-nv-wrap">
+                  <button type="button" class="dash-multi-btn" id="dash-hh-nv-btn" onclick="toggleDashHhStaffPopover()">
+                    <span id="dash-hh-nv-label">Tất cả nhân viên</span>
+                    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                  </button>
+                  <div class="dash-multi-popover" id="dash-hh-nv-popover" hidden>
+                    <input type="text" id="dash-hh-nv-search" placeholder="Tìm nhân viên…" oninput="renderDashHhStaffOptions()" />
+                    <div class="dash-multi-actions">
+                      <button type="button" onclick="selectAllDashHhStaff(true)">Chọn tất cả</button>
+                      <button type="button" onclick="selectAllDashHhStaff(false)">Bỏ chọn</button>
+                    </div>
+                    <div class="dash-multi-list" id="dash-hh-nv-list"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="dash-hh-field">
+                <label for="dash-hh-month">Theo tháng</label>
+                <input type="month" id="dash-hh-month" class="dash-hh-ctrl" onchange="onDashHhMonthChange()" />
+              </div>
+
+              <div class="dash-hh-field">
+                <label for="dash-hh-tu-ngay">Từ ngày</label>
+                <input type="date" id="dash-hh-tu-ngay" class="dash-hh-ctrl" onchange="onDashHhDateRangeChange()" />
+              </div>
+
+              <div class="dash-hh-field">
+                <label for="dash-hh-den-ngay">Đến ngày</label>
+                <input type="date" id="dash-hh-den-ngay" class="dash-hh-ctrl" onchange="onDashHhDateRangeChange()" />
+              </div>
+
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                <button type="button" class="btn btn-outline btn-xs" id="dash-hh-pre-this" onclick="setDashHhPreset('this_month')">Tháng này</button>
+                <button type="button" class="btn btn-outline btn-xs" id="dash-hh-pre-last" onclick="setDashHhPreset('last_month')">Tháng trước</button>
+                <button type="button" class="btn btn-outline btn-xs" id="dash-hh-pre-all" onclick="setDashHhPreset('all')">Tất cả</button>
+              </div>
+
+              <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+                <button type="button" class="btn btn-outline btn-sm" id="dash-hh-refresh-btn" onclick="loadDashCommissionReport()" title="Làm mới dữ liệu" aria-label="Làm mới dữ liệu" style="width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center">
+                  <svg id="dash-hh-refresh-icon" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                </button>
+                <button type="button" class="btn btn-outline btn-sm bp-btn-excel" id="dash-hh-export-btn" onclick="exportDashCommissionExcel()" title="Xuất file Excel danh sách bao gồm chi tiết" style="height:32px;padding:0 12px;display:inline-flex;align-items:center;gap:6px">
+                  <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                  <span>Xuất Excel</span>
+                </button>
+              </div>
             </div>
-            <div class="card span-3">
-              <div class="card-head"><span class="label">Phát sinh có</span></div>
-              <div class="kpi-val pos" style="font-size:1.25rem" id="debt-ps-co">—</div>
-            </div>
-            <div class="card span-3">
-              <div class="card-head"><span class="label">Số dư cuối kỳ</span></div>
-              <div class="kpi-val" style="font-size:1.25rem" id="debt-cuoi-ky">—</div>
-            </div>
-          </div>
-          <div class="card table-card">
+
             <div class="table-wrap">
-              <table class="data" id="table-debt">
+              <table class="data" id="table-dash-hh">
                 <thead>
                   <tr>
-                    <th id="debt-th-ma-kh" style="display:none">Mã KH</th>
-                    <th>Ngày</th><th>Chứng từ</th><th>Diễn giải</th>
-                    <th class="num">PS nợ</th><th class="num">PS có</th><th class="num">Số dư</th>
+                    <th style="width:115px">Tháng</th>
+                    <th style="width:100px">Mã NV</th>
+                    <th>Nhân viên</th>
+                    <th>Chức danh</th>
+                    <th class="num" style="width:85px">Số GD</th>
+                    <th class="num" style="width:150px">Tổng tiền thu</th>
+                    <th class="num" style="width:155px">Hoa hồng nhận</th>
                   </tr>
                 </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- KHÁCH HÀNG -->
-        <?!= include('KhachHang'); ?>
-
-        <!-- NHÓM KHÁCH HÀNG -->
-        <div id="page-nhom-khach-hang" class="page">
-          <div class="page-head">
-            <div>
-              <h1>Nhóm khách hàng</h1>
-              <p class="sub">Quản lý các nhóm công ty và người đại diện quản lý</p>
-            </div>
-            <button type="button" class="btn btn-primary" onclick="openGroupModal()">+ Thêm nhóm</button>
-          </div>
-
-          <!-- KPI Strip (quiet style, no colored icon circles) -->
-          <div class="grid" style="margin-bottom:1rem">
-            <div class="card span-4">
-              <div class="card-head"><span class="label">Tổng số nhóm</span></div>
-              <div class="kpi-val" style="font-size:1.25rem" id="gr-kpi-groups">—</div>
-            </div>
-            <div class="card span-4">
-              <div class="card-head"><span class="label">Tổng công ty trong nhóm</span></div>
-              <div class="kpi-val" style="font-size:1.25rem" id="gr-kpi-members">—</div>
-            </div>
-            <div class="card span-4">
-              <div class="card-head"><span class="label">Tổng phí định kỳ / tháng</span></div>
-              <div class="kpi-val" style="font-size:1.25rem" id="gr-kpi-fee">—</div>
-            </div>
-          </div>
-
-          <!-- Toolbar -->
-          <div class="table-toolbar">
-            <div class="table-search">
-              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-              <input type="search" id="search-groups" placeholder="Tìm theo mã nhóm, tên nhóm, người quản lý, SĐT…" oninput="onGroupSearch()" />
-            </div>
-          </div>
-
-          <!-- Table -->
-          <div class="card table-card">
-            <div class="table-wrap">
-              <table class="data" id="table-groups">
-                <thead>
-                  <tr>
-                    <th style="width:110px">Mã nhóm</th>
-                    <th>Tên nhóm công ty</th>
-                    <th>Người quản lý</th>
-                    <th>SĐT / Email</th>
-                    <th style="width:120px">Thành viên</th>
-                    <th class="num" style="width:140px">Tổng phí/tháng</th>
-                    <th style="width:120px;text-align:right">Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody id="table-groups-body">
-                  <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">Đang tải dữ liệu…</td></tr>
+                <tbody id="dash-hh-tbody">
+                  <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">Đang tải dữ liệu hoa hồng…</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
-        </div>
-
-        <!-- NHÂN VIÊN -->
-        <div id="page-nhan-vien" class="page">
-          <div class="page-head">
-            <div>
-              <h1>Nhân viên</h1>
-              <p class="sub">Danh sách nhân viên</p>
-            </div>
-            <button type="button" class="btn btn-primary">+ Thêm nhân viên</button>
-          </div>
-          <div class="table-toolbar">
-            <div class="table-search">
-              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-              <input type="search" id="search-staff" placeholder="Tìm kiếm…" onkeydown="if(event.key==='Enter'){this.blur();}" onchange="onTableSearch('search-staff')" />
-            </div>
-          </div>
-          <div class="card table-card">
-            <div class="table-wrap">
-              <table class="data" id="table-staff">
-                <thead>
-                  <tr>
-                    <th>Mã NV</th><th>Họ tên</th><th>Email</th><th>SĐT</th><th>Chức danh</th><th>Trạng thái</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-            <div class="pager" id="pager-staff"></div>
           </div>
         </div>
 
-        <!-- PHÂN CÔNG -->
-        <div id="page-phan-cong" class="page">
-          <div class="page-head">
-            <div>
-              <h1>Phân công</h1>
-              <p class="sub">Danh sách phân công</p>
-            </div>
-          </div>
-          <div class="table-toolbar">
-            <div class="table-search">
-              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-              <input type="search" id="search-phancong" placeholder="Tìm kiếm…" onkeydown="if(event.key==='Enter'){this.blur();}" onchange="onTableSearch('search-phancong')" />
-            </div>
-          </div>
-          <div class="card table-card">
-            <div class="table-wrap">
-              <table class="data" id="table-phancong">
-                <thead>
-                  <tr>
-                    <th>ID</th><th>Mã KH</th><th>Khách hàng</th><th>Mã NV</th><th>Nhân viên</th><th>Vai trò</th><th>Từ ngày</th><th>Đến ngày</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-            <div class="pager" id="pager-phancong"></div>
-          </div>
-        </div>
+        <!-- ========================================== -->
+        <!-- MODULE BIỂU PHÍ & THU TIỀN (HoaDon.html) -->
+        <!-- ========================================== -->
+        <?!= include('AppUtils'); ?>
+        <?!= include('HoaDon'); ?>
+        <?!= include('HoaDonCreate'); ?>
+
+        <!-- CÔNG NỢ -->
+        <?!= include('CongNo'); ?>
+
+        <!-- KHÁCH HÀNG & NHÓM KHÁCH HÀNG -->
+        <?!= include('KhachHang'); ?>
+
+        <!-- NHÂN VIÊN (NhanVien.html) -->
+        <?!= include('NhanVien'); ?>
+
+        <!-- CHI PHÍ (ChiPhi.html) -->
+        <?!= include('ChiPhi'); ?>
 
         <!-- TÀI KHOẢN -->
         <div id="page-tai-khoan" class="page">
@@ -395,35 +419,57 @@
               <p class="sub">Danh sách tài khoản nhận tiền thanh toán</p>
             </div>
             <div style="display:flex;gap:8px">
-              <button class="btn btn-primary btn-sm" onclick="openTaiKhoanModal()">+ Thêm tài khoản</button>
-              <button class="btn btn-outline btn-sm" onclick="runTkMigration()" title="Sinh ID và map bank_code cho dữ liệu cũ">🔄 Migration</button>
+              <button type="button" class="btn btn-primary btn-sm" data-perm-module="tai_khoan" data-perm-action="create" onclick="openTaiKhoanModal()">+ Thêm tài khoản</button>
             </div>
           </div>
 
           <!-- KPI Tóm tắt tài khoản nhận tiền -->
-          <div class="tk-kpi-row" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:12px;margin-bottom:14px;">
-            <div style="background:var(--surface,#fff);border:1px solid var(--border,#e4e4e7);border-radius:8px;padding:12px 14px;">
-              <div style="font-size:11px;font-weight:600;color:var(--muted,#71717a);text-transform:uppercase;letter-spacing:0.3px;">Tổng tài khoản</div>
-              <div id="kpi-tk-tong" style="font-size:24px;font-weight:700;color:var(--text,#18181b);margin-top:2px;">—</div>
+          <div class="grid" style="margin-bottom:1rem;">
+            <div class="card span-3">
+              <div class="card-head">
+                <span class="label">Tổng tài khoản</span>
+                <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg></span>
+              </div>
+              <div class="kpi-val" id="kpi-tk-tong">—</div>
+              <div class="kpi-delta">Tất cả tài khoản</div>
             </div>
-            <div style="background:var(--surface,#fff);border:1px solid var(--border,#e4e4e7);border-radius:8px;padding:12px 14px;">
-              <div style="font-size:11px;font-weight:600;color:var(--muted,#71717a);text-transform:uppercase;letter-spacing:0.3px;">Cá nhân</div>
-              <div id="kpi-tk-canhan" style="font-size:24px;font-weight:700;color:#2563eb;margin-top:2px;">—</div>
+            <div class="card span-3">
+              <div class="card-head">
+                <span class="label">Cá nhân</span>
+                <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></span>
+              </div>
+              <div class="kpi-val" id="kpi-tk-canhan">—</div>
+              <div class="kpi-delta">Tài khoản cá nhân</div>
             </div>
-            <div style="background:var(--surface,#fff);border:1px solid var(--border,#e4e4e7);border-radius:8px;padding:12px 14px;">
-              <div style="font-size:11px;font-weight:600;color:var(--muted,#71717a);text-transform:uppercase;letter-spacing:0.3px;">Công ty / HKD</div>
-              <div id="kpi-tk-dn" style="font-size:24px;font-weight:700;color:#059669;margin-top:2px;">—</div>
+            <div class="card span-3">
+              <div class="card-head">
+                <span class="label">Công ty / HKD</span>
+                <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg></span>
+              </div>
+              <div class="kpi-val" id="kpi-tk-dn">—</div>
+              <div class="kpi-delta">Tài khoản doanh nghiệp</div>
             </div>
-            <div style="background:var(--surface,#fff);border:1px solid var(--border,#e4e4e7);border-radius:8px;padding:12px 14px;">
-              <div style="font-size:11px;font-weight:600;color:var(--muted,#71717a);text-transform:uppercase;letter-spacing:0.3px;">Đang hoạt động</div>
-              <div id="kpi-tk-active" style="font-size:24px;font-weight:700;color:#16a34a;margin-top:2px;">—</div>
+            <div class="card span-3">
+              <div class="card-head">
+                <span class="label">Đang hoạt động</span>
+                <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+              </div>
+              <div class="kpi-val pos" id="kpi-tk-active">—</div>
+              <div class="kpi-delta">Sẵn sàng nhận tiền</div>
             </div>
           </div>
 
-          <div class="table-toolbar">
+          <div class="table-toolbar" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
             <div class="table-search">
               <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
               <input type="search" id="search-taikhoan" placeholder="Tìm theo ID, STK, Chủ TK, Ngân hàng…" onkeydown="if(event.key==='Enter'){this.blur();}" onchange="onTableSearch('search-taikhoan')" />
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <select id="filter-taikhoan-status" onchange="onTaiKhoanStatusFilter(this.value)" style="height:36px;padding:0 10px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);box-shadow:var(--shadow-xs);font-size:13px;color:var(--foreground)">
+                <option value="">Tất cả trạng thái</option>
+                <option value="ACTIVE">Đang hoạt động</option>
+                <option value="INACTIVE">Ngừng sử dụng</option>
+              </select>
             </div>
           </div>
           <div class="card table-card">
@@ -431,7 +477,7 @@
               <table class="data" id="table-taikhoan">
                 <thead>
                   <tr>
-                    <th style="width:90px">ID</th><th>Chủ tài khoản</th><th>Số tài khoản (STK)</th><th>Ngân hàng</th><th style="width:110px">Phân loại</th><th>Ghi chú</th><th style="width:110px">Thao tác</th>
+                    <th style="width:90px">ID</th><th>Chủ tài khoản</th><th>Số tài khoản (STK)</th><th>Ngân hàng</th><th style="width:110px">Phân loại</th><th style="width:130px">Trạng thái</th><th>Ghi chú</th><th style="width:110px">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -440,12 +486,12 @@
             <div class="pager" id="pager-taikhoan"></div>
           </div>
 
-          <!-- Backdrop + Modal Thêm/Sửa Tài khoản ngân hàng (chuẩn ledger) -->
+          <!-- Backdrop + Modal Thêm/Sửa Tài khoản ngân hàng (shadcn Dialog) -->
           <div id="tk-modal-bg" class="ui-overlay" hidden onclick="closeTaiKhoanModal()" style="z-index:1200"></div>
-          <div id="modal-tai-khoan" class="ui-confirm" hidden role="dialog" aria-modal="true" style="width:min(540px,calc(100vw - 32px));max-width:540px;z-index:1201;padding:0;border-radius:10px;overflow:hidden;background:#fff;border:1px solid var(--border,#e4e4e7);box-shadow:0 20px 45px rgba(0,0,0,0.15);">
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border,#e4e4e7);background:#fafafa;">
-              <h3 id="tk-modal-title" style="margin:0;font-size:15px;font-weight:700;color:var(--text,#18181b)">Thêm tài khoản ngân hàng</h3>
-              <button type="button" onclick="closeTaiKhoanModal()" style="border:none;background:transparent;cursor:pointer;font-size:20px;color:var(--muted,#71717a);line-height:1;padding:0 4px;" title="Đóng">&times;</button>
+          <div id="modal-tai-khoan" class="ui-confirm" hidden role="dialog" aria-modal="true" style="width:min(540px,calc(100vw - 32px));max-width:540px;z-index:1201;padding:0;border-radius:var(--radius);overflow:hidden;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);box-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1),0 8px 10px -6px rgb(0 0 0 / 0.1);">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--muted-bg);">
+              <h3 id="tk-modal-title" style="margin:0;font-size:15px;font-weight:600;color:var(--foreground)">Thêm tài khoản ngân hàng</h3>
+              <button type="button" onclick="closeTaiKhoanModal()" style="border:none;background:transparent;cursor:pointer;font-size:20px;color:var(--muted-foreground);line-height:1;padding:0 4px;" title="Đóng">&times;</button>
             </div>
             <form id="form-tai-khoan" onsubmit="saveTaiKhoan(event)" style="padding:16px 20px 20px;">
               <input type="hidden" id="tk-edit-id" value="">
@@ -456,14 +502,14 @@
               <input type="hidden" id="tk-bank-logo" value="">
 
               <!-- Chọn ngân hàng -->
-              <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;display:block">Ngân hàng thụ hưởng <span style="color:#dc2626">*</span></label>
+              <label style="font-size:12px;font-weight:500;color:var(--foreground);margin-bottom:4px;display:block">Ngân hàng thụ hưởng <span style="color:var(--destructive)">*</span></label>
               <div id="tk-bank-picker" style="position:relative;margin-bottom:12px">
-                <div id="tk-bank-selected" onclick="toggleBankDropdown()" style="border:1px solid #cbd5e1;border-radius:6px;padding:9px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:42px;background:#fff;transition:border-color 0.15s ease;">
-                  <span style="color:var(--muted,#71717a);font-size:13px">-- Nhấp để chọn ngân hàng --</span>
+                <div id="tk-bank-selected" onclick="toggleBankDropdown()" style="border:1px solid var(--input);border-radius:var(--radius-md);padding:9px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:42px;background:var(--card);box-shadow:var(--shadow-xs);transition:border-color 0.15s ease;">
+                  <span style="color:var(--muted-foreground);font-size:13px">-- Nhấp để chọn ngân hàng --</span>
                 </div>
-                <div id="tk-bank-dropdown" hidden style="position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.15);z-index:1300;max-height:300px;overflow:hidden;display:flex;flex-direction:column">
-                  <div style="padding:8px 10px;border-bottom:1px solid #e2e8f0;background:#fafafa;">
-                    <input type="search" id="tk-bank-search" placeholder="Gõ tên viết tắt hoặc tên đầy đủ để tìm ngân hàng..." oninput="filterBankList(this.value)" style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:6px;padding:7px 10px;font-size:13px;outline:none;" autocomplete="off">
+                <div id="tk-bank-dropdown" hidden style="position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:0 10px 15px -3px rgb(0 0 0 / 0.08),0 4px 6px -4px rgb(0 0 0 / 0.04);z-index:1300;max-height:300px;overflow:hidden;display:flex;flex-direction:column">
+                  <div style="padding:8px 10px;border-bottom:1px solid var(--border);background:var(--muted-bg);">
+                    <input type="search" id="tk-bank-search" placeholder="Gõ tên viết tắt hoặc tên đầy đủ để tìm ngân hàng..." oninput="filterBankList(this.value)" style="width:100%;box-sizing:border-box;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);color:var(--foreground);padding:7px 10px;font-size:13px;outline:none;" autocomplete="off">
                   </div>
                   <div id="tk-bank-list" style="overflow-y:auto;flex:1;max-height:240px"></div>
                 </div>
@@ -471,27 +517,27 @@
 
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
                 <div>
-                  <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;display:block">Số tài khoản (STK) <span style="color:#dc2626">*</span></label>
-                  <input type="text" id="tk-so-tk" required class="input mono" placeholder="0987654321" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;letter-spacing:.3px;">
+                  <label style="font-size:12px;font-weight:500;color:var(--foreground);margin-bottom:4px;display:block">Số tài khoản (STK) <span style="color:var(--destructive)">*</span></label>
+                  <input type="text" id="tk-so-tk" required class="input mono" placeholder="0987654321" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);color:var(--foreground);box-shadow:var(--shadow-xs);font-size:13px;letter-spacing:.3px;">
                 </div>
                 <div>
-                  <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;display:block">Chủ tài khoản (người nhận) <span style="color:#dc2626">*</span></label>
-                  <input type="text" id="tk-chu-tk" required class="input" placeholder="NGUYEN VAN A" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;text-transform:uppercase;">
+                  <label style="font-size:12px;font-weight:500;color:var(--foreground);margin-bottom:4px;display:block">Chủ tài khoản (người nhận) <span style="color:var(--destructive)">*</span></label>
+                  <input type="text" id="tk-chu-tk" required class="input" placeholder="NGUYEN VAN A" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);color:var(--foreground);box-shadow:var(--shadow-xs);font-size:13px;text-transform:uppercase;">
                 </div>
               </div>
 
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
                 <div>
-                  <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;display:block">Phân loại <span style="color:#dc2626">*</span></label>
-                  <select id="tk-thuoc" required class="input" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;">
+                  <label style="font-size:12px;font-weight:500;color:var(--foreground);margin-bottom:4px;display:block">Phân loại <span style="color:var(--destructive)">*</span></label>
+                  <select id="tk-thuoc" required class="input" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);color:var(--foreground);box-shadow:var(--shadow-xs);font-size:13px;">
                     <option value="CA_NHAN">Cá nhân</option>
                     <option value="CONG_TY">Công ty</option>
                     <option value="HKD">Hộ kinh doanh</option>
                   </select>
                 </div>
                 <div>
-                  <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;display:block">Trạng thái</label>
-                  <select id="tk-trang-thai" class="input" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;">
+                  <label style="font-size:12px;font-weight:500;color:var(--foreground);margin-bottom:4px;display:block">Trạng thái</label>
+                  <select id="tk-trang-thai" class="input" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);color:var(--foreground);box-shadow:var(--shadow-xs);font-size:13px;">
                     <option value="ACTIVE">Đang hoạt động</option>
                     <option value="INACTIVE">Ngừng sử dụng</option>
                   </select>
@@ -499,25 +545,294 @@
               </div>
 
               <div style="margin-bottom:14px">
-                <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;display:block">Ghi chú</label>
-                <textarea id="tk-ghi-chu" class="input" rows="2" placeholder="Ghi chú thêm về mục đích sử dụng tài khoản này..." style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;resize:vertical;"></textarea>
+                <label style="font-size:12px;font-weight:500;color:var(--foreground);margin-bottom:4px;display:block">Ghi chú</label>
+                <textarea id="tk-ghi-chu" class="input" rows="2" placeholder="Ghi chú thêm về mục đích sử dụng tài khoản này..." style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);color:var(--foreground);box-shadow:var(--shadow-xs);font-size:12.5px;resize:vertical;"></textarea>
               </div>
 
               <!-- Preview VietQR realtime -->
-              <div id="tk-qr-preview" hidden style="text-align:center;padding:12px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:14px;background:#f8fafc;">
-                <img id="tk-qr-img" alt="QR Preview" style="width:130px;height:130px;border-radius:6px;margin:0 auto;display:block;">
-                <div style="font-size:11px;color:var(--muted,#71717a);margin-top:6px;">Mã QR chuyển khoản chuẩn VietQR (quét thử kiểm tra)</div>
+              <div id="tk-qr-preview" hidden style="text-align:center;padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:14px;background:var(--muted-bg);">
+                <img id="tk-qr-img" alt="QR Preview" style="width:130px;height:130px;border-radius:var(--radius-sm);margin:0 auto;display:block;">
+                <div style="font-size:11px;color:var(--muted-foreground);margin-top:6px;">Mã QR chuyển khoản chuẩn VietQR (quét thử kiểm tra)</div>
               </div>
 
-              <div style="display:flex;gap:8px;justify-content:flex-end;border-top:1px solid #f1f5f9;padding-top:14px;">
+              <div style="display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--rule);padding-top:14px;">
                 <button type="button" class="btn btn-outline btn-sm" onclick="closeTaiKhoanModal()">Hủy</button>
                 <button type="submit" class="btn btn-primary btn-sm" id="tk-save-btn">Lưu tài khoản</button>
               </div>
             </form>
           </div>
         </div>
+
+        <!-- THÔNG TIN DOANH NGHIỆP (DB_THONG_TIN_DN) -->
+        <div id="page-thong-tin-dn" class="page">
+          <div class="page-head">
+            <div>
+              <h1>Thông tin doanh nghiệp</h1>
+              <p class="sub">Thông tin đơn vị bán hàng hiển thị trên biểu phí và đối chiếu công nợ</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="dn-btn-edit" data-perm-module="thong_tin_dn" data-perm-action="edit" onclick="editCurrentDn()">Chỉnh sửa thông tin</button>
+          </div>
+
+          <div id="dn-profile-content"></div>
+
+          <!-- Modal Thêm / Sửa Thông Tin Doanh Nghiệp -->
+          <div id="dn-modal-bg" class="ui-overlay" hidden onclick="closeDnModal()" style="z-index:1200"></div>
+          <div id="modal-thong-tin-dn" class="ui-confirm" hidden role="dialog" aria-modal="true" style="width:min(580px,calc(100vw - 32px));max-width:580px;z-index:1201;padding:0;border-radius:var(--radius);overflow:hidden;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);box-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1),0 8px 10px -6px rgb(0 0 0 / 0.1);">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--muted-bg);">
+              <h3 id="dn-modal-title" style="margin:0;font-size:15px;font-weight:600;color:var(--foreground)">Thêm thông tin doanh nghiệp</h3>
+              <button type="button" onclick="closeDnModal()" style="border:none;background:transparent;cursor:pointer;font-size:20px;color:var(--muted-foreground);line-height:1;padding:0 4px;" title="Đóng">&times;</button>
+            </div>
+            <form id="form-thong-tin-dn" onsubmit="saveDn(event)" style="padding:16px 20px 20px;display:flex;flex-direction:column;gap:12px;">
+              <input type="hidden" id="dn-edit-id" value="">
+              <div class="field">
+                <label>Tên công ty / Đơn vị <em>*</em></label>
+                <input type="text" id="dn-ten" required placeholder="CÔNG TY TNHH ..." />
+              </div>
+              <div class="field-row" style="gap:12px">
+                <div class="field" style="flex:1">
+                  <label>Mã số thuế</label>
+                  <input type="text" id="dn-mst" class="mono" placeholder="Có thể để trống" />
+                </div>
+                <div class="field" style="flex:1">
+                  <label>Slogan</label>
+                  <input type="text" id="dn-slogan" placeholder="Khẩu hiệu / Slogan công ty" />
+                </div>
+              </div>
+              <div class="field">
+                <label>Địa chỉ</label>
+                <input type="text" id="dn-dia-chi" placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố" />
+              </div>
+              <div class="field-row" style="gap:12px">
+                <div class="field" style="flex:1">
+                  <label>Số điện thoại</label>
+                  <input type="text" id="dn-sdt" placeholder="090..." />
+                </div>
+                <div class="field" style="flex:1">
+                  <label>Email</label>
+                  <input type="email" id="dn-email" placeholder="contact@company.vn" />
+                </div>
+              </div>
+              <div class="field">
+                <label>Website</label>
+                <input type="text" id="dn-website" placeholder="https://..." />
+              </div>
+              <div class="field">
+                <label>Logo doanh nghiệp (Upload ảnh hoặc dán URL)</label>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <img id="dn-logo-preview" src="" alt="Logo" hidden style="width:42px;height:42px;border-radius:var(--radius-sm);object-fit:contain;border:1px solid var(--border);background:var(--card);flex-shrink:0" />
+                  <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+                    <div style="display:flex;gap:6px;align-items:center">
+                      <input type="text" id="dn-logo" placeholder="https://..." oninput="updateDnLogoPreview()" style="flex:1" />
+                      <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;white-space:nowrap">
+                        Upload ảnh
+                        <input type="file" id="dn-logo-file" accept="image/*" hidden onchange="uploadDnLogoFile(this)" />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <label>Ghi chú</label>
+                <input type="text" id="dn-ghi-chu" placeholder="Ghi chú thêm…" />
+              </div>
+              <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;user-select:none">
+                <input type="checkbox" id="dn-mac-dinh" />
+                <span>Đặt làm doanh nghiệp mặc định (hiển thị trên biểu phí &amp; công nợ)</span>
+              </label>
+              <div style="display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--rule);padding-top:12px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeDnModal()">Hủy</button>
+                <button type="submit" class="btn btn-primary btn-sm" id="dn-save-btn">Lưu thông tin</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- HỆ THỐNG (AUDIT LOG & LƯU TRỮ DỮ LIỆU NĂM) -->
+        <div id="page-he-thong" class="page">
+          <div class="page-head">
+            <div>
+              <h1>Hệ thống &amp; Nhật ký</h1>
+              <p class="sub">Theo dõi lịch sử thao tác (Audit Log) và lưu trữ dữ liệu các năm cũ</p>
+            </div>
+          </div>
+          <div class="detail-tabs" style="margin-bottom:1rem">
+            <button type="button" class="detail-tab active" id="sys-tab-audit" onclick="AC_SYS.switchTab('audit')">Nhật ký thao tác (Audit Log)</button>
+            <button type="button" class="detail-tab" id="sys-tab-archive" data-perm-module="he_thong" data-perm-action="archive_data" onclick="AC_SYS.switchTab('archive')">Lưu trữ dữ liệu theo năm</button>
+          </div>
+
+          <div id="sys-pane-audit">
+            <div class="table-toolbar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <div class="table-search" style="flex:1;min-width:220px;max-width:340px">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input type="search" id="sys-audit-q" placeholder="Tìm người dùng, thao tác, nội dung…" oninput="AC_SYS.onAuditSearch()" />
+              </div>
+              <select id="sys-audit-module" onchange="AC_SYS.loadAudit(1)" style="height:34px;border:1px solid var(--input);border-radius:var(--radius-md);padding:0 10px;font-size:13px;background:var(--card);color:var(--foreground);box-shadow:var(--shadow-xs)">
+                <option value="ALL">Tất cả phân hệ</option>
+                <option value="bieu_phi">Biểu phí &amp; Hóa đơn</option>
+                <option value="thu_no">Thu nợ &amp; Tạm ứng</option>
+                <option value="khach_hang">Khách hàng</option>
+                <option value="nhan_vien">Nhân viên &amp; Phân quyền</option>
+                <option value="thong_tin_dn">Thông tin DN</option>
+                <option value="he_thong">Hệ thống</option>
+              </select>
+              <button type="button" class="btn btn-outline btn-sm" onclick="AC_SYS.loadAudit(1)">Làm mới</button>
+            </div>
+            <div class="card table-card">
+              <div class="table-wrap">
+                <table class="data" id="table-sys-audit">
+                  <thead>
+                    <tr>
+                      <th style="width:140px">Thời gian</th>
+                      <th style="width:150px">Người thực hiện</th>
+                      <th style="width:110px">Phân hệ</th>
+                      <th style="width:115px">Hành động</th>
+                      <th style="width:110px">Mã đối tượng</th>
+                      <th>Chi tiết</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sys-audit-tbody">
+                    <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem">Đang tải…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="pager" id="sys-audit-pager" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--border)">
+                <span id="sys-audit-info" style="font-size:12.5px;color:var(--muted)">0 kết quả</span>
+                <div class="bp-pager-nums" id="sys-audit-nums" style="display:flex;gap:4px;align-items:center"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="sys-pane-archive" hidden>
+            <div class="card" style="padding:16px 20px;margin-bottom:14px;background:#fffbeb;border-color:#fde68a">
+              <div style="font-weight:600;color:#92400e;margin-bottom:4px">Lưu trữ dữ liệu giao dịch các năm trước</div>
+              <div style="font-size:13px;color:#78350f">Chỉ các hóa đơn đã tất toán (còn nợ = 0đ) cùng đợt thu tiền tương ứng và các dòng đã xóa mềm của năm được chọn mới được chuyển sang sheet <code>DB_GIAO_DICH_ARCHIVE_YYYY</code>. Hóa đơn còn công nợ sẽ được giữ nguyên trong bảng chính.</div>
+            </div>
+            <div class="card table-card">
+              <div class="table-wrap">
+                <table class="data">
+                  <thead>
+                    <tr>
+                      <th style="width:90px">Năm</th>
+                      <th class="num">Tổng dòng</th>
+                      <th class="num">Hóa đơn</th>
+                      <th class="num">Đã tất toán</th>
+                      <th class="num">Còn nợ</th>
+                      <th class="num">Phiếu thu</th>
+                      <th class="num">Đã xóa mềm</th>
+                      <th style="width:170px;text-align:right">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sys-archive-tbody">
+                    <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:2rem">Đang tải thống kê…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
+  </div>
+
+  <!-- AUTH OVERLAY (LOGIN & INITIAL ADMIN SETUP - Preset bIkeymG) -->
+  <div id="ac-auth-overlay" style="position:fixed;inset:0;z-index:2000;background:var(--secondary);display:flex;align-items:center;justify-content:center;padding:16px;">
+    <div style="width:min(420px,100%);background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1),0 8px 10px -6px rgb(0 0 0 / 0.1);padding:28px 26px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
+        <div style="width:36px;height:36px;border-radius:var(--radius-md);background:var(--primary);color:var(--primary-foreground);display:flex;align-items:center;justify-content:center;">
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        </div>
+        <div>
+          <div style="font-size:16px;font-weight:700;color:var(--foreground);">Accounting Center</div>
+          <div id="ac-auth-subtitle" style="font-size:12.5px;color:var(--muted-foreground);">Kiểm tra phiên đăng nhập…</div>
+        </div>
+      </div>
+
+      <div id="ac-auth-loading" style="padding:18px 0;text-align:center;color:var(--muted-foreground);font-size:13px;">
+        Đang kết nối máy chủ…
+      </div>
+
+      <div id="ac-auth-err" hidden style="margin-bottom:12px;padding:9px 12px;border-radius:var(--radius-md);background:var(--pill-err-bg);border:1px solid color-mix(in oklch, var(--destructive) 30%, transparent);color:var(--pill-err-ink);font-size:12.5px;"></div>
+
+      <form id="ac-login-form" hidden onsubmit="AC_AUTH.submitLogin(event)" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field">
+          <label>Tên đăng nhập <em>*</em></label>
+          <input type="text" id="ac-login-user" required autocomplete="username" placeholder="vd: admin" />
+        </div>
+        <div class="field">
+          <label>Mật khẩu <em>*</em></label>
+          <input type="password" id="ac-login-pass" required autocomplete="current-password" placeholder="Nhập mật khẩu…" />
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--foreground);cursor:pointer;user-select:none;">
+          <input type="checkbox" id="ac-login-remember" style="width:15px;height:15px;accent-color:var(--primary);cursor:pointer;" />
+          <span>Duy trì đăng nhập (30 ngày)</span>
+        </label>
+        <button type="submit" class="btn btn-primary" id="ac-login-btn" style="width:100%;margin-top:4px;height:38px;">Đăng nhập</button>
+      </form>
+
+      <form id="ac-setup-form" hidden onsubmit="AC_AUTH.submitSetupAdmin(event)" style="display:flex;flex-direction:column;gap:11px;">
+        <div style="padding:9px 11px;background:var(--pill-ok-bg);border:1px solid color-mix(in srgb, var(--positive) 30%, transparent);border-radius:var(--radius-md);font-size:12.5px;color:var(--pill-ok-ink);">
+          Lần đầu kích hoạt hệ thống phân quyền. Hãy tạo tài khoản <strong>Quản trị viên (Admin)</strong> đầu tiên.
+        </div>
+        <div class="field" id="ac-setup-staff-wrap" hidden>
+          <label>Gắn với nhân viên hiện có (tùy chọn)</label>
+          <select id="ac-setup-staff" onchange="AC_AUTH.onSetupStaffSelect()">
+            <option value="">— Tạo nhân viên Admin mới —</option>
+          </select>
+        </div>
+        <div class="field-row" id="ac-setup-new-staff-row" style="gap:10px">
+          <div class="field" style="flex:0 0 110px">
+            <label>Mã NV</label>
+            <input type="text" id="ac-setup-manv" value="ADMIN" class="mono" style="text-transform:uppercase" />
+          </div>
+          <div class="field" style="flex:1">
+            <label>Họ và tên</label>
+            <input type="text" id="ac-setup-hoten" value="Quản trị viên" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Tên đăng nhập Admin <em>*</em></label>
+          <input type="text" id="ac-setup-user" required placeholder="vd: admin" />
+        </div>
+        <div class="field-row" style="gap:10px">
+          <div class="field" style="flex:1">
+            <label>Mật khẩu <em>*</em></label>
+            <input type="password" id="ac-setup-pass" required minlength="4" placeholder="≥ 4 ký tự" />
+          </div>
+          <div class="field" style="flex:1">
+            <label>Nhập lại MK <em>*</em></label>
+            <input type="password" id="ac-setup-pass2" required minlength="4" placeholder="Xác nhận" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="ac-setup-btn" style="width:100%;margin-top:4px;height:38px;">Khởi tạo Admin &amp; Vào hệ thống</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL ĐỔI MẬT KHẨU CÁ NHÂN -->
+  <div id="ac-changepass-bg" class="ui-overlay" hidden onclick="AC_AUTH.closeChangePasswordModal()" style="z-index:1600"></div>
+  <div id="ac-changepass-modal" class="ui-confirm" hidden role="dialog" aria-modal="true" style="width:min(400px,calc(100vw - 32px));z-index:1601;padding:0;border-radius:var(--radius);overflow:hidden;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);box-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1),0 8px 10px -6px rgb(0 0 0 / 0.1);">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);background:var(--muted-bg);">
+      <h3 style="margin:0;font-size:15px;font-weight:600;color:var(--foreground);">Đổi mật khẩu cá nhân</h3>
+      <button type="button" onclick="AC_AUTH.closeChangePasswordModal()" style="border:none;background:transparent;cursor:pointer;font-size:20px;color:var(--muted-foreground);line-height:1;">&times;</button>
+    </div>
+    <form onsubmit="AC_AUTH.submitChangePassword(event)" style="padding:16px 18px;display:flex;flex-direction:column;gap:12px;">
+      <div class="field">
+        <label>Mật khẩu hiện tại <em>*</em></label>
+        <input type="password" id="ac-cp-old" required />
+      </div>
+      <div class="field">
+        <label>Mật khẩu mới <em>*</em></label>
+        <input type="password" id="ac-cp-new" required minlength="4" />
+      </div>
+      <div class="field">
+        <label>Nhập lại mật khẩu mới <em>*</em></label>
+        <input type="password" id="ac-cp-new2" required minlength="4" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:8px;border-top:1px solid var(--rule);">
+        <button type="button" class="btn btn-outline btn-sm" onclick="AC_AUTH.closeChangePasswordModal()">Hủy</button>
+        <button type="submit" class="btn btn-primary btn-sm" id="ac-cp-btn">Cập nhật mật khẩu</button>
+      </div>
+    </form>
   </div>
 
 
@@ -533,92 +848,6 @@
   </div>
   <div id="ui-toasts" class="ui-toasts" aria-live="polite"></div>
 
-  <!-- Modal Thêm / Sửa Nhóm Công Ty -->
-  <div id="group-modal-bg" class="ui-overlay" hidden onclick="closeGroupModal()"></div>
-  <div id="group-modal" class="ui-confirm" style="width:min(520px,calc(100vw - 32px))" hidden role="dialog" aria-modal="true">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
-      <h3 id="group-modal-title" style="margin:0;font-size:1.05rem;font-weight:600">Thêm nhóm công ty</h3>
-      <button type="button" class="btn btn-outline btn-sm" onclick="closeGroupModal()" style="border:0;padding:4px 8px;font-size:1.2rem;line-height:1" aria-label="Đóng">&times;</button>
-    </div>
-    <form id="group-form" onsubmit="event.preventDefault(); saveGroup();" style="margin:0">
-      <input type="hidden" id="gr-form-id" />
-      <div class="field-row" style="margin-bottom:0.75rem">
-        <div class="field" style="width:140px">
-          <label>Mã nhóm</label>
-          <input type="text" id="gr-form-ma" class="num" placeholder="Tự sinh nếu trống" />
-        </div>
-        <div class="field" style="flex:1">
-          <label>Tên nhóm công ty <span style="color:var(--negative)">*</span></label>
-          <input type="text" id="gr-form-ten" placeholder="Nhóm Công ty A" required />
-        </div>
-      </div>
-      <div class="field-row" style="margin-bottom:0.75rem">
-        <div class="field" style="flex:1">
-          <label>Người đại diện / quản lý</label>
-          <input type="text" id="gr-form-ql" placeholder="Họ và tên" />
-        </div>
-        <div class="field" style="flex:1">
-          <label>Số điện thoại</label>
-          <input type="text" id="gr-form-sdt" placeholder="09xxxx" />
-        </div>
-      </div>
-      <div class="field" style="margin-bottom:0.75rem">
-        <label>Email liên hệ</label>
-        <input type="email" id="gr-form-email" placeholder="email@congty.com" />
-      </div>
-      <div class="field" style="margin-bottom:1.25rem">
-        <label>Ghi chú</label>
-        <textarea id="gr-form-ghichu" rows="2" style="width:100%;resize:vertical" placeholder="Ghi chú thêm…"></textarea>
-      </div>
-      <div style="display:flex;justify-content:flex-end;gap:8px">
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeGroupModal()">Hủy</button>
-        <button type="submit" class="btn btn-primary btn-sm" id="gr-btn-save">Lưu nhóm</button>
-      </div>
-    </form>
-  </div>
-
-  <!-- Modal Xem & Quản lý Thành Viên Nhóm -->
-  <div id="group-members-bg" class="ui-overlay" hidden onclick="closeGroupMembersModal()"></div>
-  <div id="group-members-modal" class="ui-confirm" style="width:min(680px,calc(100vw - 32px))" hidden role="dialog" aria-modal="true">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
-      <div>
-        <h3 id="grm-title" style="margin:0;font-size:1.05rem;font-weight:600">Thành viên nhóm</h3>
-        <p id="grm-sub" style="margin:2px 0 0;font-size:0.8rem;color:var(--muted)"></p>
-      </div>
-      <button type="button" class="btn btn-outline btn-sm" onclick="closeGroupMembersModal()" style="border:0;padding:4px 8px;font-size:1.2rem;line-height:1" aria-label="Đóng">&times;</button>
-    </div>
-
-    <!-- Quick Add Customer to Group -->
-    <div style="display:flex;gap:8px;align-items:center;margin-bottom:1rem;padding:0.6rem 0.75rem;background:var(--surface-2,#f8fafc);border-radius:6px;border:1px solid var(--rule,#e2e8f0)">
-      <div style="flex:1">
-        <select id="grm-add-customer-select" style="width:100%">
-          <option value="">Chọn khách hàng để thêm vào nhóm…</option>
-        </select>
-      </div>
-      <button type="button" class="btn btn-primary btn-sm" onclick="addCustomerToCurrentGroup()">+ Thêm vào nhóm</button>
-    </div>
-
-    <div class="table-wrap" style="max-height:320px;overflow-y:auto;border:1px solid var(--rule,#e2e8f0);border-radius:6px">
-      <table class="data" id="table-group-members">
-        <thead>
-          <tr>
-            <th style="width:90px">Mã KH</th>
-            <th>Tên khách hàng</th>
-            <th style="width:120px">MST</th>
-            <th class="num" style="width:120px">Phí tháng</th>
-            <th style="width:70px;text-align:center">Gỡ</th>
-          </tr>
-        </thead>
-        <tbody id="table-group-members-body"></tbody>
-      </table>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem">
-      <span id="grm-summary" style="font-size:0.85rem;font-weight:600;color:var(--primary)"></span>
-      <button type="button" class="btn btn-outline btn-sm" onclick="closeGroupMembersModal()">Đóng</button>
-    </div>
-  </div>
-
-  
   <!-- Datalist gợi ý dịch vụ kế toán -->
   <datalist id="inv-service-suggestions">
     <option value="Kế toán thuế trọn gói"></option>

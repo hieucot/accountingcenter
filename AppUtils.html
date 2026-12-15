@@ -1,0 +1,746 @@
+<script>
+/**
+ * AppUtils — Tiện ích và controller dùng chung cho toàn bộ ứng dụng.
+ * Nạp trước các module tính năng trong Index.html.
+ */
+window.AppUtils = (function () {
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function normText(s) {
+    return String(s || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d");
+  }
+
+  function toIsoDate(dt) {
+    if (!dt) return "";
+    if (!(dt instanceof Date)) return String(dt);
+    if (isNaN(dt.getTime())) return "";
+    var yr = dt.getFullYear();
+    var mo = ("0" + (dt.getMonth() + 1)).slice(-2);
+    var da = ("0" + dt.getDate()).slice(-2);
+    return yr + "-" + mo + "-" + da;
+  }
+
+  function todayIso() {
+    return toIsoDate(new Date());
+  }
+
+  function monthStartIso() {
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-01";
+  }
+
+  function fmtDateVN(str, emptyVal) {
+    if (!str) return emptyVal !== undefined ? emptyVal : "—";
+    var s = String(str).trim();
+    if (s.indexOf("T") >= 0) s = s.split("T")[0];
+    var p = s.split("-");
+    if (p.length === 3 && p[0].length === 4) return p[2] + "/" + p[1] + "/" + p[0];
+    return s;
+  }
+
+  function moneyFull(n, opts) {
+    opts = opts || {};
+    var empty = opts.empty !== undefined ? opts.empty : "0";
+    var suffix = opts.suffix || "";
+    if (n == null || n === "" || isNaN(Number(n))) return empty;
+    return Number(n).toLocaleString("vi-VN") + suffix;
+  }
+
+  function fmtCompactVND(num) {
+    var n = Number(num);
+    if (isNaN(n) || n === 0) return "0 đ";
+    var sign = n < 0 ? "-" : "";
+    var abs = Math.abs(n);
+    if (abs >= 1e9) {
+      var v = abs / 1e9;
+      return sign + (v >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.?0+$/, "") + " tỷ";
+    }
+    if (abs >= 1e6) {
+      var v2 = abs / 1e6;
+      return sign + (v2 >= 100 ? v2.toFixed(0) : (v2 >= 10 ? v2.toFixed(1) : v2.toFixed(2))).replace(/\.?0+$/, "") + "tr";
+    }
+    if (abs >= 1e3) {
+      var v3 = abs / 1e3;
+      return sign + (v3 >= 100 ? v3.toFixed(0) : (v3 >= 10 ? v3.toFixed(1) : v3.toFixed(2))).replace(/\.?0+$/, "") + "k";
+    }
+    return sign + abs.toLocaleString("vi-VN") + " đ";
+  }
+
+  function computePeriodRange(preset) {
+    var now = new Date();
+    var y = now.getFullYear();
+    var m = now.getMonth();
+    var p = String(preset || "");
+
+    if (p === "30_ngay_gan_nhat" || p === "30d") {
+      return { from: toIsoDate(new Date(now.getTime() - 29 * 86400000)), to: toIsoDate(now) };
+    }
+    if (p === "hom_nay") {
+      var td = toIsoDate(now);
+      return { from: td, to: td };
+    }
+    if (p === "tuan_nay") {
+      var dayOfWeek = now.getDay() || 7;
+      var monday = new Date(now.getTime() - (dayOfWeek - 1) * 86400000);
+      return { from: toIsoDate(monday), to: toIsoDate(now) };
+    }
+    if (p === "thang_nay" || p === "this_month") {
+      return { from: toIsoDate(new Date(y, m, 1)), to: toIsoDate(new Date(y, m + 1, 0)) };
+    }
+    if (p === "dau_thang_den_nay") {
+      return { from: toIsoDate(new Date(y, m, 1)), to: toIsoDate(now) };
+    }
+    if (p === "quy_nay" || p === "this_quarter") {
+      var qStart = Math.floor(m / 3) * 3;
+      return { from: toIsoDate(new Date(y, qStart, 1)), to: toIsoDate(new Date(y, qStart + 3, 0)) };
+    }
+    if (p === "nam_nay" || p === "this_year") {
+      return { from: y + "-01-01", to: y + "-12-31" };
+    }
+    if (p === "thang_truoc" || p === "last_month") {
+      return { from: toIsoDate(new Date(y, m - 1, 1)), to: toIsoDate(new Date(y, m, 0)) };
+    }
+    if (p === "quy_truoc") {
+      var qCurr = Math.floor(m / 3) * 3;
+      return { from: toIsoDate(new Date(y, qCurr - 3, 1)), to: toIsoDate(new Date(y, qCurr, 0)) };
+    }
+    if (p === "tat_ca" || p === "all") {
+      return { from: "", to: "" };
+    }
+    return null;
+  }
+
+  function renderNumberedPager(cfg) {
+    var info = $(cfg.infoId);
+    var nums = $(cfg.numsId);
+    if (!info || !nums) return;
+    var total = cfg.total || 0;
+    var page = cfg.page || 1;
+    var totalPages = cfg.totalPages || 1;
+    var pageSize = cfg.pageSize === "all" ? total : Number(cfg.pageSize || 20);
+    var fn = cfg.onPageFn;
+
+    if (total === 0) {
+      info.textContent = "0 kết quả";
+      nums.innerHTML = "";
+      return;
+    }
+
+    var start = (page - 1) * pageSize + 1;
+    var end = Math.min(page * pageSize, total);
+    info.textContent = start + " - " + end + " trong " + total;
+
+    if (totalPages <= 1) {
+      nums.innerHTML = "";
+      return;
+    }
+
+    var html = '<button type="button" class="bp-page-btn" ' + (page <= 1 ? 'disabled' : '') + ' onclick="' + fn + '(' + (page - 1) + ')" title="Trang trước">‹</button>';
+    var s = Math.max(1, page - 2);
+    var e = Math.min(totalPages, page + 2);
+    if (s > 1) {
+      html += '<button type="button" class="bp-page-btn" onclick="' + fn + '(1)">1</button>';
+      if (s > 2) html += '<span class="bp-page-dots">…</span>';
+    }
+    for (var i = s; i <= e; i++) {
+      html += '<button type="button" class="bp-page-btn' + (i === page ? ' active' : '') + '" onclick="' + fn + '(' + i + ')">' + i + '</button>';
+    }
+    if (e < totalPages) {
+      if (e < totalPages - 1) html += '<span class="bp-page-dots">…</span>';
+      html += '<button type="button" class="bp-page-btn" onclick="' + fn + '(' + totalPages + ')">' + totalPages + '</button>';
+    }
+    html += '<button type="button" class="bp-page-btn" ' + (page >= totalPages ? 'disabled' : '') + ' onclick="' + fn + '(' + (page + 1) + ')" title="Trang sau">›</button>';
+    nums.innerHTML = html;
+  }
+
+  function createProofUploader(cfg) {
+    var maxBytes = cfg.maxBytes || (15 * 1024 * 1024);
+
+    function handleFile(file, name) {
+      if (!file) return;
+      if (file.size > maxBytes) {
+        if (window.UI && UI.toast) UI.toast("Kích thước tệp chứng từ vượt quá 15MB", "warn");
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function (evt) {
+        var base64 = evt.target.result;
+        if (typeof cfg.onSet === "function") {
+          cfg.onSet({
+            name: name,
+            size: file.size,
+            type: file.type || "image/png",
+            base64: base64
+          });
+        }
+        var nameEl = $(cfg.nameId);
+        var sizeEl = $(cfg.sizeId);
+        var imgEl = $(cfg.imgId);
+        var wrapEl = $(cfg.wrapId);
+        if (nameEl) nameEl.textContent = name;
+        if (sizeEl) sizeEl.textContent = (file.size / 1024).toFixed(1) + " KB";
+        if (imgEl) {
+          if (file.type && file.type.indexOf("image") !== -1) {
+            imgEl.src = base64;
+            imgEl.style.display = "block";
+          } else {
+            imgEl.style.display = "none";
+          }
+        }
+        if (wrapEl) wrapEl.hidden = false;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function onSelected(e) {
+      var file = e && e.target && e.target.files && e.target.files[0];
+      if (file) handleFile(file, file.name);
+    }
+
+    function remove() {
+      if (typeof cfg.onClear === "function") cfg.onClear();
+      var inp = $(cfg.fileInputId);
+      if (inp) inp.value = "";
+      var wrap = $(cfg.wrapId);
+      if (wrap) wrap.hidden = true;
+      var img = $(cfg.imgId);
+      if (img) img.src = "";
+    }
+
+    return { onSelected: onSelected, handleFile: handleFile, remove: remove };
+  }
+
+  function bindDropzone(elId, onFile) {
+    var dz = $(elId);
+    if (!dz || dz._dropBound) return;
+    dz._dropBound = true;
+    ["dragenter", "dragover"].forEach(function (ev) {
+      dz.addEventListener(ev, function (e) {
+        e.preventDefault();
+        dz.classList.add("dragover");
+      }, false);
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+      dz.addEventListener(ev, function (e) {
+        e.preventDefault();
+        dz.classList.remove("dragover");
+      }, false);
+    });
+    dz.addEventListener("drop", function (e) {
+      var files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files.length) onFile(files[0], files[0].name);
+    });
+  }
+
+  function bindImagePaste(targets) {
+    if (window._appImagePasteBound) return;
+    window._appImagePasteBound = true;
+    window.addEventListener("paste", function (e) {
+      var items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      var imgFile = null;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.indexOf("image") !== -1) {
+          imgFile = items[i].getAsFile();
+          if (imgFile) break;
+        }
+      }
+      if (!imgFile) return;
+      for (var t = 0; t < targets.length; t++) {
+        var modal = $(targets[t].modalId);
+        if (modal && !modal.hidden) {
+          var fname = (targets[t].filePrefix || "UNC_Paste_") + new Date().toISOString().replace(/[:.]/g, "-") + ".png";
+          targets[t].onFile(imgFile, fname);
+          if (window.UI && UI.toast) {
+            UI.toast(targets[t].toastMsg || "Đã dán ảnh chứng từ UNC từ Clipboard thành công!", "ok");
+          }
+          e.preventDefault();
+          return;
+        }
+      }
+    });
+  }
+
+  function createCommissionController(cfg) {
+    var p = cfg.prefix;
+
+    function render() {
+      var container = $(p + "-selected-staff-list");
+      var staffCountEl = $(p + "-staff-count");
+      var clearBtn = $(p + "-clear-staff-btn");
+      var summaryEl = $(p + "-commission-summary");
+      var summaryPerPerson = $(p + "-summary-per-person");
+      if (!container) return;
+
+      var staffArr = (typeof cfg.getSelected === "function" ? cfg.getSelected() : []) || [];
+      var N = staffArr.length;
+      if (staffCountEl) staffCountEl.textContent = N;
+      if (clearBtn) clearBtn.style.display = N > 0 ? "inline" : "none";
+
+      var amtEl = $(p + "-commission-amt");
+      var totalAmt = amtEl && amtEl.dataset.raw != null
+        ? parseFloat(amtEl.dataset.raw)
+        : (parseFloat(String((amtEl || {}).value || "").replace(/[^\d]/g, "")) || 0);
+      var totalPct = parseFloat(($(p + "-commission-pct") || {}).value) || 0;
+
+      if (N === 0) {
+        if (summaryEl) summaryEl.hidden = true;
+        container.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;font-style:italic;padding:4px 0;">Chưa chọn nhân viên nào. Chọn ở danh sách trên để chi hoa hồng.</div>';
+        return;
+      }
+
+      var perAmt = Math.round(totalAmt / N);
+      var perPct = (totalPct / N).toFixed(1).replace(/\.0$/, "");
+      if (summaryEl) summaryEl.hidden = false;
+      if (summaryPerPerson) {
+        summaryPerPerson.textContent = "Mỗi người: " + moneyFull(perAmt) + " đ (" + perPct + "%/người)";
+      }
+
+      container.innerHTML = staffArr.map(function (n) {
+        var st = String(n.trang_thai || "").toUpperCase().trim();
+        var isNghi = st && (st.indexOf("NGHI") >= 0 || st === "OFF" || st === "INACTIVE" || st === "DA_NGHI");
+        var initial = (n.ho_ten || n.ma_nv || "N").slice(0, 1).toUpperCase();
+        var keyVal = esc(n.id || n.ma_nv);
+        return '<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#ffffff;border:1px solid #e2e8f0;border-radius:6px;">' +
+          '<div style="display:flex;align-items:center;gap:6px;min-width:0;">' +
+            '<div style="width:22px;height:22px;border-radius:50%;background:#e0f2fe;color:#0369a1;font-weight:700;font-size:10.5px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">' + esc(initial) + '</div>' +
+            '<span style="font-size:12.5px;font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(n.ho_ten || n.ma_nv) + '</span>' +
+            '<span style="font-size:11px;color:#64748b;flex-shrink:0;">(' + esc(n.ma_nv) + ')</span>' +
+            (isNghi ? '<span class="pill" style="font-size:9.5px;padding:0 5px;background:#fee2e2;color:#991b1b;border:none;flex-shrink:0;">Đã nghỉ việc</span>' : '') +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">' +
+            '<span class="mono" style="font-size:12.5px;font-weight:700;color:#16a34a;">' + (totalAmt > 0 ? moneyFull(perAmt) + ' đ' : '0 đ') + '</span>' +
+            '<span style="font-size:11px;color:#64748b;">(' + perPct + '%)</span>' +
+            '<button type="button" onclick="' + cfg.removeHandlerName + '(\'' + keyVal + '\')" title="Bỏ chọn nhân viên này" style="border:none;background:none;color:#ef4444;cursor:pointer;padding:2px 4px;font-size:15px;line-height:1;font-weight:700;">&times;</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    function toggle(checked) {
+      var wrap = $(p + "-commission-wrap");
+      if (wrap) wrap.hidden = !checked;
+      if (checked) {
+        if (cfg.autoFocusPct) {
+          var pctInp = $(p + "-commission-pct");
+          if (pctInp && !pctInp.value) {
+            setTimeout(function () { pctInp.focus(); }, 50);
+          }
+        }
+        render();
+      }
+    }
+
+    function onPctInput(pctVal) {
+      var pct = parseFloat(pctVal);
+      var baseAmt = Number(cfg.getBaseAmount()) || 0;
+      var amtEl = $(p + "-commission-amt");
+      if (!amtEl) return;
+      if (isNaN(pct) || pct <= 0 || baseAmt <= 0) {
+        amtEl.value = "";
+        delete amtEl.dataset.raw;
+        render();
+        return;
+      }
+      var amt = Math.round(baseAmt * (pct / 100));
+      amtEl.value = moneyFull(amt);
+      amtEl.dataset.raw = String(amt);
+      render();
+    }
+
+    function onAmtInput(amtStr) {
+      var baseAmt = Number(cfg.getBaseAmount()) || 0;
+      var cleanStr = String(amtStr || "").replace(/[^\d]/g, "");
+      var amt = parseFloat(cleanStr) || 0;
+      var amtEl = $(p + "-commission-amt");
+      var pctEl = $(p + "-commission-pct");
+      if (amtEl) {
+        amtEl.value = amt > 0 ? moneyFull(amt) : cleanStr;
+        amtEl.dataset.raw = String(amt);
+      }
+      if (pctEl) {
+        if (baseAmt > 0 && amt > 0) {
+          pctEl.value = ((amt / baseAmt) * 100).toFixed(1).replace(/\.0$/, "");
+        } else {
+          pctEl.value = "";
+        }
+      }
+      render();
+    }
+
+    function addStaff(staffKey) {
+      if (!staffKey) return;
+      var current = (cfg.getSelected() || []).slice();
+      var allStaff = cfg.getStaffList() || [];
+      var staffObj = allStaff.filter(function (s) {
+        return String(s.id || s.ma_nv || "") === String(staffKey);
+      })[0];
+      if (staffObj && !current.some(function (s) {
+        return String(s.id || s.ma_nv || "") === String(staffKey);
+      })) {
+        current.push(staffObj);
+        cfg.setSelected(current);
+      }
+      var picker = $(p + "-nv-picker");
+      if (picker) picker.value = "";
+      render();
+    }
+
+    function removeStaff(staffKey) {
+      var next = (cfg.getSelected() || []).filter(function (s) {
+        return String(s.id || s.ma_nv || "") !== String(staffKey);
+      });
+      cfg.setSelected(next);
+      render();
+    }
+
+    function clearAll() {
+      cfg.setSelected([]);
+      render();
+    }
+
+    return {
+      toggle: toggle,
+      onPctInput: onPctInput,
+      onAmtInput: onAmtInput,
+      addStaff: addStaff,
+      removeStaff: removeStaff,
+      clearAll: clearAll,
+      render: render
+    };
+  }
+
+  function skeletonRows(colCount, rowCount) {
+    var cols = Math.max(1, Number(colCount) || 6);
+    var rows = Math.max(1, Number(rowCount) || 6);
+    var widths = ["62%", "80%", "48%", "70%", "55%", "85%", "40%"];
+    var html = "";
+    for (var r = 0; r < rows; r++) {
+      html += '<tr class="sk-row">';
+      for (var c = 0; c < cols; c++) {
+        var w = widths[(r + c) % widths.length];
+        html += '<td><span class="sk-bar" style="width:' + w + '"></span></td>';
+      }
+      html += "</tr>";
+    }
+    return html;
+  }
+
+  function skeletonKpis(ids) {
+    if (!Array.isArray(ids)) return;
+    ids.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.innerHTML = '<span class="sk-kpi"></span>';
+    });
+  }
+
+  function setUser(user) {
+    window._CURRENT_USER = user || null;
+  }
+  function getUser() {
+    return window._CURRENT_USER || null;
+  }
+  function can(moduleKey, actionKey) {
+    var u = window._CURRENT_USER;
+    if (!u) return false;
+    if (String(u.role_code || "").toUpperCase() === "ADMIN") return true;
+    var p = u.permissions || {};
+    return !!(p[moduleKey] && p[moduleKey][actionKey] === true);
+  }
+  function canAny(pairs) {
+    if (!Array.isArray(pairs)) return false;
+    return pairs.some(function (pair) { return can(pair[0], pair[1]); });
+  }
+
+  return {
+    esc: esc,
+    normText: normText,
+    toIsoDate: toIsoDate,
+    todayIso: todayIso,
+    monthStartIso: monthStartIso,
+    fmtDateVN: fmtDateVN,
+    moneyFull: moneyFull,
+    fmtCompactVND: fmtCompactVND,
+    computePeriodRange: computePeriodRange,
+    renderNumberedPager: renderNumberedPager,
+    createProofUploader: createProofUploader,
+    bindDropzone: bindDropzone,
+    bindImagePaste: bindImagePaste,
+    createCommissionController: createCommissionController,
+    skeletonRows: skeletonRows,
+    skeletonKpis: skeletonKpis,
+    setUser: setUser,
+    getUser: getUser,
+    can: can,
+    canAny: canAny
+  };
+})();
+
+/**
+ * AppQuery — Bộ đệm SWR (Stale-While-Revalidate) + In-flight Deduplication + Optimistic Store.
+ * Giúp mọi module hiện tại và module mới hiển thị tức thì (< 16ms) tương tự React Query.
+ */
+window.AppQuery = (function () {
+  var _mem = Object.create(null);
+  var _inflight = Object.create(null);
+  var _tableVers = Object.create(null);
+  var PREFIX = "ac_aq_v1|";
+
+  function userScope() {
+    var u = window._CURRENT_USER;
+    return (u && (u.id || u.username)) ? String(u.id || u.username) : "anon";
+  }
+
+  function storageKey(key) {
+    return PREFIX + userScope() + "|" + String(key);
+  }
+
+  function readStore(key) {
+    var entry = _mem[key];
+    if (entry) return entry;
+    try {
+      var raw = sessionStorage.getItem(storageKey(key));
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.data !== undefined) {
+        _mem[key] = parsed;
+        return parsed;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function writeStore(key, data, opts) {
+    opts = opts || {};
+    var sig = "";
+    try { sig = JSON.stringify(data); } catch (e) { sig = String(Date.now()); }
+    var entry = {
+      data: data,
+      savedAt: Date.now(),
+      stale: false,
+      tables: Array.isArray(opts.tables) ? opts.tables : null,
+      sigLen: sig.length,
+      sigHead: sig.slice(0, 120),
+      sigTail: sig.slice(-120)
+    };
+    _mem[key] = entry;
+    if (opts.persist !== false) {
+      try {
+        sessionStorage.setItem(storageKey(key), JSON.stringify(entry));
+      } catch (e) {}
+    }
+    return entry;
+  }
+
+  function sameSig(a, b) {
+    if (!a || !b) return false;
+    return a.sigLen === b.sigLen && a.sigHead === b.sigHead && a.sigTail === b.sigTail;
+  }
+
+  function isFresh(entry, staleTime) {
+    if (!entry || entry.stale) return false;
+    var ttl = staleTime != null ? Number(staleTime) : 45000;
+    return (Date.now() - (entry.savedAt || 0)) < ttl;
+  }
+
+  async function runFetch(key, fetcher, opts) {
+    if (_inflight[key]) return _inflight[key];
+    var p = Promise.resolve().then(fetcher).then(function (fresh) {
+      var prev = _mem[key] || readStore(key);
+      var nextEntry = writeStore(key, fresh, opts);
+      return { data: fresh, changed: !sameSig(prev, nextEntry) };
+    }).finally(function () {
+      delete _inflight[key];
+    });
+    _inflight[key] = p;
+    return p;
+  }
+
+  async function use(key, fetcher, opts) {
+    opts = opts || {};
+    var cached = opts.force ? null : readStore(key);
+    if (cached && typeof opts.onData === "function") {
+      try { opts.onData(cached.data, { fromCache: true, stale: !isFresh(cached, opts.staleTime) }); } catch (e) {}
+    }
+
+    if (cached && !opts.force && isFresh(cached, opts.staleTime)) {
+      return cached.data;
+    }
+
+    var shouldAwait = !cached || !!opts.force || !!opts.awaitRevalidate;
+    var p = runFetch(key, fetcher, opts).then(function (res) {
+      if (typeof opts.onData === "function" && (!cached || res.changed || opts.alwaysNotify)) {
+        try { opts.onData(res.data, { fromCache: false, stale: false, changed: res.changed }); } catch (e) {}
+      }
+      return res.data;
+    });
+
+    if (shouldAwait) return await p;
+    p.catch(function () {});
+    return cached.data;
+  }
+
+  function get(key) {
+    var entry = readStore(key);
+    return entry ? entry.data : undefined;
+  }
+
+  function set(key, data, opts) {
+    return writeStore(key, data, opts).data;
+  }
+
+  function mutate(keyOrPrefix, updater, opts) {
+    opts = opts || {};
+    var keys = Object.keys(_mem);
+    try {
+      var pfx = PREFIX + userScope() + "|";
+      for (var i = 0; i < sessionStorage.length; i++) {
+        var sk = sessionStorage.key(i);
+        if (sk && sk.indexOf(pfx) === 0) {
+          var logical = sk.slice(pfx.length);
+          if (keys.indexOf(logical) < 0) keys.push(logical);
+        }
+      }
+    } catch (e) {}
+
+    keys.forEach(function (k) {
+      if (k === keyOrPrefix || (opts.prefix && k.indexOf(keyOrPrefix) === 0)) {
+        var cur = readStore(k);
+        if (!cur) return;
+        var nextData = typeof updater === "function" ? updater(cur.data, k) : updater;
+        if (nextData !== undefined) writeStore(k, nextData, { persist: opts.persist !== false, tables: cur.tables });
+      }
+    });
+  }
+
+  function invalidate(keyOrPrefix, opts) {
+    opts = opts || {};
+    var pfx = PREFIX + userScope() + "|";
+    Object.keys(_mem).forEach(function (k) {
+      if (!keyOrPrefix || k === keyOrPrefix || k.indexOf(keyOrPrefix) === 0) {
+        if (opts.remove) delete _mem[k];
+        else if (_mem[k]) _mem[k].stale = true;
+      }
+    });
+    try {
+      for (var i = sessionStorage.length - 1; i >= 0; i--) {
+        var sk = sessionStorage.key(i);
+        if (!sk || sk.indexOf(pfx) !== 0) continue;
+        var logical = sk.slice(pfx.length);
+        if (!keyOrPrefix || logical === keyOrPrefix || logical.indexOf(keyOrPrefix) === 0) {
+          if (opts.remove) sessionStorage.removeItem(sk);
+          else {
+            var parsed = JSON.parse(sessionStorage.getItem(sk) || "null");
+            if (parsed) {
+              parsed.stale = true;
+              sessionStorage.setItem(sk, JSON.stringify(parsed));
+            }
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  function prefetch(key, fetcher, opts) {
+    opts = opts || {};
+    var cached = readStore(key);
+    if (cached && isFresh(cached, opts.staleTime || 60000)) return Promise.resolve(cached.data);
+    return runFetch(key, fetcher, opts).then(function (r) { return r.data; }).catch(function () { return null; });
+  }
+
+  function applyServerVersions(versions) {
+    if (!versions || typeof versions !== "object") return [];
+    var changedTables = [];
+    Object.keys(versions).forEach(function (tbl) {
+      var prev = _tableVers[tbl];
+      var next = String(versions[tbl] || "");
+      if (prev && next && prev !== next) changedTables.push(tbl);
+      if (next) _tableVers[tbl] = next;
+    });
+    if (changedTables.length) {
+      Object.keys(_mem).forEach(function (k) {
+        var entry = _mem[k];
+        if (entry && Array.isArray(entry.tables)) {
+          var hit = entry.tables.some(function (t) { return changedTables.indexOf(t) >= 0; });
+          if (hit) invalidate(k);
+        }
+      });
+    }
+    return changedTables;
+  }
+
+  function clear() {
+    _mem = Object.create(null);
+    _inflight = Object.create(null);
+    _tableVers = Object.create(null);
+    try {
+      for (var i = sessionStorage.length - 1; i >= 0; i--) {
+        var sk = sessionStorage.key(i);
+        if (sk && sk.indexOf(PREFIX) === 0) sessionStorage.removeItem(sk);
+      }
+    } catch (e) {}
+  }
+
+  return {
+    use: use,
+    get: get,
+    set: set,
+    mutate: mutate,
+    invalidate: invalidate,
+    prefetch: prefetch,
+    applyServerVersions: applyServerVersions,
+    clear: clear
+  };
+})();
+
+/**
+ * Template chuẩn hóa cho các module mới muốn load tức thì như React:
+ *   var mod = AppUtils.createListModule({
+ *     queryKey: "my_module:pool",
+ *     tables: ["DB_MY_TABLE"],
+ *     fetcher: function () { return SheetsAPI.myList({ pageSize: "all" }); },
+ *     render: function (data, meta) { ... },
+ *     onLoading: function () { ... }
+ *   });
+ */
+window.AppUtils.createListModule = function (cfg) {
+  cfg = cfg || {};
+  return {
+    onShow: function (force) {
+      var hasCached = window.AppQuery && AppQuery.get(cfg.queryKey) !== undefined;
+      if (!hasCached && typeof cfg.onLoading === "function") cfg.onLoading();
+      return AppQuery.use(cfg.queryKey, cfg.fetcher, {
+        staleTime: cfg.staleTime || 45000,
+        tables: cfg.tables,
+        force: !!force,
+        onData: cfg.render
+      });
+    },
+    mutate: function (updater) {
+      return AppQuery.mutate(cfg.queryKey, updater);
+    },
+    invalidate: function () {
+      return AppQuery.invalidate(cfg.queryKey);
+    }
+  };
+};
+
+window.escapeHtml = window.escapeHtml || window.AppUtils.esc;
+window.esc = window.esc || window.AppUtils.esc;
+window.normText = window.normText || window.AppUtils.normText;
+window.fmtDateVN = window.fmtDateVN || function (s) { return window.AppUtils.fmtDateVN(s, "—"); };
+window.formatVNDate = window.formatVNDate || function (s) { return window.AppUtils.fmtDateVN(s, ""); };
+window.moneyFull = window.moneyFull || function (n) { return window.AppUtils.moneyFull(n, { empty: "0" }); };
+</script>

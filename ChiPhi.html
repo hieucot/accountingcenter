@@ -1,0 +1,2245 @@
+<style>
+/* ==========================================================================
+   MODULE QUẢN LÝ CHI PHÍ (ChiPhi.html)
+   Style: shadcn/ui Preset bIkeymG (base-vega / neutral / Inter)
+   ========================================================================== */
+#page-chi-phi [hidden],
+.cp-m[hidden],
+.cp-m-bg[hidden] { display: none !important; }
+
+#page-chi-phi .cp-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#page-chi-phi .cp-finding {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+#page-chi-phi .cp-finding strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+/* Breakdown strip card */
+#page-chi-phi .cp-mix-card { padding: 14px 16px; }
+#page-chi-phi .cp-mix-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+#page-chi-phi .cp-mix-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+#page-chi-phi .cp-mix-total {
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+#page-chi-phi .cp-mix-bar {
+  display: flex;
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: var(--secondary);
+  gap: 1px;
+}
+#page-chi-phi .cp-mix-seg {
+  height: 100%;
+  transition: width 0.25s ease;
+}
+#page-chi-phi .cp-mix-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+#page-chi-phi .cp-mix-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted-foreground);
+}
+#page-chi-phi .cp-mix-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-xs);
+  flex-shrink: 0;
+}
+#page-chi-phi .cp-mix-item strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+/* Toolbar (aligned with shadcn controls) */
+#page-chi-phi .cp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0;
+}
+#page-chi-phi .cp-toolbar .table-search {
+  flex: 1 1 220px;
+  min-width: 200px;
+  max-width: 320px;
+}
+#page-chi-phi .cp-seg {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  background: var(--muted-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 3px;
+  gap: 2px;
+}
+#page-chi-phi .cp-seg-btn {
+  border: 0;
+  background: transparent;
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+#page-chi-phi .cp-seg-btn:hover { color: var(--foreground); }
+#page-chi-phi .cp-seg-btn.active {
+  background: var(--background);
+  color: var(--foreground);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+#page-chi-phi .cp-ctrl {
+  height: 34px;
+  padding: 0 10px;
+  font-size: 13px;
+  background: var(--card);
+  border: 1px solid var(--input);
+  border-radius: var(--radius-md);
+  color: var(--foreground);
+  box-shadow: var(--shadow-xs);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+#page-chi-phi .cp-ctrl:focus {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 30%, transparent);
+}
+#page-chi-phi .cp-tool-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+#page-chi-phi .cp-tool-btn svg {
+  width: 16px;
+  height: 16px;
+  color: var(--primary);
+}
+#page-chi-phi .cp-rec-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 9999px;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  border: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+/* Row action menu */
+#page-chi-phi .cp-act-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#page-chi-phi .cp-act-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted-foreground);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  line-height: 1;
+}
+#page-chi-phi .cp-act-btn:hover {
+  background: var(--accent-bg);
+  color: var(--accent-foreground);
+}
+#page-chi-phi .cp-act-menu {
+  position: absolute;
+  right: 0;
+  top: 32px;
+  min-width: 164px;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 4px;
+  z-index: 40;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.04);
+  display: flex;
+  flex-direction: column;
+}
+#page-chi-phi .cp-act-menu[hidden] { display: none !important; }
+#page-chi-phi .cp-act-menu button {
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  color: var(--popover-foreground);
+}
+#page-chi-phi .cp-act-menu button:hover { background: var(--accent-bg); color: var(--accent-foreground); }
+#page-chi-phi .cp-act-menu button.danger { color: var(--destructive); }
+
+/* ===== MODALS (shadcn Dialog tokens) ===== */
+.cp-m-bg {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(1px);
+  z-index: 1200;
+}
+.cp-m {
+  position: fixed;
+  z-index: 1201;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(580px, calc(100vw - 32px));
+  max-height: min(88vh, 720px);
+  display: flex;
+  flex-direction: column;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  overflow: hidden;
+}
+.cp-m-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.cp-m-head h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.cp-m-x {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted-foreground);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.cp-m-x:hover {
+  background: var(--accent-bg);
+  color: var(--accent-foreground);
+}
+.cp-m-x svg { width: 16px; height: 16px; }
+.cp-m-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 0;
+}
+.cp-m-body {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cp-m-sec {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule);
+}
+.cp-m-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.cp-m-row-3 {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 560px) {
+  .cp-m-row-2, .cp-m-row-3 { grid-template-columns: 1fr; }
+}
+.cp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.cp-field-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cp-field label,
+.cp-field-top > label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--foreground);
+  line-height: 1.2;
+}
+.cp-field label em,
+.cp-field-top label em {
+  font-style: normal;
+  color: var(--destructive);
+  margin-left: 2px;
+}
+.cp-link-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.cp-link-btn:hover { opacity: 0.75; }
+.cp-field input,
+.cp-field select,
+.cp-field textarea {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  margin: 0;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13.5px;
+  box-shadow: var(--shadow-xs);
+  box-sizing: border-box;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.cp-field select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 32px;
+}
+.cp-field textarea {
+  height: auto;
+  min-height: 76px;
+  padding: 10px 12px;
+  resize: vertical;
+  line-height: 1.45;
+}
+.cp-field input.cp-money-input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.cp-field input:focus,
+.cp-field select:focus,
+.cp-field textarea:focus {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 30%, transparent);
+}
+.cp-field-hint {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.cp-check-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--foreground);
+  cursor: pointer;
+  user-select: none;
+  padding: 2px 0;
+}
+.cp-check-field input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.cp-m-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--muted-bg);
+  flex-shrink: 0;
+}
+
+/* Category Manager List */
+.cp-cat-add-bar {
+  display: grid;
+  grid-template-columns: 150px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 12px;
+  background: var(--muted-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+@media (max-width: 520px) {
+  .cp-cat-add-bar { grid-template-columns: 1fr; }
+}
+.cp-cat-group-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  margin: 12px 0 6px;
+}
+.cp-cat-group-title:first-child { margin-top: 0; }
+.cp-cat-list {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--card);
+}
+.cp-cat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 13px;
+}
+.cp-cat-row:last-child { border-bottom: 0; }
+.cp-cat-row-acts {
+  display: inline-flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* Proof Attachments & Drive Manager */
+.cp-proof-drop {
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  background: var(--muted-bg);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.cp-proof-drop:hover,
+.cp-proof-drop.dragover {
+  border-color: var(--primary);
+  background: var(--accent-bg);
+}
+.cp-proof-drop-txt {
+  font-size: 12.5px;
+  color: var(--foreground);
+}
+.cp-proof-drop-sub {
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+  margin-top: 2px;
+}
+.cp-proof-url-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.cp-proof-url-row input {
+  flex: 1;
+  height: 32px;
+  font-size: 12.5px;
+}
+.cp-proof-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cp-proof-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+.cp-proof-thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--muted-bg);
+  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.cp-proof-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cp-proof-meta {
+  flex: 1;
+  min-width: 0;
+}
+.cp-proof-name {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cp-proof-sub {
+  font-size: 11px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+#page-chi-phi .cp-proof-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  cursor: pointer;
+}
+#page-chi-phi .cp-proof-chip:hover {
+  background: var(--accent-bg);
+  border-color: var(--ring);
+}
+.cp-proof-center-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--muted-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.cp-proof-table-wrap {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--card);
+}
+.cp-proof-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.cp-proof-table-wrap th,
+.cp-proof-table-wrap td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+.cp-proof-table-wrap th {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  background: var(--muted-bg);
+}
+.cp-proof-table-wrap tr:last-child td { border-bottom: 0; }
+</style>
+
+<div id="page-chi-phi" class="page">
+  <div class="cp-wrap">
+    <div class="page-head">
+      <div>
+        <h1>Quản lý Chi phí</h1>
+        <p class="cp-finding" id="cp-finding-line">Đang tổng hợp số liệu chi phí…</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-sm" id="cp-btn-proofs" onclick="CP.openProofCenter()">Chứng từ Drive</button>
+        <button type="button" class="btn btn-outline btn-sm" id="cp-btn-cats" onclick="CP.openCatModal()">Danh mục chi phí</button>
+        <button type="button" class="btn btn-outline btn-sm" id="cp-btn-clone" data-perm-module="chi_phi" data-perm-action="create" onclick="CP.cloneFromPrevMonth()" title="Nhân bản các khoản chi cố định từ tháng trước sang tháng này (Chờ chi)">Tạo nhanh từ tháng trước</button>
+        <button type="button" class="btn btn-primary btn-sm" id="cp-btn-add" data-perm-module="chi_phi" data-perm-action="create" onclick="CP.openModal()">+ Thêm khoản chi</button>
+      </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="grid">
+      <div class="card span-3">
+        <div class="card-head"><span class="label">Tổng đã chi</span></div>
+        <div class="kpi-val" id="cp-kpi-paid">—</div>
+        <div class="kpi-delta" id="cp-kpi-paid-cnt">0 phiếu đã chi - khớp Dashboard</div>
+      </div>
+      <div class="card span-3">
+        <div class="card-head"><span class="label">Chờ chi / Dự kiến</span></div>
+        <div class="kpi-val" id="cp-kpi-pending">—</div>
+        <div class="kpi-delta" id="cp-kpi-pending-cnt">0 khoản chưa chi</div>
+      </div>
+      <div class="card span-3">
+        <div class="card-head"><span class="label">Lương &amp; BHXH</span></div>
+        <div class="kpi-val" id="cp-kpi-payroll">—</div>
+        <div class="kpi-delta" id="cp-kpi-payroll-sub">Lương: 0 đ - BHXH: 0 đ</div>
+      </div>
+      <div class="card span-3">
+        <div class="card-head"><span class="label">Thuế &amp; Vận hành</span></div>
+        <div class="kpi-val" id="cp-kpi-ops">—</div>
+        <div class="kpi-delta" id="cp-kpi-comm-ref">Hoa hồng đã chi trả: 0 đ</div>
+      </div>
+    </div>
+
+    <!-- Breakdown Strip -->
+    <div class="card cp-mix-card">
+      <div class="cp-mix-head">
+        <span class="cp-mix-title">Cơ cấu chi phí đã chi trong kỳ</span>
+        <span class="cp-mix-total" id="cp-mix-total-txt">Tổng đã chi: 0 đ</span>
+      </div>
+      <div class="cp-mix-bar" id="cp-mix-bar">
+        <div class="cp-mix-seg" id="cp-seg-luong" style="width:0%;background:var(--chart-5);"></div>
+        <div class="cp-mix-seg" id="cp-seg-bhxh" style="width:0%;background:var(--chart-3);"></div>
+        <div class="cp-mix-seg" id="cp-seg-thue" style="width:0%;background:var(--chart-2);"></div>
+        <div class="cp-mix-seg" id="cp-seg-vh" style="width:0%;background:var(--chart-1);"></div>
+      </div>
+      <div class="cp-mix-legend" id="cp-mix-legend">
+        <span class="cp-mix-item"><span class="cp-mix-dot" style="background:var(--chart-5);"></span>Lương <strong id="cp-leg-luong">0 đ (0%)</strong></span>
+        <span class="cp-mix-item"><span class="cp-mix-dot" style="background:var(--chart-3);"></span>BHXH <strong id="cp-leg-bhxh">0 đ (0%)</strong></span>
+        <span class="cp-mix-item"><span class="cp-mix-dot" style="background:var(--chart-2);"></span>Thuế &amp; Lệ phí <strong id="cp-leg-thue">0 đ (0%)</strong></span>
+        <span class="cp-mix-item"><span class="cp-mix-dot" style="background:var(--chart-1);"></span>Vận hành &amp; Khác <strong id="cp-leg-vh">0 đ (0%)</strong></span>
+      </div>
+    </div>
+
+    <!-- Filter Toolbar: Search left, Filters, Refresh + Excel right (matching HoaDon.html) -->
+    <div class="table-toolbar cp-toolbar">
+      <div class="table-search">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input type="search" id="cp-filter-q" placeholder="Tìm khoản chi, TK, chủ TK, người chi…" oninput="CP.onSearchInput()" />
+      </div>
+
+      <div class="cp-seg" id="cp-presets">
+        <button type="button" class="cp-seg-btn active" data-cp-preset="month" onclick="CP.setPreset('month')">Tháng này</button>
+        <button type="button" class="cp-seg-btn" data-cp-preset="prev_month" onclick="CP.setPreset('prev_month')">Tháng trước</button>
+        <button type="button" class="cp-seg-btn" data-cp-preset="year" onclick="CP.setPreset('year')">Năm nay</button>
+        <button type="button" class="cp-seg-btn" data-cp-preset="all" onclick="CP.setPreset('all')">Tất cả</button>
+      </div>
+
+      <input type="month" id="cp-filter-month" class="cp-ctrl mono" onchange="CP.onMonthChange()" title="Chọn tháng chi phí" />
+
+      <select id="cp-filter-group" class="cp-ctrl" onchange="CP.reload()">
+        <option value="">Tất cả nhóm</option>
+        <option value="LUONG">Chi lương</option>
+        <option value="BHXH">BHXH</option>
+        <option value="THUE">Thuế &amp; Lệ phí</option>
+        <option value="VAN_HANH">Vận hành &amp; Khác</option>
+      </select>
+
+      <select id="cp-filter-status" class="cp-ctrl" onchange="CP.reload()">
+        <option value="">Tất cả trạng thái</option>
+        <option value="DA_CHI">Đã chi</option>
+        <option value="CHO_CHI">Chờ chi</option>
+      </select>
+
+      <div style="flex:1;"></div>
+
+      <button type="button" class="btn btn-outline cp-tool-btn" onclick="CP.reload()" title="Làm mới dữ liệu" aria-label="Làm mới dữ liệu">
+        <svg id="cp-refresh-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+      </button>
+
+      <button type="button" class="btn btn-outline bp-btn-excel cp-tool-btn" id="cp-btn-export" data-perm-module="chi_phi" data-perm-action="export" onclick="CP.exportExcel()" title="Xuất danh sách ra file Excel / CSV" aria-label="Xuất khẩu Excel">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      </button>
+    </div>
+
+    <!-- Expense Table -->
+    <div class="card table-card">
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th style="width:86px">Kỳ</th>
+              <th style="width:104px">Ngày chi</th>
+              <th>Khoản chi</th>
+              <th style="width:130px">Nhóm</th>
+              <th style="width:240px">Tài khoản chi / Người chi</th>
+              <th class="num" style="width:135px">Số tiền</th>
+              <th style="width:105px">Trạng thái</th>
+              <th style="width:135px;text-align:right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="cp-tbody">
+            <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:28px;">Đang tải dữ liệu…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL THÊM / SỬA KHOẢN CHI -->
+<div id="cp-modal-bg" class="cp-m-bg" hidden onclick="CP.closeModal()"></div>
+<div id="cp-modal" class="cp-m" hidden role="dialog" aria-modal="true" aria-labelledby="cp-modal-title">
+  <div class="cp-m-head">
+    <h3 id="cp-modal-title">Thêm khoản chi</h3>
+    <button type="button" class="cp-m-x" onclick="CP.closeModal()" aria-label="Đóng">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <form onsubmit="CP.save(event)" style="display:flex;flex-direction:column;min-height:0;flex:1;">
+    <div class="cp-m-scroll">
+      <div class="cp-m-body">
+        <input type="hidden" id="cp-id" />
+
+        <div class="cp-m-sec">Thông tin khoản chi</div>
+
+        <div class="cp-m-row-2">
+          <div class="cp-field">
+            <label for="cp-nhom">Nhóm chi phí <em>*</em></label>
+            <select id="cp-nhom" onchange="CP.onModalGroupChange()">
+              <option value="LUONG">Chi lương &amp; phụ cấp</option>
+              <option value="BHXH">Bảo hiểm xã hội (BHXH)</option>
+              <option value="THUE">Thuế &amp; Lệ phí</option>
+              <option value="VAN_HANH">Vận hành &amp; Chi phí khác</option>
+            </select>
+          </div>
+          <div class="cp-field">
+            <label for="cp-trang-thai">Trạng thái <em>*</em></label>
+            <select id="cp-trang-thai" onchange="CP.onModalStatusChange()">
+              <option value="DA_CHI">Đã chi</option>
+              <option value="CHO_CHI">Chờ chi / Dự kiến</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cp-field">
+          <div class="cp-field-top">
+            <label for="cp-dm-select">Danh mục / Khoản chi <em>*</em></label>
+            <button type="button" class="cp-link-btn" onclick="CP.openCatModal(true)">Quản lý danh mục</button>
+          </div>
+          <select id="cp-dm-select" onchange="CP.onCategorySelectChange()"></select>
+          <input type="text" id="cp-loai-custom" hidden placeholder="Nhập tên khoản chi cụ thể (vd: Thuê văn phòng T12)…" />
+        </div>
+
+        <div class="cp-m-row-3">
+          <div class="cp-field">
+            <label for="cp-so-tien">Số tiền (đ) <em>*</em></label>
+            <input type="text" id="cp-so-tien" class="cp-money-input mono" inputmode="decimal" autocomplete="off" required placeholder="0" oninput="CP.onMoneyInput(this)" />
+            <span class="cp-field-hint" id="cp-money-hint">0 đ</span>
+          </div>
+          <div class="cp-field">
+            <label for="cp-ky">Kỳ chi phí <em>*</em></label>
+            <input type="month" id="cp-ky" required onchange="CP.updateDatePeriodHint()" />
+          </div>
+          <div class="cp-field">
+            <label for="cp-ngay" id="cp-ngay-label">Ngày chi <em>*</em></label>
+            <input type="date" id="cp-ngay" onchange="CP.updateDatePeriodHint()" />
+          </div>
+        </div>
+        <div class="cp-field-hint" id="cp-date-period-hint" hidden style="color:#1d5fbf;margin-top:-6px;"></div>
+
+        <div class="cp-m-sec" style="margin-top:4px;">Thanh toán &amp; Chứng từ</div>
+
+        <div class="cp-field">
+          <label for="cp-tk">Tài khoản chi</label>
+          <select id="cp-tk">
+            <option value="">— Chọn tài khoản chi —</option>
+            <option value="TIEN_MAT">Quỹ tiền mặt</option>
+          </select>
+        </div>
+
+        <div class="cp-field">
+          <label for="cp-nguoi-select">Người chi / Phụ trách</label>
+          <select id="cp-nguoi-select" onchange="CP.onStaffSelectChange()">
+            <option value="">— Chọn nhân viên —</option>
+            <option value="__CUSTOM__">Khác — tự nhập tên…</option>
+          </select>
+          <input type="text" id="cp-nguoi-custom" hidden placeholder="Nhập họ tên người chi / đơn vị thụ hưởng…" />
+        </div>
+
+        <div class="cp-field">
+          <div class="cp-field-top">
+            <label>Chứng từ đính kèm (Drive: AccountingCenter_ChungTuChiPhi)</label>
+            <button type="button" class="cp-link-btn" onclick="CP.openProofCenter()">Mở kho chứng từ</button>
+          </div>
+          <div class="cp-proof-drop" id="cp-proof-drop" onclick="document.getElementById('cp-proof-file').click()" ondragover="CP.onProofDragOver(event)" ondragleave="CP.onProofDragLeave(event)" ondrop="CP.onProofDrop(event)">
+            <input type="file" id="cp-proof-file" multiple accept="image/*,application/pdf,.pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.doc,.docx" style="display:none;" onchange="CP.onProofFilesSelected(event)" />
+            <div class="cp-proof-drop-txt"><strong>Chọn tệp</strong>, kéo thả hoặc nhấn <strong>Ctrl + V</strong> để dán ảnh chứng từ</div>
+            <div class="cp-proof-drop-sub">Hỗ trợ nhiều tệp (ảnh, PDF, Word, Excel - tối đa 15 MB/tệp) - tự động phân thư mục YYYY/MM</div>
+          </div>
+          <div class="cp-proof-url-row">
+            <input type="url" id="cp-proof-url" placeholder="Hoặc dán link chứng từ Google Drive / URL có sẵn…" />
+            <button type="button" class="btn btn-outline btn-sm" onclick="CP.addProofUrl()" style="height:32px;white-space:nowrap;">+ Thêm link</button>
+          </div>
+          <div class="cp-proof-list" id="cp-proof-list" hidden></div>
+        </div>
+
+        <div class="cp-field">
+          <label for="cp-ghi-chu">Ghi chú</label>
+          <textarea id="cp-ghi-chu" rows="2" placeholder="Số hóa đơn, mã giao dịch ngân hàng hoặc diễn giải chi tiết…"></textarea>
+        </div>
+
+        <label class="cp-check-field">
+          <input type="checkbox" id="cp-dinh-ky" />
+          <span>Khoản chi cố định hàng tháng (dùng để tạo nhanh sang kỳ sau)</span>
+        </label>
+      </div>
+    </div>
+    <div class="cp-m-foot">
+      <button type="button" class="btn btn-outline btn-sm" onclick="CP.closeModal()">Hủy</button>
+      <button type="submit" class="btn btn-primary btn-sm" id="cp-save-btn">Lưu khoản chi</button>
+    </div>
+  </form>
+</div>
+
+<!-- MODAL QUẢN LÝ DANH MỤC CHI PHÍ -->
+<div id="cp-cat-bg" class="cp-m-bg" hidden style="z-index:1220" onclick="CP.closeCatModal()"></div>
+<div id="cp-cat-modal" class="cp-m" hidden role="dialog" aria-modal="true" style="z-index:1221;width:min(600px,calc(100vw - 32px));">
+  <div class="cp-m-head">
+    <h3>Quản lý Danh mục Chi phí</h3>
+    <button type="button" class="cp-m-x" onclick="CP.closeCatModal()" aria-label="Đóng">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="cp-m-scroll">
+    <div class="cp-m-body">
+      <form onsubmit="CP.saveCategory(event)" class="cp-cat-add-bar">
+        <input type="hidden" id="cp-cat-old-ma" />
+        <input type="hidden" id="cp-cat-old-nhom" />
+        <div class="cp-field">
+          <select id="cp-cat-nhom">
+            <option value="LUONG">Chi lương</option>
+            <option value="BHXH">BHXH</option>
+            <option value="THUE">Thuế &amp; Lệ phí</option>
+            <option value="VAN_HANH" selected>Vận hành &amp; Khác</option>
+          </select>
+        </div>
+        <div class="cp-field">
+          <input type="text" id="cp-cat-ten" required placeholder="Tên danh mục mới (vd: Phí chữ ký số)…" />
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="submit" class="btn btn-primary btn-sm" id="cp-cat-save-btn">+ Thêm</button>
+          <button type="button" class="btn btn-outline btn-sm" id="cp-cat-cancel-edit" hidden onclick="CP.resetCatForm()">Hủy</button>
+        </div>
+      </form>
+
+      <div id="cp-cat-list-wrap">
+        <p style="font-size:13px;color:var(--muted);text-align:center;padding:16px 0;">Đang tải danh mục…</p>
+      </div>
+    </div>
+  </div>
+  <div class="cp-m-foot">
+    <button type="button" class="btn btn-outline btn-sm" onclick="CP.closeCatModal()">Đóng</button>
+  </div>
+</div>
+
+<!-- MODAL QUẢN LÝ CHỨNG TỪ DRIVE -->
+<div id="cp-proof-bg" class="cp-m-bg" hidden style="z-index:1230" onclick="CP.closeProofCenter()"></div>
+<div id="cp-proof-modal" class="cp-m" hidden role="dialog" aria-modal="true" style="z-index:1231;width:min(780px,calc(100vw - 32px));">
+  <div class="cp-m-head">
+    <h3>Quản lý Chứng từ Chi phí (Google Drive)</h3>
+    <button type="button" class="cp-m-x" onclick="CP.closeProofCenter()" aria-label="Đóng">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="cp-m-scroll">
+    <div class="cp-m-body">
+      <div class="cp-proof-center-bar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <select id="cp-pc-year" class="cp-ctrl" style="height:32px;font-size:12.5px;" onchange="CP.loadProofCenter()">
+            <option value="">Tất cả năm</option>
+          </select>
+          <select id="cp-pc-month" class="cp-ctrl" style="height:32px;font-size:12.5px;" onchange="CP.loadProofCenter()">
+            <option value="">Tất cả tháng</option>
+            <option value="01">Tháng 01</option><option value="02">Tháng 02</option><option value="03">Tháng 03</option>
+            <option value="04">Tháng 04</option><option value="05">Tháng 05</option><option value="06">Tháng 06</option>
+            <option value="07">Tháng 07</option><option value="08">Tháng 08</option><option value="09">Tháng 09</option>
+            <option value="10">Tháng 10</option><option value="11">Tháng 11</option><option value="12">Tháng 12</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" onclick="CP.loadProofCenter()">Làm mới</button>
+        </div>
+        <a id="cp-pc-root-link" href="#" target="_blank" rel="noopener" class="btn btn-outline btn-sm" hidden>Mở thư mục Drive ↗</a>
+      </div>
+
+      <div id="cp-pc-folders" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+
+      <div class="cp-proof-table-wrap" id="cp-pc-list">
+        <p style="font-size:13px;color:var(--muted);text-align:center;padding:24px 0;">Đang tải danh sách chứng từ…</p>
+      </div>
+    </div>
+  </div>
+  <div class="cp-m-foot">
+    <button type="button" class="btn btn-outline btn-sm" onclick="CP.closeProofCenter()">Đóng</button>
+  </div>
+</div>
+
+<!-- MODAL XEM CHỨNG TỪ CỦA 1 PHIẾU -->
+<div id="cp-pv-bg" class="cp-m-bg" hidden style="z-index:1240" onclick="CP.closeProofView()"></div>
+<div id="cp-pv-modal" class="cp-m" hidden role="dialog" aria-modal="true" style="z-index:1241;width:min(520px,calc(100vw - 32px));">
+  <div class="cp-m-head">
+    <h3 id="cp-pv-title">Chứng từ khoản chi</h3>
+    <button type="button" class="cp-m-x" onclick="CP.closeProofView()" aria-label="Đóng">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="cp-m-scroll">
+    <div class="cp-m-body">
+      <div class="cp-proof-list" id="cp-pv-list"></div>
+    </div>
+  </div>
+  <div class="cp-m-foot">
+    <button type="button" class="btn btn-outline btn-sm" onclick="CP.closeProofView()">Đóng</button>
+  </div>
+</div>
+
+<script>
+window.CP = (function () {
+  var GROUP_LABELS = {
+    LUONG: "Chi lương",
+    BHXH: "BHXH",
+    THUE: "Thuế & Lệ phí",
+    VAN_HANH: "Vận hành & Khác"
+  };
+  var GROUP_ORDER = ["LUONG", "BHXH", "THUE", "VAN_HANH"];
+
+  var _items = [];
+  var _summary = {};
+  var _accounts = [];
+  var _accountMap = {};
+  var _staff = [];
+  var _categories = [];
+  var _preset = "month";
+  var _searchTimer = null;
+  var _inited = false;
+  var _outsideBound = false;
+  var _modalProofs = [];
+  var _pendingTrashIds = [];
+  var _proofCenterData = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function fmtMoney(n) {
+    if (window.AppUtils && typeof AppUtils.moneyFull === "function") {
+      return AppUtils.moneyFull(n || 0, { empty: "0" });
+    }
+    return Number(n || 0).toLocaleString("vi-VN");
+  }
+
+  function todayIsoLocal() {
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+
+  function currentMonthKey() {
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2);
+  }
+
+  function prevMonthKey(ym) {
+    var base = ym && /^\d{4}-\d{2}$/.test(ym) ? ym.split("-") : [new Date().getFullYear(), new Date().getMonth() + 1];
+    var d = new Date(Number(base[0]), Number(base[1]) - 2, 1);
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2);
+  }
+
+  function fmtDateVN(iso) {
+    if (!iso) return "—";
+    var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? (m[3] + "/" + m[2] + "/" + m[1]) : String(iso);
+  }
+
+  function normalizeKyInput(ky) {
+    var s = String(ky || "").trim();
+    if (!s) return "";
+    var mIso = s.match(/^(\d{4})-(\d{1,2})(?:-\d{1,2}(?:[T\s].*)?)?$/);
+    if (mIso) return mIso[1] + "-" + ("0" + mIso[2]).slice(-2);
+    var mDmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (mDmy) return mDmy[3] + "-" + ("0" + mDmy[2]).slice(-2);
+    var mVn = s.match(/^(\d{1,2})[\/\-](\d{4})$/);
+    if (mVn) return mVn[2] + "-" + ("0" + mVn[1]).slice(-2);
+    return "";
+  }
+
+  function fmtKyVN(ky) {
+    if (!ky) return "—";
+    var s = String(ky).trim();
+    var mIso = s.match(/^(\d{4})-(\d{1,2})(?:-\d{1,2}(?:[T\s].*)?)?$/);
+    if (mIso) return ("0" + mIso[2]).slice(-2) + "/" + mIso[1];
+    var mDmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (mDmy) return ("0" + mDmy[2]).slice(-2) + "/" + mDmy[3];
+    var mVn = s.match(/^(\d{1,2})[\/\-](\d{4})$/);
+    if (mVn) return ("0" + mVn[1]).slice(-2) + "/" + mVn[2];
+    var d = new Date(s);
+    if (!isNaN(d.getTime())) {
+      return ("0" + (d.getMonth() + 1)).slice(-2) + "/" + d.getFullYear();
+    }
+    return s;
+  }
+
+  function formatAccountLabel(a) {
+    if (!a) return "";
+    var bank = String(a.bank_short_name || a.bank_code || a.bank_name || "").trim();
+    var so = String(a.so_tk || "").trim();
+    var chu = String(a.chu_tk || "").trim();
+    return [bank, so, chu].filter(Boolean).join(" - ");
+  }
+
+  function bindOutsideClick() {
+    if (_outsideBound) return;
+    _outsideBound = true;
+    document.addEventListener("click", function (ev) {
+      if (!ev.target || !ev.target.closest("#page-chi-phi .cp-act-wrap")) {
+        document.querySelectorAll("#page-chi-phi .cp-act-menu").forEach(function (m) { m.hidden = true; });
+      }
+    });
+    window.addEventListener("paste", function (ev) {
+      var modal = $("cp-modal");
+      if (!modal || modal.hidden) return;
+      var items = ev.clipboardData && ev.clipboardData.items;
+      if (!items || !items.length) return;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].kind === "file") {
+          var file = items[i].getAsFile();
+          if (file) {
+            ev.preventDefault();
+            var stamp = todayIsoLocal().replace(/-/g, "") + "_" + String(Date.now()).slice(-4);
+            stageProofFile(file, file.name && file.name !== "image.png" ? file.name : ("ChungTu_" + stamp + ".png"));
+          }
+        }
+      }
+    });
+  }
+
+  function toggleMenu(btn, ev) {
+    if (ev) ev.stopPropagation();
+    var wrap = btn && btn.closest(".cp-act-wrap");
+    var menu = wrap ? wrap.querySelector(".cp-act-menu") : null;
+    if (!menu) return;
+    var wasHidden = menu.hidden;
+    document.querySelectorAll("#page-chi-phi .cp-act-menu").forEach(function (m) { m.hidden = true; });
+    menu.hidden = !wasHidden;
+  }
+
+  function populateAccountsLookup(res) {
+    _accounts = (res && Array.isArray(res.items)) ? res.items : [];
+    _accountMap = {};
+    var sel = $("cp-tk");
+    var opts = '<option value="">— Chọn tài khoản chi —</option>' +
+      '<option value="TIEN_MAT" data-label="Quỹ tiền mặt">Quỹ tiền mặt</option>';
+    _accounts.forEach(function (a) {
+      var code = a.ma_tk || a.id || "";
+      var label = formatAccountLabel(a) || code;
+      if (a.ma_tk) _accountMap[a.ma_tk] = label;
+      if (a.id) _accountMap[a.id] = label;
+      if (code) {
+        opts += '<option value="' + escapeHtml(code) + '" data-label="' + escapeHtml(label) + '">' +
+          escapeHtml(label) + '</option>';
+      }
+    });
+    if (sel) sel.innerHTML = opts;
+  }
+
+  function populateStaffLookup(res) {
+    var raw = (res && Array.isArray(res.items)) ? res.items : [];
+    _staff = raw.filter(function (s) {
+      return String(s.trang_thai || "DANG_LAM").toUpperCase() !== "NGHI_VIEC";
+    });
+    var sel = $("cp-nguoi-select");
+    if (sel) {
+      var opts = '<option value="">— Chọn nhân viên phụ trách —</option>';
+      _staff.forEach(function (s) {
+        var name = s.ho_ten || s.ma_nv || "";
+        var sub = [s.ma_nv, s.chuc_danh].filter(Boolean).join(" - ");
+        opts += '<option value="' + escapeHtml(name) + '">' + escapeHtml(name + (sub ? " (" + sub + ")" : "")) + '</option>';
+      });
+      opts += '<option value="__CUSTOM__">Khác — tự nhập tên…</option>';
+      sel.innerHTML = opts;
+    }
+  }
+
+  async function ensureLookupsLoaded(forceRefresh) {
+    var tasks = [];
+    if (forceRefresh || !_accounts.length) {
+      var accFetcher = function () { return SheetsAPI.getTaiKhoan({ page: 1, pageSize: 500, include_inactive: true }); };
+      tasks.push(
+        (window.AppQuery
+          ? AppQuery.use("accounts:all", accFetcher, { force: !!forceRefresh, staleTime: 90000, tables: ["DB_TAI_KHOAN"], onData: populateAccountsLookup })
+          : accFetcher().then(populateAccountsLookup)
+        ).catch(function () {})
+      );
+    }
+    if (forceRefresh || !_staff.length) {
+      var stFetcher = function () { return SheetsAPI.getStaff({ all: true }); };
+      tasks.push(
+        (window.AppQuery
+          ? AppQuery.use("staff:pool", stFetcher, { force: !!forceRefresh, staleTime: 90000, tables: ["DB_NHAN_VIEN"], onData: populateStaffLookup })
+          : stFetcher().then(populateStaffLookup)
+        ).catch(function () {})
+      );
+    }
+    if (tasks.length) await Promise.all(tasks);
+  }
+
+  function applyPermissions() {
+    var canCreate = !window.AppUtils || AppUtils.can("chi_phi", "create");
+    var canExport = !window.AppUtils || AppUtils.can("chi_phi", "export");
+    if ($("cp-btn-add")) $("cp-btn-add").style.display = canCreate ? "" : "none";
+    if ($("cp-btn-clone")) $("cp-btn-clone").style.display = canCreate ? "" : "none";
+    if ($("cp-btn-export")) $("cp-btn-export").style.display = canExport ? "" : "none";
+  }
+
+  async function onShow() {
+    bindOutsideClick();
+    if (!_inited) {
+      _inited = true;
+      if ($("cp-filter-month")) $("cp-filter-month").value = currentMonthKey();
+    }
+    applyPermissions();
+    await Promise.all([ensureLookupsLoaded(false), reload()]);
+  }
+
+  function setPreset(preset) {
+    _preset = preset || "month";
+    document.querySelectorAll("#cp-presets [data-cp-preset]").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-cp-preset") === _preset);
+    });
+    var mEl = $("cp-filter-month");
+    if (mEl) {
+      if (_preset === "month") {
+        mEl.value = currentMonthKey();
+        mEl.disabled = false;
+      } else if (_preset === "prev_month") {
+        mEl.value = prevMonthKey(currentMonthKey());
+        mEl.disabled = false;
+      } else {
+        mEl.value = "";
+        mEl.disabled = (_preset === "year" || _preset === "all");
+      }
+    }
+    reload();
+  }
+
+  function onMonthChange() {
+    _preset = "custom";
+    document.querySelectorAll("#cp-presets [data-cp-preset]").forEach(function (b) { b.classList.remove("active"); });
+    reload();
+  }
+
+  function onSearchInput() {
+    clearTimeout(_searchTimer);
+    _searchTimer = setTimeout(function () { reload(); }, 250);
+  }
+
+  function buildFilterParams() {
+    var p = {
+      nhom_chi_phi: ($("cp-filter-group") || {}).value || "",
+      trang_thai: ($("cp-filter-status") || {}).value || "",
+      q: (($("cp-filter-q") || {}).value || "").trim()
+    };
+    var mVal = ($("cp-filter-month") || {}).value || "";
+    if (_preset === "year") {
+      p.nam = String(new Date().getFullYear());
+    } else if (_preset !== "all" && mVal) {
+      p.ky = mVal;
+    }
+    return p;
+  }
+
+  function renderSummary(sum) {
+    var paid = Number(sum.paid_total) || 0;
+    var pending = Number(sum.pending_total) || 0;
+    var byG = sum.by_group || { LUONG: 0, BHXH: 0, THUE: 0, VAN_HANH: 0 };
+    var luong = Number(byG.LUONG) || 0;
+    var bhxh = Number(byG.BHXH) || 0;
+    var thue = Number(byG.THUE) || 0;
+    var vh = Number(byG.VAN_HANH) || 0;
+    var commRef = Number(sum.commission_paid_ref) || 0;
+
+    var periodLabel = _preset === "year"
+      ? ("Năm " + new Date().getFullYear() + " (theo ngày chi)")
+      : (_preset === "all" ? "Toàn thời gian" : ("Tháng " + fmtKyVN(($("cp-filter-month") || {}).value || currentMonthKey()) + " (theo ngày chi)"));
+    var findingEl = $("cp-finding-line");
+    if (findingEl) {
+      findingEl.innerHTML = escapeHtml(periodLabel) + ": đã chi <strong>" + fmtMoney(paid) + " đ</strong> (" + (sum.paid_count || 0) + " phiếu)" +
+        (pending > 0
+          ? ' - còn <strong style="color:var(--warning,#92400e)">' + (sum.pending_count || 0) + " khoản chờ chi (" + fmtMoney(pending) + " đ)</strong>"
+          : " - không có khoản chờ chi") +
+        " - Hoa hồng đã chi trả: <strong>" + fmtMoney(commRef) + " đ</strong>";
+    }
+
+    if ($("cp-kpi-paid")) $("cp-kpi-paid").textContent = fmtMoney(paid) + " đ";
+    if ($("cp-kpi-paid-cnt")) $("cp-kpi-paid-cnt").textContent = (sum.paid_count || 0) + " phiếu đã chi - khớp Dashboard";
+
+    var pendEl = $("cp-kpi-pending");
+    if (pendEl) {
+      pendEl.textContent = fmtMoney(pending) + " đ";
+      pendEl.style.color = pending > 0 ? "var(--warning, #92400e)" : "";
+    }
+    if ($("cp-kpi-pending-cnt")) $("cp-kpi-pending-cnt").textContent = (sum.pending_count || 0) + " khoản chưa chi";
+
+    if ($("cp-kpi-payroll")) $("cp-kpi-payroll").textContent = fmtMoney(luong + bhxh) + " đ";
+    if ($("cp-kpi-payroll-sub")) $("cp-kpi-payroll-sub").textContent = "Lương: " + fmtMoney(luong) + " đ - BHXH: " + fmtMoney(bhxh) + " đ";
+
+    if ($("cp-kpi-ops")) $("cp-kpi-ops").textContent = fmtMoney(thue + vh) + " đ";
+    if ($("cp-kpi-comm-ref")) $("cp-kpi-comm-ref").textContent = "Hoa hồng đã chi trả: " + fmtMoney(commRef) + " đ";
+
+    if ($("cp-mix-total-txt")) $("cp-mix-total-txt").textContent = "Tổng đã chi: " + fmtMoney(paid) + " đ";
+    var pct = function (v) { return paid > 0 ? Math.round(v / paid * 1000) / 10 : 0; };
+    var pL = pct(luong), pB = pct(bhxh), pT = pct(thue);
+    var pV = paid > 0 ? Math.max(0, Math.round((100 - pL - pB - pT) * 10) / 10) : 0;
+
+    if ($("cp-seg-luong")) $("cp-seg-luong").style.width = pL + "%";
+    if ($("cp-seg-bhxh")) $("cp-seg-bhxh").style.width = pB + "%";
+    if ($("cp-seg-thue")) $("cp-seg-thue").style.width = pT + "%";
+    if ($("cp-seg-vh")) $("cp-seg-vh").style.width = pV + "%";
+
+    if ($("cp-leg-luong")) $("cp-leg-luong").textContent = fmtMoney(luong) + " đ (" + pL + "%)";
+    if ($("cp-leg-bhxh")) $("cp-leg-bhxh").textContent = fmtMoney(bhxh) + " đ (" + pB + "%)";
+    if ($("cp-leg-thue")) $("cp-leg-thue").textContent = fmtMoney(thue) + " đ (" + pT + "%)";
+    if ($("cp-leg-vh")) $("cp-leg-vh").textContent = fmtMoney(vh) + " đ (" + pV + "%)";
+  }
+
+  function applyExpensesRes(res) {
+    _items = (res && Array.isArray(res.items)) ? res.items : [];
+    _summary = (res && res.summary) || {};
+    if (res && Array.isArray(res.categories)) _categories = res.categories;
+    renderSummary(_summary);
+    renderTable();
+  }
+
+  async function reload(force) {
+    var tbody = $("cp-tbody");
+    var spin = $("cp-refresh-icon");
+    var params = buildFilterParams();
+    var qKey = "expenses:" + JSON.stringify(params);
+    var hasCache = !!(window.AppQuery && !force && AppQuery.get(qKey) !== undefined);
+    if (spin && (!hasCache || force)) spin.classList.add("bp-refresh-spin");
+    if (tbody && !hasCache) {
+      tbody.innerHTML = window.AppUtils
+        ? AppUtils.skeletonRows(8, 5)
+        : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">Đang tải dữ liệu…</td></tr>';
+    }
+    try {
+      var fetcher = function () { return SheetsAPI.getExpenses(params); };
+      if (window.AppQuery) {
+        await AppQuery.use(qKey, fetcher, {
+          staleTime: force ? 0 : 45000,
+          force: !!force,
+          tables: ["DB_CHI_PHI", "DB_TAI_KHOAN"],
+          onData: applyExpensesRes
+        });
+      } else {
+        var res = await fetcher();
+        applyExpensesRes(res);
+      }
+    } catch (err) {
+      if (!hasCache && tbody) tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--negative);padding:24px;">' + escapeHtml(err.message || "Lỗi tải chi phí") + '</td></tr>';
+    } finally {
+      if (spin) spin.classList.remove("bp-refresh-spin");
+    }
+  }
+
+  function renderTable() {
+    var tbody = $("cp-tbody");
+    if (!tbody) return;
+    if (!_items.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:32px;">Chưa có khoản chi phí nào trong bộ lọc hiện tại.</td></tr>';
+      return;
+    }
+    var canEdit = !window.AppUtils || AppUtils.can("chi_phi", "edit");
+    var canDel = !window.AppUtils || AppUtils.can("chi_phi", "delete");
+
+    tbody.innerHTML = _items.map(function (it) {
+      var isPending = it.trang_thai === "CHO_CHI";
+      var mappedTk = it.ten_tk_chi || (it.ma_tk_chi === "TIEN_MAT" ? "Quỹ tiền mặt" : (_accountMap[it.ma_tk_chi] || ""));
+      var tkPrimary = mappedTk || (it.ma_tk_chi === "TIEN_MAT" ? "Quỹ tiền mặt" : (it.ma_tk_chi || ""));
+      var tkCellHtml = (tkPrimary ? '<div style="font-weight:500;color:var(--text,#0a0a0a);">' + escapeHtml(tkPrimary) + '</div>' : '') +
+        (it.nguoi_chi ? '<div style="font-size:12px;color:var(--muted);">Người chi: ' + escapeHtml(it.nguoi_chi) + '</div>' : '');
+      if (!tkCellHtml) tkCellHtml = '<span style="color:var(--faint);">—</span>';
+
+      var stPill = isPending
+        ? '<span class="pill pill-warn">Chờ chi</span>'
+        : '<span class="pill pill-ok">Đã chi</span>';
+      var recTag = it.dinh_ky ? '<span class="cp-rec-tag">Cố định</span>' : '';
+      var groupLabel = GROUP_LABELS[it.nhom_chi_phi] || it.nhom_chi_phi || "Khác";
+      var proofs = Array.isArray(it.chung_tu) ? it.chung_tu : [];
+      var proofChipHtml = proofs.length
+        ? '<div><button type="button" class="cp-proof-chip" onclick="CP.openProofView(\'' + escapeHtml(it.id) + '\')">📎 ' +
+            (proofs.length === 1 ? 'Xem chứng từ' : (proofs.length + ' chứng từ')) +
+          '</button></div>'
+        : '';
+
+      var quickBtn = (canEdit && isPending)
+        ? '<button type="button" class="btn btn-primary btn-sm" style="height:26px;padding:0 9px;font-size:12px;" onclick="CP.markPaid(\'' + escapeHtml(it.id) + '\', \'DA_CHI\')">Đã chi</button>'
+        : '';
+
+      var menuItems = "";
+      if (canEdit) {
+        menuItems += '<button type="button" onclick="CP.openModal(\'' + escapeHtml(it.id) + '\')">Sửa khoản chi</button>';
+        if (!isPending) {
+          menuItems += '<button type="button" onclick="CP.markPaid(\'' + escapeHtml(it.id) + '\', \'CHO_CHI\')">Chuyển về Chờ chi</button>';
+        }
+      }
+      if (canDel) {
+        menuItems += '<button type="button" class="danger" onclick="CP.remove(\'' + escapeHtml(it.id) + '\')">Xóa khoản chi</button>';
+      }
+
+      var actionHtml = (quickBtn || menuItems)
+        ? '<div class="cp-act-wrap">' +
+            quickBtn +
+            (menuItems
+              ? '<button type="button" class="cp-act-btn" onclick="CP.toggleMenu(this, event)" title="Thao tác" aria-label="Thao tác">⋯</button>' +
+                '<div class="cp-act-menu" hidden>' + menuItems + '</div>'
+              : '') +
+          '</div>'
+        : "—";
+
+      return '<tr>' +
+        '<td class="mono"><strong>' + escapeHtml(fmtKyVN(it.ky)) + '</strong></td>' +
+        '<td class="mono">' + escapeHtml(fmtDateVN(it.ngay_chi)) + '</td>' +
+        '<td>' +
+          '<div style="font-weight:600;color:var(--text,#0a0a0a)">' + escapeHtml(it.loai_chi_phi || "—") + recTag + '</div>' +
+          (it.ghi_chu ? '<div style="font-size:12px;color:var(--muted);margin-top:2px;">' + escapeHtml(it.ghi_chu) + '</div>' : '') +
+          proofChipHtml +
+        '</td>' +
+        '<td><span class="pill pill-mute">' + escapeHtml(groupLabel) + '</span></td>' +
+        '<td style="font-size:12.5px;line-height:1.35;">' + tkCellHtml + '</td>' +
+        '<td class="num mono" style="font-weight:600;">' + fmtMoney(it.so_tien) + ' đ</td>' +
+        '<td>' + stPill + '</td>' +
+        '<td style="text-align:right;white-space:nowrap;">' + actionHtml + '</td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  /* ----- Modal Khoản Chi Helpers ----- */
+  function populateCategorySelect(nhom, selectedName) {
+    var sel = $("cp-dm-select");
+    var customInp = $("cp-loai-custom");
+    if (!sel) return;
+    var cats = _categories.filter(function (c) { return c.nhom_chi_phi === nhom; });
+    var html = '<option value="">— Chọn danh mục chi phí —</option>';
+    var matched = false;
+    cats.forEach(function (c) {
+      if (selectedName && c.ten === selectedName) matched = true;
+      html += '<option value="' + escapeHtml(c.ten) + '">' + escapeHtml(c.ten) + '</option>';
+    });
+    html += '<option value="__CUSTOM__">Khác — tự nhập tên khoản chi…</option>';
+    sel.innerHTML = html;
+
+    if (selectedName && matched) {
+      sel.value = selectedName;
+      if (customInp) { customInp.hidden = true; customInp.value = ""; }
+    } else if (selectedName) {
+      sel.value = "__CUSTOM__";
+      if (customInp) { customInp.hidden = false; customInp.value = selectedName; }
+    } else {
+      sel.value = cats.length ? "" : "__CUSTOM__";
+      if (customInp) { customInp.hidden = cats.length > 0; customInp.value = ""; }
+    }
+  }
+
+  function onModalGroupChange() {
+    var nhom = ($("cp-nhom") || {}).value || "VAN_HANH";
+    populateCategorySelect(nhom, "");
+  }
+
+  function onCategorySelectChange() {
+    var sel = $("cp-dm-select");
+    var customInp = $("cp-loai-custom");
+    if (!sel || !customInp) return;
+    var isCustom = sel.value === "__CUSTOM__";
+    customInp.hidden = !isCustom;
+    if (isCustom) customInp.focus();
+  }
+
+  function setStaffValue(name) {
+    var sel = $("cp-nguoi-select");
+    var customInp = $("cp-nguoi-custom");
+    if (!sel || !customInp) return;
+    var v = String(name || "").trim();
+    if (!v) {
+      sel.value = "";
+      customInp.hidden = true;
+      customInp.value = "";
+      return;
+    }
+    var hasOpt = Array.prototype.some.call(sel.options, function (o) { return o.value === v && o.value !== "__CUSTOM__"; });
+    if (hasOpt) {
+      sel.value = v;
+      customInp.hidden = true;
+      customInp.value = "";
+    } else {
+      sel.value = "__CUSTOM__";
+      customInp.hidden = false;
+      customInp.value = v;
+    }
+  }
+
+  function onStaffSelectChange() {
+    var sel = $("cp-nguoi-select");
+    var customInp = $("cp-nguoi-custom");
+    if (!sel || !customInp) return;
+    var isCustom = sel.value === "__CUSTOM__";
+    customInp.hidden = !isCustom;
+    if (isCustom) customInp.focus();
+  }
+
+  function parseMoneyInput(raw) {
+    var s = String(raw || "").replace(/\s+/g, "").trim();
+    if (!s) return 0;
+    if (s.indexOf(",") >= 0) {
+      s = s.replace(/\./g, "").replace(",", ".");
+    } else if ((s.match(/\./g) || []).length > 1 || /^\d{1,3}(\.\d{3})+$/.test(s)) {
+      s = s.replace(/\./g, "");
+    }
+    var n = parseFloat(s);
+    return isFinite(n) && n > 0 ? n : 0;
+  }
+
+  function formatMoneyForInput(num) {
+    var n = Number(num);
+    if (!isFinite(n) || n <= 0) return "";
+    var parts = String(n).split(".");
+    var intFormatted = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return parts.length > 1 ? (intFormatted + "," + parts[1]) : intFormatted;
+  }
+
+  function onMoneyInput(el) {
+    if (!el) return;
+    var raw = String(el.value || "");
+    var clean = raw.replace(/[^0-9,]/g, "");
+    var commaIdx = clean.indexOf(",");
+    var intPart = commaIdx >= 0 ? clean.slice(0, commaIdx) : clean;
+    var decPart = commaIdx >= 0 ? clean.slice(commaIdx + 1).replace(/,/g, "").slice(0, 4) : "";
+    intPart = intPart.replace(/^0+(?=\d)/, "");
+    var formatted = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    if (commaIdx >= 0) formatted += "," + decPart;
+    if (el.value !== formatted) el.value = formatted;
+    updateMoneyHint();
+  }
+
+  function updateMoneyHint() {
+    var v = parseMoneyInput(($("cp-so-tien") || {}).value);
+    var hint = $("cp-money-hint");
+    if (hint) hint.textContent = fmtMoney(v) + " đ";
+  }
+
+  function invalidateRelatedQueries() {
+    if (!window.AppQuery) return;
+    AppQuery.invalidate("expenses:");
+    AppQuery.invalidate("dashboard:");
+  }
+
+  function updateDatePeriodHint() {
+    var hintEl = $("cp-date-period-hint");
+    if (!hintEl) return;
+    var ky = ($("cp-ky") || {}).value || "";
+    var ngay = ($("cp-ngay") || {}).value || "";
+    var ngayYm = ngay && ngay.length >= 7 ? ngay.slice(0, 7) : "";
+    if (ngayYm && ky && ngayYm !== ky) {
+      hintEl.textContent = "Lưu ý: Kỳ nội dung là " + fmtKyVN(ky) + ", nhưng chi phí sẽ được tính vào tháng " + fmtKyVN(ngayYm) + " (năm " + ngayYm.slice(0, 4) + ") theo Ngày chi.";
+      hintEl.hidden = false;
+    } else {
+      hintEl.textContent = "";
+      hintEl.hidden = true;
+    }
+  }
+
+  function onModalStatusChange() {
+    var st = ($("cp-trang-thai") || {}).value || "DA_CHI";
+    var ngayEl = $("cp-ngay");
+    var lblEl = $("cp-ngay-label");
+    if (lblEl) lblEl.innerHTML = st === "DA_CHI" ? "Ngày chi <em>*</em>" : "Ngày chi (dự kiến)";
+    if (!ngayEl) return;
+    ngayEl.required = (st === "DA_CHI");
+    if (st === "DA_CHI" && !ngayEl.value) {
+      ngayEl.value = todayIsoLocal();
+    }
+    updateDatePeriodHint();
+  }
+
+  /* ----- Proof Attachments in Expense Modal ----- */
+  function fmtFileSize(bytes) {
+    var n = Number(bytes) || 0;
+    if (n <= 0) return "";
+    if (n < 1024) return n + " B";
+    if (n < 1048576) return Math.round(n / 1024) + " KB";
+    return (Math.round(n / 10485.76) / 100) + " MB";
+  }
+
+  function renderProofThumbHtml(p) {
+    var src = p.previewUrl || "";
+    var isImg = (p.mimeType && p.mimeType.indexOf("image/") === 0) || /\.(png|jpe?g|gif|webp)$/i.test(p.name || "");
+    if (!src && p.id && isImg) {
+      src = "https://drive.google.com/thumbnail?id=" + encodeURIComponent(p.id) + "&sz=w120";
+    }
+    if (src && isImg) {
+      return '<div class="cp-proof-thumb"><img src="' + escapeHtml(src) + '" alt="" onerror="this.parentNode.textContent=\'IMG\'" /></div>';
+    }
+    var ext = (p.mimeType && p.mimeType.indexOf("pdf") >= 0) || /\.pdf$/i.test(p.name || "") ? "PDF" : "FILE";
+    return '<div class="cp-proof-thumb">' + ext + '</div>';
+  }
+
+  function renderModalProofs() {
+    var listEl = $("cp-proof-list");
+    if (!listEl) return;
+    if (!_modalProofs.length) {
+      listEl.hidden = true;
+      listEl.innerHTML = "";
+      return;
+    }
+    listEl.hidden = false;
+    listEl.innerHTML = _modalProofs.map(function (p, idx) {
+      var subParts = [];
+      if (p.pending) subParts.push("Chờ tải lên Drive");
+      else if (p.folder_ym) subParts.push("Drive " + p.folder_ym.replace("-", "/"));
+      else if (p.source === "link") subParts.push("Link đính kèm");
+      else subParts.push("Đã lưu trên Drive");
+      if (p.size) subParts.push(fmtFileSize(p.size));
+      var viewBtn = p.url
+        ? '<a href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="height:26px;padding:0 8px;font-size:12px;display:inline-flex;align-items:center;">Xem</a>'
+        : '';
+      return '<div class="cp-proof-item">' +
+        renderProofThumbHtml(p) +
+        '<div class="cp-proof-meta">' +
+          '<div class="cp-proof-name" title="' + escapeHtml(p.name || p.url || "") + '">' + escapeHtml(p.name || p.url || "Chứng từ") + '</div>' +
+          '<div class="cp-proof-sub">' + escapeHtml(subParts.join(" - ")) + '</div>' +
+        '</div>' +
+        '<div style="display:inline-flex;gap:4px;flex-shrink:0;">' +
+          viewBtn +
+          '<button type="button" class="btn btn-outline btn-sm" style="height:26px;padding:0 8px;font-size:12px;color:var(--negative);" onclick="CP.removeModalProof(' + idx + ')">Xóa</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function stageProofFile(file, customName) {
+    if (!file) return;
+    if (file.size > 15 * 1024 * 1024) {
+      uiToast("Tệp \"" + (customName || file.name) + "\" vượt quá 15 MB", "warn");
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var dataUrl = ev.target && ev.target.result ? String(ev.target.result) : "";
+      if (!dataUrl) return;
+      _modalProofs.push({
+        pending: true,
+        name: customName || file.name || "ChungTu",
+        mimeType: file.type || "application/octet-stream",
+        size: file.size || 0,
+        base64: dataUrl,
+        previewUrl: (file.type && file.type.indexOf("image/") === 0) ? dataUrl : ""
+      });
+      renderModalProofs();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function onProofFilesSelected(ev) {
+    var files = ev && ev.target && ev.target.files;
+    if (files && files.length) {
+      for (var i = 0; i < files.length; i++) stageProofFile(files[i], files[i].name);
+    }
+    if (ev && ev.target) ev.target.value = "";
+  }
+
+  function onProofDragOver(ev) {
+    if (ev) ev.preventDefault();
+    var dz = $("cp-proof-drop");
+    if (dz) dz.classList.add("dragover");
+  }
+
+  function onProofDragLeave(ev) {
+    if (ev) ev.preventDefault();
+    var dz = $("cp-proof-drop");
+    if (dz) dz.classList.remove("dragover");
+  }
+
+  function onProofDrop(ev) {
+    if (ev) ev.preventDefault();
+    var dz = $("cp-proof-drop");
+    if (dz) dz.classList.remove("dragover");
+    var files = ev && ev.dataTransfer && ev.dataTransfer.files;
+    if (files && files.length) {
+      for (var i = 0; i < files.length; i++) stageProofFile(files[i], files[i].name);
+    }
+  }
+
+  function addProofUrl() {
+    var inp = $("cp-proof-url");
+    var url = inp ? String(inp.value || "").trim() : "";
+    if (!url) return;
+    if (!/^https?:\/\//i.test(url)) {
+      uiToast("Vui lòng nhập URL hợp lệ (bắt đầu bằng http:// hoặc https://)", "warn");
+      return;
+    }
+    var mId = url.match(/\/d\/([a-zA-Z0-9_-]{15,})/) || url.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
+    _modalProofs.push({
+      id: mId ? mId[1] : "",
+      name: mId ? "Link Drive đính kèm" : url,
+      url: url,
+      mimeType: "",
+      size: 0,
+      source: "link"
+    });
+    if (inp) inp.value = "";
+    renderModalProofs();
+  }
+
+  function removeModalProof(idx) {
+    var item = _modalProofs[idx];
+    if (!item) return;
+    if (!item.pending && item.id && item.source !== "link") {
+      if (!confirm("Gỡ chứng từ \"" + (item.name || item.id) + "\"? Khi bấm Lưu, tệp này sẽ được chuyển vào Thùng rác trên Google Drive.")) return;
+      if (_pendingTrashIds.indexOf(item.id) < 0) _pendingTrashIds.push(item.id);
+    }
+    _modalProofs.splice(idx, 1);
+    renderModalProofs();
+  }
+
+  async function openModal(id) {
+    await ensureLookupsLoaded(false);
+    if (!_categories.length) {
+      try {
+        var cRes = await SheetsAPI.getExpenseCategories();
+        if (cRes && Array.isArray(cRes.items)) _categories = cRes.items;
+      } catch (e) {}
+    }
+
+    var rec = id ? _items.find(function (x) { return x.id === id; }) : null;
+    var filterKy = ($("cp-filter-month") || {}).value || currentMonthKey();
+    var todayIso = todayIsoLocal();
+    var nhom = rec ? (rec.nhom_chi_phi || "VAN_HANH") : "VAN_HANH";
+
+    if ($("cp-modal-title")) $("cp-modal-title").textContent = rec ? ("Sửa khoản chi " + rec.id) : "Thêm khoản chi";
+    if ($("cp-id")) $("cp-id").value = rec ? rec.id : "";
+    if ($("cp-nhom")) $("cp-nhom").value = nhom;
+    if ($("cp-trang-thai")) $("cp-trang-thai").value = rec ? (rec.trang_thai || "DA_CHI") : "DA_CHI";
+
+    populateCategorySelect(nhom, rec ? (rec.loai_chi_phi || "") : "");
+
+    if ($("cp-so-tien")) $("cp-so-tien").value = rec ? formatMoneyForInput(rec.so_tien) : "";
+    updateMoneyHint();
+    var recKy = rec ? (normalizeKyInput(rec.ky) || filterKy) : filterKy;
+    if ($("cp-ky")) $("cp-ky").value = recKy;
+    if ($("cp-ngay")) $("cp-ngay").value = rec ? (rec.ngay_chi || "") : todayIso;
+
+    var tkSel = $("cp-tk");
+    if (tkSel) {
+      var tkVal = rec ? (rec.ma_tk_chi || "") : "";
+      tkSel.value = tkVal;
+      if (tkVal && tkSel.value !== tkVal) {
+        var matchedAcc = _accounts.find(function (a) { return a.ma_tk === tkVal || a.id === tkVal; });
+        if (matchedAcc) tkSel.value = matchedAcc.ma_tk || matchedAcc.id || "";
+      }
+    }
+
+    var defaultStaff = (window.AppUtils && AppUtils.getUser() && AppUtils.getUser().ho_ten) || "";
+    setStaffValue(rec ? (rec.nguoi_chi || "") : defaultStaff);
+
+    if ($("cp-dinh-ky")) $("cp-dinh-ky").checked = !!(rec && rec.dinh_ky);
+    if ($("cp-ghi-chu")) $("cp-ghi-chu").value = rec ? (rec.ghi_chu || "") : "";
+    if ($("cp-proof-url")) $("cp-proof-url").value = "";
+
+    _pendingTrashIds = [];
+    _modalProofs = (rec && Array.isArray(rec.chung_tu))
+      ? rec.chung_tu.map(function (p) { return Object.assign({}, p); })
+      : [];
+    renderModalProofs();
+    onModalStatusChange();
+
+    if ($("cp-modal-bg")) $("cp-modal-bg").hidden = false;
+    if ($("cp-modal")) $("cp-modal").hidden = false;
+  }
+
+  function closeModal() {
+    if ($("cp-modal-bg")) $("cp-modal-bg").hidden = true;
+    if ($("cp-modal")) $("cp-modal").hidden = true;
+  }
+
+  async function save(e) {
+    if (e) e.preventDefault();
+    var dmSel = $("cp-dm-select");
+    var loaiCustom = $("cp-loai-custom");
+    var loaiChiPhi = "";
+    if (dmSel) {
+      loaiChiPhi = dmSel.value === "__CUSTOM__"
+        ? ((loaiCustom && loaiCustom.value) || "").trim()
+        : (dmSel.value || "").trim();
+    }
+    if (!loaiChiPhi) {
+      uiToast("Vui lòng chọn hoặc nhập tên khoản chi", "warn");
+      return;
+    }
+
+    var nguoiSel = $("cp-nguoi-select");
+    var nguoiCustom = $("cp-nguoi-custom");
+    var nguoiChi = "";
+    if (nguoiSel) {
+      nguoiChi = nguoiSel.value === "__CUSTOM__"
+        ? ((nguoiCustom && nguoiCustom.value) || "").trim()
+        : (nguoiSel.value || "").trim();
+    }
+
+    var soTien = parseMoneyInput(($("cp-so-tien") || {}).value);
+    if (!(soTien > 0)) {
+      uiToast("Vui lòng nhập số tiền hợp lệ lớn hơn 0", "warn");
+      if ($("cp-so-tien")) $("cp-so-tien").focus();
+      return;
+    }
+
+    var trangThai = ($("cp-trang-thai") || {}).value || "DA_CHI";
+    var ngayChiVal = ($("cp-ngay") || {}).value || "";
+    if (trangThai === "DA_CHI" && !ngayChiVal) {
+      uiToast("Vui lòng chọn Ngày chi cho khoản đã chi", "warn");
+      if ($("cp-ngay")) $("cp-ngay").focus();
+      return;
+    }
+
+    var tkSel = $("cp-tk");
+    var maTk = tkSel ? tkSel.value : "";
+    var expId = ($("cp-id") || {}).value || "";
+    var kyVal = ($("cp-ky") || {}).value || "";
+
+    var btn = $("cp-save-btn");
+    if (btn) { btn.disabled = true; btn.textContent = "Đang lưu…"; }
+    try {
+      var pendingFiles = _modalProofs.filter(function (p) { return p.pending && p.base64; });
+      var finalProofs = [];
+      var upIdx = 0;
+      for (var i = 0; i < _modalProofs.length; i++) {
+        var p = _modalProofs[i];
+        if (p.pending && p.base64) {
+          upIdx++;
+          if (btn) btn.textContent = "Đang tải chứng từ (" + upIdx + "/" + pendingFiles.length + ")…";
+          var upRes = await SheetsAPI.uploadExpenseProof({
+            base64: p.base64,
+            fileName: p.name,
+            mimeType: p.mimeType,
+            size: p.size,
+            ngay_chi: ngayChiVal,
+            ky: kyVal,
+            expense_id: expId
+          });
+          if (!upRes || !upRes.ok || !upRes.file) {
+            throw new Error((upRes && upRes.error) || ("Không tải lên được chứng từ " + p.name));
+          }
+          finalProofs.push(upRes.file);
+        } else {
+          finalProofs.push({
+            id: p.id || "",
+            name: p.name || "Chứng từ",
+            url: p.url || "",
+            mimeType: p.mimeType || "",
+            size: p.size || 0,
+            folder_ym: p.folder_ym || "",
+            uploaded_at: p.uploaded_at || "",
+            source: p.source || (p.id ? "drive" : "link")
+          });
+        }
+      }
+
+      if (btn) btn.textContent = "Đang lưu…";
+      await SheetsAPI.saveExpense({
+        id: expId,
+        ky: kyVal,
+        ngay_chi: ngayChiVal,
+        nhom_chi_phi: ($("cp-nhom") || {}).value || "VAN_HANH",
+        loai_chi_phi: loaiChiPhi,
+        so_tien: soTien,
+        ma_tk_chi: maTk,
+        nguoi_chi: nguoiChi,
+        trang_thai: trangThai,
+        dinh_ky: !!($("cp-dinh-ky") || {}).checked,
+        ghi_chu: (($("cp-ghi-chu") || {}).value || "").trim(),
+        chung_tu: finalProofs,
+        removed_proof_ids: _pendingTrashIds
+      });
+      closeModal();
+      uiToast("Đã lưu khoản chi phí", "ok");
+      invalidateRelatedQueries();
+      await reload(true);
+    } catch (err) {
+      uiToast(err.message || "Không lưu được khoản chi", "err");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Lưu khoản chi"; }
+    }
+  }
+
+  /* ----- Modal Quản lý Danh mục Chi phí ----- */
+  function resetCatForm() {
+    if ($("cp-cat-old-ma")) $("cp-cat-old-ma").value = "";
+    if ($("cp-cat-old-nhom")) $("cp-cat-old-nhom").value = "";
+    if ($("cp-cat-ten")) $("cp-cat-ten").value = "";
+    if ($("cp-cat-save-btn")) $("cp-cat-save-btn").textContent = "+ Thêm";
+    if ($("cp-cat-cancel-edit")) $("cp-cat-cancel-edit").hidden = true;
+  }
+
+  function renderCatList() {
+    var wrap = $("cp-cat-list-wrap");
+    if (!wrap) return;
+    var canEdit = !window.AppUtils || AppUtils.can("chi_phi", "edit") || AppUtils.can("chi_phi", "create");
+    var html = "";
+    GROUP_ORDER.forEach(function (g) {
+      var list = _categories.filter(function (c) { return c.nhom_chi_phi === g; });
+      html += '<div class="cp-cat-group-title">' + escapeHtml(GROUP_LABELS[g]) + ' (' + list.length + ')</div>';
+      html += '<div class="cp-cat-list">';
+      if (!list.length) {
+        html += '<div class="cp-cat-row" style="color:var(--muted);">Chưa có danh mục trong nhóm này</div>';
+      } else {
+        list.forEach(function (c) {
+          var acts = canEdit
+            ? '<div class="cp-cat-row-acts">' +
+                '<button type="button" class="btn btn-outline btn-sm" style="height:26px;padding:0 8px;font-size:12px;" onclick="CP.editCategory(\'' + escapeHtml(c.nhom_chi_phi) + '\', \'' + escapeHtml(c.ma) + '\')">Sửa</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" style="height:26px;padding:0 8px;font-size:12px;color:var(--negative);" onclick="CP.deleteCategory(\'' + escapeHtml(c.nhom_chi_phi) + '\', \'' + escapeHtml(c.ma) + '\')">Xóa</button>' +
+              '</div>'
+            : '';
+          html += '<div class="cp-cat-row"><span><strong>' + escapeHtml(c.ten) + '</strong> <span class="mono" style="font-size:11.5px;color:var(--muted);">(' + escapeHtml(c.ma) + ')</span></span>' + acts + '</div>';
+        });
+      }
+      html += '</div>';
+    });
+    wrap.innerHTML = html;
+  }
+
+  async function openCatModal(fromExpenseModal) {
+    resetCatForm();
+    if (fromExpenseModal && $("cp-nhom") && $("cp-cat-nhom")) {
+      $("cp-cat-nhom").value = $("cp-nhom").value || "VAN_HANH";
+    }
+    if ($("cp-cat-bg")) $("cp-cat-bg").hidden = false;
+    if ($("cp-cat-modal")) $("cp-cat-modal").hidden = false;
+    try {
+      var res = await SheetsAPI.getExpenseCategories();
+      if (res && Array.isArray(res.items)) _categories = res.items;
+    } catch (e) {}
+    renderCatList();
+  }
+
+  function closeCatModal() {
+    if ($("cp-cat-bg")) $("cp-cat-bg").hidden = true;
+    if ($("cp-cat-modal")) $("cp-cat-modal").hidden = true;
+    // Đồng bộ lại select danh mục nếu đang mở modal thêm khoản chi
+    var expModal = $("cp-modal");
+    if (expModal && !expModal.hidden && $("cp-nhom")) {
+      var curSel = ($("cp-dm-select") || {}).value || "";
+      populateCategorySelect($("cp-nhom").value, curSel === "__CUSTOM__" ? (($("cp-loai-custom") || {}).value || "") : curSel);
+    }
+  }
+
+  function editCategory(nhom, ma) {
+    var cat = _categories.find(function (c) { return c.nhom_chi_phi === nhom && c.ma === ma; });
+    if (!cat) return;
+    if ($("cp-cat-old-ma")) $("cp-cat-old-ma").value = cat.ma;
+    if ($("cp-cat-old-nhom")) $("cp-cat-old-nhom").value = cat.nhom_chi_phi;
+    if ($("cp-cat-nhom")) $("cp-cat-nhom").value = cat.nhom_chi_phi;
+    if ($("cp-cat-ten")) { $("cp-cat-ten").value = cat.ten; $("cp-cat-ten").focus(); }
+    if ($("cp-cat-save-btn")) $("cp-cat-save-btn").textContent = "Lưu";
+    if ($("cp-cat-cancel-edit")) $("cp-cat-cancel-edit").hidden = false;
+  }
+
+  async function saveCategory(e) {
+    if (e) e.preventDefault();
+    var ten = (($("cp-cat-ten") || {}).value || "").trim();
+    if (!ten) return;
+    var btn = $("cp-cat-save-btn");
+    if (btn) btn.disabled = true;
+    try {
+      var res = await SheetsAPI.saveExpenseCategory({
+        old_ma: ($("cp-cat-old-ma") || {}).value || "",
+        old_nhom: ($("cp-cat-old-nhom") || {}).value || "",
+        nhom_chi_phi: ($("cp-cat-nhom") || {}).value || "VAN_HANH",
+        ten: ten
+      });
+      if (res && Array.isArray(res.items)) _categories = res.items;
+      resetCatForm();
+      renderCatList();
+      uiToast("Đã lưu danh mục chi phí", "ok");
+    } catch (err) {
+      uiToast(err.message || "Không lưu được danh mục", "err");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function deleteCategory(nhom, ma) {
+    var cat = _categories.find(function (c) { return c.nhom_chi_phi === nhom && c.ma === ma; });
+    if (!confirm("Xóa danh mục \"" + (cat ? cat.ten : ma) + "\"? (Các phiếu chi đã lưu trước đó vẫn được giữ nguyên)")) return;
+    try {
+      var res = await SheetsAPI.deleteExpenseCategory({ nhom_chi_phi: nhom, ma: ma });
+      if (res && Array.isArray(res.items)) _categories = res.items;
+      renderCatList();
+      uiToast("Đã xóa danh mục", "ok");
+    } catch (err) {
+      uiToast(err.message || "Không xóa được danh mục", "err");
+    }
+  }
+
+  /* ----- Proof Viewer & Drive Proof Center ----- */
+  function openProofView(id) {
+    var rec = _items.find(function (x) { return x.id === id; });
+    if (!rec || !Array.isArray(rec.chung_tu) || !rec.chung_tu.length) return;
+    if (rec.chung_tu.length === 1 && rec.chung_tu[0].url) {
+      window.open(rec.chung_tu[0].url, "_blank", "noopener");
+      return;
+    }
+    if ($("cp-pv-title")) $("cp-pv-title").textContent = "Chứng từ khoản chi " + rec.id + " (" + rec.chung_tu.length + ")";
+    var listEl = $("cp-pv-list");
+    if (listEl) {
+      listEl.innerHTML = rec.chung_tu.map(function (p) {
+        var sub = [p.folder_ym ? ("Drive " + p.folder_ym.replace("-", "/")) : "", fmtFileSize(p.size)].filter(Boolean).join(" - ");
+        return '<div class="cp-proof-item">' +
+          renderProofThumbHtml(p) +
+          '<div class="cp-proof-meta">' +
+            '<div class="cp-proof-name">' + escapeHtml(p.name || p.url || "Chứng từ") + '</div>' +
+            (sub ? '<div class="cp-proof-sub">' + escapeHtml(sub) + '</div>' : '') +
+          '</div>' +
+          '<a href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="height:26px;padding:0 10px;font-size:12px;display:inline-flex;align-items:center;">Mở</a>' +
+        '</div>';
+      }).join("");
+    }
+    if ($("cp-pv-bg")) $("cp-pv-bg").hidden = false;
+    if ($("cp-pv-modal")) $("cp-pv-modal").hidden = false;
+  }
+
+  function closeProofView() {
+    if ($("cp-pv-bg")) $("cp-pv-bg").hidden = true;
+    if ($("cp-pv-modal")) $("cp-pv-modal").hidden = true;
+  }
+
+  function renderProofCenter(data) {
+    _proofCenterData = data;
+    var rootLink = $("cp-pc-root-link");
+    if (rootLink) {
+      if (data && data.root_folder && data.root_folder.url) {
+        rootLink.href = data.root_folder.url;
+        rootLink.hidden = false;
+      } else {
+        rootLink.hidden = true;
+      }
+    }
+
+    var yearSel = $("cp-pc-year");
+    var subFolders = (data && Array.isArray(data.sub_folders)) ? data.sub_folders : [];
+    if (yearSel) {
+      var curY = yearSel.value || "";
+      var years = {};
+      years[String(new Date().getFullYear())] = true;
+      subFolders.forEach(function (sf) { if (sf.year) years[sf.year] = true; });
+      var sortedY = Object.keys(years).sort().reverse();
+      yearSel.innerHTML = '<option value="">Tất cả năm</option>' +
+        sortedY.map(function (y) { return '<option value="' + escapeHtml(y) + '">' + escapeHtml(y) + '</option>'; }).join("");
+      yearSel.value = curY;
+    }
+
+    var foldersWrap = $("cp-pc-folders");
+    if (foldersWrap) {
+      foldersWrap.innerHTML = subFolders.slice(0, 12).map(function (sf) {
+        return '<a href="' + escapeHtml(sf.url) + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="height:26px;padding:0 9px;font-size:12px;">📁 ' + escapeHtml(sf.year + "/" + sf.month) + '</a>';
+      }).join("");
+    }
+
+    var listWrap = $("cp-pc-list");
+    if (!listWrap) return;
+    var items = (data && Array.isArray(data.items)) ? data.items : [];
+    if (!items.length) {
+      listWrap.innerHTML = '<p style="font-size:13px;color:var(--muted);text-align:center;padding:24px 0;">Chưa có chứng từ nào trong thư mục Drive phù hợp bộ lọc.</p>';
+      return;
+    }
+
+    var canDel = !window.AppUtils || AppUtils.can("chi_phi", "delete") || AppUtils.can("chi_phi", "edit");
+    var rowsHtml = items.map(function (f) {
+      var exp = f.expense;
+      var expHtml = exp
+        ? '<div><strong>' + escapeHtml(exp.expense_id) + '</strong> - ' + escapeHtml(exp.loai_chi_phi || "") + '</div>' +
+          '<div style="font-size:11.5px;color:var(--muted);">' + escapeHtml(exp.ngay_chi ? fmtDateVN(exp.ngay_chi) : ("Kỳ " + fmtKyVN(exp.ky))) + ' - ' + fmtMoney(exp.so_tien) + ' đ</div>'
+        : '<span style="color:var(--muted);">Chưa gắn khoản chi</span>';
+      var delBtn = canDel
+        ? '<button type="button" class="btn btn-outline btn-sm" style="height:26px;padding:0 8px;font-size:12px;color:var(--negative);" onclick="CP.deleteProofFromCenter(\'' + escapeHtml(f.id) + '\', \'' + escapeHtml(exp ? exp.expense_id : "") + '\', \'' + escapeHtml((f.name || "").replace(/\'/g, "")) + '\')">Xóa</button>'
+        : '';
+      return '<tr>' +
+        '<td>' +
+          '<div style="font-weight:500;color:var(--text);">' + escapeHtml(f.name) + '</div>' +
+          '<div style="font-size:11.5px;color:var(--muted);">' + escapeHtml(fmtFileSize(f.size) || f.mimeType || "") + (f.updated_at ? (" - " + escapeHtml(f.updated_at)) : "") + '</div>' +
+        '</td>' +
+        '<td class="mono"><a href="' + escapeHtml(f.folder_url || "#") + '" target="_blank" rel="noopener" style="color:#1d5fbf;text-decoration:none;">' + escapeHtml((f.ym || "").replace("-", "/")) + '</a></td>' +
+        '<td>' + expHtml + '</td>' +
+        '<td style="text-align:right;white-space:nowrap;">' +
+          '<div style="display:inline-flex;gap:4px;">' +
+            '<a href="' + escapeHtml(f.url) + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="height:26px;padding:0 8px;font-size:12px;display:inline-flex;align-items:center;">Xem</a>' +
+            delBtn +
+          '</div>' +
+        '</td>' +
+      '</tr>';
+    }).join("");
+
+    listWrap.innerHTML = '<table><thead><tr><th>Tên tệp</th><th style="width:86px;">Thư mục</th><th>Khoản chi liên kết</th><th style="width:118px;text-align:right;">Thao tác</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>';
+  }
+
+  async function loadProofCenter() {
+    var listWrap = $("cp-pc-list");
+    if (listWrap) listWrap.innerHTML = '<p style="font-size:13px;color:var(--muted);text-align:center;padding:24px 0;">Đang tải danh sách chứng từ từ Google Drive…</p>';
+    try {
+      var res = await SheetsAPI.getExpenseProofCenter({
+        year: ($("cp-pc-year") || {}).value || "",
+        month: ($("cp-pc-month") || {}).value || ""
+      });
+      if (!res || res.error) throw new Error((res && res.error) || "Không tải được kho chứng từ");
+      renderProofCenter(res);
+    } catch (err) {
+      if (listWrap) listWrap.innerHTML = '<p style="font-size:13px;color:var(--negative);text-align:center;padding:24px 0;">' + escapeHtml(err.message || "Lỗi tải kho chứng từ") + '</p>';
+    }
+  }
+
+  function openProofCenter() {
+    if ($("cp-proof-bg")) $("cp-proof-bg").hidden = false;
+    if ($("cp-proof-modal")) $("cp-proof-modal").hidden = false;
+    loadProofCenter();
+  }
+
+  function closeProofCenter() {
+    if ($("cp-proof-bg")) $("cp-proof-bg").hidden = true;
+    if ($("cp-proof-modal")) $("cp-proof-modal").hidden = true;
+  }
+
+  async function deleteProofFromCenter(fileId, expenseId, fileName) {
+    if (!fileId) return;
+    if (!confirm("Xóa chứng từ \"" + (fileName || fileId) + "\"? Tệp trên Google Drive sẽ được chuyển vào Thùng rác.")) return;
+    try {
+      var res = await SheetsAPI.deleteExpenseProofFile({ file_id: fileId, expense_id: expenseId || "" });
+      if (!res || res.error) throw new Error((res && res.error) || "Không xóa được chứng từ");
+      uiToast("Đã chuyển chứng từ vào Thùng rác Drive", "ok");
+      await loadProofCenter();
+      if (expenseId) {
+        invalidateRelatedQueries();
+        await reload(true);
+      }
+    } catch (err) {
+      uiToast(err.message || "Không xóa được chứng từ", "err");
+    }
+  }
+
+  /* ----- Actions & Export ----- */
+  async function markPaid(id, nextStatus) {
+    if (!id) return;
+    try {
+      await SheetsAPI.markExpensePaid({ id: id, trang_thai: nextStatus });
+      uiToast(nextStatus === "DA_CHI" ? "Đã xác nhận chi tiền" : "Đã chuyển về Chờ chi", "ok");
+      invalidateRelatedQueries();
+      await reload(true);
+    } catch (err) {
+      uiToast(err.message || "Không cập nhật được trạng thái", "err");
+    }
+  }
+
+  async function cloneFromPrevMonth() {
+    var targetKy = ($("cp-filter-month") || {}).value || currentMonthKey();
+    var sourceKy = prevMonthKey(targetKy);
+    if (!confirm("Nhân bản các khoản chi cố định từ kỳ " + fmtKyVN(sourceKy) + " sang kỳ " + fmtKyVN(targetKy) + " với trạng thái Chờ chi?")) return;
+    var btn = $("cp-btn-clone");
+    if (btn) { btn.disabled = true; btn.textContent = "Đang nhân bản…"; }
+    try {
+      var res = await SheetsAPI.cloneRecurringExpenses({ source_ky: sourceKy, target_ky: targetKy });
+      if (res && res.created > 0) {
+        uiToast("Đã tạo " + res.created + " khoản chi cố định cho kỳ " + fmtKyVN(targetKy) + (res.skipped ? " (bỏ qua " + res.skipped + " khoản trùng)" : ""), "ok");
+        if ($("cp-filter-month")) $("cp-filter-month").value = targetKy;
+        invalidateRelatedQueries();
+        await reload(true);
+      } else {
+        uiToast((res && res.message) || ("Không có khoản chi cố định mới nào cần tạo cho kỳ " + fmtKyVN(targetKy)), "warn");
+      }
+    } catch (err) {
+      uiToast(err.message || "Không nhân bản được chi phí", "err");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Tạo nhanh từ tháng trước"; }
+    }
+  }
+
+  async function remove(id) {
+    if (!id) return;
+    if (!confirm("Bạn có chắc chắn muốn xóa khoản chi " + id + "?")) return;
+    try {
+      await SheetsAPI.deleteExpense({ id: id });
+      uiToast("Đã xóa khoản chi " + id, "ok");
+      invalidateRelatedQueries();
+      await reload(true);
+    } catch (err) {
+      uiToast(err.message || "Không xóa được khoản chi", "err");
+    }
+  }
+
+  function exportExcel() {
+    if (!_items.length) {
+      uiToast("Không có dữ liệu chi phí để xuất Excel", "warn");
+      return;
+    }
+    var detailRows = _items.map(function (it) {
+      var mappedTk = it.ten_tk_chi || (it.ma_tk_chi === "TIEN_MAT" ? "Quỹ tiền mặt" : (_accountMap[it.ma_tk_chi] || ""));
+      var proofUrls = (Array.isArray(it.chung_tu) ? it.chung_tu : []).map(function (p) { return p.url; }).filter(Boolean).join(" ; ");
+      return {
+        "Mã": it.id,
+        "Kỳ": fmtKyVN(it.ky),
+        "Ngày chi": fmtDateVN(it.ngay_chi),
+        "Nhóm": GROUP_LABELS[it.nhom_chi_phi] || it.nhom_chi_phi,
+        "Khoản chi": it.loai_chi_phi,
+        "Số tiền": it.so_tien || 0,
+        "Trạng thái": it.trang_thai === "CHO_CHI" ? "Chờ chi" : "Đã chi",
+        "Cố định": it.dinh_ky ? "Có" : "Không",
+        "Tài khoản chi": mappedTk,
+        "Người chi": it.nguoi_chi || "",
+        "Ghi chú": it.ghi_chu || "",
+        "Chứng từ": proofUrls
+      };
+    });
+    var byG = _summary.by_group || {};
+    var sumRows = [
+      { "Nhóm chi phí": "Chi lương (Đã chi)", "Số tiền": byG.LUONG || 0 },
+      { "Nhóm chi phí": "BHXH (Đã chi)", "Số tiền": byG.BHXH || 0 },
+      { "Nhóm chi phí": "Thuế & Lệ phí (Đã chi)", "Số tiền": byG.THUE || 0 },
+      { "Nhóm chi phí": "Vận hành & Khác (Đã chi)", "Số tiền": byG.VAN_HANH || 0 },
+      { "Nhóm chi phí": "TỔNG ĐÃ CHI", "Số tiền": _summary.paid_total || 0 },
+      { "Nhóm chi phí": "CHỜ CHI / DỰ KIẾN", "Số tiền": _summary.pending_total || 0 },
+      { "Nhóm chi phí": "Hoa hồng đã chi trả (tham chiếu)", "Số tiền": _summary.commission_paid_ref || 0 }
+    ];
+    var suffix = (($("cp-filter-month") || {}).value || _preset || "all").replace("-", "_");
+
+    if (window.XLSX && XLSX.utils && XLSX.writeFile) {
+      try {
+        var wb = XLSX.utils.book_new();
+        var wsDet = XLSX.utils.json_to_sheet(detailRows);
+        wsDet["!cols"] = [
+          { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 16 }, { wch: 28 },
+          { wch: 15 }, { wch: 12 }, { wch: 10 }, { wch: 34 }, { wch: 20 }, { wch: 28 }, { wch: 42 }
+        ];
+        XLSX.utils.book_append_sheet(wb, wsDet, "Chi_tiet_chi_phi");
+
+        var wsSum = XLSX.utils.json_to_sheet(sumRows);
+        wsSum["!cols"] = [{ wch: 32 }, { wch: 18 }];
+        XLSX.utils.book_append_sheet(wb, wsSum, "Tong_hop_chi_phi");
+
+        XLSX.writeFile(wb, "Bao_cao_Chi_phi_" + suffix + ".xlsx");
+        uiToast("Đã xuất file Excel chi phí (" + detailRows.length + " dòng)", "ok");
+        return;
+      } catch (eXlsx) {
+        console.warn("XLSX export fallback:", eXlsx);
+      }
+    }
+
+    var headers = Object.keys(detailRows[0]);
+    var escCsv = function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
+    var lines = [headers.map(escCsv).join(",")];
+    detailRows.forEach(function (r) {
+      lines.push(headers.map(function (h) { return escCsv(r[h]); }).join(","));
+    });
+    var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "Bao_cao_Chi_phi_" + suffix + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    uiToast("Đã xuất file CSV chi phí", "ok");
+  }
+
+  return {
+    onShow: onShow,
+    applyPermissions: applyPermissions,
+    setPreset: setPreset,
+    onMonthChange: onMonthChange,
+    onSearchInput: onSearchInput,
+    reload: reload,
+    toggleMenu: toggleMenu,
+    openModal: openModal,
+    closeModal: closeModal,
+    onModalGroupChange: onModalGroupChange,
+    onCategorySelectChange: onCategorySelectChange,
+    onStaffSelectChange: onStaffSelectChange,
+    onMoneyInput: onMoneyInput,
+    updateMoneyHint: updateMoneyHint,
+    onModalStatusChange: onModalStatusChange,
+    updateDatePeriodHint: updateDatePeriodHint,
+    onProofFilesSelected: onProofFilesSelected,
+    onProofDragOver: onProofDragOver,
+    onProofDragLeave: onProofDragLeave,
+    onProofDrop: onProofDrop,
+    addProofUrl: addProofUrl,
+    removeModalProof: removeModalProof,
+    openProofView: openProofView,
+    closeProofView: closeProofView,
+    openProofCenter: openProofCenter,
+    closeProofCenter: closeProofCenter,
+    loadProofCenter: loadProofCenter,
+    deleteProofFromCenter: deleteProofFromCenter,
+    save: save,
+    openCatModal: openCatModal,
+    closeCatModal: closeCatModal,
+    editCategory: editCategory,
+    saveCategory: saveCategory,
+    deleteCategory: deleteCategory,
+    resetCatForm: resetCatForm,
+    markPaid: markPaid,
+    cloneFromPrevMonth: cloneFromPrevMonth,
+    remove: remove,
+    exportExcel: exportExcel
+  };
+})();
+</script>

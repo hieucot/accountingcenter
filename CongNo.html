@@ -1,0 +1,2196 @@
+<style>
+/* ==========================================================================
+   MODULE QUẢN LÝ CÔNG NỢ (CongNo.html)
+   Style: shadcn/ui Preset bIkeymG (base-vega / neutral / Inter)
+   ========================================================================== */
+.cn-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cn-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.cn-head h1 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+
+.cn-sub {
+  font-size: 13px;
+  color: var(--muted-foreground);
+  margin-top: 2px;
+}
+
+.cn-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Segmented mode control (shadcn TabsList style) */
+.cn-seg {
+  display: inline-flex;
+  background: var(--muted-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 3px;
+  gap: 2px;
+}
+
+.cn-seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 500;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.cn-seg-btn:hover {
+  color: var(--foreground);
+}
+
+.cn-seg-btn.active {
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: var(--shadow-xs);
+}
+
+/* KPI Strip (shadcn Card tokens) */
+.cn-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cn-kpi-card {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-xs);
+  padding: 14px 16px;
+}
+
+.cn-kpi-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.cn-kpi-val {
+  margin-top: 6px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.cn-kpi-val.pos { color: var(--positive); }
+.cn-kpi-val.neg { color: var(--destructive); }
+.cn-kpi-val.zero { color: var(--muted-foreground); }
+
+.cn-kpi-note {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+}
+
+/* Collection Ratio Bar */
+.cn-ratio-card {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-xs);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cn-ratio-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+
+.cn-ratio-head strong {
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.cn-ratio-track {
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--secondary);
+  overflow: hidden;
+}
+
+.cn-ratio-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 9999px;
+  transition: width 0.25s ease;
+}
+
+/* Filter bar */
+.cn-filter-bar {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-xs);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cn-filter-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cn-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cn-field label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.cn-input,
+.cn-select {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 13px;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cn-input:focus,
+.cn-select:focus {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 30%, transparent);
+}
+
+.cn-combo {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cn-combo .cn-input {
+  width: 100%;
+  padding-right: 28px;
+}
+
+.cn-combo-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  border: none;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 16px;
+  line-height: 1;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.cn-combo-clear:hover {
+  background: var(--accent-bg);
+  color: var(--accent-foreground);
+}
+
+.cn-combo-clear[hidden] {
+  display: none;
+}
+
+.cn-cust-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 120;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.04);
+  max-height: 280px;
+  overflow-y: auto;
+  margin-top: 4px;
+}
+
+.cn-cust-dropdown[hidden] {
+  display: none;
+}
+
+.cn-cust-dropdown-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cn-cust-dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.cn-cust-dropdown-item:hover,
+.cn-cust-dropdown-item.active {
+  background: var(--accent-bg);
+}
+
+.cn-cust-dropdown-item .cust-name {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--foreground);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cn-cust-dropdown-item .cust-sub {
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+}
+
+.cn-cust-dropdown-empty,
+.cn-cust-dropdown-hint {
+  padding: 10px 12px;
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.cn-cust-dropdown-hint {
+  background: var(--muted-bg);
+  border-top: 1px solid var(--rule);
+  font-size: 11.5px;
+}
+
+.cn-pill-mute {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 9999px;
+  font-size: 10.5px;
+  font-weight: 500;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  border: 1px solid var(--border);
+}
+
+.cn-presets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cn-preset-pill {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.cn-preset-pill:hover {
+  background: var(--accent-bg);
+  color: var(--accent-foreground);
+}
+
+.cn-preset-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* Ledger Table Card */
+.cn-card {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+
+.cn-card-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cn-card-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.cn-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.cn-doc-link {
+  font-weight: 600;
+  color: var(--foreground);
+  text-decoration: none;
+  border-bottom: 1px dashed var(--ring);
+  cursor: pointer;
+}
+.cn-doc-link:hover {
+  opacity: 0.75;
+  border-bottom-color: var(--foreground);
+}
+
+.cn-row-act {
+  width: 46px;
+  text-align: center;
+  position: relative;
+}
+.cn-icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted-foreground);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.cn-icon-btn:hover {
+  background: var(--accent-bg);
+  color: var(--accent-foreground);
+}
+.cn-icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.cn-row-menu {
+  position: fixed;
+  z-index: 1200;
+  min-width: 170px;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.04);
+  padding: 4px;
+  text-align: left;
+}
+.cn-row-menu button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--popover-foreground);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+}
+.cn-row-menu button:hover {
+  background: var(--accent-bg);
+  color: var(--accent-foreground);
+}
+
+.cn-table th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  white-space: nowrap;
+}
+
+.cn-table th.num,
+.cn-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cn-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--foreground);
+  vertical-align: middle;
+}
+
+.cn-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.cn-table tbody tr.cn-row-click {
+  cursor: pointer;
+}
+
+.cn-table tbody tr.cn-row-click:hover {
+  background: var(--accent-bg);
+}
+
+.cn-zero {
+  color: var(--muted-foreground);
+}
+
+.cn-debt-pos {
+  color: var(--destructive);
+  font-weight: 600;
+}
+
+.cn-debt-ok {
+  color: var(--positive);
+  font-weight: 500;
+}
+
+.cn-empty {
+  text-align: center;
+  padding: 36px 16px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.cn-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--foreground);
+  cursor: pointer;
+  height: 34px;
+  user-select: none;
+}
+
+/* Modal Gửi công nợ cho khách */
+.cn-modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(1px);
+  z-index: 950;
+}
+
+.cn-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(920px, calc(100vw - 24px));
+  height: min(90vh, 840px);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  z-index: 960;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.cn-modal-head {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--popover);
+}
+
+.cn-modal-toolbar {
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--muted-bg);
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cn-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  background: var(--secondary);
+}
+
+@media (max-width: 900px) {
+  .cn-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .cn-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+<div id="page-cong-no" class="page">
+  <div class="cn-wrap">
+    <!-- Header -->
+    <div class="cn-head">
+      <div>
+        <h1>Quản lý công nợ</h1>
+        <p class="cn-sub" id="cn-sub">Tổng hợp phải thu 30 ngày gần nhất</p>
+      </div>
+      <div class="cn-head-actions">
+        <div class="cn-seg" role="tablist" aria-label="Chế độ xem công nợ">
+          <button type="button" class="cn-seg-btn active" id="cn-mode-all" onclick="CN.setMode('all')">Tổng hợp</button>
+          <button type="button" class="cn-seg-btn" id="cn-mode-kh" onclick="CN.setMode('kh')">Theo khách hàng</button>
+          <button type="button" class="cn-seg-btn" id="cn-mode-nhom" onclick="CN.setMode('nhom')">Theo nhóm khách hàng</button>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="cn-btn-send-debt" onclick="CN.openSendDebtModal()" style="display:none;" title="Gửi phiếu đối chiếu công nợ kèm mã QR cho khách hàng">
+          Gửi công nợ cho khách
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" id="cn-btn-export" data-perm-module="cong_no" data-perm-action="export" onclick="CN.exportCsv()" title="Xuất bảng công nợ ra file CSV">
+          Xuất CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Strip (đồng bộ Dashboard) -->
+    <div class="grid" style="margin-bottom:1rem;">
+      <div class="card span-3">
+        <div class="card-head">
+          <span class="label">Số dư đầu kỳ</span>
+          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+        </div>
+        <div class="kpi-val" id="cn-kpi-dau-ky">—</div>
+        <div class="kpi-delta" id="cn-kpi-dau-ky-note">Dư nợ trước kỳ lọc</div>
+      </div>
+      <div class="card span-3">
+        <div class="card-head">
+          <span class="label">Phát sinh nợ (Biểu phí)</span>
+          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></span>
+        </div>
+        <div class="kpi-val" id="cn-kpi-ps-no">—</div>
+        <div class="kpi-delta">Tổng phí phát sinh trong kỳ</div>
+      </div>
+      <div class="card span-3">
+        <div class="card-head">
+          <span class="label">Phát sinh có (Đã thu)</span>
+          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+        </div>
+        <div class="kpi-val pos" id="cn-kpi-ps-co">—</div>
+        <div class="kpi-delta">Tổng tiền đã thu trong kỳ</div>
+      </div>
+      <div class="card span-3">
+        <div class="card-head">
+          <span class="label">Số dư cuối kỳ</span>
+          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg></span>
+        </div>
+        <div class="kpi-val" id="cn-kpi-cuoi-ky">—</div>
+        <div class="kpi-delta">Còn phải thu cuối kỳ</div>
+      </div>
+    </div>
+
+    <!-- Single-hue (#1d5fbf) Collection Progress Bar -->
+    <div class="cn-ratio-card" id="cn-ratio-card" style="display:none;">
+      <div class="cn-ratio-head">
+        <span>Tỷ lệ đã thu trên tổng phải thu trong kỳ (<span id="cn-ratio-detail">0 đ / 0 đ</span>)</span>
+        <strong id="cn-ratio-pct">0%</strong>
+      </div>
+      <div class="cn-ratio-track">
+        <div class="cn-ratio-fill" id="cn-ratio-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Filter Bar (dưới KPI) -->
+    <div class="cn-filter-bar">
+      <div class="cn-filter-row">
+        <div class="cn-field" style="min-width:145px;">
+          <label for="cn-from">Từ ngày</label>
+          <input type="date" id="cn-from" class="cn-input" onchange="CN.onDateChange()" />
+        </div>
+        <div class="cn-field" style="min-width:145px;">
+          <label for="cn-to">Đến ngày</label>
+          <input type="date" id="cn-to" class="cn-input" onchange="CN.onDateChange()" />
+        </div>
+
+        <div class="cn-field" id="cn-field-search" style="flex:1;min-width:240px;">
+          <label for="cn-search">Tìm khách hàng</label>
+          <div class="cn-combo">
+            <input type="text" id="cn-search" class="cn-input" placeholder="Nhấp chọn hoặc nhập mã KH, tên công ty…" autocomplete="off"
+              onfocus="CN.openSearchDropdown()" oninput="CN.onSearchInput()" onkeydown="CN.onComboKeydown(event, 'search')" />
+            <button type="button" class="cn-combo-clear" id="cn-search-clear" title="Xóa tìm kiếm" hidden onclick="CN.clearSearch()">&times;</button>
+            <div id="cn-search-dropdown" class="cn-cust-dropdown" hidden></div>
+          </div>
+        </div>
+
+        <div class="cn-field" id="cn-field-kh" style="flex:1;min-width:260px;display:none;">
+          <label for="cn-customer-input">Tìm khách hàng</label>
+          <div class="cn-combo">
+            <input type="hidden" id="cn-customer" value="" />
+            <input type="text" id="cn-customer-input" class="cn-input" placeholder="Nhấp chọn hoặc nhập mã KH, tên công ty…" autocomplete="off"
+              onfocus="CN.openCustomerDropdown()" oninput="CN.onCustomerInput()" onkeydown="CN.onComboKeydown(event, 'kh')" />
+            <button type="button" class="cn-combo-clear" id="cn-customer-clear" title="Bỏ chọn khách hàng" hidden onclick="CN.clearCustomer()">&times;</button>
+            <div id="cn-customer-dropdown" class="cn-cust-dropdown" hidden></div>
+          </div>
+        </div>
+
+        <div class="cn-field" id="cn-field-nhom" style="flex:1;min-width:260px;display:none;">
+          <label for="cn-group-input">Nhóm công ty</label>
+          <div class="cn-combo">
+            <input type="hidden" id="cn-group" value="" />
+            <input type="text" id="cn-group-input" class="cn-input" placeholder="Nhấp chọn hoặc nhập tên, mã nhóm…" autocomplete="off"
+              onfocus="CN.openGroupDropdown()" oninput="CN.onGroupInput()" onkeydown="CN.onComboKeydown(event, 'nhom')" />
+            <button type="button" class="cn-combo-clear" id="cn-group-clear" title="Bỏ chọn nhóm" hidden onclick="CN.clearGroup()">&times;</button>
+            <div id="cn-group-dropdown" class="cn-cust-dropdown" hidden></div>
+          </div>
+        </div>
+
+        <label class="cn-check-label" id="cn-only-debt-wrap" title="Chỉ hiển thị khách hàng có số dư cuối kỳ khác 0">
+          <input type="checkbox" id="cn-only-debt" onchange="CN.renderSummaryTable()" />
+          <span>Chỉ hiện còn nợ</span>
+        </label>
+
+        <button type="button" class="btn btn-primary" onclick="CN.load()" style="height:34px;padding:0 16px;">Xem</button>
+        <button type="button" class="btn btn-outline" id="cn-btn-back-all" onclick="CN.setMode('all')" style="height:34px;display:none;">← Tổng hợp</button>
+      </div>
+
+      <div class="cn-presets">
+        <span style="font-size:12px;color:var(--muted,#595959);margin-right:4px;">Kỳ nhanh:</span>
+        <button type="button" class="cn-preset-pill active" data-preset="30d" onclick="CN.applyPreset('30d')">30 ngày gần nhất</button>
+        <button type="button" class="cn-preset-pill" data-preset="this_month" onclick="CN.applyPreset('this_month')">Tháng này</button>
+        <button type="button" class="cn-preset-pill" data-preset="last_month" onclick="CN.applyPreset('last_month')">Tháng trước</button>
+        <button type="button" class="cn-preset-pill" data-preset="this_quarter" onclick="CN.applyPreset('this_quarter')">Quý này</button>
+        <button type="button" class="cn-preset-pill" data-preset="this_year" onclick="CN.applyPreset('this_year')">Năm nay</button>
+        <button type="button" class="cn-preset-pill" data-preset="all" onclick="CN.applyPreset('all')">Tất cả</button>
+      </div>
+    </div>
+
+    <!-- Panel 1: Tổng hợp tất cả khách hàng -->
+    <div class="cn-card" id="cn-summary-wrap">
+      <div class="cn-card-head">
+        <span class="cn-card-title" id="cn-summary-title">Công nợ theo khách hàng</span>
+        <span style="font-size:12px;color:var(--muted,#595959)" id="cn-summary-count">0 khách hàng</span>
+      </div>
+      <div class="table-wrap">
+        <table class="cn-table" id="cn-table-summary">
+          <thead>
+            <tr>
+              <th>Mã KH</th>
+              <th>Khách hàng</th>
+              <th>Nhóm</th>
+              <th class="num">Đầu kỳ</th>
+              <th class="num">Phát sinh nợ</th>
+              <th class="num">Đã thu (Có)</th>
+              <th class="num">Cuối kỳ</th>
+              <th class="num" style="width:68px;">GD</th>
+            </tr>
+          </thead>
+          <tbody id="cn-summary-body">
+            <tr><td colspan="8" class="cn-empty">Đang tải dữ liệu công nợ…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Panel 2: Tóm tắt từng công ty trong nhóm (chỉ hiện ở mode 'nhom') -->
+    <div class="cn-card" id="cn-group-summary-wrap" style="display:none;">
+      <div class="cn-card-head">
+        <span class="cn-card-title">Công nợ từng công ty trong nhóm</span>
+      </div>
+      <div class="table-wrap">
+        <table class="cn-table" id="cn-table-by-cust">
+          <thead>
+            <tr>
+              <th>Mã KH</th>
+              <th>Tên công ty</th>
+              <th class="num">Đầu kỳ</th>
+              <th class="num">PS nợ</th>
+              <th class="num">PS có</th>
+              <th class="num">Cuối kỳ</th>
+            </tr>
+          </thead>
+          <tbody id="cn-by-cust-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Panel 3: Sổ chi tiết phát sinh (mode 'kh' hoặc 'nhom') -->
+    <div class="cn-card" id="cn-ledger-wrap" style="display:none;">
+      <div class="cn-card-head">
+        <span class="cn-card-title" id="cn-ledger-title">Sổ chi tiết công nợ</span>
+        <span style="font-size:12px;color:var(--muted,#595959)" id="cn-ledger-count">0 chứng từ</span>
+      </div>
+      <div class="table-wrap">
+        <table class="cn-table" id="cn-table-ledger">
+          <thead>
+            <tr>
+              <th id="cn-th-ma-kh" style="display:none;">Mã KH</th>
+              <th id="cn-th-ten-kh" style="display:none;">Tên công ty</th>
+              <th>Ngày</th>
+              <th>Chứng từ</th>
+              <th>Diễn giải</th>
+              <th class="num">PS nợ</th>
+              <th class="num">PS có</th>
+              <th class="num">Số dư</th>
+              <th style="width:46px;text-align:center;"></th>
+            </tr>
+          </thead>
+          <tbody id="cn-ledger-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Gửi công nợ cho khách (chọn STK nhận + xem trước + copy ảnh / tải PDF) -->
+<div id="cn-send-modal-bg" class="cn-modal-bg" hidden onclick="CN.closeSendDebtModal()"></div>
+<div id="cn-send-modal" class="cn-modal" hidden>
+  <div class="cn-modal-head">
+    <div>
+      <h2 style="font-size:16px;font-weight:600;margin:0;">Gửi đối chiếu công nợ cho khách hàng</h2>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="CN.copySendDebtImage()" title="Sao chép ảnh phiếu công nợ" aria-label="Sao chép ảnh phiếu công nợ" style="width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button>
+      <button type="button" class="btn btn-outline btn-sm" id="cn-btn-send-open-pdf" onclick="CN.openSendDebtPdf()" title="Mở bằng trình xem PDF của trình duyệt / Google" style="height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        <span>Mở PDF</span>
+      </button>
+      <button type="button" class="btn btn-primary btn-sm" id="cn-btn-send-download-pdf" onclick="CN.downloadSendDebtPdf()" title="Tải về PDF" aria-label="Tải về PDF" style="width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center">
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      </button>
+      <button type="button" onclick="CN.closeSendDebtModal()" title="Đóng" style="border:none;background:transparent;cursor:pointer;font-size:22px;line-height:1;padding:0 4px;">&times;</button>
+    </div>
+  </div>
+  <div class="cn-modal-toolbar">
+    <div class="cn-field" style="flex:1;min-width:260px;">
+      <label for="cn-send-bank-select">Tài khoản nhận tiền (STK nhận)</label>
+      <select id="cn-send-bank-select" class="cn-select" onchange="CN.renderSendDebtSheet()"></select>
+    </div>
+    <div class="cn-field" style="flex:1;min-width:220px;">
+      <label for="cn-send-memo-input">Nội dung chuyển khoản</label>
+      <input type="text" id="cn-send-memo-input" class="cn-input" oninput="CN.renderSendDebtSheet()" placeholder="TT CONG NO..." />
+    </div>
+  </div>
+  <div class="cn-modal-body" id="cn-send-preview-content"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var S = {
+    initialized: false,
+    mode: "all", // "all" | "kh" | "nhom"
+    preset: "30d",
+    from: "",
+    to: "",
+    search: "",
+    data: null,
+    loading: false
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) { return AppUtils.esc(s); }
+
+  function fmtMoney(n) { return AppUtils.moneyFull(n, { suffix: " đ", empty: "0 đ" }); }
+
+  function fmtDateVN(str) { return AppUtils.fmtDateVN(str, "—"); }
+
+  function isoDate(d) { return AppUtils.toIsoDate(d); }
+
+  function applyPreset(preset, skipLoad) {
+    S.preset = preset;
+    document.querySelectorAll(".cn-preset-pill").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-preset") === preset);
+    });
+    var range = AppUtils.computePeriodRange(preset) || { from: "", to: "" };
+    var from = range.from;
+    var to = range.to;
+
+    S.from = from;
+    S.to = to;
+    if ($("cn-from")) $("cn-from").value = from;
+    if ($("cn-to")) $("cn-to").value = to;
+    updateSubTitle();
+    if (!skipLoad) load();
+  }
+
+  function updateSubTitle() {
+    var sub = $("cn-sub");
+    if (!sub) return;
+    var rangeTxt = S.from && S.to
+      ? ("từ " + fmtDateVN(S.from) + " đến " + fmtDateVN(S.to))
+      : (S.from ? ("từ " + fmtDateVN(S.from)) : "toàn bộ thời gian");
+    if (S.mode === "all") sub.textContent = "Tổng hợp phải thu tất cả khách hàng (" + rangeTxt + ")";
+    else if (S.mode === "kh") sub.textContent = "Sổ chi tiết phát sinh công nợ theo khách hàng (" + rangeTxt + ")";
+    else sub.textContent = "Tổng hợp và sổ chi tiết công nợ theo nhóm công ty (" + rangeTxt + ")";
+  }
+
+  function updateSendDebtButtonVisibility() {
+    var btn = $("cn-btn-send-debt");
+    if (!btn) return;
+    var showKh = (S.mode === "kh" && (($("cn-customer") || {}).value || "") && S.data && !S.data.is_summary && !S.data.is_group);
+    var showNhom = (S.mode === "nhom" && (($("cn-group") || {}).value || "") && S.data && S.data.is_group);
+    btn.style.display = (showKh || showNhom) ? "" : "none";
+  }
+
+  function onDateChange() {
+    S.from = ($("cn-from") || {}).value || "";
+    S.to = ($("cn-to") || {}).value || "";
+    S.preset = "custom";
+    document.querySelectorAll(".cn-preset-pill").forEach(function (b) {
+      b.classList.remove("active");
+    });
+    updateSubTitle();
+    load();
+  }
+
+  function normText(s) {
+    return AppUtils.normText(s);
+  }
+
+  function isUnfollowedCust(c) {
+    return !!(c && (c.bo_theo_doi === true || c.bo_theo_doi === "true" || c.theo_doi === false || c.theo_doi === "false"));
+  }
+
+  function formatCustLabel(c) {
+    if (!c) return "";
+    return (c.ma_kh || "") + (c.ten_kh ? " — " + c.ten_kh : "");
+  }
+
+  function getCustomerListForCombo() {
+    if (Array.isArray(window._CUSTOMERS_CACHE) && window._CUSTOMERS_CACHE.length) {
+      return window._CUSTOMERS_CACHE;
+    }
+    if (S.data && Array.isArray(S.data.customers) && S.data.customers.length) {
+      return S.data.customers;
+    }
+    return [];
+  }
+
+  function findCustomerByCode(maKh) {
+    var code = String(maKh || "").trim();
+    if (!code) return null;
+    var list = getCustomerListForCombo();
+    for (var i = 0; i < list.length; i++) {
+      if (String(list[i].ma_kh || "") === code) return list[i];
+    }
+    return null;
+  }
+
+  function renderComboDropdown(dropdownId, query, selectedVal, onPick) {
+    var wrap = $(dropdownId);
+    if (!wrap) return;
+    var list = getCustomerListForCombo();
+    var qRaw = String(query || "").trim().toLowerCase();
+    var qNorm = normText(qRaw);
+
+    var matched = !qRaw ? list : list.filter(function (c) {
+      var hayRaw = (String(c.ma_kh || "") + " " + String(c.ten_kh || "") + " " + String(c.mst || "") + " " + String(c.nhom_ten || "")).toLowerCase();
+      if (hayRaw.indexOf(qRaw) >= 0) return true;
+      return normText(hayRaw).indexOf(qNorm) >= 0;
+    });
+
+    var limit = 50;
+    var sliced = matched.slice(0, limit);
+    if (!sliced.length) {
+      wrap.innerHTML = '<div class="cn-cust-dropdown-empty">' +
+        (list.length ? "Không tìm thấy khách hàng phù hợp" : "Đang tải danh sách khách hàng…") +
+      '</div>';
+    } else {
+      var html = sliced.map(function (c) {
+        var mk = String(c.ma_kh || "");
+        var isSel = selectedVal && mk === String(selectedVal);
+        var badge = isUnfollowedCust(c) ? '<span class="cn-pill-mute">Không theo dõi</span>' : '';
+        var subParts = [mk];
+        if (c.mst) subParts.push("MST: " + c.mst);
+        if (c.nhom_ten) subParts.push(c.nhom_ten);
+        return '<div class="cn-cust-dropdown-item' + (isSel ? ' active' : '') + '" data-ma-kh="' + esc(mk) + '">' +
+          '<div class="cust-name"><span>' + esc(c.ten_kh || "—") + '</span>' + badge + '</div>' +
+          '<div class="cust-sub">' + esc(subParts.join(" - ")) + '</div>' +
+        '</div>';
+      }).join("");
+      if (matched.length > limit) {
+        html += '<div class="cn-cust-dropdown-hint">Hiển thị ' + limit + ' / ' + matched.length + ' khách hàng — nhập thêm để thu hẹp</div>';
+      }
+      wrap.innerHTML = html;
+    }
+
+    if (!wrap._boundCombo) {
+      wrap._boundCombo = true;
+      wrap.addEventListener("mousedown", function (e) {
+        var item = e.target.closest(".cn-cust-dropdown-item");
+        if (!item) return;
+        e.preventDefault();
+        var mk = item.getAttribute("data-ma-kh");
+        if (mk && typeof wrap._onPick === "function") {
+          wrap._onPick(mk);
+        }
+      });
+    }
+    wrap._onPick = onPick;
+    wrap.hidden = false;
+  }
+
+  function closeAllComboDropdowns() {
+    if ($("cn-search-dropdown")) $("cn-search-dropdown").hidden = true;
+    if ($("cn-customer-dropdown")) $("cn-customer-dropdown").hidden = true;
+    if ($("cn-group-dropdown")) $("cn-group-dropdown").hidden = true;
+  }
+
+  function syncClearButtons() {
+    var sInp = $("cn-search");
+    var sClr = $("cn-search-clear");
+    if (sClr) sClr.hidden = !(sInp && sInp.value);
+
+    var kInp = $("cn-customer-input");
+    var kHid = $("cn-customer");
+    var kClr = $("cn-customer-clear");
+    if (kClr) kClr.hidden = !((kInp && kInp.value) || (kHid && kHid.value));
+
+    var gInp = $("cn-group-input");
+    var gHid = $("cn-group");
+    var gClr = $("cn-group-clear");
+    if (gClr) gClr.hidden = !((gInp && gInp.value) || (gHid && gHid.value));
+  }
+
+  function openSearchDropdown() {
+    closeAllComboDropdowns();
+    var val = ($("cn-search") || {}).value || "";
+    renderComboDropdown("cn-search-dropdown", val, "", selectSearchCustomer);
+  }
+
+  function onSearchInput() {
+    var val = ($("cn-search") || {}).value || "";
+    S.search = val.trim().toLowerCase();
+    syncClearButtons();
+    if (S.mode === "all") renderSummaryTable();
+    renderComboDropdown("cn-search-dropdown", val, "", selectSearchCustomer);
+  }
+
+  function selectSearchCustomer(maKh) {
+    if ($("cn-search")) $("cn-search").value = maKh;
+    S.search = String(maKh || "").trim().toLowerCase();
+    syncClearButtons();
+    closeAllComboDropdowns();
+    if (S.mode === "all") renderSummaryTable();
+  }
+
+  function clearSearch() {
+    if ($("cn-search")) {
+      $("cn-search").value = "";
+      $("cn-search").focus();
+    }
+    S.search = "";
+    syncClearButtons();
+    if (S.mode === "all") renderSummaryTable();
+    openSearchDropdown();
+  }
+
+  function openCustomerDropdown() {
+    closeAllComboDropdowns();
+    var inp = $("cn-customer-input");
+    var selVal = ($("cn-customer") || {}).value || "";
+    var q = inp ? inp.value : "";
+    if (selVal) {
+      var cur = findCustomerByCode(selVal);
+      var curLabel = cur ? formatCustLabel(cur) : selVal;
+      if (q === curLabel || q === selVal) {
+        q = "";
+        if (inp && typeof inp.select === "function") inp.select();
+      }
+    }
+    renderComboDropdown("cn-customer-dropdown", q, selVal, selectCustomer);
+  }
+
+  function onCustomerInput() {
+    var inp = $("cn-customer-input");
+    var q = inp ? inp.value : "";
+    if (!q.trim() && $("cn-customer")) {
+      $("cn-customer").value = "";
+    }
+    syncClearButtons();
+    renderComboDropdown("cn-customer-dropdown", q, ($("cn-customer") || {}).value || "", selectCustomer);
+  }
+
+  function selectCustomer(maKh) {
+    var c = findCustomerByCode(maKh);
+    if ($("cn-customer")) $("cn-customer").value = maKh;
+    if ($("cn-customer-input")) $("cn-customer-input").value = c ? formatCustLabel(c) : maKh;
+    syncClearButtons();
+    closeAllComboDropdowns();
+    load();
+  }
+
+  function clearCustomer() {
+    if ($("cn-customer")) $("cn-customer").value = "";
+    if ($("cn-customer-input")) {
+      $("cn-customer-input").value = "";
+      $("cn-customer-input").focus();
+    }
+    syncClearButtons();
+    openCustomerDropdown();
+    load();
+  }
+
+  function findGroupById(id) {
+    var gid = String(id || "").trim();
+    if (!gid) return null;
+    var list = Array.isArray(window._GROUPS_CACHE) ? window._GROUPS_CACHE : [];
+    for (var i = 0; i < list.length; i++) {
+      if (String(list[i].id || "") === gid) return list[i];
+    }
+    return null;
+  }
+
+  function formatGroupLabel(g) {
+    if (!g) return "";
+    return (g.ten_nhom || g.ma_nhom || g.id || "");
+  }
+
+  function renderGroupDropdown(query) {
+    var wrap = $("cn-group-dropdown");
+    if (!wrap) return;
+    var list = Array.isArray(window._GROUPS_CACHE) ? window._GROUPS_CACHE : [];
+    var selVal = ($("cn-group") || {}).value || "";
+    var qRaw = String(query || "").trim().toLowerCase();
+    var qNorm = normText(qRaw);
+    var matched = !qRaw ? list : list.filter(function (g) {
+      var hay = (String(g.ten_nhom || "") + " " + String(g.ma_nhom || "") + " " + String(g.nguoi_quan_ly || "")).toLowerCase();
+      return hay.indexOf(qRaw) >= 0 || normText(hay).indexOf(qNorm) >= 0;
+    });
+    var sliced = matched.slice(0, 50);
+    if (!sliced.length) {
+      wrap.innerHTML = '<div class="cn-cust-dropdown-empty">' +
+        (list.length ? "Không tìm thấy nhóm công ty phù hợp" : "Đang tải danh sách nhóm…") +
+      '</div>';
+    } else {
+      wrap.innerHTML = sliced.map(function (g) {
+        var gid = String(g.id || "");
+        var isSel = selVal && gid === String(selVal);
+        var sub = [g.ma_nhom || gid, (g.so_thanh_vien || 0) + " công ty"];
+        if (g.nguoi_quan_ly) sub.push("QL: " + g.nguoi_quan_ly);
+        return '<div class="cn-cust-dropdown-item' + (isSel ? ' active' : '') + '" data-group-id="' + esc(gid) + '">' +
+          '<div class="cust-name"><span>' + esc(formatGroupLabel(g)) + '</span></div>' +
+          '<div class="cust-sub">' + esc(sub.join(" - ")) + '</div>' +
+        '</div>';
+      }).join("");
+    }
+    if (!wrap._boundGroup) {
+      wrap._boundGroup = true;
+      wrap.addEventListener("mousedown", function (e) {
+        var item = e.target.closest(".cn-cust-dropdown-item");
+        if (!item) return;
+        e.preventDefault();
+        var gid = item.getAttribute("data-group-id");
+        if (gid) selectGroup(gid);
+      });
+    }
+    wrap.hidden = false;
+  }
+
+  function openGroupDropdown() {
+    closeAllComboDropdowns();
+    var inp = $("cn-group-input");
+    var selVal = ($("cn-group") || {}).value || "";
+    var q = inp ? inp.value : "";
+    if (selVal) {
+      var cur = findGroupById(selVal);
+      if (cur && q === formatGroupLabel(cur)) {
+        q = "";
+        if (inp && typeof inp.select === "function") inp.select();
+      }
+    }
+    renderGroupDropdown(q);
+  }
+
+  function onGroupInput() {
+    var inp = $("cn-group-input");
+    var q = inp ? inp.value : "";
+    if (!q.trim() && $("cn-group")) $("cn-group").value = "";
+    syncClearButtons();
+    renderGroupDropdown(q);
+  }
+
+  function selectGroup(gid) {
+    var g = findGroupById(gid);
+    if ($("cn-group")) $("cn-group").value = gid;
+    if ($("cn-group-input")) $("cn-group-input").value = g ? formatGroupLabel(g) : gid;
+    syncClearButtons();
+    closeAllComboDropdowns();
+    load();
+  }
+
+  function clearGroup() {
+    if ($("cn-group")) $("cn-group").value = "";
+    if ($("cn-group-input")) { $("cn-group-input").value = ""; $("cn-group-input").focus(); }
+    syncClearButtons();
+    openGroupDropdown();
+    load();
+  }
+
+  function onComboKeydown(e, which) {
+    var ddId = which === "search" ? "cn-search-dropdown" : (which === "nhom" ? "cn-group-dropdown" : "cn-customer-dropdown");
+    var dd = $(ddId);
+    if (!dd) return;
+    if (e.key === "Escape") {
+      dd.hidden = true;
+      return;
+    }
+    if (dd.hidden && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+      if (which === "search") openSearchDropdown();
+      else if (which === "nhom") openGroupDropdown();
+      else openCustomerDropdown();
+      return;
+    }
+    if (dd.hidden) return;
+    var items = Array.prototype.slice.call(dd.querySelectorAll(".cn-cust-dropdown-item"));
+    if (!items.length) return;
+    var curIdx = items.findIndex(function (el) { return el.classList.contains("active"); });
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (curIdx >= 0) items[curIdx].classList.remove("active");
+      var next = items[(curIdx + 1) % items.length];
+      next.classList.add("active");
+      next.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (curIdx >= 0) items[curIdx].classList.remove("active");
+      var prev = items[(curIdx - 1 + items.length) % items.length];
+      prev.classList.add("active");
+      prev.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter") {
+      var target = curIdx >= 0 ? items[curIdx] : items[0];
+      if (target) {
+        e.preventDefault();
+        if (which === "nhom") {
+          var gid = target.getAttribute("data-group-id");
+          if (gid) selectGroup(gid);
+        } else {
+          var mk = target.getAttribute("data-ma-kh");
+          if (mk) {
+            if (which === "search") selectSearchCustomer(mk);
+            else selectCustomer(mk);
+          }
+        }
+      }
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest || !e.target.closest(".cn-combo")) {
+      closeAllComboDropdowns();
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      var modal = $("cn-send-modal");
+      if (modal && !modal.hidden) {
+        closeSendDebtModal();
+      }
+    }
+  });
+
+  function setMode(mode, preselectVal) {
+    S.mode = mode;
+    ["all", "kh", "nhom"].forEach(function (m) {
+      var btn = $("cn-mode-" + m);
+      if (btn) btn.classList.toggle("active", m === mode);
+    });
+
+    if ($("cn-field-search")) $("cn-field-search").style.display = mode === "all" ? "" : "none";
+    if ($("cn-only-debt-wrap")) $("cn-only-debt-wrap").style.display = mode === "all" ? "inline-flex" : "none";
+    if ($("cn-field-kh")) $("cn-field-kh").style.display = mode === "kh" ? "" : "none";
+    if ($("cn-field-nhom")) $("cn-field-nhom").style.display = mode === "nhom" ? "" : "none";
+    if ($("cn-btn-back-all")) $("cn-btn-back-all").style.display = mode === "all" ? "none" : "";
+
+    if ($("cn-summary-wrap")) $("cn-summary-wrap").style.display = mode === "all" ? "" : "none";
+    if ($("cn-group-summary-wrap")) $("cn-group-summary-wrap").style.display = mode === "nhom" ? "" : "none";
+    if ($("cn-ledger-wrap")) $("cn-ledger-wrap").style.display = mode === "all" ? "none" : "";
+    if ($("cn-th-ma-kh")) $("cn-th-ma-kh").style.display = mode === "nhom" ? "" : "none";
+    if ($("cn-th-ten-kh")) $("cn-th-ten-kh").style.display = mode === "nhom" ? "" : "none";
+
+    closeAllComboDropdowns();
+    updateSubTitle();
+
+    if (mode === "kh" && preselectVal && $("cn-customer")) {
+      $("cn-customer").value = preselectVal;
+      var preCust = findCustomerByCode(preselectVal);
+      if ($("cn-customer-input")) {
+        $("cn-customer-input").value = preCust ? formatCustLabel(preCust) : preselectVal;
+      }
+      syncClearButtons();
+    } else if (mode === "nhom" && preselectVal && $("cn-group")) {
+      $("cn-group").value = preselectVal;
+      var preGrp = findGroupById(preselectVal);
+      if ($("cn-group-input")) {
+        $("cn-group-input").value = preGrp ? formatGroupLabel(preGrp) : preselectVal;
+      }
+      syncClearButtons();
+    }
+
+    updateSendDebtButtonVisibility();
+    load();
+  }
+
+  function syncDropdownsFromMaster() {
+    var curK = ($("cn-customer") || {}).value || "";
+    if (curK && $("cn-customer-input")) {
+      var cObj = findCustomerByCode(curK);
+      if (cObj) $("cn-customer-input").value = formatCustLabel(cObj);
+    }
+    var curG = ($("cn-group") || {}).value || "";
+    if (curG && $("cn-group-input")) {
+      var gObj = findGroupById(curG);
+      if (gObj) $("cn-group-input").value = formatGroupLabel(gObj);
+    }
+    syncClearButtons();
+  }
+
+  async function ensureMasterLists() {
+    syncDropdownsFromMaster();
+    var needCust = !Array.isArray(window._CUSTOMERS_CACHE) || window._CUSTOMERS_CACHE.length === 0;
+    var needGrp = !Array.isArray(window._GROUPS_CACHE) || window._GROUPS_CACHE.length === 0;
+    try {
+      if (needCust && window.SheetsAPI) {
+        if (typeof SheetsAPI.getAllCustomersCached === "function") {
+          await SheetsAPI.getAllCustomersCached();
+        } else if (typeof SheetsAPI.getCustomers === "function") {
+          var cRes = await SheetsAPI.getCustomers({ page: 1, pageSize: 500, include_unfollowed: true, q: "" });
+          if (cRes && Array.isArray(cRes.items)) window._CUSTOMERS_CACHE = cRes.items;
+        }
+      }
+      if (needGrp && window.SheetsAPI && typeof SheetsAPI.getGroups === "function") {
+        var grpFetcher = function () { return SheetsAPI.getGroups(); };
+        var gRes = window.AppQuery
+          ? await AppQuery.use("groups:list", grpFetcher, { staleTime: 120000, tables: ["DB_NHOM_KH"] })
+          : await grpFetcher();
+        if (gRes && Array.isArray(gRes.items)) {
+          window._GROUPS_CACHE = gRes.items;
+        }
+      }
+      syncDropdownsFromMaster();
+    } catch (e) {
+      console.warn("ensureMasterLists:", e);
+    }
+  }
+
+  function updateKpis(res) {
+    var setVal = function (id, val, mode) {
+      var el = $(id);
+      if (!el) return;
+      var num = Number(val) || 0;
+      el.textContent = fmtMoney(num);
+      el.classList.remove("pos", "neg", "zero");
+      if (num === 0) el.classList.add("zero");
+      else if (mode === "co") el.classList.add("pos");
+      else if (mode === "cuoi" && num > 0) el.classList.add("neg");
+      else if (mode === "cuoi" && num < 0) el.classList.add("pos");
+    };
+    setVal("cn-kpi-dau-ky", res.dau_ky, "dau");
+    setVal("cn-kpi-ps-no", res.phat_sinh_no, "no");
+    setVal("cn-kpi-ps-co", res.phat_sinh_co, "co");
+    setVal("cn-kpi-cuoi-ky", res.cuoi_ky, "cuoi");
+
+    var dauNote = $("cn-kpi-dau-ky-note");
+    if (dauNote) {
+      dauNote.textContent = S.from ? ("Dư nợ trước " + fmtDateVN(S.from)) : "Đầu kỳ (toàn bộ thời gian)";
+    }
+
+    // Collection ratio bar (#1d5fbf)
+    var totalDue = Math.max(0, (Number(res.dau_ky) || 0) + (Number(res.phat_sinh_no) || 0));
+    var paid = Math.max(0, Number(res.phat_sinh_co) || 0);
+    var ratioCard = $("cn-ratio-card");
+    if (ratioCard) {
+      if (totalDue > 0 || paid > 0) {
+        ratioCard.style.display = "";
+        var pct = totalDue > 0 ? Math.min(100, Math.round((paid / totalDue) * 100)) : 100;
+        if ($("cn-ratio-pct")) $("cn-ratio-pct").textContent = pct + "%";
+        if ($("cn-ratio-detail")) $("cn-ratio-detail").textContent = fmtMoney(paid) + " / " + fmtMoney(totalDue);
+        if ($("cn-ratio-fill")) $("cn-ratio-fill").style.width = pct + "%";
+      } else {
+        ratioCard.style.display = "none";
+      }
+    }
+  }
+
+  function renderSummaryTable() {
+    var tbody = $("cn-summary-body");
+    if (!tbody || !S.data || !Array.isArray(S.data.customers)) return;
+    var onlyDebt = ($("cn-only-debt") || {}).checked;
+    var q = S.search || "";
+    var qNorm = normText(q);
+
+    var list = S.data.customers.filter(function (c) {
+      if (onlyDebt && Math.round(Number(c.cuoi_ky) || 0) === 0) return false;
+      if (q) {
+        var hay = (String(c.ma_kh || "") + " " + String(c.ten_kh || "") + " " + String(c.nhom_ten || "")).toLowerCase();
+        if (hay.indexOf(q) < 0 && normText(hay).indexOf(qNorm) < 0) return false;
+      }
+      return true;
+    });
+
+    if ($("cn-summary-count")) $("cn-summary-count").textContent = list.length + " khách hàng";
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="cn-empty">Không có khách hàng phù hợp điều kiện lọc</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(function (c) {
+      var ck = Number(c.cuoi_ky) || 0;
+      var ckCls = ck > 0 ? "cn-debt-pos" : (ck < 0 ? "cn-debt-ok" : "cn-zero");
+      var badge = isUnfollowedCust(c) ? ' <span class="cn-pill-mute">Không theo dõi</span>' : '';
+      return '<tr class="cn-row-click" onclick="CN.drillCustomer(\'' + esc(c.ma_kh) + '\')" title="Nhấp để xem sổ chi tiết khách hàng">' +
+        '<td class="mono">' + esc(c.ma_kh) + '</td>' +
+        '<td style="font-weight:500;">' + esc(c.ten_kh || "—") + badge + '</td>' +
+        '<td style="color:var(--muted,#595959);">' + esc(c.nhom_ten || "—") + '</td>' +
+        '<td class="num ' + ((Number(c.dau_ky) || 0) === 0 ? 'cn-zero' : '') + '">' + fmtMoney(c.dau_ky) + '</td>' +
+        '<td class="num ' + ((Number(c.no) || 0) === 0 ? 'cn-zero' : '') + '">' + fmtMoney(c.no) + '</td>' +
+        '<td class="num ' + ((Number(c.co) || 0) === 0 ? 'cn-zero' : 'cn-debt-ok') + '">' + fmtMoney(c.co) + '</td>' +
+        '<td class="num ' + ckCls + '">' + fmtMoney(ck) + '</td>' +
+        '<td class="num cn-zero">' + (Number(c.so_gd) || 0) + '</td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  function renderDetailTables(res) {
+    // Group breakdown
+    var byCustBody = $("cn-by-cust-body");
+    if (res.is_group && byCustBody) {
+      var list = res.by_customer || [];
+      byCustBody.innerHTML = list.length ? list.map(function (c) {
+        var ck = Number(c.cuoi_ky) || 0;
+        var ckCls = ck > 0 ? "cn-debt-pos" : (ck < 0 ? "cn-debt-ok" : "cn-zero");
+        return '<tr class="cn-row-click" onclick="CN.drillCustomer(\'' + esc(c.ma_kh) + '\')">' +
+          '<td class="mono">' + esc(c.ma_kh) + '</td>' +
+          '<td>' + esc(c.ten_kh || "—") + '</td>' +
+          '<td class="num">' + fmtMoney(c.dau_ky) + '</td>' +
+          '<td class="num">' + fmtMoney(c.no) + '</td>' +
+          '<td class="num">' + fmtMoney(c.co) + '</td>' +
+          '<td class="num ' + ckCls + '">' + fmtMoney(ck) + '</td>' +
+        '</tr>';
+      }).join("") : '<tr><td colspan="6" class="cn-empty">Nhóm chưa có khách hàng</td></tr>';
+    }
+
+    // Ledger rows
+    var tbody = $("cn-ledger-body");
+    var rows = res.rows || [];
+    if ($("cn-ledger-count")) $("cn-ledger-count").textContent = rows.length + " chứng từ";
+    if ($("cn-ledger-title")) {
+      $("cn-ledger-title").textContent = res.is_group
+        ? ("Sổ chi tiết: " + (res.ten_nhom || "Nhóm công ty"))
+        : ("Sổ chi tiết: " + (res.ma_kh || "") + (res.ten_kh ? " — " + res.ten_kh : ""));
+    }
+
+    if (!tbody) return;
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="' + (res.is_group ? 9 : 7) + '" class="cn-empty">Không có phát sinh trong kỳ đã chọn</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map(function (r, idx) {
+      var khCols = res.is_group
+        ? '<td class="mono">' + esc(r.ma_kh || "") + '</td><td>' + esc(r.ten_kh || "—") + '</td>'
+        : "";
+      var sd = Number(r.so_du) || 0;
+      var sdCls = sd > 0 ? "cn-debt-pos" : (sd < 0 ? "cn-debt-ok" : "cn-zero");
+      var canEditThuNo = !window.AppUtils || AppUtils.can("thu_no", "edit");
+      var isInvoice = String(r.loai_gd || "") === "PHAT_SINH" && !!r.id;
+      var canEditPay = r.co != null && !!r.id && canEditThuNo;
+
+      var chungTuHtml = isInvoice
+        ? '<a href="javascript:void(0)" class="cn-doc-link" onclick="CN.viewInvoice(\'' + esc(r.id) + '\')" title="Nhấp để xem biểu phí">' + esc(r.chung_tu || "—") + '</a>'
+        : esc(r.chung_tu || "—");
+
+      var coHtml = r.co != null
+        ? '<span class="cn-debt-ok">' + fmtMoney(r.co) + '</span>'
+        : '<span class="cn-zero">—</span>';
+
+      var menuBtns = "";
+      if (isInvoice) {
+        menuBtns += '<button type="button" onclick="CN.viewInvoice(\'' + esc(r.id) + '\')">' +
+          '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" style="width:15px;height:15px;"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg> Xem biểu phí' +
+        '</button>';
+      }
+      if (canEditPay) {
+        menuBtns += '<button type="button" onclick="CN.editPayment(\'' + esc(r.id) + '\')">' +
+          '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" style="width:15px;height:15px;"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg> Sửa đợt thu tiền' +
+        '</button>';
+      }
+
+      var actCell = menuBtns
+        ? '<td class="cn-row-act">' +
+            '<button type="button" class="cn-icon-btn" onclick="CN.toggleRowMenu(\'cn-lm-' + idx + '\', event)" title="Thao tác">' +
+              '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>' +
+            '</button>' +
+            '<div id="cn-lm-' + idx + '" class="cn-row-menu" hidden>' + menuBtns + '</div>' +
+          '</td>'
+        : '<td class="cn-row-act"><span class="cn-zero">—</span></td>';
+
+      return '<tr>' +
+        khCols +
+        '<td>' + esc(fmtDateVN(r.ngay)) + '</td>' +
+        '<td class="mono">' + chungTuHtml + '</td>' +
+        '<td>' + esc(r.dien_giai || "—") + '</td>' +
+        '<td class="num">' + (r.no != null ? fmtMoney(r.no) : '<span class="cn-zero">—</span>') + '</td>' +
+        '<td class="num">' + coHtml + '</td>' +
+        '<td class="num ' + sdCls + '">' + fmtMoney(sd) + '</td>' +
+        actCell +
+      '</tr>';
+    }).join("");
+  }
+
+  function applyDebtRes(res) {
+    S.data = res || {};
+    updateKpis(S.data);
+    updateSendDebtButtonVisibility();
+    if (S.mode === "all") {
+      renderSummaryTable();
+    } else {
+      renderDetailTables(S.data);
+    }
+  }
+
+  async function load(force) {
+    if (S.loading) return;
+    var params = {};
+    if (S.from) params.tu_ngay = S.from;
+    if (S.to) params.den_ngay = S.to;
+
+    if (S.mode === "kh") {
+      var ma = ($("cn-customer") || {}).value || "";
+      if (!ma) {
+        S.data = null;
+        updateSendDebtButtonVisibility();
+        updateKpis({ dau_ky: 0, phat_sinh_no: 0, phat_sinh_co: 0, cuoi_ky: 0 });
+        if ($("cn-ledger-body")) $("cn-ledger-body").innerHTML = '<tr><td colspan="7" class="cn-empty">Vui lòng chọn khách hàng để xem sổ chi tiết</td></tr>';
+        return;
+      }
+      params.ma_kh = ma;
+    } else if (S.mode === "nhom") {
+      var nhomId = ($("cn-group") || {}).value || "";
+      if (!nhomId) {
+        S.data = null;
+        updateSendDebtButtonVisibility();
+        updateKpis({ dau_ky: 0, phat_sinh_no: 0, phat_sinh_co: 0, cuoi_ky: 0 });
+        if ($("cn-by-cust-body")) $("cn-by-cust-body").innerHTML = "";
+        if ($("cn-ledger-body")) $("cn-ledger-body").innerHTML = '<tr><td colspan="9" class="cn-empty">Vui lòng chọn nhóm công ty để xem sổ chi tiết</td></tr>';
+        return;
+      }
+      params.nhom_id = nhomId;
+    }
+
+    var qKey = "debt:" + JSON.stringify(params);
+    var hasCache = !!(window.AppQuery && !force && AppQuery.get(qKey) !== undefined);
+    S.loading = true;
+    try {
+      if (!hasCache) {
+        if (window.AppUtils) {
+          AppUtils.skeletonKpis(["cn-kpi-dau-ky", "cn-kpi-ps-no", "cn-kpi-ps-co", "cn-kpi-cuoi-ky"]);
+        }
+        if (S.mode === "all" && $("cn-summary-body")) {
+          $("cn-summary-body").innerHTML = window.AppUtils ? AppUtils.skeletonRows(8, 7) : '<tr><td colspan="8" class="cn-empty">Đang tải dữ liệu công nợ…</td></tr>';
+        } else if ($("cn-ledger-body")) {
+          var cSpan = S.mode === "nhom" ? 9 : 7;
+          $("cn-ledger-body").innerHTML = window.AppUtils ? AppUtils.skeletonRows(cSpan, 7) : '<tr><td colspan="' + cSpan + '" class="cn-empty">Đang tải sổ chi tiết…</td></tr>';
+        }
+      }
+
+      var fetcher = function () { return SheetsAPI.getDebt(params); };
+      if (window.AppQuery) {
+        await AppQuery.use(qKey, fetcher, {
+          staleTime: force ? 0 : 45000,
+          force: !!force,
+          tables: ["DB_GIAO_DICH", "DB_KHACH_HANG", "DB_NHOM_KH"],
+          onData: applyDebtRes
+        });
+      } else {
+        var res = await fetcher();
+        applyDebtRes(res);
+      }
+    } catch (e) {
+      console.error("CN.load error:", e);
+      if (!hasCache && window.UI && UI.toast) UI.toast("Lỗi tải công nợ: " + (e.message || e), "err");
+    } finally {
+      S.loading = false;
+    }
+  }
+
+  function closeRowMenus() {
+    document.querySelectorAll(".cn-row-menu").forEach(function (m) { m.hidden = true; });
+  }
+
+  function toggleRowMenu(menuId, ev) {
+    if (ev) ev.stopPropagation();
+    var menu = document.getElementById(menuId);
+    if (!menu) return;
+    var wasHidden = menu.hidden;
+    closeRowMenus();
+    if (!wasHidden) return;
+    menu.hidden = false;
+    var btn = ev && ev.currentTarget;
+    if (btn && btn.getBoundingClientRect) {
+      var rect = btn.getBoundingClientRect();
+      var menuW = menu.offsetWidth || 170;
+      var menuH = menu.offsetHeight || 80;
+      var left = Math.max(8, Math.min(window.innerWidth - menuW - 8, rect.right - menuW));
+      var top = (rect.bottom + 4 + menuH > window.innerHeight - 8)
+        ? Math.max(8, rect.top - menuH - 4)
+        : (rect.bottom + 4);
+      menu.style.left = left + "px";
+      menu.style.top = top + "px";
+    }
+  }
+
+  async function viewInvoice(invoiceId) {
+    closeRowMenus();
+    if (!invoiceId) return;
+    if (typeof openInvoicePreviewModal !== "function") {
+      if (window.UI && UI.toast) UI.toast("Không tìm thấy giao diện xem trước biểu phí", "warn");
+      return;
+    }
+    try {
+      var res = await SheetsAPI.getInvoiceById({ id: invoiceId });
+      if (res && res.item) {
+        openInvoicePreviewModal(res.item);
+      } else {
+        if (window.UI && UI.toast) UI.toast((res && res.error) || "Không tìm thấy thông tin biểu phí", "err");
+      }
+    } catch (e) {
+      if (window.UI && UI.toast) UI.toast("Lỗi tải biểu phí: " + (e.message || e), "err");
+    }
+  }
+
+  function editPayment(paymentId) {
+    closeRowMenus();
+    if (!paymentId) return;
+    if (window.BP && typeof BP.openEditPaymentById === "function") {
+      BP.openEditPaymentById(paymentId, function () { load(); });
+    } else if (window.UI && UI.toast) {
+      UI.toast("Vui lòng mở mục Biểu phí trước để chỉnh sửa đợt thu", "warn");
+    }
+  }
+
+  function drillCustomer(maKH) {
+    if (!maKH) return;
+    setMode("kh", maKH);
+  }
+
+  /* ===== GỬI CÔNG NỢ CHO KHÁCH (CHỌN STK NHẬN + QR + COPY ẢNH / TẢI PDF) ===== */
+  async function ensureBanksLoaded() {
+    if (!window._COMPANY_PROFILE && window.SheetsAPI && SheetsAPI.getCompanyProfile) {
+      try {
+        var cpRes = await SheetsAPI.getCompanyProfile();
+        if (cpRes && cpRes.data) window._COMPANY_PROFILE = cpRes.data;
+      } catch (e) {}
+    }
+    if (!window._COMPANY_BANKS || !window._COMPANY_BANKS.length) {
+      try {
+        var res = await SheetsAPI.getTaiKhoan({ page: 1, pageSize: 100 });
+        window._COMPANY_BANKS = (res && res.items) || [];
+      } catch (e) {
+        console.warn("Không tải được tài khoản ngân hàng:", e);
+      }
+    }
+    var sel = $("cn-send-bank-select");
+    if (!sel) return;
+    var banks = window._COMPANY_BANKS || [];
+    if (!banks.length) {
+      sel.innerHTML = '<option value="">Chưa có tài khoản nhận</option>';
+      return;
+    }
+    var oldVal = sel.value;
+    sel.innerHTML = banks.map(function (b, idx) {
+      var code = b.bank_short_name || b.bank_code || b.ngan_hang || "NH";
+      var label = code + " — " + (b.so_tk || "") + " (" + (b.chu_tk || "") + ")";
+      return '<option value="' + esc(b.id || b.ma_tk || idx) + '" data-idx="' + idx + '">' + esc(label) + '</option>';
+    }).join("");
+    if (oldVal) sel.value = oldVal;
+  }
+
+  async function openSendDebtModal() {
+    var isKh = S.mode === "kh" && S.data && S.data.ma_kh;
+    var isNhom = S.mode === "nhom" && S.data && S.data.is_group;
+    if (!isKh && !isNhom) {
+      if (window.UI && UI.toast) UI.toast("Vui lòng chọn khách hàng hoặc nhóm công ty trước khi gửi công nợ", "warn");
+      return;
+    }
+    await ensureBanksLoaded();
+    var memoInp = $("cn-send-memo-input");
+    if (memoInp) {
+      var code = isNhom
+        ? String(S.data.ma_nhom || S.data.ten_nhom || S.data.nhom_id || "").trim()
+        : String(S.data.ma_kh || "").trim();
+      memoInp.value = "TT CONG NO " + code;
+    }
+    renderSendDebtSheet();
+    if ($("cn-send-modal-bg")) $("cn-send-modal-bg").hidden = false;
+    if ($("cn-send-modal")) $("cn-send-modal").hidden = false;
+  }
+
+  function closeSendDebtModal() {
+    if ($("cn-send-modal-bg")) $("cn-send-modal-bg").hidden = true;
+    if ($("cn-send-modal")) $("cn-send-modal").hidden = true;
+  }
+
+  function getSelectedSendBank() {
+    var sel = $("cn-send-bank-select");
+    var banks = window._COMPANY_BANKS || [];
+    var opt = sel && sel.selectedOptions ? sel.selectedOptions[0] : null;
+    var idx = opt ? parseInt(opt.getAttribute("data-idx"), 10) : 0;
+    return (!isNaN(idx) && banks[idx]) ? banks[idx] : (banks[0] || {});
+  }
+
+  function renderSendDebtSheet() {
+    var container = $("cn-send-preview-content");
+    var d = S.data;
+    if (!container || !d) return;
+
+    var bank = getSelectedSendBank();
+    var bankCode = bank.bank_code || bank.ma_bin || bank.bin || bank.ngan_hang || "MB";
+    var soTK = String(bank.so_tk || "").trim();
+    var chuTK = String(bank.chu_tk || "").trim();
+    var bankName = bank.bank_short_name || bank.bank_code || bank.ngan_hang_ten || bank.ngan_hang || "—";
+    var amount = Math.max(0, Math.round(Number(d.cuoi_ky) || 0));
+    var defaultCode = d.is_group ? (d.ma_nhom || d.ten_nhom || d.nhom_id || "") : (d.ma_kh || "");
+    var memo = (($("cn-send-memo-input") || {}).value || "").trim() || ("TT CONG NO " + defaultCode);
+
+    var qrSrc = "";
+    if (soTK && amount > 0) {
+      qrSrc = "https://vietqr.app/img?acc=" + encodeURIComponent(soTK) +
+              "&bank=" + encodeURIComponent(bankCode) +
+              "&amount=" + amount +
+              "&des=" + encodeURIComponent(memo) +
+              "&fullacc=true" +
+              "&holder=" + encodeURIComponent(chuTK) +
+              "&template=qronly&showinfo=false";
+    }
+
+    var rangeTxt = S.from && S.to
+      ? ("Từ " + fmtDateVN(S.from) + " đến " + fmtDateVN(S.to))
+      : (S.from ? ("Từ " + fmtDateVN(S.from)) : "Toàn bộ thời gian");
+
+    var infoBoxHtml = d.is_group
+      ? ('<div>Nhóm công ty: <strong>' + esc(d.ten_nhom || "Nhóm công ty") + '</strong>' + (d.ma_nhom ? ' (<span class="mono">' + esc(d.ma_nhom) + '</span>)' : '') + '</div>' +
+         (d.nguoi_quan_ly ? '<div>Người quản lý: <strong>' + esc(d.nguoi_quan_ly) + '</strong>' + (d.sdt ? ' — SĐT: <span class="mono">' + esc(d.sdt) + '</span>' : '') + '</div>' : ''))
+      : ('<div>Mã khách hàng: <strong class="mono">' + esc(d.ma_kh || "") + '</strong></div>' +
+         '<div>Tên khách hàng: <strong>' + esc(d.ten_kh || "—") + '</strong></div>');
+
+    var groupByCustHtml = "";
+    if (d.is_group && Array.isArray(d.by_customer) && d.by_customer.length) {
+      var gcRows = d.by_customer.map(function (c) {
+        return '<tr>' +
+          '<td class="mono" style="padding:6px 8px;border:1px solid #e4e4e7;white-space:nowrap;">' + esc(c.ma_kh || "") + '</td>' +
+          '<td style="padding:6px 8px;border:1px solid #e4e4e7;">' + esc(c.ten_kh || "—") + '</td>' +
+          '<td class="num" style="padding:6px 8px;border:1px solid #e4e4e7;text-align:right;white-space:nowrap;">' + fmtMoney(c.dau_ky) + '</td>' +
+          '<td class="num" style="padding:6px 8px;border:1px solid #e4e4e7;text-align:right;white-space:nowrap;">' + fmtMoney(c.no) + '</td>' +
+          '<td class="num" style="padding:6px 8px;border:1px solid #e4e4e7;text-align:right;white-space:nowrap;">' + fmtMoney(c.co) + '</td>' +
+          '<td class="num" style="padding:6px 8px;border:1px solid #e4e4e7;text-align:right;white-space:nowrap;font-weight:600;">' + fmtMoney(c.cuoi_ky) + '</td>' +
+        '</tr>';
+      }).join("");
+      groupByCustHtml =
+        '<div class="cn-pdf-section-title" style="font-size:12px;font-weight:700;text-transform:uppercase;color:#52525b;letter-spacing:0.4px;margin-bottom:6px">Tổng hợp theo công ty thành viên</div>' +
+        '<table class="cn-pdf-table" style="width:100%;border-collapse:collapse;margin-bottom:14px;font-size:12px">' +
+          '<thead><tr style="background:#f4f4f5">' +
+            '<th style="padding:6px 8px;border:1px solid #e4e4e7;text-align:left;white-space:nowrap">Mã KH</th>' +
+            '<th style="padding:6px 8px;border:1px solid #e4e4e7;text-align:left">Tên công ty</th>' +
+            '<th style="padding:6px 8px;border:1px solid #e4e4e7;text-align:right;white-space:nowrap">Đầu kỳ</th>' +
+            '<th style="padding:6px 8px;border:1px solid #e4e4e7;text-align:right;white-space:nowrap">PS nợ</th>' +
+            '<th style="padding:6px 8px;border:1px solid #e4e4e7;text-align:right;white-space:nowrap">PS có</th>' +
+            '<th style="padding:6px 8px;border:1px solid #e4e4e7;text-align:right;white-space:nowrap">Cuối kỳ</th>' +
+          '</tr></thead>' +
+          '<tbody>' + gcRows + '</tbody>' +
+        '</table>';
+    }
+
+    var rows = d.rows || [];
+    var colCount = d.is_group ? 7 : 5;
+    var rowsHtml = rows.length ? rows.map(function (r) {
+      var khCols = d.is_group
+        ? '<td class="mono" style="padding:6px 8px;border:1px solid #e4e4e7;white-space:nowrap;">' + esc(r.ma_kh || "") + '</td>' +
+          '<td style="padding:6px 8px;border:1px solid #e4e4e7;">' + esc(r.ten_kh || "—") + '</td>'
+        : "";
+      return '<tr>' +
+        khCols +
+        '<td style="padding:6px 8px;border:1px solid #e4e4e7;white-space:nowrap;">' + esc(fmtDateVN(r.ngay)) + '</td>' +
+        '<td style="padding:6px 8px;border:1px solid #e4e4e7;">' + esc(r.dien_giai || "—") + '</td>' +
+        '<td class="num" style="padding:6px 8px;border:1px solid #e4e4e7;text-align:right;white-space:nowrap;">' + (r.no != null ? fmtMoney(r.no) : "—") + '</td>' +
+        '<td class="num" style="padding:6px 8px;border:1px solid #e4e4e7;text-align:right;white-space:nowrap;">' + (r.co != null ? fmtMoney(r.co) : "—") + '</td>' +
+        '<td class="num" style="padding:6px 8px;border:1px solid #e4e4e7;text-align:right;white-space:nowrap;font-weight:600;">' + fmtMoney(r.so_du) + '</td>' +
+      '</tr>';
+    }).join("") : '<tr><td colspan="' + colCount + '" style="padding:14px;text-align:center;border:1px solid #e4e4e7;color:#71717a;">Không có phát sinh trong kỳ</td></tr>';
+
+    window._CURRENT_DEBT_TRANSFER = {
+      bank_name: bankName + (bank.bank_code ? " (" + bank.bank_code + ")" : ""),
+      so_tk: soTK || "—",
+      chu_tk: chuTK || "—",
+      tong_txt: fmtMoney(amount),
+      noi_dung_ck: memo
+    };
+
+    var cp = window._COMPANY_PROFILE || {};
+    var cpName = cp.ten_cong_ty || "ACCOUNTING CENTER";
+    var cpAddr = cp.dia_chi || "";
+    var cpMeta = [];
+    if (cp.mst) cpMeta.push("MST: " + cp.mst);
+    if (cp.sdt) cpMeta.push("ĐT: " + cp.sdt);
+    var cpLogoHtml = cp.logo_url
+      ? '<img src="' + esc(cp.logo_url) + '" alt="Logo" style="width:52px;height:52px;object-fit:contain;border-radius:6px;border:1px solid #e4e4e7;background:#fff;flex-shrink:0" onerror="this.style.display=\'none\'">'
+      : '';
+
+    container.innerHTML =
+      '<div class="bp-print-sheet" id="cn-send-sheet">' +
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:14px;border-bottom:1.5px solid #09090b;gap:16px">' +
+          '<div style="display:flex;align-items:center;gap:12px;min-width:0">' +
+            cpLogoHtml +
+            (cpLogoHtml ? '<div style="width:1px;height:40px;background:#e4e4e7;flex-shrink:0"></div>' : '') +
+            '<div>' +
+              '<div style="font-size:15px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase">' + esc(cpName) + '</div>' +
+              (cpAddr ? '<div style="font-size:12px;color:#52525b;margin-top:2px">Địa chỉ: ' + esc(cpAddr) + '</div>' : '') +
+              (cpMeta.length ? '<div style="font-size:12px;color:#52525b;margin-top:2px">' + esc(cpMeta.join(" - ")) + '</div>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div style="text-align:right;font-size:12.5px">' +
+            '<div>Kỳ đối chiếu: <strong>' + esc(rangeTxt) + '</strong></div>' +
+            '<div>Ngày lập: <strong>' + esc(fmtDateVN(isoDate(new Date()))) + '</strong></div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div style="text-align:center;margin:16px 0 12px">' +
+          '<h1 style="font-size:19px;font-weight:800;letter-spacing:0.6px;margin:0;text-transform:uppercase">ĐỐI CHIẾU CÔNG NỢ</h1>' +
+        '</div>' +
+
+        '<div style="margin-bottom:14px;font-size:13px;line-height:1.7;background:#fafafa;padding:10px 14px;border:1px solid #e4e4e7;border-radius:6px">' +
+          infoBoxHtml +
+        '</div>' +
+
+        '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px">' +
+          '<div style="border:1px solid #e4e4e7;border-radius:6px;padding:8px 10px"><div style="font-size:11px;color:#64748b">Số dư đầu kỳ</div><div class="mono" style="font-weight:600;margin-top:2px;font-size:13px;white-space:nowrap">' + fmtMoney(d.dau_ky) + '</div></div>' +
+          '<div style="border:1px solid #e4e4e7;border-radius:6px;padding:8px 10px"><div style="font-size:11px;color:#64748b">Phát sinh nợ</div><div class="mono" style="font-weight:600;margin-top:2px;font-size:13px;white-space:nowrap">' + fmtMoney(d.phat_sinh_no) + '</div></div>' +
+          '<div style="border:1px solid #e4e4e7;border-radius:6px;padding:8px 10px"><div style="font-size:11px;color:#64748b">Đã thu (Có)</div><div class="mono" style="font-weight:600;color:#2e7d32;margin-top:2px;font-size:13px;white-space:nowrap">' + fmtMoney(d.phat_sinh_co) + '</div></div>' +
+          '<div style="border:1px solid #e4e4e7;border-radius:6px;padding:8px 10px"><div style="font-size:11px;color:#64748b">Còn phải thanh toán</div><div class="mono" style="font-weight:700;color:#c4242a;margin-top:2px;font-size:13px;white-space:nowrap">' + fmtMoney(d.cuoi_ky) + '</div></div>' +
+        '</div>' +
+
+        groupByCustHtml +
+
+        '<div class="cn-pdf-section-title" style="font-size:12px;font-weight:700;text-transform:uppercase;color:#52525b;letter-spacing:0.4px;margin-bottom:6px">Chi tiết công nợ</div>' +
+        '<table class="cn-pdf-table" style="width:100%;border-collapse:collapse;margin-bottom:14px;font-size:12px">' +
+          '<thead><tr style="background:#f4f4f5">' +
+            (d.is_group ? '<th style="padding:6px 8px;border:1px solid #e4e4e7;text-align:left;white-space:nowrap">Mã KH</th><th style="padding:6px 8px;border:1px solid #e4e4e7;text-align:left">Tên công ty</th>' : '') +
+            '<th style="padding:6px 8px;border:1px solid #e4e4e7;text-align:left;white-space:nowrap">Ngày</th>' +
+            '<th style="padding:6px 8px;border:1px solid #e4e4e7;text-align:left">Diễn giải</th>' +
+            '<th style="padding:6px 8px;border:1px solid #e4e4e7;text-align:right;white-space:nowrap">PS nợ</th>' +
+            '<th style="padding:6px 8px;border:1px solid #e4e4e7;text-align:right;white-space:nowrap">PS có</th>' +
+            '<th style="padding:6px 8px;border:1px solid #e4e4e7;text-align:right;white-space:nowrap">Số dư</th>' +
+          '</tr></thead>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
+        '</table>' +
+
+        '<div id="cn-send-pay-box" style="margin-top:22px;padding-top:16px;border-top:1px solid #e4e4e7">' +
+          '<div style="font-size:12px;font-weight:700;text-transform:uppercase;color:#52525b;letter-spacing:0.5px;margin-bottom:12px">Thông tin thanh toán chuyển khoản</div>' +
+          '<div class="bp-pay-box">' +
+            '<button type="button" class="bp-pay-copy-btn bp-no-export" data-html2canvas-ignore="true" onclick="CN.copyTransferInfo()" title="Sao chép thông tin chuyển khoản" aria-label="Sao chép thông tin chuyển khoản">' +
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+            '</button>' +
+            '<div class="bp-pay-grid">' +
+              '<div style="text-align:center">' +
+                (qrSrc ? '<img src="' + qrSrc + '" style="width:165px;max-width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;background:#fff;padding:4px;border:1px solid #e4e4e7;border-radius:6px;display:block;margin:0 auto" alt="VietQR" />' : '<div style="width:165px;height:165px;margin:0 auto;border:1px dashed #ccc;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#888;text-align:center">' + (amount <= 0 ? 'Không còn dư nợ' : 'Chưa có STK') + '</div>') +
+                (qrSrc ? '<div style="font-size:11px;color:#71717a;margin-top:5px">Quét mã VietQR Napas247</div>' : '') +
+              '</div>' +
+              '<div class="bp-pay-info">' +
+                '<div class="bp-pay-row"><span class="bp-pay-lbl">Ngân hàng:</span><strong class="bp-pay-val">' + esc(bankName) + (bank.bank_code ? ' (' + esc(bank.bank_code) + ')' : '') + '</strong></div>' +
+                '<div class="bp-pay-row"><span class="bp-pay-lbl">Số tài khoản:</span><strong class="bp-pay-val mono">' + esc(soTK || "—") + '</strong></div>' +
+                '<div class="bp-pay-row"><span class="bp-pay-lbl">Chủ tài khoản:</span><strong class="bp-pay-val" style="text-transform:uppercase">' + esc(chuTK || "—") + '</strong></div>' +
+                '<div class="bp-pay-row"><span class="bp-pay-lbl">Số tiền cần TT:</span><strong class="bp-pay-val mono">' + fmtMoney(amount) + '</strong></div>' +
+                '<div class="bp-pay-row"><span class="bp-pay-lbl">Nội dung CK:</span><strong class="bp-pay-val mono">' + esc(memo) + '</strong></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function copyTransferInfo() {
+    var info = window._CURRENT_DEBT_TRANSFER;
+    if (!info) return;
+    var text = "THÔNG TIN THANH TOÁN CÔNG NỢ:\n" +
+      "• Ngân hàng: " + info.bank_name + "\n" +
+      "• Số tài khoản (STK): " + info.so_tk + "\n" +
+      "• Chủ tài khoản (Tên TK): " + info.chu_tk + "\n" +
+      "• Số tiền cần thanh toán: " + info.tong_txt + "\n" +
+      "• Nội dung chuyển khoản: " + info.noi_dung_ck;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        if (window.UI && UI.toast) UI.toast("Đã sao chép đầy đủ thông tin chuyển khoản!", "ok");
+      });
+    }
+  }
+
+  async function copySendDebtImage() {
+    var sheet = $("cn-send-sheet");
+    if (!sheet || typeof window.renderSheetToCanvas !== "function") return;
+    try {
+      if (window.UI && UI.toast) UI.toast("Đang tạo ảnh phiếu công nợ...", "info");
+      var canvas = await window.renderSheetToCanvas(sheet);
+      if (navigator.clipboard && window.ClipboardItem) {
+        canvas.toBlob(async function (blob) {
+          if (!blob) return;
+          try {
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+            if (window.UI && UI.toast) UI.toast("Đã sao chép ảnh phiếu công nợ! Dán (Ctrl+V) gửi khách hàng.", "ok");
+          } catch (e) {
+            if (typeof window.downloadCanvasAsPng === "function") window.downloadCanvasAsPng(canvas, "CongNo.png");
+          }
+        }, "image/png");
+      } else if (typeof window.downloadCanvasAsPng === "function") {
+        window.downloadCanvasAsPng(canvas, "CongNo.png");
+      }
+    } catch (e) {
+      if (window.UI && UI.toast) UI.toast("Lỗi tạo ảnh: " + (e.message || e), "err");
+    }
+  }
+
+  function measureSendDebtPdfLayout_(sheet, canvas) {
+    var sheetRect = sheet.getBoundingClientRect();
+    if (!sheetRect.height || !sheetRect.width) return null;
+    var scaleY = canvas.height / sheetRect.height;
+    var toY = function (px, isBottom) {
+      var val = (px - sheetRect.top) * scaleY;
+      return isBottom ? Math.ceil(val) : Math.floor(val);
+    };
+
+    var tables = [];
+    sheet.querySelectorAll("table.cn-pdf-table").forEach(function (tbl) {
+      var thead = tbl.querySelector("thead");
+      var tbody = tbl.querySelector("tbody");
+      if (!thead || !tbody) return;
+      var thRect = thead.getBoundingClientRect();
+      var tbRect = tbody.getBoundingClientRect();
+      var tblRect = tbl.getBoundingClientRect();
+      var titleEl = tbl.previousElementSibling && tbl.previousElementSibling.classList.contains("cn-pdf-section-title")
+        ? tbl.previousElementSibling : null;
+      var titleTop = titleEl ? toY(titleEl.getBoundingClientRect().top, false) : toY(tblRect.top, false);
+      var rows = [];
+      tbody.querySelectorAll("tr").forEach(function (tr) {
+        var r = tr.getBoundingClientRect();
+        if (r.height > 0) {
+          rows.push({ top: toY(r.top, false), bottom: toY(r.bottom, true) });
+        }
+      });
+      tables.push({
+        titleTop: Math.max(0, titleTop),
+        theadTop: Math.max(0, toY(thRect.top, false)),
+        theadBottom: Math.min(canvas.height, toY(thRect.bottom, true)),
+        tbodyTop: Math.max(0, toY(tbRect.top, false)),
+        tbodyBottom: Math.min(canvas.height, toY(tbRect.bottom, true)),
+        rows: rows
+      });
+    });
+
+    var atomicBlocks = [];
+    var payBox = sheet.querySelector("#cn-send-pay-box");
+    if (payBox) {
+      var pbRect = payBox.getBoundingClientRect();
+      if (pbRect.height > 0) {
+        atomicBlocks.push({
+          top: Math.max(0, toY(pbRect.top, false)),
+          bottom: Math.min(canvas.height, toY(pbRect.bottom, true))
+        });
+      }
+    }
+
+    return { tables: tables, atomicBlocks: atomicBlocks };
+  }
+
+  async function buildSendDebtPdf_() {
+    var sheet = $("cn-send-sheet");
+    if (!sheet || typeof window.renderSheetToCanvas !== "function" || typeof window.ensureJsPdf !== "function") {
+      return null;
+    }
+    var results = await Promise.all([window.renderSheetToCanvas(sheet), window.ensureJsPdf()]);
+    var canvas = results[0];
+    var JsPDF = results[1];
+    var pdf = new JsPDF({ orientation: "p", unit: "mm", format: "a4" });
+    var pageWidth = pdf.internal.pageSize.getWidth();
+    var pageHeight = pdf.internal.pageSize.getHeight();
+    var margin = 10;
+    var imgWidth = pageWidth - margin * 2;
+    var usableHeight = pageHeight - margin * 2;
+    var maxPagePx = Math.floor(canvas.width * (usableHeight / imgWidth));
+    var layout = measureSendDebtPdfLayout_(sheet, canvas);
+
+    if (!layout || canvas.height <= maxPagePx) {
+      var singleHeight = (canvas.height * imgWidth) / canvas.width;
+      pdf.addImage(canvas.toDataURL("image/png"), "PNG", margin, margin, imgWidth, singleHeight, undefined, "FAST");
+    } else {
+      var curY = 0;
+      var pageIdx = 0;
+      while (curY < canvas.height) {
+        var activeTable = null;
+        if (curY > 0) {
+          for (var t = 0; t < layout.tables.length; t++) {
+            var tbl = layout.tables[t];
+            if (curY >= tbl.tbodyTop - 2 && curY < tbl.tbodyBottom - 2 && (tbl.theadBottom - tbl.theadTop) > 0) {
+              activeTable = tbl;
+              break;
+            }
+          }
+        }
+
+        var theadH = activeTable ? (activeTable.theadBottom - activeTable.theadTop) : 0;
+        if (theadH >= maxPagePx * 0.5) {
+          activeTable = null;
+          theadH = 0;
+        }
+
+        var availPx = maxPagePx - theadH;
+        var targetEndY = Math.min(canvas.height, curY + availPx);
+        var cutY = targetEndY;
+
+        if (targetEndY < canvas.height) {
+          for (var ti = 0; ti < layout.tables.length; ti++) {
+            var tb = layout.tables[ti];
+            if (targetEndY > tb.titleTop && targetEndY <= tb.tbodyTop && tb.titleTop > curY) {
+              cutY = Math.min(cutY, tb.titleTop);
+              continue;
+            }
+            for (var ri = 0; ri < tb.rows.length; ri++) {
+              var row = tb.rows[ri];
+              if (row.top < targetEndY && row.bottom > targetEndY) {
+                if (row.top > curY) {
+                  cutY = Math.min(cutY, row.top);
+                }
+                break;
+              }
+            }
+          }
+          for (var bi = 0; bi < layout.atomicBlocks.length; bi++) {
+            var blk = layout.atomicBlocks[bi];
+            if (blk.top < targetEndY && blk.bottom > targetEndY && blk.top > curY) {
+              cutY = Math.min(cutY, blk.top);
+            }
+          }
+          for (var tj = 0; tj < layout.tables.length; tj++) {
+            var tbl2 = layout.tables[tj];
+            if (tbl2.rows.length && cutY === tbl2.rows[0].top && tbl2.titleTop > curY) {
+              cutY = tbl2.titleTop;
+            }
+          }
+          if (cutY <= curY) cutY = targetEndY;
+        }
+
+        var bodyH = cutY - curY;
+        var pageCanvas = document.createElement("canvas");
+        pageCanvas.width = canvas.width;
+        pageCanvas.height = theadH + bodyH;
+        var ctx = pageCanvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+
+        if (activeTable && theadH > 0) {
+          ctx.drawImage(
+            canvas,
+            0, activeTable.theadTop, canvas.width, theadH,
+            0, 0, canvas.width, theadH
+          );
+        }
+        ctx.drawImage(
+          canvas,
+          0, curY, canvas.width, bodyH,
+          0, theadH, canvas.width, bodyH
+        );
+
+        if (pageIdx > 0) pdf.addPage();
+        var sliceMm = (pageCanvas.height * imgWidth) / pageCanvas.width;
+        pdf.addImage(pageCanvas.toDataURL("image/png"), "PNG", margin, margin, imgWidth, sliceMm, undefined, "FAST");
+
+        curY = cutY;
+        pageIdx++;
+      }
+    }
+    var targetCode = (S.data && S.data.is_group)
+      ? ("Nhom_" + String(S.data.ma_nhom || S.data.nhom_id || "CTY").replace(/[\\/:*?"<>|\s]+/g, "_"))
+      : ((S.data && S.data.ma_kh) ? String(S.data.ma_kh).replace(/[\\/:*?"<>|\s]+/g, "_") : "KH");
+    var filename = "CongNo_" + targetCode + "_" + isoDate(new Date()).replace(/-/g, "") + ".pdf";
+    return { pdf: pdf, filename: filename };
+  }
+
+  async function openSendDebtPdf() {
+    var btn = $("cn-btn-send-open-pdf");
+    if (btn) btn.disabled = true;
+    try {
+      if (window.UI && UI.toast) UI.toast("Đang mở trình xem PDF...", "info");
+      var built = await buildSendDebtPdf_();
+      if (!built) return;
+      var blob = built.pdf.output("blob");
+      var url = URL.createObjectURL(blob);
+      var win = window.open(url, "_blank");
+      if (!win) {
+        var a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    } catch (e) {
+      if (window.UI && UI.toast) UI.toast("Lỗi mở PDF: " + (e.message || e), "err");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function downloadSendDebtPdf() {
+    var btn = $("cn-btn-send-download-pdf");
+    if (btn) btn.disabled = true;
+    try {
+      if (window.UI && UI.toast) UI.toast("Đang tạo file PDF công nợ...", "info");
+      var built = await buildSendDebtPdf_();
+      if (!built) return;
+      built.pdf.save(built.filename);
+      if (window.UI && UI.toast) UI.toast("Đã tải về " + built.filename, "ok");
+    } catch (e) {
+      if (window.UI && UI.toast) UI.toast("Lỗi xuất PDF: " + (e.message || e), "err");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function exportCsv() {
+    if (!S.data) return;
+    var lines = [];
+    var csvCell = function (v) {
+      return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    };
+    if (S.mode === "all" && Array.isArray(S.data.customers)) {
+      lines.push(["Ma KH", "Ten khach hang", "Nhom", "Dau ky", "Phat sinh no", "Da thu", "Cuoi ky", "So GD"].map(csvCell).join(","));
+      S.data.customers.forEach(function (c) {
+        lines.push([c.ma_kh, c.ten_kh, c.nhom_ten, c.dau_ky, c.no, c.co, c.cuoi_ky, c.so_gd].map(csvCell).join(","));
+      });
+    } else if (Array.isArray(S.data.rows)) {
+      lines.push(["Ma KH", "Ten cong ty", "Ngay", "Chung tu", "Dien giai", "PS no", "PS co", "So du"].map(csvCell).join(","));
+      S.data.rows.forEach(function (r) {
+        lines.push([r.ma_kh, r.ten_kh || "", fmtDateVN(r.ngay), r.chung_tu, r.dien_giai, r.no || 0, r.co || 0, r.so_du].map(csvCell).join(","));
+      });
+    }
+    if (lines.length <= 1) {
+      if (window.UI && UI.toast) UI.toast("Chưa có dữ liệu để xuất", "warn");
+      return;
+    }
+    var blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "CongNo_" + S.mode + (S.from ? "_" + S.from : "") + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  async function onShow() {
+    if (!S.initialized) {
+      S.initialized = true;
+      applyPreset("30d", true);
+    }
+    await Promise.all([ensureMasterLists(), load()]);
+  }
+
+  document.addEventListener("click", function (e) {
+    if (!e.target || !e.target.closest || !e.target.closest(".cn-row-act")) {
+      closeRowMenus();
+    }
+  });
+
+  window.CN = {
+    onShow: onShow,
+    load: load,
+    setMode: setMode,
+    applyPreset: applyPreset,
+    onDateChange: onDateChange,
+    onSearchInput: onSearchInput,
+    openSearchDropdown: openSearchDropdown,
+    clearSearch: clearSearch,
+    openCustomerDropdown: openCustomerDropdown,
+    onCustomerInput: onCustomerInput,
+    clearCustomer: clearCustomer,
+    openGroupDropdown: openGroupDropdown,
+    onGroupInput: onGroupInput,
+    clearGroup: clearGroup,
+    onComboKeydown: onComboKeydown,
+    renderSummaryTable: renderSummaryTable,
+    drillCustomer: drillCustomer,
+    toggleRowMenu: toggleRowMenu,
+    viewInvoice: viewInvoice,
+    editPayment: editPayment,
+    exportCsv: exportCsv,
+    openSendDebtModal: openSendDebtModal,
+    closeSendDebtModal: closeSendDebtModal,
+    renderSendDebtSheet: renderSendDebtSheet,
+    copyTransferInfo: copyTransferInfo,
+    copySendDebtImage: copySendDebtImage,
+    openSendDebtPdf: openSendDebtPdf,
+    downloadSendDebtPdf: downloadSendDebtPdf
+  };
+})();
+</script>
