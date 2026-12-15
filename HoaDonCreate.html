@@ -14,7 +14,7 @@ function checkInvoiceDuplicate() {
     if (soInput && soInput.parentNode) {
       warnEl = document.createElement("div");
       warnEl.id = "inv-dup-warn";
-      warnEl.style.cssText = "color:var(--negative,#dc2626);font-size:12px;margin-top:4px;";
+      warnEl.style.cssText = "color:var(--destructive);font-size:12px;margin-top:4px;";
       soInput.parentNode.appendChild(warnEl);
     }
   }
@@ -341,7 +341,7 @@ function renderCustDropdown(query) {
   } else {
     var grHtml = groups.map(function (g) {
       return '<div class="inv-cust-dropdown-item" data-group-id="' + escapeHtml(g.id) + '">' +
-        '<div class="cust-name"><span class="pill" style="font-size:10.5px;padding:1px 6px;background:#e0f2fe;color:#0369a1;margin-right:6px">Nhóm KH</span>' + escapeHtml(g.ten_nhom || "—") + '</div>' +
+        '<div class="cust-name"><span class="badge badge-neutral" style="font-size:11px;height:18px;padding:0 6px;margin-right:6px">Nhóm KH</span>' + escapeHtml(g.ten_nhom || "—") + '</div>' +
         '<div class="cust-sub">' + escapeHtml(g.ma_nhom || g.id) + ' - ' + (g.so_thanh_vien || 0) + ' công ty' + (g.nguoi_quan_ly ? ' - QL: ' + escapeHtml(g.nguoi_quan_ly) : '') + '</div>' +
       '</div>';
     }).join("");
@@ -489,7 +489,7 @@ function renderGroupSplitMembers_(g, mmYyyy) {
   if (!tbody) return;
   var members = (g && Array.isArray(g.members)) ? g.members : [];
   if (!members.length) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:16px;color:var(--muted,#71717a);">Nhóm chưa có công ty thành viên nào</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:16px;color:var(--muted-foreground);">Nhóm chưa có công ty thành viên nào</td></tr>';
     updateGroupSplitSummary();
     return;
   }
@@ -500,12 +500,12 @@ function renderGroupSplitMembers_(g, mmYyyy) {
       '<td style="text-align:center;"><input type="checkbox" class="inv-grp-member-chk" data-idx="' + idx + '" checked onchange="updateGroupSplitSummary()" /></td>' +
       '<td class="mono" style="font-weight:600;">' + escapeHtml(m.ma_kh || "") + '</td>' +
       '<td><div style="font-weight:500;">' + escapeHtml(m.ten_kh || "—") + '</div></td>' +
-      '<td class="mono" style="color:var(--muted,#71717a);">' + escapeHtml(m.mst || "—") + '</td>' +
+      '<td class="mono" style="color:var(--muted-foreground);">' + escapeHtml(m.mst || "—") + '</td>' +
       '<td class="inv-grp-col-amt" style="text-align:right;">' +
-        '<input type="number" class="inv-grp-member-amt" data-idx="' + idx + '" value="' + amt + '" min="0" step="1000" oninput="updateGroupSplitSummary()" style="width:125px;text-align:right;font-variant-numeric:tabular-nums;padding:4px 8px;border:1px solid var(--border,#e4e4e7);border-radius:4px;font-size:12.5px;" />' +
+        '<input type="number" class="inv-grp-member-amt" data-idx="' + idx + '" value="' + amt + '" min="0" step="1000" oninput="updateGroupSplitSummary()" style="width:125px;text-align:right;font-variant-numeric:tabular-nums;padding:4px 8px;border:1px solid var(--input);border-radius:var(--radius-sm);background:var(--card);color:var(--foreground);font-size:12.5px;" />' +
       '</td>' +
       '<td class="inv-grp-col-nd">' +
-        '<input type="text" class="inv-grp-member-nd" data-idx="' + idx + '" value="' + escapeHtml(defaultNd) + '" style="width:100%;box-sizing:border-box;padding:4px 8px;border:1px solid var(--border,#e4e4e7);border-radius:4px;font-size:12.5px;" />' +
+        '<input type="text" class="inv-grp-member-nd" data-idx="' + idx + '" value="' + escapeHtml(defaultNd) + '" style="width:100%;box-sizing:border-box;padding:4px 8px;border:1px solid var(--input);border-radius:var(--radius-sm);background:var(--card);color:var(--foreground);font-size:12.5px;" />' +
       '</td>' +
     '</tr>';
   }).join("");
@@ -523,17 +523,17 @@ function onGroupInvoiceModeChange(mode) {
 
   if (btnComb) {
     var activeC = window._GROUP_INVOICE_MODE === "combined";
-    btnComb.style.background = activeC ? "#ffffff" : "transparent";
-    btnComb.style.color = activeC ? "#0a0a0a" : "#52525b";
+    btnComb.style.background = activeC ? "var(--background)" : "transparent";
+    btnComb.style.color = activeC ? "var(--foreground)" : "var(--muted-foreground)";
     btnComb.style.fontWeight = activeC ? "600" : "500";
-    btnComb.style.boxShadow = activeC ? "0 0 0 1px #e4e4e7" : "none";
+    btnComb.style.border = activeC ? "1px solid var(--border)" : "1px solid transparent";
   }
   if (btnSplit) {
     var activeS = window._GROUP_INVOICE_MODE === "split";
-    btnSplit.style.background = activeS ? "#ffffff" : "transparent";
-    btnSplit.style.color = activeS ? "#0a0a0a" : "#52525b";
+    btnSplit.style.background = activeS ? "var(--background)" : "transparent";
+    btnSplit.style.color = activeS ? "var(--foreground)" : "var(--muted-foreground)";
     btnSplit.style.fontWeight = activeS ? "600" : "500";
-    btnSplit.style.boxShadow = activeS ? "0 0 0 1px #e4e4e7" : "none";
+    btnSplit.style.border = activeS ? "1px solid var(--border)" : "1px solid transparent";
   }
   if (splitBox) splitBox.hidden = (window._GROUP_INVOICE_MODE !== "split");
 
@@ -989,7 +989,7 @@ function renderInvoiceBankList(banks, filter) {
   }) : banks;
 
   if (!filtered.length) {
-    list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted,#71717a);font-size:12px">Không tìm thấy tài khoản phù hợp</div>';
+    list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted-foreground);font-size:12px">Không tìm thấy tài khoản phù hợp</div>';
     return;
   }
 
@@ -1003,12 +1003,12 @@ function renderInvoiceBankList(banks, filter) {
     var isSel = (curVal && val === curVal) || (selIdx === realIdx);
     var logoHtml = b.bank_logo
       ? '<img src="' + escapeHtml(b.bank_logo) + '" style="width:26px;height:26px;border-radius:var(--radius-xs);object-fit:contain;flex-shrink:0;background:var(--card);border:1px solid var(--rule);padding:1px;" loading="lazy">'
-      : '<div style="width:26px;height:26px;border-radius:var(--radius-xs);background:var(--secondary);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--muted-foreground);flex-shrink:0">' + escapeHtml((b.bank_code || "NH").slice(0, 3)) + '</div>';
+      : '<div style="width:26px;height:26px;border-radius:var(--radius-xs);background:var(--secondary);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--muted-foreground);flex-shrink:0">' + escapeHtml((b.bank_code || "NH").slice(0, 3)) + '</div>';
 
     var tagThuoc = "";
-    if (b.thuoc === "CONG_TY") tagThuoc = '<span style="font-size:10px;padding:1px 5px;background:var(--pill-ok-bg);color:var(--pill-ok-ink);border-radius:var(--radius-xs);font-weight:500;">Công ty</span>';
-    else if (b.thuoc === "HKD") tagThuoc = '<span style="font-size:10px;padding:1px 5px;background:var(--pill-warn-bg);color:var(--pill-warn-ink);border-radius:var(--radius-xs);font-weight:500;">HKD</span>';
-    else if (b.thuoc === "CA_NHAN") tagThuoc = '<span style="font-size:10px;padding:1px 5px;background:var(--secondary);color:var(--secondary-foreground);border-radius:var(--radius-xs);font-weight:500;">Cá nhân</span>';
+    if (b.thuoc === "CONG_TY") tagThuoc = '<span style="font-size:11px;padding:1px 6px;background:var(--pill-ok-bg);color:var(--pill-ok-ink);border-radius:var(--radius-xs);font-weight:500;">Công ty</span>';
+    else if (b.thuoc === "HKD") tagThuoc = '<span style="font-size:11px;padding:1px 6px;background:var(--pill-warn-bg);color:var(--pill-warn-ink);border-radius:var(--radius-xs);font-weight:500;">HKD</span>';
+    else if (b.thuoc === "CA_NHAN") tagThuoc = '<span style="font-size:11px;padding:1px 6px;background:var(--secondary);color:var(--secondary-foreground);border-radius:var(--radius-xs);font-weight:500;">Cá nhân</span>';
 
     return '<div class="inv-bank-item" onclick="selectInvoiceBank(' + realIdx + ')" style="display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;border-bottom:1px solid var(--rule);background:' + (isSel ? 'var(--secondary)' : 'transparent') + ';transition:background .1s" onmouseenter="this.style.background=\'var(--accent-bg)\'" onmouseleave="this.style.background=\'' + (isSel ? 'var(--secondary)' : 'transparent') + '\'">' +
       logoHtml +
@@ -1024,7 +1024,7 @@ function renderInvoiceBankList(banks, filter) {
           '<span style="text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHtml(b.chu_tk || "—") + '</span>' +
         '</div>' +
       '</div>' +
-      (isSel ? '<span style="color:var(--positive);font-size:14px;font-weight:700">✓</span>' : '') +
+      (isSel ? '<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="var(--positive)" stroke-width="2.2" style="flex-shrink:0"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : '') +
     '</div>';
   }).join("");
 }
@@ -1620,7 +1620,7 @@ async function openInvoicePreviewModal(invoiceData) {
     : '';
 
   var previewHtml =
-    '<div class="bp-print-sheet">' +
+    '<div class="bp-print-sheet print-paper">' +
       '<div class="bp-print-head">' +
         '<div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">' +
           cpLogoHtml +

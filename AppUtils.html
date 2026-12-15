@@ -297,7 +297,7 @@ window.AppUtils = (function () {
 
       if (N === 0) {
         if (summaryEl) summaryEl.hidden = true;
-        container.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;font-style:italic;padding:4px 0;">Chưa chọn nhân viên nào. Chọn ở danh sách trên để chi hoa hồng.</div>';
+        container.innerHTML = '<div style="font-size:11.5px;color:var(--muted-foreground);font-style:italic;padding:4px 0;">Chưa chọn nhân viên nào. Chọn ở danh sách trên để chi hoa hồng.</div>';
         return;
       }
 
@@ -313,17 +313,17 @@ window.AppUtils = (function () {
         var isNghi = st && (st.indexOf("NGHI") >= 0 || st === "OFF" || st === "INACTIVE" || st === "DA_NGHI");
         var initial = (n.ho_ten || n.ma_nv || "N").slice(0, 1).toUpperCase();
         var keyVal = esc(n.id || n.ma_nv);
-        return '<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#ffffff;border:1px solid #e2e8f0;border-radius:6px;">' +
+        return '<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);">' +
           '<div style="display:flex;align-items:center;gap:6px;min-width:0;">' +
-            '<div style="width:22px;height:22px;border-radius:50%;background:#e0f2fe;color:#0369a1;font-weight:700;font-size:10.5px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">' + esc(initial) + '</div>' +
-            '<span style="font-size:12.5px;font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(n.ho_ten || n.ma_nv) + '</span>' +
-            '<span style="font-size:11px;color:#64748b;flex-shrink:0;">(' + esc(n.ma_nv) + ')</span>' +
-            (isNghi ? '<span class="pill" style="font-size:9.5px;padding:0 5px;background:#fee2e2;color:#991b1b;border:none;flex-shrink:0;">Đã nghỉ việc</span>' : '') +
+            '<div style="width:22px;height:22px;border-radius:50%;background:var(--secondary);color:var(--secondary-foreground);border:1px solid var(--border);font-weight:700;font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">' + esc(initial) + '</div>' +
+            '<span style="font-size:12.5px;font-weight:600;color:var(--foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(n.ho_ten || n.ma_nv) + '</span>' +
+            '<span style="font-size:11px;color:var(--muted-foreground);flex-shrink:0;">(' + esc(n.ma_nv) + ')</span>' +
+            (isNghi ? '<span class="badge badge-err" style="font-size:11px;height:18px;padding:0 6px;flex-shrink:0;">Đã nghỉ việc</span>' : '') +
           '</div>' +
           '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">' +
-            '<span class="mono" style="font-size:12.5px;font-weight:700;color:#16a34a;">' + (totalAmt > 0 ? moneyFull(perAmt) + ' đ' : '0 đ') + '</span>' +
-            '<span style="font-size:11px;color:#64748b;">(' + perPct + '%)</span>' +
-            '<button type="button" onclick="' + cfg.removeHandlerName + '(\'' + keyVal + '\')" title="Bỏ chọn nhân viên này" style="border:none;background:none;color:#ef4444;cursor:pointer;padding:2px 4px;font-size:15px;line-height:1;font-weight:700;">&times;</button>' +
+            '<span class="num num-pos" style="font-size:12.5px;">' + (totalAmt > 0 ? moneyFull(perAmt) + ' đ' : '0 đ') + '</span>' +
+            '<span style="font-size:11px;color:var(--muted-foreground);">(' + perPct + '%)</span>' +
+            '<button type="button" onclick="' + cfg.removeHandlerName + '(\'' + keyVal + '\')" title="Bỏ chọn nhân viên này" style="border:none;background:none;color:var(--destructive);cursor:pointer;padding:2px 4px;font-size:15px;line-height:1;font-weight:700;">&times;</button>' +
           '</div>' +
         '</div>';
       }).join("");

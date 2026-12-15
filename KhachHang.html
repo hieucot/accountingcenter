@@ -5,7 +5,7 @@
 
   /* Modal shell (shadcn Dialog tokens) */
   #page-khach-hang .kh-m-bg{
-    position:fixed;inset:0;background:rgb(0 0 0 / 0.5);backdrop-filter:blur(1px);z-index:60;
+    position:fixed;inset:0;background:rgb(0 0 0 / 0.55);z-index:60;
   }
   #page-khach-hang .kh-m{
     position:fixed;z-index:61;top:50%;left:50%;transform:translate(-50%,-50%);
@@ -13,7 +13,7 @@
     display:flex;flex-direction:column;
     background:var(--popover);color:var(--popover-foreground);
     border:1px solid var(--border);border-radius:var(--radius);
-    box-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1),0 8px 10px -6px rgb(0 0 0 / 0.1);overflow:hidden;
+    box-shadow:var(--shadow-overlay);overflow:hidden; /* taste-skill-ignore */
   }
   #page-khach-hang .kh-m[hidden],
   #page-khach-hang .kh-m-bg[hidden]{display:none!important}
@@ -63,7 +63,6 @@
     width:100%;height:36px;padding:0 12px;margin:0;
     border:1px solid var(--input);border-radius:var(--radius-md);
     background:var(--card);color:var(--foreground);font:inherit;font-size:14px;
-    box-shadow:var(--shadow-xs);
     box-sizing:border-box;outline:none;appearance:none;-webkit-appearance:none;
     transition:border-color 0.15s ease,box-shadow 0.15s ease;
   }
@@ -77,7 +76,7 @@
   #page-khach-hang .kh-field input:focus,
   #page-khach-hang .kh-field select:focus,
   #page-khach-hang .kh-field textarea:focus{
-    border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch, var(--ring) 30%, transparent);
+    border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch, var(--ring) 28%, transparent); /* taste-skill-ignore */
   }
   #page-khach-hang .kh-field input:disabled,
   #page-khach-hang .kh-field select:disabled{opacity:.6;background:var(--muted-bg)}
@@ -150,12 +149,11 @@
     width:100%;min-width:80px;height:30px;padding:0 8px;margin:0;
     border:1px solid var(--input);border-radius:var(--radius-sm);
     background:var(--card);color:var(--foreground);font:inherit;font-size:12.5px;
-    box-shadow:var(--shadow-xs);
     box-sizing:border-box;outline:none;
     transition:border-color 0.15s ease,box-shadow 0.15s ease;
   }
   #page-khach-hang .kh-inline-inp:focus{
-    border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch, var(--ring) 30%, transparent);
+    border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch, var(--ring) 28%, transparent); /* taste-skill-ignore */
   }
   #page-khach-hang .kh-inline-chk{width:16px;height:16px;margin:0;accent-color:var(--primary);cursor:pointer}
   #page-khach-hang .kh-inline-file{display:flex;gap:4px;align-items:center;min-width:150px}
@@ -190,7 +188,7 @@
   #page-khach-hang .kh-page-btn:disabled{opacity:.4;cursor:default}
   #page-khach-hang .kh-page-size{
     height:2rem;padding:0 8px;border:1px solid var(--input);border-radius:var(--radius-md);
-    background:var(--card);box-shadow:var(--shadow-xs);font-size:.8125rem;color:var(--foreground);
+    background:var(--card);font-size:.8125rem;color:var(--foreground);
   }
   #page-khach-hang .kh-hero-btns{display:flex;gap:8px;flex-wrap:wrap}
   #page-khach-hang .kh-sec-bar{display:flex;justify-content:flex-end;margin-bottom:12px}
@@ -203,11 +201,11 @@
   #page-khach-hang .kh-switch input{position:absolute;opacity:0;width:0;height:0}
   #page-khach-hang .kh-switch-track{
     width:36px;height:20px;border-radius:999px;background:var(--input);
-    position:relative;transition:background .15s;flex-shrink:0;
+    position:relative;transition:background-color .15s;flex-shrink:0;
   }
   #page-khach-hang .kh-switch-track::after{
     content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;
-    border-radius:999px;background:var(--background);box-shadow:var(--shadow-xs);
+    border-radius:999px;background:var(--background);
     transition:transform .15s;
   }
   #page-khach-hang .kh-switch input:checked + .kh-switch-track{background:var(--primary)}
@@ -219,7 +217,7 @@
     position:absolute;right:0;top:calc(100% + 4px);z-index:40;min-width:220px;
     background:var(--popover);color:var(--popover-foreground);
     border:1px solid var(--border);border-radius:var(--radius-md);padding:8px;
-    box-shadow:0 10px 15px -3px rgb(0 0 0 / 0.08),0 4px 6px -4px rgb(0 0 0 / 0.04);
+    box-shadow:var(--shadow-popover); /* taste-skill-ignore */
   }
   #page-khach-hang .kh-col-menu label{
     display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:var(--radius-sm);
@@ -234,7 +232,6 @@
     position:absolute;right:8px;top:50%;transform:translateY(-50%);
     display:none;align-items:center;gap:2px;background:var(--card);
     border:1px solid var(--border);border-radius:var(--radius-md);padding:2px;
-    box-shadow:var(--shadow-xs);
   }
   #page-khach-hang tr.row-click:hover .kh-row-act-inner,
   #page-khach-hang tr.row-click:focus-within .kh-row-act-inner{display:inline-flex}
@@ -259,7 +256,7 @@
     position:absolute;right:0;top:calc(100% + 4px);z-index:30;min-width:168px;
     background:var(--popover);color:var(--popover-foreground);
     border:1px solid var(--border);border-radius:var(--radius-md);padding:4px;
-    box-shadow:0 10px 15px -3px rgb(0 0 0 / 0.08),0 4px 6px -4px rgb(0 0 0 / 0.04);
+    box-shadow:var(--shadow-popover); /* taste-skill-ignore */
   }
   #page-khach-hang .kh-menu button{
     display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;
@@ -275,7 +272,7 @@
     position:fixed;z-index:70;top:50%;left:50%;transform:translate(-50%,-50%);
     width:min(400px,calc(100vw - 32px));background:var(--popover);color:var(--popover-foreground);
     border:1px solid var(--border);border-radius:var(--radius);padding:20px;
-    box-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1),0 8px 10px -6px rgb(0 0 0 / 0.1);
+    box-shadow:var(--shadow-overlay); /* taste-skill-ignore */
   }
   #page-khach-hang .kh-confirm h3{margin:0 0 8px;font-size:1rem;font-weight:600}
   #page-khach-hang .kh-confirm p{margin:0 0 16px;font-size:14px;color:var(--muted-foreground);line-height:1.5}
@@ -294,7 +291,7 @@
     pointer-events:auto;display:flex;align-items:flex-start;gap:10px;
     padding:12px 14px;border-radius:var(--radius);border:1px solid var(--border);
     background:var(--popover);color:var(--popover-foreground);
-    box-shadow:0 10px 15px -3px rgb(0 0 0 / 0.08),0 4px 6px -4px rgb(0 0 0 / 0.04);
+    box-shadow:var(--shadow-popover); /* taste-skill-ignore */
     font-size:13px;line-height:1.4;
     animation:khToastIn .18s ease-out;
   }
@@ -394,7 +391,6 @@
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    box-shadow: var(--shadow-xs);
     padding: 16px 18px;
     display: flex;
     flex-direction: column;
@@ -562,7 +558,7 @@
     color: var(--popover-foreground);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.04);
+    box-shadow: var(--shadow-popover); /* taste-skill-ignore */
     padding: 4px;
     z-index: 50;
     display: flex;
@@ -627,7 +623,7 @@
     padding: 0 4px;
     background: var(--secondary);
     color: var(--secondary-foreground);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     border-radius: var(--radius-xs);
     border: 1px solid var(--border);
@@ -641,7 +637,7 @@
     opacity: 0.85;
   }
   #page-khach-hang .kh-tk-status-badge {
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 500;
     padding: 1px 7px;
     border-radius: 9999px;
@@ -697,7 +693,6 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--card);
-    box-shadow: var(--shadow-xs);
     padding: 12px;
     display: flex;
     flex-direction: column;
@@ -729,36 +724,24 @@
       </div>
     </div>
 
-    <div class="grid" style="margin-bottom:1rem">
-      <div class="card span-3">
-        <div class="card-head">
-          <span class="label">Tổng khách hàng</span>
-          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg></span>
-        </div>
+    <div class="kpi-strip">
+      <div class="kpi-cell">
+        <span class="kpi-label">Tổng khách hàng</span>
         <div class="kpi-val" id="kh-st-total">—</div>
         <div class="kpi-delta">Tất cả hồ sơ</div>
       </div>
-      <div class="card span-3">
-        <div class="card-head">
-          <span class="label">Đang theo dõi</span>
-          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
-        </div>
+      <div class="kpi-cell">
+        <span class="kpi-label">Đang theo dõi</span>
         <div class="kpi-val pos" id="kh-st-follow">—</div>
         <div class="kpi-delta">Khách hàng hoạt động</div>
       </div>
-      <div class="card span-3">
-        <div class="card-head">
-          <span class="label">Nợ xấu</span>
-          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></span>
-        </div>
+      <div class="kpi-cell">
+        <span class="kpi-label">Nợ xấu</span>
         <div class="kpi-val neg" id="kh-st-noxau">—</div>
         <div class="kpi-delta">Cần nhắc thanh toán</div>
       </div>
-      <div class="card span-3">
-        <div class="card-head">
-          <span class="label">Thuế khóa</span>
-          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></span>
-        </div>
+      <div class="kpi-cell">
+        <span class="kpi-label">Thuế khóa</span>
         <div class="kpi-val warn" id="kh-st-thuekhoa">—</div>
         <div class="kpi-delta">MST bị khóa / tạm ngừng</div>
       </div>
@@ -875,7 +858,7 @@
           <button type="button" class="btn btn-outline btn-sm" data-tk-filter="NGAN_HANG">Ngân hàng</button>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <div class="kh-tk-status-filters" id="kh-tk-status-bar" style="display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:var(--card);box-shadow:var(--shadow-xs)">
+          <div class="kh-tk-status-filters" id="kh-tk-status-bar" style="display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:var(--card)">
             <button type="button" class="kh-st-btn active" data-tk-status="DANG_DUNG" title="Chỉ hiện tài khoản đang sử dụng">Đang dùng</button>
             <button type="button" class="kh-st-btn" data-tk-status="NGUNG_DUNG" title="Hiện tài khoản ngưng sử dụng">Ngưng dùng <span id="kh-cnt-ngung-dung" style="font-size:11px;opacity:0.8">(0)</span></button>
             <button type="button" class="kh-st-btn" data-tk-status="ALL" title="Hiện tất cả trạng thái">Tất cả</button>
@@ -1003,7 +986,7 @@
       </div>
     </div>
     <div style="padding:10px 18px;border-bottom:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--muted-bg)">
-      <input type="text" id="kh-cat-search" placeholder="Tìm nhanh nhà cung cấp, mã ngân hàng..." style="flex:1;min-width:180px;height:32px;padding:0 10px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);color:var(--foreground);box-shadow:var(--shadow-xs);font-size:12.5px" />
+      <input type="text" id="kh-cat-search" placeholder="Tìm nhanh nhà cung cấp, mã ngân hàng..." style="flex:1;min-width:180px;height:32px;padding:0 10px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);color:var(--foreground);font-size:12.5px" />
       <div id="kh-cat-tabs" style="display:flex;gap:4px;flex-wrap:wrap">
         <button type="button" class="btn btn-outline btn-sm active" data-cat-tab="ALL">Tất cả</button>
         <button type="button" class="btn btn-outline btn-sm" data-cat-tab="THUE">Thuế</button>
@@ -1156,14 +1139,14 @@
         <div style="position:relative;width:100%">
           <input type="search" id="gr-member-search" style="width:100%;box-sizing:border-box" placeholder="Gõ mã KH, tên công ty hoặc MST để chọn thêm…" autocomplete="off"
             oninput="renderGroupMemberPicker(this.value)" onfocus="renderGroupMemberPicker(this.value)" />
-          <div id="gr-member-dropdown" hidden style="position:absolute;top:calc(100% + 4px);left:0;right:0;width:100%;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:var(--radius-md);max-height:190px;overflow-y:auto;z-index:1300;box-shadow:0 10px 15px -3px rgb(0 0 0 / 0.08),0 4px 6px -4px rgb(0 0 0 / 0.04)"></div>
+          <div id="gr-member-dropdown" hidden style="position:absolute;top:calc(100% + 4px);left:0;right:0;width:100%;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:var(--radius-md);max-height:190px;overflow-y:auto;z-index:1300;box-shadow:var(--shadow-popover)"></div> <!-- taste-skill-ignore -->
         </div>
         <div id="gr-selected-members" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;min-height:28px"></div>
       </div>
 
       <div class="field">
         <label>Ghi chú</label>
-        <textarea id="gr-form-ghichu" rows="2" placeholder="Ghi chú thêm…" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);color:var(--foreground);box-shadow:var(--shadow-xs);font:inherit;font-size:13.5px;resize:vertical;outline:none"></textarea>
+        <textarea id="gr-form-ghichu" rows="2" placeholder="Ghi chú thêm…" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);color:var(--foreground);font:inherit;font-size:13.5px;resize:vertical;outline:none"></textarea>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--rule);padding-top:12px">
         <button type="button" class="btn btn-outline btn-sm" onclick="closeGroupModal()">Hủy</button>
@@ -1187,7 +1170,7 @@
       <div style="position:relative;width:100%">
         <input type="search" id="grm-member-search" style="width:100%;box-sizing:border-box" placeholder="Gõ mã KH, tên công ty hoặc MST để chọn thêm…" autocomplete="off"
           oninput="renderGroupMembersModalPicker(this.value)" onfocus="renderGroupMembersModalPicker(this.value)" />
-        <div id="grm-member-dropdown" hidden style="position:absolute;top:calc(100% + 4px);left:0;right:0;width:100%;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:var(--radius-md);max-height:190px;overflow-y:auto;z-index:1300;box-shadow:0 10px 15px -3px rgb(0 0 0 / 0.08),0 4px 6px -4px rgb(0 0 0 / 0.04)"></div>
+        <div id="grm-member-dropdown" hidden style="position:absolute;top:calc(100% + 4px);left:0;right:0;width:100%;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:var(--radius-md);max-height:190px;overflow-y:auto;z-index:1300;box-shadow:var(--shadow-popover)"></div> <!-- taste-skill-ignore -->
       </div>
     </div>
     <div class="table-wrap" style="max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-md)">
@@ -1624,7 +1607,7 @@
       case "phi": return '<td class="num">' + esc(feeLabel(row.phi_hien_hanh)) + "</td>";
       case "cong_no":
         var cn = Number(row.cong_no) || 0;
-        var cnColor = cn > 0 ? "color:#dc2626;font-weight:600" : (cn < 0 ? "color:#16a34a;font-weight:600" : "color:var(--muted)");
+        var cnColor = cn > 0 ? "color:var(--destructive);font-weight:600" : (cn < 0 ? "color:var(--positive);font-weight:600" : "color:var(--muted)");
         var cnText = cn === 0 ? "0 đ" : AppUtils.moneyFull(cn, { suffix: " đ", empty: "0 đ" });
         return '<td class="num" style="' + cnColor + '">' + esc(cnText) + "</td>";
       case "ten_nhom": return "<td>" + esc(row.ten_nhom ? row.ten_nhom + (row.ma_nhom ? " (" + row.ma_nhom + ")" : "") : "—") + "</td>";
@@ -2099,7 +2082,7 @@
         ["Họ và tên", esc(kh.nguoi_lien_he || "—")],
         ["Chức danh", esc(kh.chuc_danh_nlh || "—")],
         ["Số điện thoại", '<span class="num" style="text-align:left">' + esc(kh.sdt_nlh || "—") + "</span>"],
-        ["Email", kh.email_nlh ? '<a href="mailto:' + esc(kh.email_nlh) + '" style="color:#2563eb;text-decoration:none">' + esc(kh.email_nlh) + "</a>" : "—"]
+        ["Email", kh.email_nlh ? '<a href="mailto:' + esc(kh.email_nlh) + '" style="color:var(--foreground);text-decoration:underline;text-underline-offset:2px">' + esc(kh.email_nlh) + "</a>" : "—"]
       ];
       box.innerHTML =
         '<div class="kh-info-wrap">' +
@@ -2923,7 +2906,7 @@
       (pw ? '<div class="kh-tk-row">' +
         '<span class="kh-tk-lbl">Mật khẩu:</span>' +
         '<div class="kh-tk-val">' +
-          '<span style="font-weight:600;color:#09090b">' + esc(pw) + '</span>' +
+          '<span style="font-weight:600;color:var(--foreground)">' + esc(pw) + '</span>' +
           '<button type="button" class="kh-copy-btn" data-copy="' + esc(pw) + '" data-lbl="mật khẩu" title="Sao chép">' + copyIcon + '</button>' +
         '</div>' +
       '</div>' : '') +
@@ -2931,7 +2914,7 @@
       (pin ? '<div class="kh-tk-row">' +
         '<span class="kh-tk-lbl">Mã PIN:</span>' +
         '<div class="kh-tk-val">' +
-          '<span style="font-weight:600;color:#09090b">' + esc(pin) + '</span>' +
+          '<span style="font-weight:600;color:var(--foreground)">' + esc(pin) + '</span>' +
           '<button type="button" class="kh-copy-btn" data-copy="' + esc(pin) + '" data-lbl="mã PIN" title="Sao chép">' + copyIcon + '</button>' +
         '</div>' +
       '</div>' : '') +
@@ -3352,7 +3335,7 @@
           '</div>' +
         '</div>' +
         '<div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px dashed var(--rule)">' +
-          '<span class="kh-tk-badge" style="font-size:10.5px">' + esc(meta.title) + '</span>' +
+          '<span class="kh-tk-badge" style="font-size:11px">' + esc(meta.title) + '</span>' +
           (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer" class="kh-tk-link" style="font-size:11px">Mở link →</a>' : '') +
         '</div>' +
         '<div style="display:flex;gap:4px;margin-top:2px">' +
@@ -3526,7 +3509,7 @@
     }) : banks;
 
     if (!filtered.length) {
-      list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted,#71717a);font-size:12px">Không tìm thấy ngân hàng phù hợp</div>';
+      list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted-foreground);font-size:12px">Không tìm thấy ngân hàng phù hợp</div>';
       return;
     }
 
@@ -3539,7 +3522,7 @@
       var isSel = (curVal && (curVal === val || curVal.indexOf('(' + b.code + ')') >= 0));
       var logoHtml = b.logo
         ? '<img src="' + esc(b.logo) + '" style="width:26px;height:26px;border-radius:var(--radius-xs);object-fit:contain;flex-shrink:0;background:var(--card);border:1px solid var(--rule);padding:1px;" loading="lazy">'
-        : '<div style="width:26px;height:26px;border-radius:var(--radius-xs);background:var(--secondary);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--muted-foreground);flex-shrink:0">' + esc((b.code || "NH").slice(0, 3)) + '</div>';
+        : '<div style="width:26px;height:26px;border-radius:var(--radius-xs);background:var(--secondary);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--muted-foreground);flex-shrink:0">' + esc((b.code || "NH").slice(0, 3)) + '</div>';
 
       return '<div class="inv-bank-item" onclick="selectKhBank(' + realIdx + ')" style="display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;border-bottom:1px solid var(--rule);background:' + (isSel ? 'var(--secondary)' : 'transparent') + ';transition:background .1s" onmouseenter="this.style.background=\'var(--accent-bg)\'" onmouseleave="this.style.background=\'' + (isSel ? 'var(--secondary)' : 'transparent') + '\'">' +
         logoHtml +
@@ -3552,7 +3535,7 @@
             esc(b.name || "—") +
           '</div>' +
         '</div>' +
-        (isSel ? '<span style="color:var(--positive);font-size:14px;font-weight:700">✓</span>' : '') +
+        (isSel ? '<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="var(--positive)" stroke-width="2.2" style="flex-shrink:0"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : '') +
       '</div>';
     }).join("");
   }
@@ -3577,12 +3560,12 @@
     var contentEl = $("kh-bank-selected-content");
     if (!contentEl) return;
     if (!b) {
-      contentEl.innerHTML = '<span style="color:var(--muted,#71717a);font-size:12.5px">-- Nhấp để chọn ngân hàng --</span>';
+      contentEl.innerHTML = '<span style="color:var(--muted-foreground);font-size:12.5px">-- Nhấp để chọn ngân hàng --</span>';
       return;
     }
     var logoHtml = b.logo
       ? '<img src="' + esc(b.logo) + '" alt="" style="width:22px;height:22px;border-radius:var(--radius-xs);object-fit:contain;vertical-align:middle;margin-right:6px;border:1px solid var(--rule);padding:1px;background:var(--card);">'
-      : '<span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:var(--radius-xs);background:var(--secondary);font-weight:700;font-size:10px;margin-right:6px;color:var(--muted-foreground);">' + esc((b.code || "NH").slice(0, 3)) + '</span>';
+      : '<span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:var(--radius-xs);background:var(--secondary);font-weight:700;font-size:11px;margin-right:6px;color:var(--muted-foreground);">' + esc((b.code || "NH").slice(0, 3)) + '</span>';
     contentEl.innerHTML = '<div style="display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;">' +
       logoHtml +
       '<strong style="color:var(--foreground);font-size:12.5px;">' + esc(b.shortName || b.code) + '</strong>' +
@@ -3871,20 +3854,20 @@
           '<label class="kh-field" style="margin-bottom:2px;"><span>Ngân hàng (VietQR) <em>*</em></span></label>' +
           '<select id="kh-bank-picker-sel" style="display:none"></select>' +
           '<div id="kh-bank-custom-picker" style="position:relative;width:100%;">' +
-            '<div id="kh-bank-selected" onclick="toggleKhBankDropdown()" style="border:1px solid #cbd5e1;border-radius:6px;padding:7px 10px;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:38px;background:#fff;transition:border-color 0.15s ease;">' +
-              '<span id="kh-bank-selected-content" style="color:#71717a;font-size:12.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">-- Nhấp để chọn ngân hàng --</span>' +
-              '<svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" style="color:#94a3b8;flex-shrink:0"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>' +
+            '<div id="kh-bank-selected" onclick="toggleKhBankDropdown()" style="border:1px solid var(--input);border-radius:var(--radius-md);padding:7px 10px;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:38px;background:var(--card);transition:border-color 0.15s ease;">' +
+              '<span id="kh-bank-selected-content" style="color:var(--muted-foreground);font-size:12.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">-- Nhấp để chọn ngân hàng --</span>' +
+              '<svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" style="color:var(--muted-foreground);flex-shrink:0"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>' +
             '</div>' +
-            '<div id="kh-bank-dropdown" hidden style="position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 12px 28px rgba(0,0,0,.15);z-index:1500;max-height:280px;overflow:hidden;display:flex;flex-direction:column">' +
-              '<div style="padding:8px 10px;border-bottom:1px solid #e2e8f0;background:#fafafa;">' +
-                '<input type="search" id="kh-bank-search" placeholder="Gõ tên ngân hàng, mã (VCB, ACB, MB...) để tìm..." oninput="filterKhBankList(this.value)" style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;font-size:12px;outline:none;" autocomplete="off">' +
+            '<div id="kh-bank-dropdown" hidden style="position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-popover);z-index:1500;max-height:280px;overflow:hidden;display:flex;flex-direction:column">' + /* taste-skill-ignore */
+              '<div style="padding:8px 10px;border-bottom:1px solid var(--border);background:var(--muted-bg);">' +
+                '<input type="search" id="kh-bank-search" placeholder="Gõ tên ngân hàng, mã (VCB, ACB, MB...) để tìm..." oninput="filterKhBankList(this.value)" style="width:100%;box-sizing:border-box;border:1px solid var(--input);border-radius:var(--radius-sm);background:var(--card);color:var(--foreground);padding:6px 10px;font-size:12px;outline:none;" autocomplete="off">' +
               '</div>' +
               '<div id="kh-bank-list" style="overflow-y:auto;flex:1;max-height:220px"></div>' +
             '</div>' +
           '</div>' +
         '</div>' +
         '<div id="kh-prov-select-wrap" style="display:flex;align-items:flex-end;gap:8px">' +
-          '<img id="kh-prov-logo-preview" src="" style="width:32px;height:26px;object-fit:contain;border:1px solid #e4e4e7;border-radius:4px;display:none;background:#fff;padding:1px;margin-bottom:3px" />' +
+          '<img id="kh-prov-logo-preview" src="" style="width:32px;height:26px;object-fit:contain;border:1px solid var(--border);border-radius:var(--radius-xs);display:none;background:var(--card);padding:1px;margin-bottom:3px" />' +
           '<div style="flex:1">' +
             '<label class="kh-field"><span>Nhà cung cấp <em>*</em></span>' +
             '<select id="kh-prov-select" style="width:100%">' +
@@ -4088,8 +4071,8 @@
       sumEl.innerHTML =
         '<span>Đầu kỳ: <strong class="mono">' + money(res.dau_ky || 0) + '</strong></span>' +
         '<span>PS nợ: <strong class="mono">' + money(res.phat_sinh_no || 0) + '</strong></span>' +
-        '<span>PS có: <strong class="mono" style="color:#16a34a">' + money(res.phat_sinh_co || 0) + '</strong></span>' +
-        '<span>Số dư: <strong class="mono" style="color:#dc2626">' + money(res.cuoi_ky || 0) + '</strong></span>';
+        '<span>PS có: <strong class="num num-pos">' + money(res.phat_sinh_co || 0) + '</strong></span>' +
+        '<span>Số dư: <strong class="num num-neg">' + money(res.cuoi_ky || 0) + '</strong></span>';
     }
     tb.innerHTML = items.length ? items.map(function (r) {
       var ngayTxt = r.ngay && /^\d{4}-\d{2}-\d{2}/.test(r.ngay)
@@ -4098,7 +4081,7 @@
       return "<tr><td class=\"mono\" style=\"font-size:12px\">" + esc(ngayTxt) + "</td><td>" + esc(r.loai_gd_ten || r.loai_gd) + "</td><td class=\"mono\">" + esc(r.so_hd || "—") +
         "</td><td>" + esc(r.noi_dung) +
         '</td><td class="num mono">' + (r.ps_no != null ? money(r.ps_no) : "—") +
-        '</td><td class="num mono" style="color:#16a34a">' + (r.ps_co != null ? money(r.ps_co) : "—") +
+        '</td><td class="num num-pos">' + (r.ps_co != null ? money(r.ps_co) : "—") +
         '</td><td class="num mono" style="font-weight:600">' + money(r.so_du) + "</td></tr>";
     }).join("") : msgRow(7, "Không có giao dịch trong khoảng thời gian đã chọn");
   }
@@ -4953,9 +4936,9 @@
           if (res.results && res.results.length && det) {
             det.style.display = "block";
             det.innerHTML = res.results.map(function (r) {
-              return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border,#e4e4e7)">' +
+              return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)">' +
                 '<span class="num" style="text-align:left;"><strong>' + esc(r.ma_kh) + '</strong></span>' +
-                '<span style="color:' + (r.ok ? 'var(--positive,#16a34a)' : 'var(--negative,#dc2626)') + '">' +
+                '<span style="color:' + (r.ok ? 'var(--positive)' : 'var(--destructive)') + '">' +
                 (r.ok ? 'OK ' : 'Lỗi ') + esc(r.msg || '') + '</span></div>';
             }).join("");
           }
@@ -5607,7 +5590,7 @@ function renderCustomerDropdown(ddId, query, excludedIds, onSelectFnName) {
     dd.innerHTML = '<div style="padding:10px 12px;font-size:12.5px;color:var(--muted)">Không tìm thấy công ty phù hợp</div>';
   } else {
     dd.innerHTML = available.map(function (c) {
-      return '<div onmousedown="event.preventDefault(); ' + onSelectFnName + '(\'' + escapeHtml(c.ma_kh) + '\')" style="padding:8px 12px;cursor:pointer;border-bottom:1px solid #f4f4f5;font-size:13px" onmouseenter="this.style.background=\'#f4f4f5\'" onmouseleave="this.style.background=\'transparent\'">' +
+      return '<div onmousedown="event.preventDefault(); ' + onSelectFnName + '(\'' + escapeHtml(c.ma_kh) + '\')" style="padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--rule);font-size:13px" onmouseenter="this.style.background=\'var(--accent-bg)\'" onmouseleave="this.style.background=\'transparent\'">' +
         '<div style="font-weight:600;color:var(--text)">' + escapeHtml(c.ten_kh || "—") + '</div>' +
         '<div style="font-size:11.5px;color:var(--muted)" class="mono">' + escapeHtml(c.ma_kh) + (c.mst ? ' - MST: ' + escapeHtml(c.mst) : '') + '</div>' +
       '</div>';
@@ -5650,7 +5633,7 @@ function renderSelectedGroupMembers() {
   box.innerHTML = _grSelectedMembers.map(function (ma) {
     var c = _allCustomersCache.filter(function (x) { return String(x.ma_kh) === String(ma); })[0];
     var label = c ? (c.ma_kh + " — " + c.ten_kh) : ma;
-    return '<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 8px;background:var(--raised,#f4f4f5);border:1px solid var(--border,#e4e4e7);border-radius:6px;font-size:12px;color:var(--text,#09090b)">' +
+    return '<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 8px;background:var(--secondary);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;color:var(--foreground)">' +
       '<span>' + escapeHtml(label) + '</span>' +
       '<button type="button" onclick="removeMemberChipFromGroupModal(\'' + escapeHtml(ma) + '\')" title="Xóa khỏi nhóm" style="border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:0 2px">&times;</button>' +
     '</span>';
@@ -5763,7 +5746,7 @@ function renderGroupMembersTable(members) {
       '<td>' + escapeHtml(m.ten_kh || "") + '</td>' +
       '<td class="mono">' + escapeHtml(m.mst || "—") + '</td>' +
       '<td class="num">' + moneyFull(m.so_tien || 0) + ' đ</td>' +
-      '<td style="text-align:center"><button type="button" class="btn btn-outline btn-xs" onclick="removeCustomerFromGroup(\'' + escapeHtml(m.ma_kh) + '\')" style="color:var(--negative,#dc2626)">Gỡ</button></td>' +
+      '<td style="text-align:center"><button type="button" class="btn btn-outline btn-xs" onclick="removeCustomerFromGroup(\'' + escapeHtml(m.ma_kh) + '\')" style="color:var(--destructive)">Gỡ</button></td>' +
     '</tr>';
   }).join("");
   if (summary) summary.textContent = "Tổng: " + list.length + " công ty | " + moneyFull(totalFee) + " đ/tháng";

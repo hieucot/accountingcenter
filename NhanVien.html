@@ -6,9 +6,8 @@
   #page-nhan-vien .nv-act-btn {
     width: 28px; height: 28px; padding: 0; border-radius: var(--radius-sm);
     border: 1px solid var(--border); background: var(--card); color: var(--muted-foreground);
-    box-shadow: var(--shadow-xs);
     display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease;
   }
   #page-nhan-vien .nv-act-btn:hover { background: var(--accent-bg); color: var(--accent-foreground); }
   #page-nhan-vien .nv-act-menu {
@@ -16,7 +15,7 @@
     min-width: 145px; background: var(--popover); color: var(--popover-foreground);
     border: 1px solid var(--border);
     border-radius: var(--radius-md); padding: 4px;
-    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.04);
+    box-shadow: var(--shadow-popover); /* taste-skill-ignore */
     display: flex; flex-direction: column; text-align: left;
   }
   #page-nhan-vien .nv-act-menu[hidden] { display: none !important; }
@@ -81,7 +80,7 @@
     background: var(--background);
     color: var(--foreground);
     font-weight: 600;
-    box-shadow: var(--shadow-xs);
+    border: 1px solid var(--border);
   }
   #page-nhan-vien .nv-input {
     height: 30px;
@@ -91,13 +90,12 @@
     font-size: 12.5px;
     background: var(--card);
     color: var(--foreground);
-    box-shadow: var(--shadow-xs);
     outline: none;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
   #page-nhan-vien .nv-input:focus {
     border-color: var(--ring);
-    box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 30%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 28%, transparent); /* taste-skill-ignore */
   }
 </style>
 
@@ -112,29 +110,20 @@
       <button type="button" class="btn btn-primary btn-sm" data-perm-module="nhan_vien" data-perm-action="create" onclick="NV.openModal()">+ Thêm nhân viên</button>
     </div>
 
-    <!-- KPI Strip (đồng bộ Dashboard) -->
-    <div class="grid" style="margin-bottom:1rem">
-      <div class="card span-4">
-        <div class="card-head">
-          <span class="label">Tổng nhân viên</span>
-          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
-        </div>
+    <!-- KPI Strip (flat 1px divided shadcn strip) -->
+    <div class="kpi-strip" style="grid-template-columns:repeat(3, minmax(0, 1fr))">
+      <div class="kpi-cell">
+        <span class="kpi-label">Tổng nhân viên</span>
         <div class="kpi-val" id="nv-kpi-total">—</div>
         <div class="kpi-delta">Toàn bộ nhân sự</div>
       </div>
-      <div class="card span-4">
-        <div class="card-head">
-          <span class="label">Đang làm việc</span>
-          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
-        </div>
+      <div class="kpi-cell">
+        <span class="kpi-label">Đang làm việc</span>
         <div class="kpi-val pos" id="nv-kpi-active">—</div>
         <div class="kpi-delta">Nhân sự hoạt động</div>
       </div>
-      <div class="card span-4">
-        <div class="card-head">
-          <span class="label">Đã nghỉ việc</span>
-          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg></span>
-        </div>
+      <div class="kpi-cell">
+        <span class="kpi-label">Đã nghỉ việc</span>
         <div class="kpi-val" style="color:var(--muted)" id="nv-kpi-inactive">—</div>
         <div class="kpi-delta">Ngừng công tác</div>
       </div>
@@ -146,7 +135,7 @@
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         <input type="search" id="nv-search" placeholder="Tìm mã NV, họ tên, SĐT, email, chức danh…" oninput="NV.onSearch()" />
       </div>
-      <div class="kh-tk-status-filters" id="nv-status-filter" style="display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:var(--card);box-shadow:var(--shadow-xs)">
+      <div class="kh-tk-status-filters" id="nv-status-filter" style="display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:var(--card)">
         <button type="button" class="kh-st-btn active" data-nv-status="DANG_LAM" onclick="NV.setStatusFilter('DANG_LAM')">Đang làm</button>
         <button type="button" class="kh-st-btn" data-nv-status="NGHI_VIEC" onclick="NV.setStatusFilter('NGHI_VIEC')">Nghỉ việc</button>
         <button type="button" class="kh-st-btn" data-nv-status="CHUA_VAO_LAM" onclick="NV.setStatusFilter('CHUA_VAO_LAM')">Sắp vào làm</button>
@@ -334,13 +323,15 @@
   </div>
 
   <!-- MODAL THÊM / SỬA NHÂN VIÊN -->
-  <div id="nv-modal-bg" class="ui-overlay" hidden onclick="NV.closeModal()" style="z-index:1200"></div>
-  <div id="nv-modal" class="ui-confirm" hidden role="dialog" aria-modal="true" style="width:min(540px,calc(100vw - 32px));max-width:540px;z-index:1201;padding:0;border-radius:var(--radius);overflow:hidden;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);box-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1),0 8px 10px -6px rgb(0 0 0 / 0.1);">
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--muted-bg);">
-      <h3 id="nv-modal-title" style="margin:0;font-size:15px;font-weight:600;color:var(--foreground)">Thêm nhân viên</h3>
-      <button type="button" onclick="NV.closeModal()" style="border:none;background:transparent;cursor:pointer;font-size:20px;color:var(--muted-foreground);line-height:1;padding:0 4px;" title="Đóng">&times;</button>
+  <div id="nv-modal-bg" class="ui-dialog-bg" hidden onclick="NV.closeModal()"></div>
+  <div id="nv-modal" class="ui-dialog" hidden role="dialog" aria-modal="true">
+    <div class="ui-dialog-head">
+      <h3 id="nv-modal-title">Thêm nhân viên</h3>
+      <button type="button" class="ui-dialog-close" onclick="NV.closeModal()" title="Đóng" aria-label="Đóng">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
     </div>
-    <form id="nv-form" onsubmit="NV.save(event)" style="padding:16px 20px 20px;display:flex;flex-direction:column;gap:12px;">
+    <form id="nv-form" onsubmit="NV.save(event)" class="ui-dialog-body">
       <input type="hidden" id="nv-f-id" value="">
       <div class="field-row" style="gap:12px">
         <div class="field" style="flex:0 0 140px">
@@ -392,16 +383,18 @@
   </div>
 
   <!-- MODAL CẤU HÌNH TÀI KHOẢN & MA TRẬN PHÂN QUYỀN -->
-  <div id="nv-auth-modal-bg" class="ui-overlay" hidden onclick="NV.closeAuthModal()" style="z-index:1250"></div>
-  <div id="nv-auth-modal" class="ui-confirm" hidden role="dialog" aria-modal="true" style="width:min(760px,calc(100vw - 24px));max-width:760px;max-height:90vh;z-index:1251;padding:0;border-radius:var(--radius);overflow:hidden;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);box-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1),0 8px 10px -6px rgb(0 0 0 / 0.1);display:flex;flex-direction:column;">
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--muted-bg);flex-shrink:0">
+  <div id="nv-auth-modal-bg" class="ui-dialog-bg" hidden onclick="NV.closeAuthModal()" style="z-index:1250"></div>
+  <div id="nv-auth-modal" class="ui-dialog" hidden role="dialog" aria-modal="true" style="width:min(760px,calc(100vw - 24px));max-width:760px;max-height:90vh;z-index:1251;">
+    <div class="ui-dialog-head">
       <div>
-        <h3 id="nv-auth-modal-title" style="margin:0;font-size:15px;font-weight:600;color:var(--foreground)">Tài khoản &amp; Ma trận Phân quyền</h3>
+        <h3 id="nv-auth-modal-title">Tài khoản &amp; Ma trận Phân quyền</h3>
         <div id="nv-auth-modal-sub" style="font-size:12px;color:var(--muted-foreground);margin-top:2px">—</div>
       </div>
-      <button type="button" onclick="NV.closeAuthModal()" style="border:none;background:transparent;cursor:pointer;font-size:20px;color:var(--muted-foreground);line-height:1;padding:0 4px;" title="Đóng">&times;</button>
+      <button type="button" class="ui-dialog-close" onclick="NV.closeAuthModal()" title="Đóng" aria-label="Đóng">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
     </div>
-    <form id="nv-auth-form" onsubmit="NV.saveAuth(event)" style="padding:16px 20px 20px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;flex:1">
+    <form id="nv-auth-form" onsubmit="NV.saveAuth(event)" class="ui-dialog-body">
       <input type="hidden" id="nv-auth-id" value="">
       <div class="field-row" style="gap:12px">
         <div class="field" style="flex:1">
@@ -434,7 +427,7 @@
           <span style="font-size:12.5px;font-weight:600;color:var(--text)">Ma trận phân quyền chi tiết theo module</span>
           <span style="font-size:11.5px;color:var(--muted)">Tích chọn từng quyền để tùy chỉnh</span>
         </div>
-        <div style="border:1px solid var(--border,#e4e4e7);border-radius:8px;overflow:hidden">
+        <div style="border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden">
           <table class="data" style="width:100%;margin:0;font-size:12.5px">
             <thead>
               <tr style="background:var(--secondary)">
@@ -455,13 +448,15 @@
   </div>
 
   <!-- MODAL THÊM / SỬA PHÂN CÔNG KHÁCH HÀNG -->
-  <div id="nv-pc-modal-bg" class="ui-overlay" hidden onclick="NV.closePcModal()" style="z-index:1200"></div>
-  <div id="nv-pc-modal" class="ui-confirm" hidden role="dialog" aria-modal="true" style="width:min(480px,calc(100vw - 32px));max-width:480px;z-index:1201;padding:0;border-radius:var(--radius);overflow:hidden;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);box-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1),0 8px 10px -6px rgb(0 0 0 / 0.1);">
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--muted-bg);">
-      <h3 id="nv-pc-modal-title" style="margin:0;font-size:15px;font-weight:600;color:var(--foreground)">Thêm phân công khách hàng</h3>
-      <button type="button" onclick="NV.closePcModal()" style="border:none;background:transparent;cursor:pointer;font-size:20px;color:var(--muted-foreground);line-height:1;padding:0 4px;" title="Đóng">&times;</button>
+  <div id="nv-pc-modal-bg" class="ui-dialog-bg" hidden onclick="NV.closePcModal()"></div>
+  <div id="nv-pc-modal" class="ui-dialog" hidden role="dialog" aria-modal="true" style="width:min(480px,calc(100vw - 32px));max-width:480px;">
+    <div class="ui-dialog-head">
+      <h3 id="nv-pc-modal-title">Thêm phân công khách hàng</h3>
+      <button type="button" class="ui-dialog-close" onclick="NV.closePcModal()" title="Đóng" aria-label="Đóng">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
     </div>
-    <form id="nv-pc-form" onsubmit="NV.savePc(event)" style="padding:16px 20px 20px;display:flex;flex-direction:column;gap:12px;">
+    <form id="nv-pc-form" onsubmit="NV.savePc(event)" class="ui-dialog-body">
       <input type="hidden" id="nv-pc-id" value="">
       <div class="field">
         <label>Khách hàng <em>*</em></label>
@@ -490,13 +485,15 @@
 </div>
 
 <!-- MODAL THÊM HOA HỒNG THỦ CÔNG -->
-<div id="nv-hh-modal-bg" class="ui-overlay" hidden onclick="NV.closeHhModal()" style="z-index:1260"></div>
-<div id="nv-hh-modal" class="ui-confirm" hidden role="dialog" aria-modal="true" style="width:min(520px,calc(100vw - 32px));max-width:520px;z-index:1261;padding:0;border-radius:var(--radius);overflow:hidden;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);box-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1),0 8px 10px -6px rgb(0 0 0 / 0.1);">
-  <div style="padding:14px 18px;border-bottom:1px solid var(--border);background:var(--muted-bg);display:flex;align-items:center;justify-content:space-between;">
-    <h3 style="margin:0;font-size:15px;font-weight:600;color:var(--foreground);">Thêm hoa hồng thủ công</h3>
-    <button type="button" class="btn-icon" onclick="NV.closeHhModal()" aria-label="Đóng">✕</button>
+<div id="nv-hh-modal-bg" class="ui-dialog-bg" hidden onclick="NV.closeHhModal()" style="z-index:1260"></div>
+<div id="nv-hh-modal" class="ui-dialog" hidden role="dialog" aria-modal="true" style="width:min(520px,calc(100vw - 32px));max-width:520px;z-index:1261;">
+  <div class="ui-dialog-head">
+    <h3>Thêm hoa hồng thủ công</h3>
+    <button type="button" class="ui-dialog-close" onclick="NV.closeHhModal()" aria-label="Đóng">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
   </div>
-  <form onsubmit="NV.saveHh(event)" style="padding:16px 18px;display:flex;flex-direction:column;gap:12px;">
+  <form onsubmit="NV.saveHh(event)" class="ui-dialog-body">
     <div class="field-row" style="gap:10px">
       <div class="field" style="flex:1">
         <label>Ngày ghi nhận <em>*</em></label>
@@ -577,7 +574,7 @@ window.NV = (function () {
   function fmtMoney(n) { return AppUtils.moneyFull(n, { suffix: " đ", empty: "—" }); }
   function statusBadge(st) {
     if (st === "NGHI_VIEC") return '<span class="pill pill-mute">Nghỉ việc</span>';
-    if (st === "CHUA_VAO_LAM") return '<span class="pill" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a">Sắp vào làm</span>';
+    if (st === "CHUA_VAO_LAM") return '<span class="badge badge-warn">Sắp vào làm</span>';
     return '<span class="pill pill-ok">Đang làm</span>';
   }
   function computeClientStatus(lam, nghi) {
@@ -657,7 +654,7 @@ window.NV = (function () {
       applyFilter();
     } catch (err) {
       if (showSpinner && tbody) {
-        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#dc2626;padding:2rem">Lỗi tải dữ liệu: ' + esc(err.message) + '</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10" class="ui-empty num-neg">Lỗi tải dữ liệu: ' + esc(err.message) + '</td></tr>';
       }
     }
   }
@@ -709,12 +706,12 @@ window.NV = (function () {
       var key = n.id || n.ma_nv;
       var accHtml = '<span style="font-size:12px;color:var(--muted)">Chưa cấp TK</span>';
       if (n.username) {
-        var rBadge = n.role_code === "ADMIN" ? "background:#18181b;color:#fff" : (n.role_code === "KE_TOAN" ? "background:#e0f2fe;color:#0369a1" : "background:#f4f4f5;color:#3f3f46");
+        var rBadge = n.role_code === "ADMIN" ? "background:var(--primary);color:var(--primary-foreground)" : (n.role_code === "KE_TOAN" ? "background:var(--pill-ok-bg);color:var(--pill-ok-ink);border:1px solid var(--pill-ok-border)" : "background:var(--secondary);color:var(--secondary-foreground);border:1px solid var(--border)");
         accHtml = '<div style="display:flex;flex-direction:column;gap:2px">' +
           '<span class="mono" style="font-size:12px;font-weight:600">@' + esc(n.username) + '</span>' +
           '<div style="display:flex;gap:4px;align-items:center">' +
-            '<span class="pill" style="font-size:10.5px;padding:1px 6px;' + rBadge + '">' + esc(n.role_code || "CUSTOM") + '</span>' +
-            (n.is_active === false ? '<span class="pill pill-warn" style="font-size:10px;padding:1px 5px">Khóa</span>' : '') +
+            '<span class="pill" style="font-size:11px;padding:1px 6px;' + rBadge + '">' + esc(n.role_code || "CUSTOM") + '</span>' +
+            (n.is_active === false ? '<span class="pill pill-warn" style="font-size:11px;padding:1px 6px">Khóa</span>' : '') +
           '</div>' +
         '</div>';
       }
@@ -1111,11 +1108,11 @@ window.NV = (function () {
         '<td class="mono">' + esc(thangTxt) + '</td>' +
         '<td class="mono">' + fmtDateVN(h.ngay) + '</td>' +
         '<td class="mono">' + esc(h.so_hd || "—") + '</td>' +
-        '<td><span style="font-weight:600;color:var(--text,#09090b)">' + esc(h.ten_kh || h.ma_kh || "—") + '</span></td>' +
+        '<td><span style="font-weight:600;color:var(--foreground)">' + esc(h.ten_kh || h.ma_kh || "—") + '</span></td>' +
         '<td>' + esc(h.noi_dung || "—") + (h.ghi_chu ? '<div style="font-size:0.75rem;color:var(--muted);margin-top:2px;">' + esc(h.ghi_chu) + '</div>' : '') + '</td>' +
         '<td class="num mono">' + fmtMoney(h.so_tien) + '</td>' +
         '<td class="num mono">' + (h.ti_le_hoa_hong ? (h.ti_le_hoa_hong + "%") : "—") + '</td>' +
-        '<td class="num mono" style="font-weight:700;color:var(--text,#09090b)">' + fmtMoney(h.hoa_hong_nhan) + shareNote + '</td>' +
+        '<td class="num" style="font-weight:700;color:var(--foreground)">' + fmtMoney(h.hoa_hong_nhan) + shareNote + '</td>' +
         '<td>' + stBadge + '</td>' +
         '<td style="text-align:right;white-space:nowrap">' + (actBtn || "—") + '</td>' +
       '</tr>';
@@ -1243,7 +1240,7 @@ window.NV = (function () {
       pager.innerHTML =
         '<span class="pager-info">Hiển thị <strong>' + from + '–' + to + '</strong> / ' + total + '</span>' +
         '<div class="pager-btns" style="display:flex;align-items:center;gap:8px">' +
-          '<select onchange="NV.setKhPageSize(this.value)" style="height:28px;border:1px solid var(--border,#e4e4e7);border-radius:6px;padding:0 6px;font-size:12px;background:#fff">' +
+          '<select onchange="NV.setKhPageSize(this.value)" style="height:28px;border:1px solid var(--input);border-radius:var(--radius-sm);padding:0 6px;font-size:12px;background:var(--card);color:var(--foreground)">' +
             '<option value="20" ' + (S.khPageSize === 20 ? 'selected' : '') + '>20 / trang</option>' +
             '<option value="50" ' + (S.khPageSize === 50 ? 'selected' : '') + '>50 / trang</option>' +
           '</select>' +

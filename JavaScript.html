@@ -270,17 +270,33 @@ function escapeHtml(s) {
 }
 
 var titles = {
-  dashboard: "Dashboard",
+  dashboard: "Tổng quan",
   "tao-bieu-phi": "Tạo Biểu phí",
-  "ds-bieu-phi": "Biểu phí & Thu tiền",
+  "ds-bieu-phi": "Bán hàng",
   "cong-no": "Công nợ",
-  "chi-phi": "Quản lý Chi phí",
+  "chi-phi": "Chi phí",
   "khach-hang": "Khách hàng",
   "nhan-vien": "Nhân viên",
   "tai-khoan": "Tài khoản NH",
   "thong-tin-dn": "Thông tin DN",
   "he-thong": "Hệ thống & Nhật ký"
 };
+
+function applyTheme_(mode) {
+  var isDark = mode === "dark";
+  document.documentElement.classList.toggle("dark", isDark);
+  try { localStorage.setItem("ac_theme", isDark ? "dark" : "light"); } catch (e) {}
+  var btn = document.getElementById("btn-theme-toggle");
+  if (btn) {
+    btn.title = isDark ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối";
+    btn.setAttribute("aria-label", btn.title);
+  }
+}
+
+function toggleTheme() {
+  var isDark = document.documentElement.classList.contains("dark");
+  applyTheme_(isDark ? "light" : "dark");
+}
 
 var tableState = {
   staff: { page: 1, pageSize: 20, q: "" },
@@ -360,7 +376,6 @@ function showPage(id) {
     p.style.display = "none";
   });
   document.querySelectorAll(".nav-item").forEach(function (b) { b.removeAttribute("aria-current"); });
-  document.querySelectorAll(".topbar-tab").forEach(function (b) { b.classList.remove("active"); });
 
   var page = document.getElementById("page-" + id);
   if (page) {
@@ -378,14 +393,13 @@ function showPage(id) {
     if (id === "thong-tin-dn") toggleSystemMenu(true);
   }
 
-  var topMap = { dashboard: 0, "khach-hang": 1, "ds-bieu-phi": 2, "cong-no": 3 };
-  var tabs = document.querySelectorAll(".topbar-tab");
-  if (topMap[id] != null && tabs[topMap[id]]) tabs[topMap[id]].classList.add("active");
-
+  var pageTitle = titles[id] || id;
+  var bcEl = document.getElementById("topbar-current-page");
+  if (bcEl) bcEl.textContent = pageTitle;
   var titleEl = document.getElementById("page-title");
-  if (titleEl && id === "dashboard") titleEl.textContent = "Dashboard";
+  if (titleEl && id === "dashboard") titleEl.textContent = "Tổng quan";
   var mt = document.getElementById("mobile-title");
-  if (mt) mt.textContent = titles[id] || id;
+  if (mt) mt.textContent = pageTitle;
   var sb = document.getElementById("sidebar");
   if (sb) sb.classList.remove("open");
   loadPageData(id);
@@ -498,34 +512,76 @@ function isoLocalDate_(d) {
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
 
-function initDashboardFilters_() {
+var _dashPeriodPreset = "year";
+
+function updateDashPeriodPresetBtns_() {
+  var map = { year: "dash-pre-year", quarter: "dash-pre-quarter", month: "dash-pre-month" };
+  Object.keys(map).forEach(function (k) {
+    var b = document.getElementById(map[k]);
+    if (b) b.classList.toggle("is-active", _dashPeriodPreset === k);
+  });
+}
+
+function setDashboardPeriodPreset(preset) {
   var now = new Date();
   var yr = now.getFullYear(), mo = now.getMonth();
-  var firstMonth = isoLocalDate_(new Date(yr, mo, 1));
+  var fromDate, toDate;
+  if (preset === "month") {
+    fromDate = isoLocalDate_(new Date(yr, mo, 1));
+    toDate = isoLocalDate_(new Date(yr, mo + 1, 0));
+  } else if (preset === "quarter") {
+    var qStartMo = Math.floor(mo / 3) * 3;
+    fromDate = isoLocalDate_(new Date(yr, qStartMo, 1));
+    toDate = isoLocalDate_(new Date(yr, qStartMo + 3, 0));
+  } else {
+    preset = "year";
+    fromDate = isoLocalDate_(new Date(yr, 0, 1));
+    toDate = isoLocalDate_(new Date(yr, 11, 31));
+  }
+  _dashPeriodPreset = preset;
+  var fEl = document.getElementById("dash-period-from");
+  var tEl = document.getElementById("dash-period-to");
+  if (fEl) fEl.value = fromDate;
+  if (tEl) tEl.value = toDate;
+  updateDashPeriodPresetBtns_();
+  refreshDashboardSection();
+}
+
+function onDashboardPeriodInput() {
+  _dashPeriodPreset = "";
+  updateDashPeriodPresetBtns_();
+  refreshDashboardSection();
+}
+
+function initDashboardFilters_() {
+  var now = new Date();
+  var yr = now.getFullYear();
   var firstYear = isoLocalDate_(new Date(yr, 0, 1));
   var endYear = isoLocalDate_(new Date(yr, 11, 31));
-  var today = isoLocalDate_(now);
   var defaults = {
-    "dash-kpi-from": firstYear, "dash-kpi-to": endYear,
-    "dash-chart-from": firstYear, "dash-chart-to": endYear,
-    "dash-top-from": firstYear, "dash-top-to": today,
-    "dash-analytics-from": firstYear, "dash-analytics-to": endYear
+    "dash-period-from": firstYear,
+    "dash-period-to": endYear,
+    "dash-analytics-from": firstYear,
+    "dash-analytics-to": endYear
   };
   Object.keys(defaults).forEach(function (id) {
     var el = document.getElementById(id);
     if (el && !el.value) el.value = defaults[id];
   });
+  updateDashPeriodPresetBtns_();
 }
 
 function getDashboardFilterParams_() {
   var val = function (id) { var el = document.getElementById(id); return el ? el.value : ""; };
+  var pFrom = val("dash-period-from");
+  var pTo = val("dash-period-to");
   return {
-    kpi_tu_ngay: val("dash-kpi-from"),
-    kpi_den_ngay: val("dash-kpi-to"),
-    chart_tu_ngay: val("dash-chart-from"),
-    chart_den_ngay: val("dash-chart-to"),
-    top_tu_ngay: val("dash-top-from"),
-    top_den_ngay: val("dash-top-to"),
+    kpi_tu_ngay: pFrom,
+    kpi_den_ngay: pTo,
+    chart_tu_ngay: pFrom,
+    chart_den_ngay: pTo,
+    top_tu_ngay: pFrom,
+    top_den_ngay: pTo,
     analytics_tu_ngay: val("dash-analytics-from"),
     analytics_den_ngay: val("dash-analytics-to")
   };
@@ -533,6 +589,111 @@ function getDashboardFilterParams_() {
 
 function refreshDashboardSection(section) {
   return renderDashboard(section);
+}
+
+function formatCompactAxis_(v) {
+  var abs = Math.abs(v);
+  if (abs === 0) return "0";
+  if (abs >= 1e9) {
+    var ty = v / 1e9;
+    return (Number.isInteger(ty) ? ty : ty.toFixed(1).replace(".", ",")) + " tỷ";
+  }
+  if (abs >= 1e6) {
+    var tr = v / 1e6;
+    return (Number.isInteger(tr) ? tr : tr.toFixed(1).replace(".", ",")) + " tr";
+  }
+  if (abs >= 1e3) return Math.round(v / 1e3) + "k";
+  return String(Math.round(v));
+}
+
+function renderSvgMonthlyChart_(container, chartSeries) {
+  if (!container) return;
+  if (!chartSeries || !chartSeries.length) {
+    container.innerHTML = '<div class="ui-empty">Chưa có dữ liệu doanh thu trong kỳ đã chọn</div>';
+    return;
+  }
+  var maxVal = Math.max.apply(null, chartSeries.map(function (x) { return Number(x.amount) || 0; }));
+  if (maxVal <= 0) {
+    container.innerHTML = '<div class="ui-empty">Doanh thu thực thu bằng 0 đ trong kỳ đã chọn</div>';
+    return;
+  }
+  // Nice rounded upper bound across 4 grid steps
+  var rawStep = maxVal / 4;
+  var mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  var norm = rawStep / mag;
+  var niceNorm = norm <= 1 ? 1 : (norm <= 2 ? 2 : (norm <= 5 ? 5 : 10));
+  var step = niceNorm * mag;
+  var yMax = step * 4;
+
+  var W = 640, H = 336;
+  var padL = 56, padR = 14, padT = 14, padB = 30;
+  var plotW = W - padL - padR;
+  var plotH = H - padT - padB;
+  var n = chartSeries.length;
+  var slotW = plotW / n;
+  var barW = Math.min(34, Math.max(10, slotW * 0.56));
+
+  var gridHtml = "";
+  for (var i = 0; i <= 4; i++) {
+    var val = step * i;
+    var y = (padT + plotH - (val / yMax) * plotH).toFixed(1);
+    var isBase = i === 0;
+    gridHtml += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" ' +
+      'stroke="' + (isBase ? "var(--foreground)" : "var(--border)") + '" ' +
+      'stroke-opacity="' + (isBase ? "0.22" : "0.75") + '" stroke-width="1" />';
+    gridHtml += '<text x="' + (padL - 8) + '" y="' + (Number(y) + 4) + '" text-anchor="end" ' +
+      'fill="var(--muted-foreground)" font-size="11" style="font-variant-numeric:tabular-nums">' +
+      escapeHtml(formatCompactAxis_(val)) + '</text>';
+  }
+
+  var barsHtml = "";
+  var labelsHtml = "";
+  chartSeries.forEach(function (item, idx) {
+    var v = Number(item.amount) || 0;
+    var bh = v > 0 ? Math.max(2, (v / yMax) * plotH) : 0;
+    var cx = padL + idx * slotW + slotW / 2;
+    var bx = (cx - barW / 2).toFixed(1);
+    var by = (padT + plotH - bh).toFixed(1);
+    var tipTitle = escapeHtml(item.fullLabel || item.label || "");
+    var tipVal = escapeHtml(moneyFull(v) + " đ");
+    barsHtml += '<rect class="svg-chart-bar" x="' + bx + '" y="' + by + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="2" ' +
+      'data-label="' + tipTitle + '" data-val="' + tipVal + '" data-cx="' + cx.toFixed(1) + '" data-by="' + by + '" />';
+    if (n <= 14 || idx % 2 === 0 || idx === n - 1) {
+      var rawAxisLbl = String(item.label || "");
+      if (n > 6) {
+        var mMatch = rawAxisLbl.match(/^(?:T|Th)?0?(\d{1,2})\/\d{4}$/i);
+        if (mMatch) rawAxisLbl = "T" + mMatch[1];
+      }
+      labelsHtml += '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" ' +
+        'fill="var(--muted-foreground)" font-size="11">' + escapeHtml(rawAxisLbl) + '</text>';
+    }
+  });
+
+  container.innerHTML =
+    '<svg class="svg-chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Biểu đồ doanh thu thực thu theo tháng">' +
+      gridHtml + barsHtml + labelsHtml +
+    '</svg>' +
+    '<div class="svg-chart-tip" hidden></div>';
+
+  var svgEl = container.querySelector(".svg-chart");
+  var tipEl = container.querySelector(".svg-chart-tip");
+  if (!svgEl || !tipEl) return;
+  svgEl.querySelectorAll(".svg-chart-bar").forEach(function (bar) {
+    bar.addEventListener("mouseenter", function () {
+      svgEl.querySelectorAll(".svg-chart-bar.active").forEach(function (b) { b.classList.remove("active"); });
+      bar.classList.add("active");
+      tipEl.innerHTML = "<strong>" + bar.getAttribute("data-val") + "</strong><span>" + bar.getAttribute("data-label") + "</span>";
+      var cxPct = (Number(bar.getAttribute("data-cx")) / W) * 100;
+      var byPct = (Number(bar.getAttribute("data-by")) / H) * 100;
+      tipEl.style.left = Math.min(88, Math.max(12, cxPct)) + "%";
+      tipEl.style.top = Math.max(16, byPct) + "%";
+      tipEl.hidden = false;
+    });
+    bar.addEventListener("mouseleave", function () {
+      bar.classList.remove("active");
+      tipEl.hidden = true;
+    });
+  });
 }
 
 function applyDashboardData_(d, section) {
@@ -556,34 +717,32 @@ function applyDashboardData_(d, section) {
       if (!el) return;
       if (yoyVal === null || yoyVal === undefined || isNaN(Number(yoyVal))) {
         el.textContent = "Chưa có dữ liệu năm trước";
-        el.className = "";
-        el.style.color = "var(--muted)";
+        el.className = "muted";
         return;
       }
       var n = Number(yoyVal);
-      el.style.color = "";
-      el.textContent = (n >= 0 ? "+" : "") + n + "% so với cùng kỳ năm trước";
-      var isGood = invertGood ? (n <= 0) : (n >= 0);
+      if (n === 0) {
+        el.textContent = "0% so với cùng kỳ năm trước";
+        el.className = "muted";
+        return;
+      }
+      el.textContent = (n > 0 ? "+" : "") + n + "% so với cùng kỳ năm trước";
+      var isGood = invertGood ? (n < 0) : (n > 0);
       el.className = isGood ? "up" : "down";
     };
     renderYoY("kpi-revenue-delta", d.revenueYoY, false);
     renderYoY("kpi-expense-delta", d.expenseYoY, true);
     renderYoY("kpi-profit-delta", d.profitYoY, false);
-    set("kpi-unpaid", d.unpaidCount + " khách hàng còn công nợ");
+    var unpaidN = Number(d.unpaidCount) || 0;
+    var unpaidEl = document.getElementById("kpi-unpaid");
+    if (unpaidEl) {
+      unpaidEl.textContent = unpaidN + " khách hàng còn công nợ";
+      unpaidEl.className = unpaidN > 0 ? "warn" : "muted";
+    }
   }
 
   if (!section || section === "chart") {
-    var chartSeries = d.chartSeries || [];
-    var max = Math.max.apply(null, chartSeries.map(function (x) { return Number(x.amount) || 0; }).concat([1]));
-    var chart = document.getElementById("chart-monthly");
-    if (chart) {
-      chart.innerHTML = chartSeries.map(function (item) {
-        var v = Number(item.amount) || 0;
-        var h = Math.max(4, Math.round((v / max) * 100));
-        var tip = escapeHtml(item.fullLabel + ": " + moneyFull(v) + " đ");
-        return '<div class="col" title="' + tip + '"><div class="bar" style="height:' + h + '%"></div><span class="lbl">' + escapeHtml(item.label) + '</span></div>';
-      }).join("");
-    }
+    renderSvgMonthlyChart_(document.getElementById("chart-monthly"), d.chartSeries || []);
   }
 
   if (!section || section === "analytics") {
@@ -606,10 +765,11 @@ function applyDashboardData_(d, section) {
       totals.chenh_lech += Number(x.chenh_lech) || 0;
     });
     set("dash-analytics-year-total", moneyFull(totals.tong_thu) + " đ");
-    var fmtCell = function (val, colorStyle) {
+    var fmtCell = function (val, extraCls) {
       var n = Number(val) || 0;
-      if (n === 0) return '<td class="num mono" style="color:var(--muted-foreground)">—</td>';
-      return '<td class="num mono"' + (colorStyle ? ' style="' + colorStyle + '"' : '') + '>' + moneyFull(n) + '</td>';
+      var cls = "num" + (extraCls ? " " + extraCls : "");
+      if (n === 0) return '<td class="' + cls + ' num-muted">—</td>';
+      return '<td class="' + cls + '">' + moneyFull(n) + '</td>';
     };
     var aBody = document.getElementById("dash-analytics-tbody");
     if (aBody) {
@@ -617,38 +777,38 @@ function applyDashboardData_(d, section) {
         var tongThu = Number(item.tong_thu != null ? item.tong_thu : item.amount) || 0;
         var tongChi = Number(item.tong_chi) || 0;
         var diff = Number(item.chenh_lech != null ? item.chenh_lech : (tongThu - tongChi)) || 0;
-        var diffColor = diff > 0 ? "color:var(--positive,#16a34a);font-weight:600" : (diff < 0 ? "color:var(--negative,#dc2626);font-weight:600" : "color:var(--muted)");
+        var diffCls = diff > 0 ? "num num-pos" : (diff < 0 ? "num num-neg" : "num num-muted");
         return '<tr>' +
-          '<td class="mono" style="font-weight:600">' + escapeHtml(item.fullLabel) + '</td>' +
-          fmtCell(item.chi_bhxh, "color:#b91c1c") +
-          fmtCell(item.chi_luong, "color:#b91c1c") +
-          fmtCell(item.chi_thue, "color:#b91c1c") +
-          fmtCell(item.thu_gpkd, "color:#1d4ed8") +
-          fmtCell(item.thu_hoa_hong, "color:#b45309") +
-          fmtCell(item.thu_ke_toan, "color:#15803d") +
-          fmtCell(item.thu_khac, "color:#6d28d9") +
-          '<td class="num mono" style="font-weight:600">' + moneyFull(tongThu) + '</td>' +
-          '<td class="num mono" style="font-weight:600;color:#b91c1c">' + moneyFull(tongChi) + '</td>' +
-          '<td class="num mono" style="' + diffColor + '">' + moneyFull(diff) + '</td>' +
+          '<td style="font-weight:600">' + escapeHtml(item.fullLabel) + '</td>' +
+          fmtCell(item.chi_bhxh, "td-sep") +
+          fmtCell(item.chi_luong) +
+          fmtCell(item.chi_thue) +
+          fmtCell(item.thu_gpkd, "td-sep") +
+          fmtCell(item.thu_hoa_hong) +
+          fmtCell(item.thu_ke_toan) +
+          fmtCell(item.thu_khac) +
+          '<td class="num td-sep" style="font-weight:600">' + (tongThu ? moneyFull(tongThu) : '<span class="num-muted">—</span>') + '</td>' +
+          '<td class="num" style="font-weight:600">' + (tongChi ? moneyFull(tongChi) : '<span class="num-muted">—</span>') + '</td>' +
+          '<td class="' + diffCls + '">' + moneyFull(diff) + '</td>' +
         '</tr>';
-      }).join("") : '<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:2rem">Không có dữ liệu trong khoảng thời gian đã chọn</td></tr>';
+      }).join("") : '<tr><td colspan="11" class="ui-empty">Không có dữ liệu trong khoảng thời gian đã chọn</td></tr>';
     }
     var aFoot = document.getElementById("dash-analytics-tfoot");
     if (aFoot) {
       if (analyticsSeries.length) {
-        var totDiffColor = totals.chenh_lech > 0 ? "color:var(--positive,#16a34a)" : (totals.chenh_lech < 0 ? "color:var(--negative,#dc2626)" : "");
+        var totDiffCls = totals.chenh_lech > 0 ? "num num-pos" : (totals.chenh_lech < 0 ? "num num-neg" : "num");
         aFoot.innerHTML = '<tr style="background:var(--secondary);font-weight:700;border-top:2px solid var(--border)">' +
           '<td>Tổng cộng</td>' +
-          '<td class="num mono" style="color:#b91c1c">' + moneyFull(totals.chi_bhxh) + '</td>' +
-          '<td class="num mono" style="color:#b91c1c">' + moneyFull(totals.chi_luong) + '</td>' +
-          '<td class="num mono" style="color:#b91c1c">' + moneyFull(totals.chi_thue) + '</td>' +
-          '<td class="num mono" style="color:#1d4ed8">' + moneyFull(totals.thu_gpkd) + '</td>' +
-          '<td class="num mono" style="color:#b45309">' + moneyFull(totals.thu_hoa_hong) + '</td>' +
-          '<td class="num mono" style="color:#15803d">' + moneyFull(totals.thu_ke_toan) + '</td>' +
-          '<td class="num mono" style="color:#6d28d9">' + moneyFull(totals.thu_khac) + '</td>' +
-          '<td class="num mono">' + moneyFull(totals.tong_thu) + '</td>' +
-          '<td class="num mono" style="color:#b91c1c">' + moneyFull(totals.tong_chi) + '</td>' +
-          '<td class="num mono" style="' + totDiffColor + '">' + moneyFull(totals.chenh_lech) + '</td>' +
+          '<td class="num td-sep">' + moneyFull(totals.chi_bhxh) + '</td>' +
+          '<td class="num">' + moneyFull(totals.chi_luong) + '</td>' +
+          '<td class="num">' + moneyFull(totals.chi_thue) + '</td>' +
+          '<td class="num td-sep">' + moneyFull(totals.thu_gpkd) + '</td>' +
+          '<td class="num">' + moneyFull(totals.thu_hoa_hong) + '</td>' +
+          '<td class="num">' + moneyFull(totals.thu_ke_toan) + '</td>' +
+          '<td class="num">' + moneyFull(totals.thu_khac) + '</td>' +
+          '<td class="num td-sep">' + moneyFull(totals.tong_thu) + '</td>' +
+          '<td class="num">' + moneyFull(totals.tong_chi) + '</td>' +
+          '<td class="' + totDiffCls + '">' + moneyFull(totals.chenh_lech) + '</td>' +
         '</tr>';
       } else {
         aFoot.innerHTML = "";
@@ -670,9 +830,9 @@ function applyDashboardData_(d, section) {
         subParts.push((r.txCount || 0) + " đợt thu");
         return '<div class="list-row"><div class="list-avatar" title="Hạng #' + (idx + 1) + '">' + escapeHtml(initials) +
           '</div><div class="list-main"><div class="list-title">' + escapeHtml(r.ten) +
-          '</div><div class="list-sub">' + escapeHtml(subParts.join(" - ")) +
+          '</div><div class="list-sub">' + escapeHtml(subParts.join(" · ")) +
           '</div></div><div class="list-amt num">' + moneyFull(r.amount) + ' đ</div></div>';
-      }).join("") : '<div style="text-align:center;color:var(--muted);padding:2rem 1rem;font-size:0.875rem">Chưa có dữ liệu thu tiền trong khoảng thời gian này</div>';
+      }).join("") : '<div class="ui-empty">Chưa có dữ liệu thu tiền trong khoảng thời gian này</div>';
     }
   }
 
@@ -686,13 +846,8 @@ async function renderDashboard(section) {
   var params = getDashboardFilterParams_();
   var qKey = "dashboard:" + JSON.stringify(params);
   var hasCache = !!(window.AppQuery && !section && AppQuery.get(qKey) !== undefined);
-  var spinMap = {
-    kpi: "dash-kpi-refresh-icon",
-    chart: "dash-chart-refresh-icon",
-    top: "dash-top-refresh-icon",
-    analytics: "dash-analytics-refresh-icon"
-  };
-  var spinEl = section && spinMap[section] ? document.getElementById(spinMap[section]) : null;
+  var spinId = section === "analytics" ? "dash-analytics-refresh-icon" : "dash-refresh-icon";
+  var spinEl = document.getElementById(spinId);
   if (spinEl) spinEl.classList.add("bp-refresh-spin");
 
   if (window.AppUtils && !hasCache) {
@@ -745,10 +900,7 @@ function updateDashHhPresetButtons() {
   Object.keys(map).forEach(function (k) {
     var b = document.getElementById(map[k]);
     if (!b) return;
-    var active = _dashHhState.activePreset === k;
-    b.style.background = active ? "var(--primary, #141414)" : "";
-    b.style.color = active ? "#fff" : "";
-    b.style.borderColor = active ? "var(--primary, #141414)" : "";
+    b.classList.toggle("is-active", _dashHhState.activePreset === k);
   });
 }
 
@@ -937,7 +1089,7 @@ function renderDashCommissionTable() {
     }).join("") : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:1rem">Không có giao dịch chi tiết</td></tr>';
 
     var detailRow = '<tr class="dash-hh-detail-row">' +
-      '<td colspan="7" style="padding:0;background:#fafafa">' +
+      '<td colspan="7" style="padding:0;background:var(--muted-bg)">' +
         '<div class="dash-hh-detail-wrap">' +
           '<table class="dash-hh-detail-table">' +
             '<thead>' +
@@ -1222,25 +1374,25 @@ function renderTaiKhoanFromAll_(allRes) {
     tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:2.5rem 1rem">Không có tài khoản nào</td></tr>';
   } else {
     var thuocBadge = {
-      CA_NHAN: '<span class="pill" style="font-size:11px;font-weight:500;padding:2px 7px;background:var(--secondary);color:var(--secondary-foreground);border:1px solid var(--border);border-radius:var(--radius-xs);">Cá nhân</span>',
-      CONG_TY: '<span class="pill" style="font-size:11px;font-weight:500;padding:2px 7px;background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;border-radius:4px;">Công ty</span>',
-      HKD: '<span class="pill" style="font-size:11px;font-weight:500;padding:2px 7px;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:4px;">HKD</span>'
+      CA_NHAN: '<span class="badge badge-neutral">Cá nhân</span>',
+      CONG_TY: '<span class="badge badge-ok">Công ty</span>',
+      HKD: '<span class="badge badge-warn">HKD</span>'
     };
     var canTkEdit = !window.AppUtils || AppUtils.can("tai_khoan", "edit");
     var canTkDel = !window.AppUtils || AppUtils.can("tai_khoan", "delete");
     tbody.innerHTML = res.items.map(function (r) {
-      var logo = r.bank_logo ? '<img src="' + escapeHtml(r.bank_logo) + '" alt="" style="width:32px;height:32px;border-radius:6px;border:1px solid var(--border,#e4e4e7);background:#fff;vertical-align:middle;margin-right:8px;object-fit:contain;padding:2px;flex-shrink:0">' : '';
-      var codeBadge = r.bank_code ? ' <span class="mono" style="font-size:0.75rem;color:var(--muted)">(' + escapeHtml(r.bank_code) + ')</span>' : '';
+      var logo = r.bank_logo ? '<img src="' + escapeHtml(r.bank_logo) + '" alt="" style="width:32px;height:32px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--card);vertical-align:middle;margin-right:8px;object-fit:contain;padding:2px;flex-shrink:0">' : '';
+      var codeBadge = r.bank_code ? ' <span class="num" style="font-size:0.75rem;color:var(--muted)">(' + escapeHtml(r.bank_code) + ')</span>' : '';
       var bankDisplay = '<div style="display:flex;align-items:center;">' + logo + '<span style="font-weight:500;">' + escapeHtml(r.bank_short_name || r.bank_code || "—") + '</span>' + codeBadge + '</div>';
       var badge = thuocBadge[r.thuoc] || escapeHtml(r.thuoc || "—");
       var isActive = String(r.trang_thai || "ACTIVE").trim().toUpperCase() !== "INACTIVE";
       var statusBadge = isActive
-        ? '<span class="pill" style="font-size:0.75rem;font-weight:500;padding:2px 8px;background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;border-radius:4px;white-space:nowrap;">Đang hoạt động</span>'
-        : '<span class="pill" style="font-size:0.75rem;font-weight:500;padding:2px 8px;background:#f4f4f5;color:#52525b;border:1px solid #e4e4e7;border-radius:4px;white-space:nowrap;">Ngừng sử dụng</span>';
+        ? '<span class="badge badge-ok">Đang hoạt động</span>'
+        : '<span class="badge badge-neutral">Ngừng sử dụng</span>';
       var ownerHtml = '<div><span style="font-weight:600;">' + escapeHtml(r.chu_tk || "—") + '</span>' +
-        (r.ma_tk && r.ma_tk !== r.id ? '<div class="mono" style="font-size:0.75rem;color:var(--muted);margin-top:2px;">Mã cũ: ' + escapeHtml(r.ma_tk) + '</div>' : '') + '</div>';
+        (r.ma_tk && r.ma_tk !== r.id ? '<div class="num" style="font-size:0.75rem;color:var(--muted);margin-top:2px;">Mã cũ: ' + escapeHtml(r.ma_tk) + '</div>' : '') + '</div>';
       var tkActHtml = (canTkEdit ? '<button type="button" class="btn btn-outline btn-xs" onclick="editTaiKhoan(\'' + escapeHtml(r.id) + '\')">Sửa</button>' : '') +
-        (canTkDel ? '<button type="button" class="btn btn-outline btn-xs" style="color:var(--danger,#dc2626);border-color:#fecaca" onclick="deleteTaiKhoan(\'' + escapeHtml(r.id) + '\')">Xóa</button>' : '');
+        (canTkDel ? '<button type="button" class="btn btn-outline btn-xs" style="color:var(--destructive);border-color:var(--pill-err-border)" onclick="deleteTaiKhoan(\'' + escapeHtml(r.id) + '\')">Xóa</button>' : '');
 
       return '<tr>' +
         '<td><span class="mono" style="font-weight:600;color:var(--text);">' + escapeHtml(r.id || "—") + '</span></td>' +
@@ -1355,7 +1507,7 @@ function resetBankSelection() {
   document.getElementById("tk-bank-bin").value = "";
   document.getElementById("tk-bank-logo").value = "";
   var sel = document.getElementById("tk-bank-selected");
-  if (sel) sel.innerHTML = '<span style="color:var(--muted,#71717a);font-size:13px">-- Nhấp để chọn ngân hàng --</span>';
+  if (sel) sel.innerHTML = '<span style="color:var(--muted-foreground);font-size:13px">-- Nhấp để chọn ngân hàng --</span>';
 }
 
 function setBankSelection(bank) {
@@ -1542,10 +1694,10 @@ async function initConnection() {
   var label = document.getElementById("conn-label");
   try {
     var res = await SheetsAPI.ping();
-    if (dot) { dot.classList.add("ok"); dot.classList.remove("err"); }
+    if (dot) { dot.classList.add("on"); dot.classList.remove("off"); }
     if (label) label.textContent = "Đã kết nối Sheet";
   } catch (e) {
-    if (dot) { dot.classList.add("err"); dot.classList.remove("ok"); }
+    if (dot) { dot.classList.add("off"); dot.classList.remove("on"); }
     if (label) label.textContent = "Lỗi kết nối";
   }
 }
@@ -1995,7 +2147,7 @@ window.AC_SYS = (function () {
         });
       }
     } catch (err) {
-      if (tb) tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#dc2626;padding:2rem">' + escapeHtml(err.message) + '</td></tr>';
+      if (tb) tb.innerHTML = '<tr><td colspan="6" class="ui-empty num-neg">' + escapeHtml(err.message) + '</td></tr>';
     }
   }
 
@@ -2017,8 +2169,8 @@ window.AC_SYS = (function () {
           '<td class="mono" style="font-weight:700">' + escapeHtml(y.year) + '</td>' +
           '<td class="num mono">' + y.total_rows + '</td>' +
           '<td class="num mono">' + y.invoices + '</td>' +
-          '<td class="num mono" style="color:var(--positive,#16a34a);font-weight:600">' + y.settled_invoices + '</td>' +
-          '<td class="num mono" style="color:' + (y.unsettled_invoices > 0 ? '#dc2626' : 'var(--muted)') + '">' + y.unsettled_invoices + '</td>' +
+          '<td class="num num-pos">' + y.settled_invoices + '</td>' +
+          '<td class="num ' + (y.unsettled_invoices > 0 ? 'num-neg' : 'num-muted') + '">' + y.unsettled_invoices + '</td>' +
           '<td class="num mono">' + y.payments + '</td>' +
           '<td class="num mono">' + y.deleted_rows + '</td>' +
           '<td style="text-align:right">' +
@@ -2029,7 +2181,7 @@ window.AC_SYS = (function () {
         '</tr>';
       }).join("");
     } catch (err) {
-      if (tb) tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#dc2626;padding:2rem">' + escapeHtml(err.message) + '</td></tr>';
+      if (tb) tb.innerHTML = '<tr><td colspan="8" class="ui-empty num-neg">' + escapeHtml(err.message) + '</td></tr>';
     }
   }
 
@@ -2105,7 +2257,7 @@ async function renderThongTinDn() {
 
   var r = defItem;
   var logoHtml = r.logo_url
-    ? '<img src="' + escapeHtml(r.logo_url) + '" alt="Logo" style="width:68px;height:68px;border-radius:10px;object-fit:contain;border:1px solid var(--border);background:#fff;flex-shrink:0" onerror="this.style.display=\'none\'">'
+    ? '<img src="' + escapeHtml(r.logo_url) + '" alt="Logo" style="width:68px;height:68px;border-radius:var(--radius);object-fit:contain;border:1px solid var(--border);background:var(--card);flex-shrink:0" onerror="this.style.display=\'none\'">'
     : '<span style="width:68px;height:68px;border-radius:10px;background:var(--raised);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0">LOGO</span>';
 
   box.innerHTML =

@@ -66,7 +66,7 @@
 .cn-seg-btn.active {
   background: var(--background);
   color: var(--foreground);
-  box-shadow: var(--shadow-xs);
+  border: 1px solid var(--border);
 }
 
 /* KPI Strip (shadcn Card tokens) */
@@ -81,7 +81,6 @@
   color: var(--card-foreground);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-xs);
   padding: 14px 16px;
 }
 
@@ -116,7 +115,6 @@
   color: var(--card-foreground);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-xs);
   padding: 12px 16px;
   display: flex;
   flex-direction: column;
@@ -155,7 +153,6 @@
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-xs);
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
@@ -190,7 +187,6 @@
   background: var(--card);
   color: var(--foreground);
   font-size: 13px;
-  box-shadow: var(--shadow-xs);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -198,7 +194,7 @@
 .cn-select:focus {
   outline: none;
   border-color: var(--ring);
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 30%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 28%, transparent); /* taste-skill-ignore */
 }
 
 .cn-combo {
@@ -251,7 +247,7 @@
   color: var(--popover-foreground);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.04);
+  box-shadow: var(--shadow-popover); /* taste-skill-ignore */
   max-height: 280px;
   overflow-y: auto;
   margin-top: 4px;
@@ -312,7 +308,7 @@
   display: inline-block;
   padding: 1px 7px;
   border-radius: 9999px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
   background: var(--secondary);
   color: var(--secondary-foreground);
@@ -355,7 +351,6 @@
   color: var(--card-foreground);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-xs);
   overflow: hidden;
 }
 
@@ -426,7 +421,7 @@
   color: var(--popover-foreground);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.04);
+  box-shadow: var(--shadow-popover); /* taste-skill-ignore */
   padding: 4px;
   text-align: left;
 }
@@ -522,8 +517,7 @@
 .cn-modal-bg {
   position: fixed;
   inset: 0;
-  background: rgb(0 0 0 / 0.5);
-  backdrop-filter: blur(1px);
+  background: rgb(0 0 0 / 0.55);
   z-index: 950;
 }
 
@@ -538,7 +532,7 @@
   color: var(--popover-foreground);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  box-shadow: var(--shadow-overlay); /* taste-skill-ignore */
   z-index: 960;
   display: flex;
   flex-direction: column;
@@ -608,43 +602,31 @@
       </div>
     </div>
 
-    <!-- KPI Strip (đồng bộ Dashboard) -->
-    <div class="grid" style="margin-bottom:1rem;">
-      <div class="card span-3">
-        <div class="card-head">
-          <span class="label">Số dư đầu kỳ</span>
-          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
-        </div>
+    <!-- KPI Strip (flat 1px divided shadcn strip) -->
+    <div class="kpi-strip" style="margin-bottom:0">
+      <div class="kpi-cell">
+        <span class="kpi-label">Số dư đầu kỳ</span>
         <div class="kpi-val" id="cn-kpi-dau-ky">—</div>
         <div class="kpi-delta" id="cn-kpi-dau-ky-note">Dư nợ trước kỳ lọc</div>
       </div>
-      <div class="card span-3">
-        <div class="card-head">
-          <span class="label">Phát sinh nợ (Biểu phí)</span>
-          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></span>
-        </div>
+      <div class="kpi-cell">
+        <span class="kpi-label">Phát sinh nợ (Biểu phí)</span>
         <div class="kpi-val" id="cn-kpi-ps-no">—</div>
         <div class="kpi-delta">Tổng phí phát sinh trong kỳ</div>
       </div>
-      <div class="card span-3">
-        <div class="card-head">
-          <span class="label">Phát sinh có (Đã thu)</span>
-          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
-        </div>
+      <div class="kpi-cell">
+        <span class="kpi-label">Phát sinh có (Đã thu)</span>
         <div class="kpi-val pos" id="cn-kpi-ps-co">—</div>
         <div class="kpi-delta">Tổng tiền đã thu trong kỳ</div>
       </div>
-      <div class="card span-3">
-        <div class="card-head">
-          <span class="label">Số dư cuối kỳ</span>
-          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg></span>
-        </div>
+      <div class="kpi-cell">
+        <span class="kpi-label">Số dư cuối kỳ</span>
         <div class="kpi-val" id="cn-kpi-cuoi-ky">—</div>
         <div class="kpi-delta">Còn phải thu cuối kỳ</div>
       </div>
     </div>
 
-    <!-- Single-hue (#1d5fbf) Collection Progress Bar -->
+    <!-- Achromatic Collection Progress Bar -->
     <div class="cn-ratio-card" id="cn-ratio-card" style="display:none;">
       <div class="cn-ratio-head">
         <span>Tỷ lệ đã thu trên tổng phải thu trong kỳ (<span id="cn-ratio-detail">0 đ / 0 đ</span>)</span>
@@ -709,7 +691,7 @@
       </div>
 
       <div class="cn-presets">
-        <span style="font-size:12px;color:var(--muted,#595959);margin-right:4px;">Kỳ nhanh:</span>
+        <span style="font-size:12px;color:var(--muted-foreground);margin-right:4px;">Kỳ nhanh:</span>
         <button type="button" class="cn-preset-pill active" data-preset="30d" onclick="CN.applyPreset('30d')">30 ngày gần nhất</button>
         <button type="button" class="cn-preset-pill" data-preset="this_month" onclick="CN.applyPreset('this_month')">Tháng này</button>
         <button type="button" class="cn-preset-pill" data-preset="last_month" onclick="CN.applyPreset('last_month')">Tháng trước</button>
@@ -723,7 +705,7 @@
     <div class="cn-card" id="cn-summary-wrap">
       <div class="cn-card-head">
         <span class="cn-card-title" id="cn-summary-title">Công nợ theo khách hàng</span>
-        <span style="font-size:12px;color:var(--muted,#595959)" id="cn-summary-count">0 khách hàng</span>
+        <span style="font-size:12px;color:var(--muted-foreground)" id="cn-summary-count">0 khách hàng</span>
       </div>
       <div class="table-wrap">
         <table class="cn-table" id="cn-table-summary">
@@ -772,7 +754,7 @@
     <div class="cn-card" id="cn-ledger-wrap" style="display:none;">
       <div class="cn-card-head">
         <span class="cn-card-title" id="cn-ledger-title">Sổ chi tiết công nợ</span>
-        <span style="font-size:12px;color:var(--muted,#595959)" id="cn-ledger-count">0 chứng từ</span>
+        <span style="font-size:12px;color:var(--muted-foreground)" id="cn-ledger-count">0 chứng từ</span>
       </div>
       <div class="table-wrap">
         <table class="cn-table" id="cn-table-ledger">
@@ -1355,7 +1337,7 @@
       dauNote.textContent = S.from ? ("Dư nợ trước " + fmtDateVN(S.from)) : "Đầu kỳ (toàn bộ thời gian)";
     }
 
-    // Collection ratio bar (#1d5fbf)
+    // Collection ratio bar (achromatic neutral)
     var totalDue = Math.max(0, (Number(res.dau_ky) || 0) + (Number(res.phat_sinh_no) || 0));
     var paid = Math.max(0, Number(res.phat_sinh_co) || 0);
     var ratioCard = $("cn-ratio-card");
@@ -1402,7 +1384,7 @@
       return '<tr class="cn-row-click" onclick="CN.drillCustomer(\'' + esc(c.ma_kh) + '\')" title="Nhấp để xem sổ chi tiết khách hàng">' +
         '<td class="mono">' + esc(c.ma_kh) + '</td>' +
         '<td style="font-weight:500;">' + esc(c.ten_kh || "—") + badge + '</td>' +
-        '<td style="color:var(--muted,#595959);">' + esc(c.nhom_ten || "—") + '</td>' +
+        '<td style="color:var(--muted-foreground);">' + esc(c.nhom_ten || "—") + '</td>' +
         '<td class="num ' + ((Number(c.dau_ky) || 0) === 0 ? 'cn-zero' : '') + '">' + fmtMoney(c.dau_ky) + '</td>' +
         '<td class="num ' + ((Number(c.no) || 0) === 0 ? 'cn-zero' : '') + '">' + fmtMoney(c.no) + '</td>' +
         '<td class="num ' + ((Number(c.co) || 0) === 0 ? 'cn-zero' : 'cn-debt-ok') + '">' + fmtMoney(c.co) + '</td>' +
@@ -1798,7 +1780,7 @@
       : '';
 
     container.innerHTML =
-      '<div class="bp-print-sheet" id="cn-send-sheet">' +
+      '<div class="bp-print-sheet print-paper" id="cn-send-sheet">' +
         '<div style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:14px;border-bottom:1.5px solid #09090b;gap:16px">' +
           '<div style="display:flex;align-items:center;gap:12px;min-width:0">' +
             cpLogoHtml +
