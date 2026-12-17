@@ -2367,12 +2367,8 @@ async function submitDetailedInvoice() {
         }
         resetInvoiceForm();
         showPage("ds-bieu-phi");
-        if (window.BP && typeof BP.load === "function") {
-          if (BP.hasCachedData && BP.hasCachedData()) {
-            setTimeout(function () { BP.load(false); }, 300);
-          } else {
-            BP.load(true);
-          }
+        if (window.BP && typeof BP.load === "function" && (!BP.hasCachedData || !BP.hasCachedData())) {
+          BP.load(true);
         }
       }
     } catch (errSplit) {
@@ -2485,6 +2481,7 @@ async function submitDetailedInvoice() {
 
       // Clear editing state
       window._EDITING_INVOICE_ID = null;
+      window._EDITING_INVOICE_ITEM = null;
 
       // Mở hộp thoại xác nhận xem trước / in
       var printOk = await UI.confirm("Thành công", successMsg + " Bạn có muốn xem trước hoặc in không?", { okText: "Xem trước & In", cancelText: "Về danh sách" });
@@ -2494,12 +2491,8 @@ async function submitDetailedInvoice() {
       } else {
         resetInvoiceForm();
         showPage("ds-bieu-phi");
-        if (window.BP && typeof BP.load === "function") {
-          if (BP.hasCachedData && BP.hasCachedData()) {
-            setTimeout(function () { BP.load(false); }, 300);
-          } else {
-            BP.load(true);
-          }
+        if (window.BP && typeof BP.load === "function" && (!BP.hasCachedData || !BP.hasCachedData())) {
+          BP.load(true);
         }
       }
     }
@@ -2632,6 +2625,8 @@ async function submitGroupInvoice() {
     if (res && res.error) {
       if (window.UI && UI.toast) UI.toast(res.error, "err");
     } else {
+      if (window._KNOWN_INVOICES) window._KNOWN_INVOICES.add(String(kyHieu + soHD).trim().toUpperCase());
+      if (window.BP && typeof window.BP.markNeedsRefresh === "function") window.BP.markNeedsRefresh();
       if (window.UI && UI.toast) UI.toast(res.message || "Đã lưu biểu phí nhóm thành công!", "ok");
     }
   } catch (err) {

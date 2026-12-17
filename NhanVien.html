@@ -110,8 +110,8 @@
       <button type="button" class="btn btn-primary btn-sm" data-perm-module="nhan_vien" data-perm-action="create" onclick="NV.openModal()">+ Thêm nhân viên</button>
     </div>
 
-    <!-- KPI Strip (flat 1px divided shadcn strip) -->
-    <div class="kpi-strip" style="grid-template-columns:repeat(3, minmax(0, 1fr))">
+    <!-- KPI Strip (standalone rounded cards) -->
+    <div class="kpi-strip cols-3">
       <div class="kpi-cell">
         <span class="kpi-label">Tổng nhân viên</span>
         <div class="kpi-val" id="nv-kpi-total">—</div>
@@ -563,7 +563,10 @@ window.NV = (function () {
     hhPreset: "month",
     hhQuery: "",
     allCustomers: [],
-    vaiTroOpts: []
+    vaiTroOpts: [],
+    needsRefresh: false,
+    mutationBound: false,
+    selfMutating: false
   };
 
   function $(id) { return document.getElementById(id); }
@@ -596,33 +599,78 @@ window.NV = (function () {
     if (menu) menu.hidden = !wasHidden;
   }
 
+  function cloneList_(arr) {
+    return (arr || []).map(function (x) { return Object.assign({}, x); });
+  }
+
+  function computeCounts_(items) {
+    var list = items || [];
+    var dangLam = 0;
+    var nghiViec = 0;
+    list.forEach(function (n) {
+      if (n.trang_thai === "NGHI_VIEC") nghiViec++;
+      else if (n.trang_thai === "DANG_LAM") dangLam++;
+    });
+    return { total: list.length, dang_lam: dangLam, nghi_viec: nghiViec };
+  }
+
+  function syncPoolCache_(items) {
+    var list = items || S.allItems || [];
+    var counts = computeCounts_(list);
+    var payload = { items: list, counts: counts };
+    try {
+      sessionStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+    } catch (e) {}
+    if (window.AppQuery) {
+      AppQuery.set("staff:pool", payload, { tables: ["DB_NHAN_VIEN"] });
+    }
+    return counts;
+  }
+
+  function bindMutationListener_() {
+    if (S.mutationBound || !window.AppQuery || typeof AppQuery.onMutation !== "function") return;
+    S.mutationBound = true;
+    AppQuery.onMutation(function (tables) {
+      if (S.selfMutating || !Array.isArray(tables)) return;
+      if (tables.indexOf("DB_NHAN_VIEN") >= 0 || tables.indexOf("DB_HOA_HONG") >= 0 || tables.indexOf("DB_PHAN_CONG") >= 0) {
+        S.needsRefresh = true;
+      }
+    });
+  }
+  bindMutationListener_();
+
   async function onShow() {
+    bindMutationListener_();
+    var forceRefresh = !!S.needsRefresh;
+    S.needsRefresh = false;
     if (S.currentKey) {
       await loadDetail();
       return;
     }
     var hasCached = false;
-    var aqStaff = window.AppQuery ? AppQuery.get("staff:pool") : null;
-    if (aqStaff && Array.isArray(aqStaff.items)) {
-      S.allItems = aqStaff.items;
-      updateKpis(aqStaff.counts);
-      applyFilter();
-      hasCached = true;
-    } else {
-      try {
-        var cached = sessionStorage.getItem(CACHE_KEY);
-        if (cached) {
-          var parsed = JSON.parse(cached);
-          if (parsed && Array.isArray(parsed.items)) {
-            S.allItems = parsed.items;
-            updateKpis(parsed.counts);
-            applyFilter();
-            hasCached = true;
+    if (!forceRefresh) {
+      var aqStaff = window.AppQuery ? AppQuery.get("staff:pool") : null;
+      if (aqStaff && Array.isArray(aqStaff.items)) {
+        S.allItems = aqStaff.items;
+        updateKpis(aqStaff.counts);
+        applyFilter();
+        hasCached = true;
+      } else {
+        try {
+          var cached = sessionStorage.getItem(CACHE_KEY);
+          if (cached) {
+            var parsed = JSON.parse(cached);
+            if (parsed && Array.isArray(parsed.items)) {
+              S.allItems = parsed.items;
+              updateKpis(parsed.counts);
+              applyFilter();
+              hasCached = true;
+            }
           }
-        }
-      } catch (e) {}
+        } catch (e) {}
+      }
     }
-    loadList(!hasCached);
+    loadList(!hasCached || forceRefresh);
   }
 
   function updateKpis(counts) {
@@ -838,16 +886,49 @@ window.NV = (function () {
     };
     var btn = $("nv-save-btn");
     if (btn) { btn.disabled = true; btn.textContent = "Đang lưu..."; }
+
+    var snapItems = cloneList_(S.allItems);
+    var snapCurrent = S.currentStaff ? Object.assign({}, S.currentStaff) : null;
+    var optId = key || ("TMP_" + Date.now());
+    var optItem = null;
+    if (key) {
+      var foundIdx = S.allItems.findIndex(function (x) { return String(x.id) === String(key) || String(x.ma_nv) === String(key); });
+      if (foundIdx >= 0) {
+        S.allItems[foundIdx] = Object.assign({}, S.allItems[foundIdx], payload.data);
+        optItem = S.allItems[foundIdx];
+      }
+      if (S.currentStaff) {
+        S.currentStaff = Object.assign({}, S.currentStaff, payload.data);
+        renderStaffDetailHeader(S.currentStaff);
+      }
+    } else {
+      optItem = Object.assign({ id: optId, tong_khach_hang: 0 }, payload.data);
+      S.allItems.unshift(optItem);
+    }
+    updateKpis(computeCounts_(S.allItems));
+    applyFilter();
+    closeModal();
+
+    S.selfMutating = true;
     try {
-      await SheetsAPI.saveRecord(payload);
-      try { sessionStorage.removeItem(CACHE_KEY); } catch (e) {}
+      var saved = await SheetsAPI.saveRecord(payload);
+      if (!key && saved && saved.key && optItem) {
+        optItem.id = saved.key;
+        renderTable();
+      }
+      syncPoolCache_(S.allItems);
       uiToast(key ? "Đã cập nhật nhân viên!" : "Đã thêm nhân viên mới!", "ok");
-      closeModal();
-      if (S.currentKey) await loadDetail();
-      else await loadList(true);
+      if (S.currentKey) loadDetail().catch(function () {});
+      else loadList(false).catch(function () {});
     } catch (err) {
+      S.allItems = snapItems;
+      S.currentStaff = snapCurrent;
+      updateKpis(computeCounts_(S.allItems));
+      applyFilter();
+      if (S.currentKey && S.currentStaff) renderStaffDetailHeader(S.currentStaff);
       uiToast("Lỗi lưu nhân viên: " + err.message, "err");
     } finally {
+      S.selfMutating = false;
       if (btn) { btn.disabled = false; btn.textContent = "Lưu nhân viên"; }
     }
   }
@@ -855,13 +936,31 @@ window.NV = (function () {
   async function del(key) {
     var item = S.allItems.filter(function (x) { return String(x.id) === String(key) || String(x.ma_nv) === String(key); })[0];
     var label = item ? (item.ho_ten + " (" + item.ma_nv + ")") : key;
+    var ok = (window.UI && UI.confirm)
+      ? await UI.confirm("Xác nhận xóa", "Bạn có chắc muốn xóa " + label + "? Dữ liệu được ẩn (không xóa cứng), có thể khôi phục sau.", { danger: true, okText: "Xóa" })
+      : true;
+    if (!ok) return;
+
+    var snapItems = cloneList_(S.allItems);
+    S.allItems = S.allItems.filter(function (x) {
+      return String(x.id) !== String(key) && String(x.ma_nv) !== String(key);
+    });
+    updateKpis(computeCounts_(S.allItems));
+    applyFilter();
+
+    S.selfMutating = true;
     try {
-      var res = await UI.deleteRecord("DB_NHAN_VIEN", key, label);
-      if (res) {
-        try { sessionStorage.removeItem(CACHE_KEY); } catch (e) {}
-        await loadList(true);
-      }
-    } catch (e) {}
+      await SheetsAPI.deleteRecord({ table: "DB_NHAN_VIEN", key: key });
+      syncPoolCache_(S.allItems);
+      uiToast("Đã xóa " + label, "ok");
+    } catch (err) {
+      S.allItems = snapItems;
+      updateKpis(computeCounts_(S.allItems));
+      applyFilter();
+      uiToast("Không xóa được: " + (err && err.message ? err.message : err), "err");
+    } finally {
+      S.selfMutating = false;
+    }
   }
 
   function currentMonthKey() {
@@ -1152,25 +1251,64 @@ window.NV = (function () {
     if (!S.currentStaff) return;
     var btn = $("nv-hh-save-btn");
     if (btn) { btn.disabled = true; btn.textContent = "Đang lưu…"; }
+
+    var ngayVal = ($("nv-hh-m-ngay") || {}).value || isoToday();
+    var statusVal = ($("nv-hh-m-status") || {}).value || "CHO_CHI_TRA";
+    var maKhVal = ($("nv-hh-m-makh") || {}).value || "";
+    var tenKhVal = ($("nv-hh-m-tenkh") || {}).value || "";
+    var thuVal = Number(($("nv-hh-m-thu") || {}).value) || 0;
+    var tileVal = Number(($("nv-hh-m-tile") || {}).value) || 0;
+    var tienVal = Number(($("nv-hh-m-tien") || {}).value) || 0;
+    var ghiChuVal = ($("nv-hh-m-ghichu") || {}).value || "";
+
+    var snapHh = cloneList_(S.hhList);
+    var optId = "TMP_" + Date.now();
+    var optItem = {
+      id: optId,
+      nguon: "DB_HOA_HONG",
+      thang: ngayVal.length >= 7 ? ngayVal.slice(0, 7) : currentMonthKey(),
+      ngay: ngayVal,
+      so_hd: "",
+      ma_kh: maKhVal,
+      ten_kh: tenKhVal,
+      noi_dung: "Hoa hồng thủ công",
+      ghi_chu: ghiChuVal,
+      so_tien: thuVal,
+      ti_le_hoa_hong: tileVal,
+      hoa_hong_nhan: tienVal,
+      trang_thai: statusVal,
+      ngay_chi_tra: statusVal === "DA_CHI_TRA" ? isoToday() : ""
+    };
+    S.hhList.unshift(optItem);
+    renderHhTable();
+    closeHhModal();
+
+    S.selfMutating = true;
     try {
-      await SheetsAPI.saveCommission({
+      var saved = await SheetsAPI.saveCommission({
         ma_nv: S.currentStaff.ma_nv || S.currentStaff.id,
         ten_nv: S.currentStaff.ho_ten || "",
-        ngay: ($("nv-hh-m-ngay") || {}).value || "",
-        trang_thai: ($("nv-hh-m-status") || {}).value || "CHO_CHI_TRA",
-        ma_kh: ($("nv-hh-m-makh") || {}).value || "",
-        ten_kh: ($("nv-hh-m-tenkh") || {}).value || "",
-        so_tien_thu: ($("nv-hh-m-thu") || {}).value || 0,
-        ti_le_hoa_hong: ($("nv-hh-m-tile") || {}).value || 0,
-        tien_hoa_hong: ($("nv-hh-m-tien") || {}).value || 0,
-        ghi_chu: ($("nv-hh-m-ghichu") || {}).value || ""
+        ngay: ngayVal,
+        trang_thai: statusVal,
+        ma_kh: maKhVal,
+        ten_kh: tenKhVal,
+        so_tien_thu: thuVal,
+        ti_le_hoa_hong: tileVal,
+        tien_hoa_hong: tienVal,
+        ghi_chu: ghiChuVal
       });
-      closeHhModal();
+      if (saved && saved.id) {
+        optItem.id = saved.id;
+        renderHhTable();
+      }
       uiToast("Đã thêm hoa hồng cho nhân viên", "ok");
-      await reloadDetail();
+      loadDetail().catch(function () {});
     } catch (err) {
+      S.hhList = snapHh;
+      renderHhTable();
       uiToast(err.message || "Không lưu được hoa hồng", "err");
     } finally {
+      S.selfMutating = false;
       if (btn) { btn.disabled = false; btn.textContent = "Lưu hoa hồng"; }
     }
   }
@@ -1178,8 +1316,23 @@ window.NV = (function () {
   async function toggleHhStatus(idx, nextStatus) {
     var item = (S._renderedHhList || [])[idx];
     if (!item || !S.currentStaff) return;
+
+    var snapHh = cloneList_(S.hhList);
+    var realIdx = S.hhList.indexOf(item);
+    if (realIdx < 0) {
+      realIdx = S.hhList.findIndex(function (h) { return String(h.id) === String(item.id) && h.nguon === item.nguon; });
+    }
+    if (realIdx >= 0) {
+      S.hhList[realIdx] = Object.assign({}, S.hhList[realIdx], {
+        trang_thai: nextStatus,
+        ngay_chi_tra: nextStatus === "DA_CHI_TRA" ? isoToday() : ""
+      });
+      renderHhTable();
+    }
+
+    S.selfMutating = true;
     try {
-      await SheetsAPI.updateCommissionStatus({
+      var res = await SheetsAPI.updateCommissionStatus({
         id: item.id,
         nguon: item.nguon,
         trang_thai: nextStatus,
@@ -1194,10 +1347,17 @@ window.NV = (function () {
         hoa_hong_nhan: item.hoa_hong_nhan || 0,
         ghi_chu: item.ghi_chu || ""
       });
+      if (res && res.id && realIdx >= 0 && S.hhList[realIdx]) {
+        S.hhList[realIdx].id = res.id;
+        S.hhList[realIdx].nguon = "DB_HOA_HONG";
+      }
       uiToast(nextStatus === "DA_CHI_TRA" ? "Đã đánh dấu đã chi trả" : "Đã hoàn tác về Chờ chi trả", "ok");
-      await reloadDetail();
     } catch (err) {
+      S.hhList = snapHh;
+      renderHhTable();
       uiToast(err.message || "Không cập nhật được trạng thái", "err");
+    } finally {
+      S.selfMutating = false;
     }
   }
 
@@ -1290,6 +1450,20 @@ window.NV = (function () {
     if (item) openPcModal(item);
   }
 
+  function updateKhSummaryUi_() {
+    if ($("nv-tab-kh-cnt")) $("nv-tab-kh-cnt").textContent = S.khList.length;
+    var activeCnt = S.khList.filter(function (c) { return c.dang_dam_nhan; }).length;
+    if ($("nv-kh-summary")) $("nv-kh-summary").innerHTML = 'Tổng: <strong>' + S.khList.length + '</strong> - Đang đảm nhận: <strong>' + activeCnt + '</strong>';
+    if (S.currentStaff) {
+      var stIdx = S.allItems.findIndex(function (x) {
+        return String(x.id) === String(S.currentStaff.id) || String(x.ma_nv) === String(S.currentStaff.ma_nv);
+      });
+      if (stIdx >= 0) {
+        S.allItems[stIdx].tong_khach_hang = activeCnt;
+      }
+    }
+  }
+
   async function savePc(evt) {
     evt.preventDefault();
     if (!S.currentStaff) return;
@@ -1307,27 +1481,82 @@ window.NV = (function () {
     };
     var btn = $("nv-pc-save-btn");
     if (btn) { btn.disabled = true; btn.textContent = "Đang lưu..."; }
+
+    var snapKh = cloneList_(S.khList);
+    var snapItems = cloneList_(S.allItems);
+    var custObj = S.allCustomers.filter(function (k) { return String(k.ma_kh) === String(payload.data.ma_kh); })[0] || {};
+    var vtObj = S.vaiTroOpts.filter(function (v) { return String(v.ma) === String(payload.data.vai_tro); })[0] || {};
+    var dangDamNhan = !payload.data.den_ngay || payload.data.den_ngay >= isoToday();
+    var optId = key || ("TMP_" + Date.now());
+    var optRow = {
+      id: optId,
+      ma_kh: payload.data.ma_kh,
+      ten_kh: custObj.ten_kh || payload.data.ma_kh,
+      mst: custObj.mst || "",
+      vai_tro: payload.data.vai_tro,
+      vai_tro_ten: vtObj.ten || payload.data.vai_tro,
+      tu_ngay: payload.data.tu_ngay,
+      den_ngay: payload.data.den_ngay,
+      dang_dam_nhan: dangDamNhan
+    };
+    if (key) {
+      var pcIdx = S.khList.findIndex(function (c) { return String(c.id) === String(key); });
+      if (pcIdx >= 0) S.khList[pcIdx] = Object.assign({}, S.khList[pcIdx], optRow);
+    } else {
+      S.khList.unshift(optRow);
+    }
+    updateKhSummaryUi_();
+    renderKhTable();
+    closePcModal();
+
+    S.selfMutating = true;
     try {
-      await SheetsAPI.saveRecord(payload);
-      try { sessionStorage.removeItem(CACHE_KEY); } catch (e) {}
+      var saved = await SheetsAPI.saveRecord(payload);
+      if (!key && saved && saved.key) {
+        optRow.id = saved.key;
+        renderKhTable();
+      }
+      syncPoolCache_(S.allItems);
       uiToast(key ? "Đã cập nhật phân công!" : "Đã thêm phân công!", "ok");
-      closePcModal();
-      await loadDetail();
+      loadDetail().catch(function () {});
     } catch (err) {
+      S.khList = snapKh;
+      S.allItems = snapItems;
+      updateKhSummaryUi_();
+      renderKhTable();
       uiToast("Lỗi lưu phân công: " + err.message, "err");
     } finally {
+      S.selfMutating = false;
       if (btn) { btn.disabled = false; btn.textContent = "Lưu phân công"; }
     }
   }
 
   async function delPc(id, label) {
+    var ok = (window.UI && UI.confirm)
+      ? await UI.confirm("Xác nhận xóa phân công", "Bạn có chắc muốn xóa phân công " + (label || id) + "?", { danger: true, okText: "Xóa" })
+      : true;
+    if (!ok) return;
+
+    var snapKh = cloneList_(S.khList);
+    var snapItems = cloneList_(S.allItems);
+    S.khList = S.khList.filter(function (c) { return String(c.id) !== String(id); });
+    updateKhSummaryUi_();
+    renderKhTable();
+
+    S.selfMutating = true;
     try {
-      var res = await UI.deleteRecord("DB_PHAN_CONG", id, label || id);
-      if (res) {
-        try { sessionStorage.removeItem(CACHE_KEY); } catch (e) {}
-        await loadDetail();
-      }
-    } catch (e) {}
+      await SheetsAPI.deleteRecord({ table: "DB_PHAN_CONG", key: id });
+      syncPoolCache_(S.allItems);
+      uiToast("Đã xóa phân công " + (label || id), "ok");
+    } catch (err) {
+      S.khList = snapKh;
+      S.allItems = snapItems;
+      updateKhSummaryUi_();
+      renderKhTable();
+      uiToast("Không xóa được: " + (err && err.message ? err.message : err), "err");
+    } finally {
+      S.selfMutating = false;
+    }
   }
 
   /* ===== TÀI KHOẢN & MA TRẬN PHÂN QUYỀN ===== */
@@ -1423,6 +1652,28 @@ window.NV = (function () {
 
     var btn = $("nv-auth-save-btn");
     if (btn) { btn.disabled = true; btn.textContent = "Đang lưu…"; }
+
+    var snapItems = cloneList_(S.allItems);
+    var snapCurrent = S.currentStaff ? Object.assign({}, S.currentStaff) : null;
+    var authPatch = {
+      username: username,
+      role_code: role,
+      permissions_json: JSON.stringify(perms),
+      is_active: isActive
+    };
+    var foundIdx = S.allItems.findIndex(function (x) { return String(x.id) === String(id) || String(x.ma_nv) === String(id); });
+    if (foundIdx >= 0) {
+      S.allItems[foundIdx] = Object.assign({}, S.allItems[foundIdx], authPatch, {
+        has_password: S.allItems[foundIdx].has_password || !!password
+      });
+    }
+    if (S.currentStaff && (String(S.currentStaff.id) === String(id) || String(S.currentStaff.ma_nv) === String(id))) {
+      S.currentStaff = Object.assign({}, S.currentStaff, authPatch);
+    }
+    applyFilter();
+    closeAuthModal();
+
+    S.selfMutating = true;
     try {
       await SheetsAPI.saveStaffAuth({
         id: id,
@@ -1432,13 +1683,16 @@ window.NV = (function () {
         permissions: perms,
         is_active: isActive
       });
-      try { sessionStorage.removeItem(CACHE_KEY); } catch (e) {}
+      syncPoolCache_(S.allItems);
       uiToast("Đã lưu tài khoản & phân quyền thành công!", "ok");
-      closeAuthModal();
-      await loadList(true);
+      loadList(false).catch(function () {});
     } catch (err) {
+      S.allItems = snapItems;
+      S.currentStaff = snapCurrent;
+      applyFilter();
       uiToast("Lỗi lưu phân quyền: " + err.message, "err");
     } finally {
+      S.selfMutating = false;
       if (btn) { btn.disabled = false; btn.textContent = "Lưu tài khoản & quyền"; }
     }
   }

@@ -495,8 +495,73 @@ window.AppUtils = (function () {
 window.AppQuery = (function () {
   var _mem = Object.create(null);
   var _inflight = Object.create(null);
+  var _inflightTables = Object.create(null);
+  var _keyEpoch = Object.create(null);
   var _tableVers = Object.create(null);
+  var _mutationListeners = [];
   var PREFIX = "ac_aq_v1|";
+
+  var TABLE_DEPS = {
+    DB_GIAO_DICH: {
+      prefixes: ["invoices:", "invPay:", "payments:", "debt:", "dashboard:", "customers:pool", "commission:"],
+      storageKeys: ["bp_invoices_pool_v3", "bp_payments_pool_v2"],
+      markBp: true
+    },
+    DB_CHI_PHI: {
+      prefixes: ["expenses:", "dashboard:"]
+    },
+    DB_DANH_MUC: {
+      prefixes: ["expenses:", "expenseCategories", "dashboard:", "invoices:"]
+    },
+    DB_KHACH_HANG: {
+      prefixes: ["customers:", "debt:", "invoices:", "dashboard:"],
+      storageKeys: ["kh_pool_cache", "kh_detail_cache_v1"],
+      clearCustomersCache: true
+    },
+    DB_NHOM_KH: {
+      prefixes: ["customers:", "debt:", "invoices:", "dashboard:"],
+      storageKeys: ["kh_pool_cache", "kh_detail_cache_v1"],
+      clearCustomersCache: true
+    },
+    DB_PHI_DV: {
+      prefixes: ["customers:"],
+      storageKeys: ["kh_pool_cache", "kh_detail_cache_v1"]
+    },
+    DB_DICH_VU_KH: {
+      prefixes: ["customers:"],
+      storageKeys: ["kh_pool_cache", "kh_detail_cache_v1"]
+    },
+    DB_LICH_SU_HOAT_DONG: {
+      prefixes: ["customers:"],
+      storageKeys: ["kh_pool_cache", "kh_detail_cache_v1"]
+    },
+    DB_PHAN_CONG: {
+      prefixes: ["customers:", "staff:"],
+      storageKeys: ["kh_pool_cache", "kh_detail_cache_v1"]
+    },
+    DB_TAI_KHOAN_KH: {
+      prefixes: ["customers:"],
+      storageKeys: ["kh_detail_cache_v1"]
+    },
+    DB_NHA_CUNG_CAP: {
+      prefixes: ["customers:"],
+      storageKeys: ["kh_detail_cache_v1"]
+    },
+    DB_NHAN_VIEN: {
+      prefixes: ["staff:", "commission:", "customers:"],
+      storageKeys: ["nv_pool_cache_v1"]
+    },
+    DB_HOA_HONG: {
+      prefixes: ["commission:", "staff:", "dashboard:"]
+    },
+    DB_TAI_KHOAN: {
+      prefixes: ["accounts:", "expenses:", "invoices:"]
+    },
+    DB_THONG_TIN_DN: {
+      prefixes: ["company:"],
+      clearCompanyProfile: true
+    }
+  };
 
   function userScope() {
     var u = window._CURRENT_USER;
@@ -505,6 +570,21 @@ window.AppQuery = (function () {
 
   function storageKey(key) {
     return PREFIX + userScope() + "|" + String(key);
+  }
+
+  function fnv1aHash_(str) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    return (h >>> 0).toString(16);
+  }
+
+  function bumpEpoch_(key) {
+    _keyEpoch[key] = (_keyEpoch[key] || 0) + 1;
+    delete _inflight[key];
+    delete _inflightTables[key];
   }
 
   function readStore(key) {
@@ -524,16 +604,16 @@ window.AppQuery = (function () {
 
   function writeStore(key, data, opts) {
     opts = opts || {};
-    var sig = "";
-    try { sig = JSON.stringify(data); } catch (e) { sig = String(Date.now()); }
+    var sigStr = "";
+    try { sigStr = JSON.stringify(data); } catch (e) { sigStr = String(Date.now()); }
+    if (typeof sigStr !== "string") sigStr = String(sigStr);
     var entry = {
       data: data,
       savedAt: Date.now(),
       stale: false,
       tables: Array.isArray(opts.tables) ? opts.tables : null,
-      sigLen: sig.length,
-      sigHead: sig.slice(0, 120),
-      sigTail: sig.slice(-120)
+      sigLen: sigStr.length,
+      sig: fnv1aHash_(sigStr)
     };
     _mem[key] = entry;
     if (opts.persist !== false) {
@@ -545,8 +625,8 @@ window.AppQuery = (function () {
   }
 
   function sameSig(a, b) {
-    if (!a || !b) return false;
-    return a.sigLen === b.sigLen && a.sigHead === b.sigHead && a.sigTail === b.sigTail;
+    if (!a || !b || !a.sig || !b.sig) return false;
+    return a.sig === b.sig && a.sigLen === b.sigLen;
   }
 
   function isFresh(entry, staleTime) {
@@ -555,14 +635,40 @@ window.AppQuery = (function () {
     return (Date.now() - (entry.savedAt || 0)) < ttl;
   }
 
+  function listMatchingKeys_(keyOrPrefix, prefixMatch) {
+    var keys = Object.keys(_mem);
+    try {
+      var pfx = PREFIX + userScope() + "|";
+      for (var i = 0; i < sessionStorage.length; i++) {
+        var sk = sessionStorage.key(i);
+        if (sk && sk.indexOf(pfx) === 0) {
+          var logical = sk.slice(pfx.length);
+          if (keys.indexOf(logical) < 0) keys.push(logical);
+        }
+      }
+    } catch (e) {}
+    return keys.filter(function (k) {
+      return k === keyOrPrefix || (prefixMatch && k.indexOf(keyOrPrefix) === 0);
+    });
+  }
+
   async function runFetch(key, fetcher, opts) {
-    if (_inflight[key]) return _inflight[key];
+    opts = opts || {};
+    if (!opts.force && _inflight[key]) return _inflight[key];
+    var reqEpoch = _keyEpoch[key] || 0;
+    if (Array.isArray(opts.tables)) _inflightTables[key] = opts.tables;
     var p = Promise.resolve().then(fetcher).then(function (fresh) {
+      if ((_keyEpoch[key] || 0) !== reqEpoch) {
+        return { data: fresh, staleEpoch: true, changed: true };
+      }
       var prev = _mem[key] || readStore(key);
       var nextEntry = writeStore(key, fresh, opts);
-      return { data: fresh, changed: !sameSig(prev, nextEntry) };
+      return { data: fresh, staleEpoch: false, changed: !sameSig(prev, nextEntry) };
     }).finally(function () {
-      delete _inflight[key];
+      if (_inflight[key] === p) {
+        delete _inflight[key];
+        delete _inflightTables[key];
+      }
     });
     _inflight[key] = p;
     return p;
@@ -570,6 +676,7 @@ window.AppQuery = (function () {
 
   async function use(key, fetcher, opts) {
     opts = opts || {};
+    if (opts.force) bumpEpoch_(key);
     var cached = opts.force ? null : readStore(key);
     if (cached && typeof opts.onData === "function") {
       try { opts.onData(cached.data, { fromCache: true, stale: !isFresh(cached, opts.staleTime) }); } catch (e) {}
@@ -581,7 +688,8 @@ window.AppQuery = (function () {
 
     var shouldAwait = !cached || !!opts.force || !!opts.awaitRevalidate;
     var p = runFetch(key, fetcher, opts).then(function (res) {
-      if (typeof opts.onData === "function" && (!cached || res.changed || opts.alwaysNotify)) {
+      if (res && res.staleEpoch) return res.data;
+      if (typeof opts.onData === "function" && (opts.force || !cached || res.changed || opts.alwaysNotify)) {
         try { opts.onData(res.data, { fromCache: false, stale: false, changed: res.changed }); } catch (e) {}
       }
       return res.data;
@@ -603,43 +711,134 @@ window.AppQuery = (function () {
 
   function mutate(keyOrPrefix, updater, opts) {
     opts = opts || {};
-    var keys = Object.keys(_mem);
+    var keys = listMatchingKeys_(keyOrPrefix, !!opts.prefix);
+    keys.forEach(function (k) {
+      var cur = readStore(k);
+      if (!cur) return;
+      var nextData = typeof updater === "function" ? updater(cur.data, k) : updater;
+      if (nextData !== undefined) writeStore(k, nextData, { persist: opts.persist !== false, tables: cur.tables });
+    });
+  }
+
+  function cloneEntry_(entry) {
     try {
-      var pfx = PREFIX + userScope() + "|";
-      for (var i = 0; i < sessionStorage.length; i++) {
-        var sk = sessionStorage.key(i);
-        if (sk && sk.indexOf(pfx) === 0) {
-          var logical = sk.slice(pfx.length);
-          if (keys.indexOf(logical) < 0) keys.push(logical);
-        }
-      }
-    } catch (e) {}
+      return JSON.parse(JSON.stringify(entry));
+    } catch (e) {
+      return Object.assign({}, entry);
+    }
+  }
+
+  function patchList(keyOrPrefix, matcherFn, updaterFn) {
+    var keys = listMatchingKeys_(keyOrPrefix, true);
+    var snapshots = [];
 
     keys.forEach(function (k) {
-      if (k === keyOrPrefix || (opts.prefix && k.indexOf(keyOrPrefix) === 0)) {
-        var cur = readStore(k);
-        if (!cur) return;
-        var nextData = typeof updater === "function" ? updater(cur.data, k) : updater;
-        if (nextData !== undefined) writeStore(k, nextData, { persist: opts.persist !== false, tables: cur.tables });
+      var cur = readStore(k);
+      if (!cur || cur.data === undefined || cur.data === null) return;
+
+      var snap = cloneEntry_(cur);
+      var data = cur.data;
+      var nextData = null;
+      var list = null;
+      var targetField = null;
+
+      if (Array.isArray(data)) {
+        nextData = data.slice();
+        list = nextData;
+      } else if (typeof data === "object") {
+        nextData = Object.assign({}, data);
+        if (Array.isArray(data.items)) targetField = "items";
+        else if (Array.isArray(data.data)) targetField = "data";
+        else if (Array.isArray(data.rows)) targetField = "rows";
+        if (!targetField) return;
+        nextData[targetField] = data[targetField].slice();
+        list = nextData[targetField];
+      } else {
+        return;
       }
+
+      var origLen = list.length;
+      var matchedAny = false;
+      var touched = false;
+
+      if (typeof matcherFn === "function") {
+        for (var i = list.length - 1; i >= 0; i--) {
+          if (matcherFn(list[i], i, list)) {
+            matchedAny = true;
+            var res = typeof updaterFn === "function" ? updaterFn(list[i], i, list) : updaterFn;
+            if (res === null || res === false) {
+              list.splice(i, 1);
+              touched = true;
+            } else if (res !== undefined) {
+              list[i] = res;
+              touched = true;
+            }
+          }
+        }
+        if (!matchedAny && typeof updaterFn === "function") {
+          var ins = updaterFn(null, -1, list);
+          if (ins && typeof ins === "object") {
+            list.unshift(ins);
+            touched = true;
+          }
+        }
+      } else if (typeof updaterFn === "function") {
+        var insDirect = updaterFn(null, -1, list);
+        if (insDirect && typeof insDirect === "object") {
+          list.unshift(insDirect);
+          touched = true;
+        }
+      }
+
+      if (!touched) return;
+      snapshots.push({ key: k, entry: snap });
+
+      if (nextData && !Array.isArray(nextData) && typeof nextData.total === "number" && list.length !== origLen) {
+        nextData.total = Math.max(0, nextData.total + (list.length - origLen));
+      }
+
+      writeStore(k, nextData, { tables: cur.tables });
     });
+
+    var rolledBack = false;
+    return function rollback() {
+      if (rolledBack) return;
+      rolledBack = true;
+      snapshots.forEach(function (s) {
+        _mem[s.key] = s.entry;
+        try {
+          sessionStorage.setItem(storageKey(s.key), JSON.stringify(s.entry));
+        } catch (e) {}
+      });
+    };
   }
 
   function invalidate(keyOrPrefix, opts) {
     opts = opts || {};
     var pfx = PREFIX + userScope() + "|";
-    Object.keys(_mem).forEach(function (k) {
+    var seen = Object.create(null);
+    Object.keys(_mem).forEach(function (k) { seen[k] = 1; });
+    Object.keys(_inflight).forEach(function (k) { seen[k] = 1; });
+    Object.keys(_keyEpoch).forEach(function (k) { seen[k] = 1; });
+    if (keyOrPrefix) seen[keyOrPrefix] = 1;
+
+    Object.keys(seen).forEach(function (k) {
       if (!keyOrPrefix || k === keyOrPrefix || k.indexOf(keyOrPrefix) === 0) {
-        if (opts.remove) delete _mem[k];
-        else if (_mem[k]) _mem[k].stale = true;
+        bumpEpoch_(k);
+        if (_mem[k]) {
+          if (opts.remove) delete _mem[k];
+          else _mem[k].stale = true;
+        }
       }
     });
+
     try {
       for (var i = sessionStorage.length - 1; i >= 0; i--) {
         var sk = sessionStorage.key(i);
         if (!sk || sk.indexOf(pfx) !== 0) continue;
         var logical = sk.slice(pfx.length);
         if (!keyOrPrefix || logical === keyOrPrefix || logical.indexOf(keyOrPrefix) === 0) {
+          bumpEpoch_(logical);
           if (opts.remove) sessionStorage.removeItem(sk);
           else {
             var parsed = JSON.parse(sessionStorage.getItem(sk) || "null");
@@ -660,6 +859,101 @@ window.AppQuery = (function () {
     return runFetch(key, fetcher, opts).then(function (r) { return r.data; }).catch(function () { return null; });
   }
 
+  function onMutation(fn) {
+    if (typeof fn !== "function") return function () {};
+    _mutationListeners.push(fn);
+    return function unsubscribe() {
+      var idx = _mutationListeners.indexOf(fn);
+      if (idx >= 0) _mutationListeners.splice(idx, 1);
+    };
+  }
+
+  function emitMutation(tables) {
+    var list = Array.isArray(tables) ? tables : (tables ? [tables] : []);
+    var changedTables = [];
+    list.forEach(function (t) {
+      var name = String(t || "").trim().toUpperCase();
+      if (name && changedTables.indexOf(name) < 0) changedTables.push(name);
+    });
+    if (!changedTables.length) return [];
+
+    var prefixSet = Object.create(null);
+    var storageSet = Object.create(null);
+    var markBp = false;
+    var clearCustomersCache = false;
+    var clearCompanyProfile = false;
+
+    changedTables.forEach(function (tbl) {
+      var dep = TABLE_DEPS[tbl];
+      if (!dep) return;
+      if (Array.isArray(dep.prefixes)) {
+        dep.prefixes.forEach(function (p) { prefixSet[p] = 1; });
+      }
+      if (Array.isArray(dep.storageKeys)) {
+        dep.storageKeys.forEach(function (sk) { storageSet[sk] = 1; });
+      }
+      if (dep.markBp) markBp = true;
+      if (dep.clearCustomersCache) clearCustomersCache = true;
+      if (dep.clearCompanyProfile) clearCompanyProfile = true;
+    });
+
+    if (clearCustomersCache) {
+      try { delete window._CUSTOMERS_CACHE; } catch (e) { window._CUSTOMERS_CACHE = null; }
+      window._CUSTOMERS_CACHE_PROMISE = null;
+    }
+    if (clearCompanyProfile) {
+      window._COMPANY_PROFILE = null;
+      try { localStorage.removeItem("ac_company_profile_v1"); } catch (e) {}
+    }
+
+    Object.keys(storageSet).forEach(function (sk) {
+      try { sessionStorage.removeItem(sk); } catch (e) {}
+    });
+
+    var prefixes = Object.keys(prefixSet);
+    prefixes.forEach(function (p) { invalidate(p); });
+
+    // Also invalidate any cached or in-flight entry explicitly tagged with any mutated table
+    Object.keys(_mem).forEach(function (k) {
+      var entry = _mem[k];
+      if (entry && Array.isArray(entry.tables)) {
+        var hit = entry.tables.some(function (t) { return changedTables.indexOf(String(t).toUpperCase()) >= 0; });
+        if (hit) invalidate(k);
+      }
+    });
+    Object.keys(_inflightTables).forEach(function (k) {
+      var tbls = _inflightTables[k];
+      if (Array.isArray(tbls)) {
+        var hit = tbls.some(function (t) { return changedTables.indexOf(String(t).toUpperCase()) >= 0; });
+        if (hit) invalidate(k);
+      }
+    });
+    try {
+      var pfx = PREFIX + userScope() + "|";
+      for (var i = sessionStorage.length - 1; i >= 0; i--) {
+        var sk = sessionStorage.key(i);
+        if (!sk || sk.indexOf(pfx) !== 0) continue;
+        var logical = sk.slice(pfx.length);
+        var parsed = JSON.parse(sessionStorage.getItem(sk) || "null");
+        if (parsed && Array.isArray(parsed.tables)) {
+          var sHit = parsed.tables.some(function (t) { return changedTables.indexOf(String(t).toUpperCase()) >= 0; });
+          if (sHit) invalidate(logical);
+        }
+      }
+    } catch (e) {}
+
+    if (markBp && window.BP && typeof window.BP.markNeedsRefresh === "function") {
+      try { window.BP.markNeedsRefresh(); } catch (e) {}
+    }
+
+    var listeners = _mutationListeners.slice();
+    listeners.forEach(function (fn) {
+      try { fn(changedTables, { prefixes: prefixes }); } catch (e) {}
+    });
+
+    return changedTables;
+  }
+
   function applyServerVersions(versions) {
     if (!versions || typeof versions !== "object") return [];
     var changedTables = [];
@@ -670,20 +964,18 @@ window.AppQuery = (function () {
       if (next) _tableVers[tbl] = next;
     });
     if (changedTables.length) {
-      Object.keys(_mem).forEach(function (k) {
-        var entry = _mem[k];
-        if (entry && Array.isArray(entry.tables)) {
-          var hit = entry.tables.some(function (t) { return changedTables.indexOf(t) >= 0; });
-          if (hit) invalidate(k);
-        }
-      });
+      emitMutation(changedTables);
     }
     return changedTables;
   }
 
   function clear() {
+    Object.keys(_mem).forEach(bumpEpoch_);
+    Object.keys(_inflight).forEach(bumpEpoch_);
+    Object.keys(_keyEpoch).forEach(bumpEpoch_);
     _mem = Object.create(null);
     _inflight = Object.create(null);
+    _inflightTables = Object.create(null);
     _tableVers = Object.create(null);
     try {
       for (var i = sessionStorage.length - 1; i >= 0; i--) {
@@ -701,7 +993,42 @@ window.AppQuery = (function () {
     invalidate: invalidate,
     prefetch: prefetch,
     applyServerVersions: applyServerVersions,
-    clear: clear
+    clear: clear,
+    emitMutation: emitMutation,
+    patchList: patchList,
+    onMutation: onMutation
+  };
+})();
+
+window.AppUI = (function () {
+  var _busyCount = 0;
+
+  function sync_() {
+    var el = document.getElementById("ac-top-progress");
+    if (el) el.hidden = _busyCount <= 0;
+  }
+
+  function setBusy(delta) {
+    var d = Number(delta);
+    if (isNaN(d)) d = 0;
+    _busyCount = Math.max(0, _busyCount + d);
+    sync_();
+    return _busyCount;
+  }
+
+  function resetBusy() {
+    _busyCount = 0;
+    sync_();
+  }
+
+  function isBusy() {
+    return _busyCount > 0;
+  }
+
+  return {
+    setBusy: setBusy,
+    resetBusy: resetBusy,
+    isBusy: isBusy
   };
 })();
 

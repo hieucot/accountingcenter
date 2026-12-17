@@ -577,6 +577,23 @@
     grid-template-columns: 1fr;
   }
 }
+/* Print / PDF paper Dark Mode preservation */
+#cn-send-sheet,
+html.dark #cn-send-sheet {
+  color-scheme: light;
+  background: #ffffff !important;
+  color: #111827 !important;
+  border-color: #e5e7eb !important;
+  --background: #ffffff;
+  --foreground: #111827;
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --border: #e5e7eb;
+  --secondary: #f4f4f5;
+  --muted-bg: #f4f4f5;
+  --muted-foreground: #52525b;
+  --rule: #e4e4e7;
+}
 </style>
 
 <div id="page-cong-no" class="page">
@@ -602,7 +619,7 @@
       </div>
     </div>
 
-    <!-- KPI Strip (flat 1px divided shadcn strip) -->
+    <!-- KPI Strip (standalone rounded cards) -->
     <div class="kpi-strip" style="margin-bottom:0">
       <div class="kpi-cell">
         <span class="kpi-label">Số dư đầu kỳ</span>
@@ -824,7 +841,12 @@
     to: "",
     search: "",
     data: null,
-    loading: false
+    loading: false,
+    loadReq: 0,
+    pendingCustomer: "",
+    skipNextOnShowLoad: false,
+    needsRefresh: false,
+    mutationBound: false
   };
 
   function $(id) { return document.getElementById(id); }
@@ -1231,7 +1253,7 @@
     }
   });
 
-  function setMode(mode, preselectVal) {
+  function setMode(mode, preselectVal, forceLoad) {
     S.mode = mode;
     ["all", "kh", "nhom"].forEach(function (m) {
       var btn = $("cn-mode-" + m);
@@ -1270,7 +1292,7 @@
     }
 
     updateSendDebtButtonVisibility();
-    load();
+    load(forceLoad);
   }
 
   function syncDropdownsFromMaster() {
@@ -1493,7 +1515,10 @@
   }
 
   async function load(force) {
-    if (S.loading) return;
+    var req = (S.loadReq = (S.loadReq || 0) + 1);
+    var useForce = !!(force || S.needsRefresh);
+    if (useForce) S.needsRefresh = false;
+
     var params = {};
     if (S.from) params.tu_ngay = S.from;
     if (S.to) params.den_ngay = S.to;
@@ -1502,6 +1527,7 @@
       var ma = ($("cn-customer") || {}).value || "";
       if (!ma) {
         S.data = null;
+        S.loading = false;
         updateSendDebtButtonVisibility();
         updateKpis({ dau_ky: 0, phat_sinh_no: 0, phat_sinh_co: 0, cuoi_ky: 0 });
         if ($("cn-ledger-body")) $("cn-ledger-body").innerHTML = '<tr><td colspan="7" class="cn-empty">Vui lòng chọn khách hàng để xem sổ chi tiết</td></tr>';
@@ -1512,6 +1538,7 @@
       var nhomId = ($("cn-group") || {}).value || "";
       if (!nhomId) {
         S.data = null;
+        S.loading = false;
         updateSendDebtButtonVisibility();
         updateKpis({ dau_ky: 0, phat_sinh_no: 0, phat_sinh_co: 0, cuoi_ky: 0 });
         if ($("cn-by-cust-body")) $("cn-by-cust-body").innerHTML = "";
@@ -1522,7 +1549,7 @@
     }
 
     var qKey = "debt:" + JSON.stringify(params);
-    var hasCache = !!(window.AppQuery && !force && AppQuery.get(qKey) !== undefined);
+    var hasCache = !!(window.AppQuery && !useForce && AppQuery.get(qKey) !== undefined);
     S.loading = true;
     try {
       if (!hasCache) {
@@ -1537,23 +1564,28 @@
         }
       }
 
+      var onDebtData = function (res) {
+        if (req !== S.loadReq) return;
+        applyDebtRes(res);
+      };
       var fetcher = function () { return SheetsAPI.getDebt(params); };
       if (window.AppQuery) {
         await AppQuery.use(qKey, fetcher, {
-          staleTime: force ? 0 : 45000,
-          force: !!force,
+          staleTime: useForce ? 0 : 45000,
+          force: useForce,
           tables: ["DB_GIAO_DICH", "DB_KHACH_HANG", "DB_NHOM_KH"],
-          onData: applyDebtRes
+          onData: onDebtData
         });
       } else {
         var res = await fetcher();
-        applyDebtRes(res);
+        onDebtData(res);
       }
     } catch (e) {
+      if (req !== S.loadReq) return;
       console.error("CN.load error:", e);
       if (!hasCache && window.UI && UI.toast) UI.toast("Lỗi tải công nợ: " + (e.message || e), "err");
     } finally {
-      S.loading = false;
+      if (req === S.loadReq) S.loading = false;
     }
   }
 
@@ -2130,10 +2162,57 @@
     URL.revokeObjectURL(url);
   }
 
+  function bindMutationListener_() {
+    if (S.mutationBound || !window.AppQuery || typeof AppQuery.onMutation !== "function") return;
+    S.mutationBound = true;
+    AppQuery.onMutation(function (tables) {
+      if (!Array.isArray(tables)) return;
+      var hit = tables.some(function (t) {
+        return t === "DB_GIAO_DICH" || t === "DB_KHACH_HANG" || t === "DB_NHOM_KH";
+      });
+      if (!hit) return;
+      S.needsRefresh = true;
+      if (tables.indexOf("DB_NHOM_KH") >= 0) window._GROUPS_CACHE = null;
+    });
+  }
+  bindMutationListener_();
+
+  function openCustomer(maKh, opts) {
+    var target = String(maKh || "").trim();
+    S.pendingCustomer = target;
+    window._PENDING_DEBT_MA_KH = target;
+    if (!target) return;
+    if (S.initialized) {
+      S.pendingCustomer = "";
+      window._PENDING_DEBT_MA_KH = "";
+      S.skipNextOnShowLoad = true;
+      setTimeout(function () { S.skipNextOnShowLoad = false; }, 0);
+      setMode("kh", target, !!(opts && opts.force) || S.needsRefresh);
+      if (getCustomerListForCombo().length === 0) {
+        ensureMasterLists().then(syncDropdownsFromMaster).catch(function () {});
+      }
+    }
+  }
+
   async function onShow() {
+    bindMutationListener_();
+    var skipLoad = !!S.skipNextOnShowLoad;
+    S.skipNextOnShowLoad = false;
+    var pending = String(S.pendingCustomer || window._PENDING_DEBT_MA_KH || "").trim();
     if (!S.initialized) {
       S.initialized = true;
       applyPreset("30d", true);
+    }
+    if (pending) {
+      S.pendingCustomer = "";
+      window._PENDING_DEBT_MA_KH = "";
+      await ensureMasterLists();
+      setMode("kh", pending, S.needsRefresh);
+      return;
+    }
+    if (skipLoad) {
+      await ensureMasterLists();
+      return;
     }
     await Promise.all([ensureMasterLists(), load()]);
   }
@@ -2146,6 +2225,7 @@
 
   window.CN = {
     onShow: onShow,
+    openCustomer: openCustomer,
     load: load,
     setMode: setMode,
     applyPreset: applyPreset,

@@ -969,6 +969,9 @@ window.CP = (function () {
   var _modalProofs = [];
   var _pendingTrashIds = [];
   var _proofCenterData = null;
+  var _needsRefresh = false;
+  var _mutationBound = false;
+  var _selfMutating = false;
 
   function $(id) { return document.getElementById(id); }
 
@@ -1141,14 +1144,32 @@ window.CP = (function () {
     if ($("cp-btn-export")) $("cp-btn-export").style.display = canExport ? "" : "none";
   }
 
+  function bindMutationListener_() {
+    if (_mutationBound || !window.AppQuery || typeof AppQuery.onMutation !== "function") return;
+    _mutationBound = true;
+    AppQuery.onMutation(function (tables) {
+      if (_selfMutating || !Array.isArray(tables)) return;
+      if (tables.indexOf("DB_CHI_PHI") >= 0 || tables.indexOf("DB_DANH_MUC") >= 0 || tables.indexOf("DB_TAI_KHOAN") >= 0) {
+        _needsRefresh = true;
+      }
+      if (tables.indexOf("DB_TAI_KHOAN") >= 0) _accounts = [];
+      if (tables.indexOf("DB_NHAN_VIEN") >= 0) _staff = [];
+    });
+  }
+  bindMutationListener_();
+
   async function onShow() {
     bindOutsideClick();
+    bindMutationListener_();
+    var firstInit = !_inited;
     if (!_inited) {
       _inited = true;
       if ($("cp-filter-month")) $("cp-filter-month").value = currentMonthKey();
     }
+    var shouldForce = !firstInit && _needsRefresh;
+    _needsRefresh = false;
     applyPermissions();
-    await Promise.all([ensureLookupsLoaded(false), reload()]);
+    await Promise.all([ensureLookupsLoaded(shouldForce), reload(shouldForce)]);
   }
 
   function setPreset(preset) {
@@ -1198,7 +1219,83 @@ window.CP = (function () {
     return p;
   }
 
+  function cloneSummary_(sum) {
+    var s = Object.assign({}, sum || {});
+    s.by_group = Object.assign({ LUONG: 0, BHXH: 0, THUE: 0, VAN_HANH: 0 }, (sum && sum.by_group) || {});
+    return s;
+  }
+
+  function cloneItems_(arr) {
+    return (arr || []).map(function (it) { return Object.assign({}, it); });
+  }
+
+  function cloneCategories_(arr) {
+    return (arr || []).map(function (c) { return Object.assign({}, c); });
+  }
+
+  function applySummaryDelta_(sum, oldItem, newItem) {
+    var s = cloneSummary_(sum);
+    if (oldItem) {
+      var oAmt = Number(oldItem.so_tien) || 0;
+      var oGrp = oldItem.nhom_chi_phi || "VAN_HANH";
+      if (oldItem.trang_thai === "CHO_CHI") {
+        s.pending_total = Math.max(0, (Number(s.pending_total) || 0) - oAmt);
+        s.pending_count = Math.max(0, (Number(s.pending_count) || 0) - 1);
+      } else {
+        s.paid_total = Math.max(0, (Number(s.paid_total) || 0) - oAmt);
+        s.paid_count = Math.max(0, (Number(s.paid_count) || 0) - 1);
+        s.by_group[oGrp] = Math.max(0, (Number(s.by_group[oGrp]) || 0) - oAmt);
+      }
+    }
+    if (newItem) {
+      var nAmt = Number(newItem.so_tien) || 0;
+      var nGrp = newItem.nhom_chi_phi || "VAN_HANH";
+      if (newItem.trang_thai === "CHO_CHI") {
+        s.pending_total = (Number(s.pending_total) || 0) + nAmt;
+        s.pending_count = (Number(s.pending_count) || 0) + 1;
+      } else {
+        s.paid_total = (Number(s.paid_total) || 0) + nAmt;
+        s.paid_count = (Number(s.paid_count) || 0) + 1;
+        s.by_group[nGrp] = (Number(s.by_group[nGrp]) || 0) + nAmt;
+      }
+    }
+    return s;
+  }
+
+  function itemMatchesPeriod_(item) {
+    if (!item) return false;
+    var effDate = String(item.ngay_chi || "").trim();
+    var effKy = effDate.length >= 7 ? effDate.slice(0, 7) : normalizeKyInput(item.ky);
+    if (_preset === "year") {
+      return effKy && effKy.slice(0, 4) === String(new Date().getFullYear());
+    }
+    if (_preset === "all") return true;
+    var mVal = ($("cp-filter-month") || {}).value || "";
+    return !mVal || effKy === mVal;
+  }
+
+  function itemMatchesTableFilters_(item) {
+    if (!itemMatchesPeriod_(item)) return false;
+    var fGrp = ($("cp-filter-group") || {}).value || "";
+    var fSt = ($("cp-filter-status") || {}).value || "";
+    var fQ = (($("cp-filter-q") || {}).value || "").trim().toLowerCase();
+    if (fGrp && item.nhom_chi_phi !== fGrp) return false;
+    if (fSt && item.trang_thai !== fSt) return false;
+    if (fQ) {
+      var hay = [item.id, item.loai_chi_phi, item.ghi_chu, item.nguoi_chi, item.ma_tk_chi, item.ten_tk_chi].join(" ").toLowerCase();
+      if (hay.indexOf(fQ) < 0) return false;
+    }
+    return true;
+  }
+
+  function syncCurrentQueryCache_() {
+    if (!window.AppQuery) return;
+    var qKey = "expenses:" + JSON.stringify(buildFilterParams());
+    AppQuery.set(qKey, { items: _items, summary: _summary, categories: _categories }, { tables: ["DB_CHI_PHI", "DB_TAI_KHOAN"] });
+  }
+
   function renderSummary(sum) {
+    sum = sum || _summary || {};
     var paid = Number(sum.paid_total) || 0;
     var pending = Number(sum.pending_total) || 0;
     var byG = sum.by_group || { LUONG: 0, BHXH: 0, THUE: 0, VAN_HANH: 0 };
@@ -1641,11 +1738,14 @@ window.CP = (function () {
     renderModalProofs();
   }
 
-  function removeModalProof(idx) {
+  async function removeModalProof(idx) {
     var item = _modalProofs[idx];
     if (!item) return;
     if (!item.pending && item.id && item.source !== "link") {
-      if (!confirm("Gỡ chứng từ \"" + (item.name || item.id) + "\"? Khi bấm Lưu, tệp này sẽ được chuyển vào Thùng rác trên Google Drive.")) return;
+      var ok = (window.UI && UI.confirm)
+        ? await UI.confirm("Gỡ chứng từ", "Gỡ chứng từ \"" + (item.name || item.id) + "\"? Khi bấm Lưu, tệp này sẽ được chuyển vào Thùng rác trên Google Drive.", { danger: true, okText: "Gỡ" })
+        : true;
+      if (!ok) return;
       if (_pendingTrashIds.indexOf(item.id) < 0) _pendingTrashIds.push(item.id);
     }
     _modalProofs.splice(idx, 1);
@@ -1795,7 +1895,7 @@ window.CP = (function () {
       }
 
       if (btn) btn.textContent = "Đang lưu…";
-      await SheetsAPI.saveExpense({
+      var payload = {
         id: expId,
         ky: kyVal,
         ngay_chi: ngayChiVal,
@@ -1809,11 +1909,65 @@ window.CP = (function () {
         ghi_chu: (($("cp-ghi-chu") || {}).value || "").trim(),
         chung_tu: finalProofs,
         removed_proof_ids: _pendingTrashIds
-      });
+      };
+
+      var snapItems = cloneItems_(_items);
+      var snapSummary = cloneSummary_(_summary);
+      var optId = expId || ("TMP_" + Date.now());
+      var optItem = {
+        id: optId,
+        ky: payload.ky,
+        ngay_chi: payload.ngay_chi,
+        nhom_chi_phi: payload.nhom_chi_phi,
+        loai_chi_phi: payload.loai_chi_phi,
+        so_tien: payload.so_tien,
+        ma_tk_chi: payload.ma_tk_chi,
+        ten_tk_chi: payload.ma_tk_chi === "TIEN_MAT" ? "Quỹ tiền mặt" : (_accountMap[payload.ma_tk_chi] || ""),
+        nguoi_chi: payload.nguoi_chi,
+        trang_thai: payload.trang_thai,
+        dinh_ky: payload.dinh_ky,
+        ghi_chu: payload.ghi_chu,
+        chung_tu: payload.chung_tu
+      };
+
+      var oldIdx = expId ? _items.findIndex(function (x) { return x.id === expId; }) : -1;
+      var oldItem = oldIdx >= 0 ? _items[oldIdx] : null;
+      var inPeriod = itemMatchesPeriod_(optItem);
+      var inTable = itemMatchesTableFilters_(optItem);
+
+      if (oldItem) {
+        if (inTable) _items[oldIdx] = Object.assign({}, oldItem, optItem);
+        else _items.splice(oldIdx, 1);
+      } else if (inTable) {
+        _items.unshift(optItem);
+      }
+      _summary = applySummaryDelta_(_summary, oldItem, inPeriod ? optItem : null);
+      renderSummary(_summary);
+      renderTable();
       closeModal();
-      uiToast("Đã lưu khoản chi phí", "ok");
-      invalidateRelatedQueries();
-      await reload(true);
+
+      _selfMutating = true;
+      try {
+        var saveRes = await SheetsAPI.saveExpense(payload);
+        if (!expId && saveRes && saveRes.id) {
+          var tmpIdx = _items.findIndex(function (x) { return x.id === optId; });
+          if (tmpIdx >= 0) {
+            _items[tmpIdx].id = saveRes.id;
+            renderTable();
+          }
+        }
+        syncCurrentQueryCache_();
+        uiToast("Đã lưu khoản chi phí", "ok");
+        reload(true).catch(function () {});
+      } catch (saveErr) {
+        _items = snapItems;
+        _summary = snapSummary;
+        renderSummary(_summary);
+        renderTable();
+        throw saveErr;
+      } finally {
+        _selfMutating = false;
+      }
     } catch (err) {
       uiToast(err.message || "Không lưu được khoản chi", "err");
     } finally {
@@ -1893,40 +2047,91 @@ window.CP = (function () {
     if ($("cp-cat-cancel-edit")) $("cp-cat-cancel-edit").hidden = false;
   }
 
+  function syncExpenseModalCategorySelect_() {
+    var expModal = $("cp-modal");
+    if (expModal && !expModal.hidden && $("cp-nhom")) {
+      var curSel = ($("cp-dm-select") || {}).value || "";
+      populateCategorySelect($("cp-nhom").value, curSel === "__CUSTOM__" ? (($("cp-loai-custom") || {}).value || "") : curSel);
+    }
+  }
+
   async function saveCategory(e) {
     if (e) e.preventDefault();
     var ten = (($("cp-cat-ten") || {}).value || "").trim();
     if (!ten) return;
+    var oldMa = ($("cp-cat-old-ma") || {}).value || "";
+    var oldNhom = ($("cp-cat-old-nhom") || {}).value || "";
+    var nhom = ($("cp-cat-nhom") || {}).value || "VAN_HANH";
     var btn = $("cp-cat-save-btn");
     if (btn) btn.disabled = true;
+
+    var snapCats = cloneCategories_(_categories);
+    var optMa = oldMa || ("TMP_" + Date.now());
+    if (oldMa) {
+      var foundIdx = _categories.findIndex(function (c) {
+        return c.nhom_chi_phi === (oldNhom || nhom) && c.ma === oldMa;
+      });
+      if (foundIdx >= 0) {
+        _categories[foundIdx] = Object.assign({}, _categories[foundIdx], { nhom_chi_phi: nhom, ten: ten });
+      }
+    } else {
+      _categories.push({ nhom_chi_phi: nhom, ma: optMa, ten: ten });
+    }
+    resetCatForm();
+    renderCatList();
+    syncExpenseModalCategorySelect_();
+
+    _selfMutating = true;
     try {
       var res = await SheetsAPI.saveExpenseCategory({
-        old_ma: ($("cp-cat-old-ma") || {}).value || "",
-        old_nhom: ($("cp-cat-old-nhom") || {}).value || "",
-        nhom_chi_phi: ($("cp-cat-nhom") || {}).value || "VAN_HANH",
+        old_ma: oldMa,
+        old_nhom: oldNhom,
+        nhom_chi_phi: nhom,
         ten: ten
       });
       if (res && Array.isArray(res.items)) _categories = res.items;
-      resetCatForm();
       renderCatList();
+      syncExpenseModalCategorySelect_();
       uiToast("Đã lưu danh mục chi phí", "ok");
     } catch (err) {
+      _categories = snapCats;
+      renderCatList();
+      syncExpenseModalCategorySelect_();
       uiToast(err.message || "Không lưu được danh mục", "err");
     } finally {
+      _selfMutating = false;
       if (btn) btn.disabled = false;
     }
   }
 
   async function deleteCategory(nhom, ma) {
     var cat = _categories.find(function (c) { return c.nhom_chi_phi === nhom && c.ma === ma; });
-    if (!confirm("Xóa danh mục \"" + (cat ? cat.ten : ma) + "\"? (Các phiếu chi đã lưu trước đó vẫn được giữ nguyên)")) return;
+    var ok = (window.UI && UI.confirm)
+      ? await UI.confirm("Xác nhận xóa danh mục", "Xóa danh mục \"" + (cat ? cat.ten : ma) + "\"? (Các phiếu chi đã lưu trước đó vẫn được giữ nguyên)", { danger: true, okText: "Xóa" })
+      : true;
+    if (!ok) return;
+
+    var snapCats = cloneCategories_(_categories);
+    _categories = _categories.filter(function (c) {
+      return !(c.nhom_chi_phi === nhom && c.ma === ma);
+    });
+    renderCatList();
+    syncExpenseModalCategorySelect_();
+
+    _selfMutating = true;
     try {
       var res = await SheetsAPI.deleteExpenseCategory({ nhom_chi_phi: nhom, ma: ma });
       if (res && Array.isArray(res.items)) _categories = res.items;
       renderCatList();
+      syncExpenseModalCategorySelect_();
       uiToast("Đã xóa danh mục", "ok");
     } catch (err) {
+      _categories = snapCats;
+      renderCatList();
+      syncExpenseModalCategorySelect_();
       uiToast(err.message || "Không xóa được danh mục", "err");
+    } finally {
+      _selfMutating = false;
     }
   }
 
@@ -2061,7 +2266,10 @@ window.CP = (function () {
 
   async function deleteProofFromCenter(fileId, expenseId, fileName) {
     if (!fileId) return;
-    if (!confirm("Xóa chứng từ \"" + (fileName || fileId) + "\"? Tệp trên Google Drive sẽ được chuyển vào Thùng rác.")) return;
+    var ok = (window.UI && UI.confirm)
+      ? await UI.confirm("Xác nhận xóa chứng từ", "Xóa chứng từ \"" + (fileName || fileId) + "\"? Tệp trên Google Drive sẽ được chuyển vào Thùng rác.", { danger: true, okText: "Xóa" })
+      : true;
+    if (!ok) return;
     try {
       var res = await SheetsAPI.deleteExpenseProofFile({ file_id: fileId, expense_id: expenseId || "" });
       if (!res || res.error) throw new Error((res && res.error) || "Không xóa được chứng từ");
@@ -2079,20 +2287,50 @@ window.CP = (function () {
   /* ----- Actions & Export ----- */
   async function markPaid(id, nextStatus) {
     if (!id) return;
+    var snapItems = cloneItems_(_items);
+    var snapSummary = cloneSummary_(_summary);
+    var idx = _items.findIndex(function (x) { return x.id === id; });
+    if (idx >= 0) {
+      var oldItem = _items[idx];
+      var updatedItem = Object.assign({}, oldItem, {
+        trang_thai: nextStatus,
+        ngay_chi: (nextStatus === "DA_CHI" && !oldItem.ngay_chi) ? todayIsoLocal() : oldItem.ngay_chi
+      });
+      var fSt = ($("cp-filter-status") || {}).value || "";
+      if (fSt && fSt !== nextStatus) {
+        _items.splice(idx, 1);
+      } else {
+        _items[idx] = updatedItem;
+      }
+      _summary = applySummaryDelta_(_summary, oldItem, updatedItem);
+      renderSummary(_summary);
+      renderTable();
+    }
+
+    _selfMutating = true;
     try {
       await SheetsAPI.markExpensePaid({ id: id, trang_thai: nextStatus });
+      syncCurrentQueryCache_();
       uiToast(nextStatus === "DA_CHI" ? "Đã xác nhận chi tiền" : "Đã chuyển về Chờ chi", "ok");
-      invalidateRelatedQueries();
-      await reload(true);
+      reload(true).catch(function () {});
     } catch (err) {
+      _items = snapItems;
+      _summary = snapSummary;
+      renderSummary(_summary);
+      renderTable();
       uiToast(err.message || "Không cập nhật được trạng thái", "err");
+    } finally {
+      _selfMutating = false;
     }
   }
 
   async function cloneFromPrevMonth() {
     var targetKy = ($("cp-filter-month") || {}).value || currentMonthKey();
     var sourceKy = prevMonthKey(targetKy);
-    if (!confirm("Nhân bản các khoản chi cố định từ kỳ " + fmtKyVN(sourceKy) + " sang kỳ " + fmtKyVN(targetKy) + " với trạng thái Chờ chi?")) return;
+    var ok = (window.UI && UI.confirm)
+      ? await UI.confirm("Nhân bản chi phí cố định", "Nhân bản các khoản chi cố định từ kỳ " + fmtKyVN(sourceKy) + " sang kỳ " + fmtKyVN(targetKy) + " với trạng thái Chờ chi?", { okText: "Nhân bản" })
+      : true;
+    if (!ok) return;
     var btn = $("cp-btn-clone");
     if (btn) { btn.disabled = true; btn.textContent = "Đang nhân bản…"; }
     try {
@@ -2114,14 +2352,36 @@ window.CP = (function () {
 
   async function remove(id) {
     if (!id) return;
-    if (!confirm("Bạn có chắc chắn muốn xóa khoản chi " + id + "?")) return;
+    var ok = (window.UI && UI.confirm)
+      ? await UI.confirm("Xác nhận xóa khoản chi", "Bạn có chắc chắn muốn xóa khoản chi " + id + "?", { danger: true, okText: "Xóa" })
+      : true;
+    if (!ok) return;
+
+    var snapItems = cloneItems_(_items);
+    var snapSummary = cloneSummary_(_summary);
+    var idx = _items.findIndex(function (x) { return x.id === id; });
+    if (idx >= 0) {
+      var oldItem = _items[idx];
+      _items.splice(idx, 1);
+      _summary = applySummaryDelta_(_summary, oldItem, null);
+      renderSummary(_summary);
+      renderTable();
+    }
+
+    _selfMutating = true;
     try {
       await SheetsAPI.deleteExpense({ id: id });
+      syncCurrentQueryCache_();
       uiToast("Đã xóa khoản chi " + id, "ok");
-      invalidateRelatedQueries();
-      await reload(true);
+      reload(true).catch(function () {});
     } catch (err) {
+      _items = snapItems;
+      _summary = snapSummary;
+      renderSummary(_summary);
+      renderTable();
       uiToast(err.message || "Không xóa được khoản chi", "err");
+    } finally {
+      _selfMutating = false;
     }
   }
 

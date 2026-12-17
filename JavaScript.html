@@ -108,47 +108,129 @@ window.uiToast = uiToast;
  * Sheets API — gọi google.script.run
  */
 window.SheetsAPI = (function () {
+  var MUTATION_TABLES = {
+    apiSaveExpense: ["DB_CHI_PHI"],
+    apiDeleteExpense: ["DB_CHI_PHI"],
+    apiMarkExpensePaid: ["DB_CHI_PHI"],
+    apiCloneRecurringExpenses: ["DB_CHI_PHI"],
+    apiDeleteExpenseProofFile: ["DB_CHI_PHI"],
+    apiSaveExpenseCategory: ["DB_DANH_MUC"],
+    apiDeleteExpenseCategory: ["DB_DANH_MUC"],
+    apiSaveInvoice: ["DB_GIAO_DICH"],
+    apiSaveDetailedInvoice: ["DB_GIAO_DICH"],
+    apiSaveGroupInvoice: ["DB_GIAO_DICH"],
+    apiSaveGroupSplitInvoices: ["DB_GIAO_DICH"],
+    apiUpdateInvoice: ["DB_GIAO_DICH"],
+    apiDeleteInvoice: ["DB_GIAO_DICH"],
+    apiDeleteInvoicesBatch: ["DB_GIAO_DICH"],
+    apiToggleInvoiceSent: ["DB_GIAO_DICH"],
+    apiSavePaymentCollection: ["DB_GIAO_DICH"],
+    apiSaveAdvancePayment: ["DB_GIAO_DICH"],
+    apiAssignAdvanceToInvoice: ["DB_GIAO_DICH"],
+    apiDeletePayment: ["DB_GIAO_DICH"],
+    apiArchiveYearData: ["DB_GIAO_DICH"],
+    apiUpdatePayment: ["DB_GIAO_DICH", "DB_HOA_HONG"],
+    apiSaveCommission: ["DB_HOA_HONG"],
+    apiUpdateCommissionStatus: ["DB_HOA_HONG"],
+    apiSaveGroup: ["DB_NHOM_KH", "DB_KHACH_HANG"],
+    apiDeleteGroup: ["DB_NHOM_KH", "DB_KHACH_HANG"],
+    apiAssignCustomerGroup: ["DB_KHACH_HANG"],
+    apiSaveCompanyProfile: ["DB_THONG_TIN_DN"],
+    apiSetDefaultCompanyProfile: ["DB_THONG_TIN_DN"],
+    apiSaveStaffAuth: ["DB_NHAN_VIEN"],
+    apiSetupInitialAdmin: ["DB_NHAN_VIEN"],
+    apiChangePassword: ["DB_NHAN_VIEN"]
+  };
+
+  function resolveMutationTables_(serverFn, args) {
+    if (serverFn === "apiSaveRecord" || serverFn === "apiDeleteRecord") {
+      var tbl = args && args.table ? String(args.table).trim().toUpperCase() : "";
+      if (!tbl) return null;
+      if (tbl === "DB_KHACH_HANG") {
+        return ["DB_KHACH_HANG", "DB_GIAO_DICH", "DB_LICH_SU_HOAT_DONG", "DB_DICH_VU_KH", "DB_PHAN_CONG", "DB_TAI_KHOAN_KH"];
+      }
+      return [tbl];
+    }
+    return MUTATION_TABLES[serverFn] || null;
+  }
+
   function getToken() {
     if (window._SESSION_TOKEN) return window._SESSION_TOKEN;
     try { return sessionStorage.getItem("ac_session_token_v1") || localStorage.getItem("ac_session_token_v1") || ""; } catch (e) { return ""; }
   }
-  function run(serverFn, args) {
+
+  function run(serverFn, args, opts) {
+    var silent = !!(opts && opts.silent);
+    var busyOn = false;
+    if (!silent && window.AppUI && typeof AppUI.setBusy === "function") {
+      AppUI.setBusy(1);
+      busyOn = true;
+    }
+    function releaseBusy() {
+      if (busyOn) {
+        busyOn = false;
+        if (window.AppUI && typeof AppUI.setBusy === "function") AppUI.setBusy(-1);
+      }
+    }
+
     return new Promise(function (resolve, reject) {
       if (typeof google === "undefined" || !google.script || !google.script.run) {
+        releaseBusy();
         reject(new Error("Không kết nối được máy chủ Apps Script"));
         return;
       }
-      var runner = google.script.run
-        .withSuccessHandler(function (res) {
-          if (res && res.auth_required && serverFn !== "apiGetSession" && serverFn !== "apiLogin" && serverFn !== "apiSetupInitialAdmin") {
-            if (window.AC_AUTH && typeof AC_AUTH.onSessionExpired === "function") {
-              AC_AUTH.onSessionExpired(res.error);
+      try {
+        var runner = google.script.run
+          .withSuccessHandler(function (res) {
+            try {
+              if (res && res.auth_required && serverFn !== "apiGetSession" && serverFn !== "apiLogin" && serverFn !== "apiSetupInitialAdmin") {
+                if (window.AC_AUTH && typeof AC_AUTH.onSessionExpired === "function") {
+                  AC_AUTH.onSessionExpired(res.error);
+                }
+              }
+              if (res && res.error) {
+                reject(new Error(res.error));
+                return;
+              }
+              var mutTables = resolveMutationTables_(serverFn, args);
+              if (mutTables && window.AppQuery && typeof AppQuery.emitMutation === "function") {
+                try { AppQuery.emitMutation(mutTables); } catch (eMut) {}
+              }
+              resolve(res);
+            } finally {
+              releaseBusy();
             }
+          })
+          .withFailureHandler(function (e) {
+            try {
+              reject(new Error(e && e.message ? e.message : String(e)));
+            } finally {
+              releaseBusy();
+            }
+          });
+        var tok = getToken();
+        if (args === undefined) {
+          if (serverFn === "apiPing" || serverFn === "apiVietQrBanks" || serverFn === "apiGetVietQrBanks") {
+            runner[serverFn]();
+          } else {
+            runner[serverFn](tok ? { _session_token: tok } : {});
           }
-          if (res && res.error) reject(new Error(res.error));
-          else resolve(res);
-        })
-        .withFailureHandler(function (e) {
-          reject(new Error(e && e.message ? e.message : String(e)));
-        });
-      var tok = getToken();
-      if (args === undefined) {
-        if (serverFn === "apiPing" || serverFn === "apiVietQrBanks" || serverFn === "apiGetVietQrBanks") {
-          runner[serverFn]();
+        } else if (args && typeof args === "object" && !Array.isArray(args)) {
+          var payload = Object.assign({}, args);
+          if (tok && !payload._session_token) payload._session_token = tok;
+          runner[serverFn](payload);
         } else {
-          runner[serverFn](tok ? { _session_token: tok } : {});
+          runner[serverFn](args);
         }
-      } else if (args && typeof args === "object" && !Array.isArray(args)) {
-        var payload = Object.assign({}, args);
-        if (tok && !payload._session_token) payload._session_token = tok;
-        runner[serverFn](payload);
-      } else {
-        runner[serverFn](args);
+      } catch (eCall) {
+        releaseBusy();
+        reject(eCall);
       }
     });
   }
   return {
-    ping: function () { return run("apiPing"); },
+    run: run,
+    ping: function (opts) { return run("apiPing", undefined, opts || { silent: true }); },
     getSession: function () { return run("apiGetSession", {}); },
     setupInitialAdmin: function (payload) { return run("apiSetupInitialAdmin", payload || {}); },
     login: function (payload) { return run("apiLogin", payload || {}); },
@@ -159,8 +241,8 @@ window.SheetsAPI = (function () {
     getAuditLogs: function (params) { return run("apiGetAuditLogs", params || {}); },
     getArchiveSummary: function () { return run("apiGetArchiveSummary", {}); },
     archiveYearData: function (params) { return run("apiArchiveYearData", params || {}); },
-    getDashboard: function (params) { return run("apiGetDashboard", params || {}); },
-    getExpenses: function (params) { return run("apiGetExpenses", params || {}); },
+    getDashboard: function (params, opts) { return run("apiGetDashboard", params || {}, opts); },
+    getExpenses: function (params, opts) { return run("apiGetExpenses", params || {}, opts); },
     saveExpense: function (payload) { return run("apiSaveExpense", payload || {}); },
     deleteExpense: function (payload) { return run("apiDeleteExpense", payload || {}); },
     markExpensePaid: function (payload) { return run("apiMarkExpensePaid", payload || {}); },
@@ -171,8 +253,8 @@ window.SheetsAPI = (function () {
     uploadExpenseProof: function (payload) { return run("apiUploadExpenseProof", payload || {}); },
     getExpenseProofCenter: function (params) { return run("apiGetExpenseProofCenter", params || {}); },
     deleteExpenseProofFile: function (payload) { return run("apiDeleteExpenseProofFile", payload || {}); },
-    getCustomers: function (params) { return run("apiGetCustomers", params || {}); },
-    getAllCustomersCached: async function (forceRefresh) {
+    getCustomers: function (params, opts) { return run("apiGetCustomers", params || {}, opts); },
+    getAllCustomersCached: async function (forceRefresh, opts) {
       if (!forceRefresh && Array.isArray(window._CUSTOMERS_CACHE) && window._CUSTOMERS_CACHE.length > 0) {
         return window._CUSTOMERS_CACHE;
       }
@@ -180,13 +262,13 @@ window.SheetsAPI = (function () {
         return window._CUSTOMERS_CACHE_PROMISE;
       }
       var p = (async function () {
-        var first = await run("apiGetCustomers", { page: 1, pageSize: 500, include_unfollowed: true, q: "" });
+        var first = await run("apiGetCustomers", { page: 1, pageSize: 500, include_unfollowed: true, q: "" }, opts);
         var items = (first && Array.isArray(first.items)) ? first.items.slice() : [];
         var totalPages = (first && Number(first.totalPages)) || 1;
         if (totalPages > 1) {
           var rest = [];
           for (var pg = 2; pg <= totalPages; pg++) {
-            rest.push(run("apiGetCustomers", { page: pg, pageSize: 500, include_unfollowed: true, q: "" }));
+            rest.push(run("apiGetCustomers", { page: pg, pageSize: 500, include_unfollowed: true, q: "" }, opts));
           }
           var pages = await Promise.all(rest);
           pages.forEach(function (r) {
@@ -203,15 +285,15 @@ window.SheetsAPI = (function () {
         if (window._CUSTOMERS_CACHE_PROMISE === p) window._CUSTOMERS_CACHE_PROMISE = null;
       }
     },
-    getStaff: function (params) { return run("apiGetStaff", params || {}); },
+    getStaff: function (params, opts) { return run("apiGetStaff", params || {}, opts); },
     getStaffDetail: function (params) { return run("apiGetStaffDetail", params || {}); },
     getCommissionReport: function (params) { return run("apiGetCommissionReport", params || {}); },
     saveCommission: function (payload) { return run("apiSaveCommission", payload || {}); },
     updateCommissionStatus: function (payload) { return run("apiUpdateCommissionStatus", payload || {}); },
-    getInvoices: function (params) { return run("apiGetInvoices", params || {}); },
+    getInvoices: function (params, opts) { return run("apiGetInvoices", params || {}, opts); },
     getInvoiceById: function (params) { return run("apiGetInvoiceById", params || {}); },
     getPhanCong: function (params) { return run("apiGetPhanCong", params || {}); },
-    getTaiKhoan: function (params) { return run("apiGetTaiKhoan", params || {}); },
+    getTaiKhoan: function (params, opts) { return run("apiGetTaiKhoan", params || {}, opts); },
     getVietQrBanks: function () { return run("apiGetVietQrBanks"); },
     getDebt: function (params) { return run("apiGetDebt", params || {}); },
     getGroups: function (params) { return run("apiGetGroups", params || {}); },
@@ -248,7 +330,7 @@ window.SheetsAPI = (function () {
     saveRecord: function (payload) { return run("apiSaveRecord", payload); },
     deleteRecord: function (payload) { return run("apiDeleteRecord", payload); },
     fetchImageAsDataUri: function (url) { return run("apiFetchImageAsDataUri", url); },
-    getDbVersions: function () { return run("apiGetDbVersions", {}); }
+    getDbVersions: function (opts) { return run("apiGetDbVersions", {}, opts || { silent: true }); }
   };
 })();
 
@@ -606,98 +688,529 @@ function formatCompactAxis_(v) {
   return String(Math.round(v));
 }
 
-function renderSvgMonthlyChart_(container, chartSeries) {
+var _dashChartMode = "revenue";
+var _dashAnalyticsMode = "group";
+var _dashLastData = null;
+var _dashChartResizeObs = null;
+var _dashChartResizeTarget = null;
+var _dashChartResizeTimer = null;
+var _dashChartLastArgs = null;
+var _dashChartLastWidth = 0;
+
+function updateDashboardChartLegend_(mode) {
+  var legendEl = document.getElementById("dash-chart-legend");
+  if (!legendEl) return;
+  if (mode !== "compare") {
+    legendEl.hidden = true;
+    legendEl.innerHTML = "";
+    return;
+  }
+  legendEl.hidden = false;
+  legendEl.innerHTML =
+    '<span class="svg-chart-legend-item"><span class="svg-chart-legend-dot" style="background:var(--chart-1)"></span>Thu</span>' +
+    '<span class="svg-chart-legend-item"><span class="svg-chart-legend-dot" style="background:var(--chart-3)"></span>Chi</span>';
+}
+
+function switchDashboardChartMode(mode) {
+  _dashChartMode = (mode === "compare" || mode === "profit") ? mode : "revenue";
+  var wrap = document.getElementById("dash-chart-mode");
+  if (wrap) {
+    wrap.querySelectorAll("button[data-mode]").forEach(function (btn) {
+      btn.classList.toggle("active", btn.getAttribute("data-mode") === _dashChartMode);
+    });
+  }
+  var descEl = document.getElementById("dash-chart-desc");
+  if (descEl) {
+    if (_dashChartMode === "compare") descEl.textContent = "So sánh doanh thu thực thu và chi phí theo từng tháng trong kỳ";
+    else if (_dashChartMode === "profit") descEl.textContent = "Lợi nhuận ròng (Thực thu trừ Chi phí) theo từng tháng trong kỳ";
+    else descEl.textContent = "Tổng hợp số tiền thu được theo từng tháng trong kỳ";
+  }
+  updateDashboardChartLegend_(_dashChartMode);
+  var chartSeries = _dashLastData && Array.isArray(_dashLastData.chartSeries) ? _dashLastData.chartSeries : [];
+  renderSvgMonthlyChart_(document.getElementById("chart-monthly"), chartSeries, _dashChartMode);
+}
+
+function switchDashboardAnalyticsMode(mode) {
+  _dashAnalyticsMode = mode === "detail" ? "detail" : "group";
+  var wrap = document.getElementById("dash-analytics-mode");
+  if (wrap) {
+    wrap.querySelectorAll("button[data-mode]").forEach(function (btn) {
+      btn.classList.toggle("active", btn.getAttribute("data-mode") === _dashAnalyticsMode);
+    });
+  }
+  if (_dashLastData) {
+    renderAnalyticsTable_(_dashLastData);
+  }
+}
+
+function niceChartStep_(maxAbsVal, steps) {
+  var s = Math.max(1, steps || 4);
+  if (maxAbsVal <= 0) return 1;
+  var rawStep = maxAbsVal / s;
+  var mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  var norm = rawStep / mag;
+  var niceNorm = norm <= 1 ? 1 : (norm <= 2 ? 2 : (norm <= 5 ? 5 : 10));
+  return niceNorm * mag;
+}
+
+function ensureChartResizeObserver_(container) {
   if (!container) return;
+  if (typeof ResizeObserver === "function") {
+    if (_dashChartResizeObs && _dashChartResizeTarget === container) return;
+    if (_dashChartResizeObs) {
+      try { _dashChartResizeObs.disconnect(); } catch (e) {}
+    }
+    _dashChartResizeTarget = container;
+    _dashChartResizeObs = new ResizeObserver(function () {
+      if (!_dashChartLastArgs || !_dashChartLastArgs.container) return;
+      var w = Math.floor(_dashChartLastArgs.container.clientWidth || 0);
+      if (w <= 0 || w === _dashChartLastWidth) return;
+      clearTimeout(_dashChartResizeTimer);
+      _dashChartResizeTimer = setTimeout(function () {
+        if (!_dashChartLastArgs) return;
+        renderSvgMonthlyChart_(_dashChartLastArgs.container, _dashChartLastArgs.chartSeries, _dashChartLastArgs.mode);
+      }, 120);
+    });
+    _dashChartResizeObs.observe(container);
+  } else if (!window._dashChartWindowResizeBound) {
+    window._dashChartWindowResizeBound = true;
+    window.addEventListener("resize", function () {
+      if (!_dashChartLastArgs || !_dashChartLastArgs.container) return;
+      clearTimeout(_dashChartResizeTimer);
+      _dashChartResizeTimer = setTimeout(function () {
+        if (!_dashChartLastArgs) return;
+        renderSvgMonthlyChart_(_dashChartLastArgs.container, _dashChartLastArgs.chartSeries, _dashChartLastArgs.mode);
+      }, 120);
+    });
+  }
+}
+
+function renderSvgMonthlyChart_(container, chartSeries, mode) {
+  if (!container) return;
+  mode = (mode === "compare" || mode === "profit" || mode === "revenue") ? mode : (_dashChartMode || "revenue");
+  _dashChartLastArgs = { container: container, chartSeries: chartSeries || [], mode: mode };
+  ensureChartResizeObserver_(container);
+  updateDashboardChartLegend_(mode);
+
   if (!chartSeries || !chartSeries.length) {
     container.innerHTML = '<div class="ui-empty">Chưa có dữ liệu doanh thu trong kỳ đã chọn</div>';
     return;
   }
-  var maxVal = Math.max.apply(null, chartSeries.map(function (x) { return Number(x.amount) || 0; }));
-  if (maxVal <= 0) {
-    container.innerHTML = '<div class="ui-empty">Doanh thu thực thu bằng 0 đ trong kỳ đã chọn</div>';
-    return;
-  }
-  // Nice rounded upper bound across 4 grid steps
-  var rawStep = maxVal / 4;
-  var mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
-  var norm = rawStep / mag;
-  var niceNorm = norm <= 1 ? 1 : (norm <= 2 ? 2 : (norm <= 5 ? 5 : 10));
-  var step = niceNorm * mag;
-  var yMax = step * 4;
 
-  var W = 640, H = 336;
-  var padL = 56, padR = 14, padT = 14, padB = 30;
+  var W = Math.max(320, Math.floor(container.clientWidth || 720));
+  _dashChartLastWidth = Math.floor(container.clientWidth || 0);
+  var H = W < 480 ? 250 : 300;
+  var padL = 56, padR = 14, padT = 16, padB = 30;
   var plotW = W - padL - padR;
   var plotH = H - padT - padB;
   var n = chartSeries.length;
   var slotW = plotW / n;
-  var barW = Math.min(34, Math.max(10, slotW * 0.56));
 
   var gridHtml = "";
-  for (var i = 0; i <= 4; i++) {
-    var val = step * i;
-    var y = (padT + plotH - (val / yMax) * plotH).toFixed(1);
-    var isBase = i === 0;
-    gridHtml += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" ' +
-      'stroke="' + (isBase ? "var(--foreground)" : "var(--border)") + '" ' +
-      'stroke-opacity="' + (isBase ? "0.22" : "0.75") + '" stroke-width="1" />';
-    gridHtml += '<text x="' + (padL - 8) + '" y="' + (Number(y) + 4) + '" text-anchor="end" ' +
-      'fill="var(--muted-foreground)" font-size="11" style="font-variant-numeric:tabular-nums">' +
-      escapeHtml(formatCompactAxis_(val)) + '</text>';
-  }
-
   var barsHtml = "";
   var labelsHtml = "";
-  chartSeries.forEach(function (item, idx) {
-    var v = Number(item.amount) || 0;
-    var bh = v > 0 ? Math.max(2, (v / yMax) * plotH) : 0;
-    var cx = padL + idx * slotW + slotW / 2;
-    var bx = (cx - barW / 2).toFixed(1);
-    var by = (padT + plotH - bh).toFixed(1);
-    var tipTitle = escapeHtml(item.fullLabel || item.label || "");
-    var tipVal = escapeHtml(moneyFull(v) + " đ");
-    barsHtml += '<rect class="svg-chart-bar" x="' + bx + '" y="' + by + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="2" ' +
-      'data-label="' + tipTitle + '" data-val="' + tipVal + '" data-cx="' + cx.toFixed(1) + '" data-by="' + by + '" />';
+  var hitHtml = "";
+
+  var buildLabel = function (item, idx) {
     if (n <= 14 || idx % 2 === 0 || idx === n - 1) {
       var rawAxisLbl = String(item.label || "");
       if (n > 6) {
         var mMatch = rawAxisLbl.match(/^(?:T|Th)?0?(\d{1,2})\/\d{4}$/i);
         if (mMatch) rawAxisLbl = "T" + mMatch[1];
       }
-      labelsHtml += '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" ' +
+      labelsHtml += '<text x="' + (padL + idx * slotW + slotW / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" ' +
         'fill="var(--muted-foreground)" font-size="11">' + escapeHtml(rawAxisLbl) + '</text>';
     }
-  });
+  };
+
+  if (mode === "revenue") {
+    var maxRev = Math.max.apply(null, chartSeries.map(function (x) { return Number(x.amount) || 0; }));
+    if (maxRev <= 0) {
+      container.innerHTML = '<div class="ui-empty">Doanh thu thực thu bằng 0 đ trong kỳ đã chọn</div>';
+      return;
+    }
+    var stepR = niceChartStep_(maxRev, 4);
+    var yMaxR = stepR * 4;
+    for (var i = 0; i <= 4; i++) {
+      var valR = stepR * i;
+      var yR = (padT + plotH - (valR / yMaxR) * plotH).toFixed(1);
+      var isBaseR = i === 0;
+      gridHtml += '<line x1="' + padL + '" y1="' + yR + '" x2="' + (W - padR) + '" y2="' + yR + '" ' +
+        'stroke="' + (isBaseR ? "var(--foreground)" : "var(--border)") + '" ' +
+        'stroke-opacity="' + (isBaseR ? "0.22" : "0.75") + '" stroke-width="1" />';
+      gridHtml += '<text x="' + (padL - 8) + '" y="' + (Number(yR) + 4) + '" text-anchor="end" ' +
+        'fill="var(--muted-foreground)" font-size="11" style="font-variant-numeric:tabular-nums">' +
+        escapeHtml(formatCompactAxis_(valR)) + '</text>';
+    }
+    var barWR = Math.min(36, Math.max(10, slotW * 0.56));
+    chartSeries.forEach(function (item, idx) {
+      var v = Number(item.amount) || 0;
+      var bh = v > 0 ? Math.max(2, (v / yMaxR) * plotH) : 0;
+      var cx = padL + idx * slotW + slotW / 2;
+      var bx = (cx - barWR / 2).toFixed(1);
+      var by = (padT + plotH - bh).toFixed(1);
+      var tipTitle = escapeHtml(item.fullLabel || item.label || "");
+      var tipVal = escapeHtml(moneyFull(v) + " đ");
+      barsHtml += '<rect class="svg-chart-bar" data-slot="' + idx + '" x="' + bx + '" y="' + by + '" width="' + barWR.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="2" style="fill:var(--chart-1)" />';
+      hitHtml += '<rect class="svg-chart-hitbox" data-slot="' + idx + '" x="' + (padL + idx * slotW).toFixed(1) + '" y="' + padT + '" width="' + slotW.toFixed(1) + '" height="' + plotH + '" fill="transparent" style="cursor:pointer" ' +
+        'data-tip-title="' + tipTitle + '" data-tip-main="' + tipVal + '" data-cx="' + cx.toFixed(1) + '" data-by="' + by + '" />';
+      buildLabel(item, idx);
+    });
+  } else if (mode === "compare") {
+    var maxCmp = 0;
+    chartSeries.forEach(function (x) {
+      var a = Number(x.amount) || 0;
+      var e = Number(x.expense) || 0;
+      if (a > maxCmp) maxCmp = a;
+      if (e > maxCmp) maxCmp = e;
+    });
+    if (maxCmp <= 0) {
+      container.innerHTML = '<div class="ui-empty">Chưa có dữ liệu thu chi trong kỳ đã chọn</div>';
+      return;
+    }
+    var stepC = niceChartStep_(maxCmp, 4);
+    var yMaxC = stepC * 4;
+    for (var ic = 0; ic <= 4; ic++) {
+      var valC = stepC * ic;
+      var yC = (padT + plotH - (valC / yMaxC) * plotH).toFixed(1);
+      var isBaseC = ic === 0;
+      gridHtml += '<line x1="' + padL + '" y1="' + yC + '" x2="' + (W - padR) + '" y2="' + yC + '" ' +
+        'stroke="' + (isBaseC ? "var(--foreground)" : "var(--border)") + '" ' +
+        'stroke-opacity="' + (isBaseC ? "0.22" : "0.75") + '" stroke-width="1" />';
+      gridHtml += '<text x="' + (padL - 8) + '" y="' + (Number(yC) + 4) + '" text-anchor="end" ' +
+        'fill="var(--muted-foreground)" font-size="11" style="font-variant-numeric:tabular-nums">' +
+        escapeHtml(formatCompactAxis_(valC)) + '</text>';
+    }
+    var pairGap = Math.max(2, Math.min(5, slotW * 0.08));
+    var subBarW = Math.min(22, Math.max(6, (slotW * 0.66 - pairGap) / 2));
+    var groupW = subBarW * 2 + pairGap;
+    chartSeries.forEach(function (item, idx) {
+      var thu = Number(item.amount) || 0;
+      var chi = Number(item.expense) || 0;
+      var diff = thu - chi;
+      var hThu = thu > 0 ? Math.max(2, (thu / yMaxC) * plotH) : 0;
+      var hChi = chi > 0 ? Math.max(2, (chi / yMaxC) * plotH) : 0;
+      var cx = padL + idx * slotW + slotW / 2;
+      var xThu = (cx - groupW / 2).toFixed(1);
+      var xChi = (cx - groupW / 2 + subBarW + pairGap).toFixed(1);
+      var yThu = (padT + plotH - hThu).toFixed(1);
+      var yChi = (padT + plotH - hChi).toFixed(1);
+      var topY = Math.min(Number(yThu), Number(yChi)).toFixed(1);
+      barsHtml += '<rect class="svg-chart-bar" data-slot="' + idx + '" x="' + xThu + '" y="' + yThu + '" width="' + subBarW.toFixed(1) + '" height="' + hThu.toFixed(1) + '" rx="2" style="fill:var(--chart-1)" />';
+      barsHtml += '<rect class="svg-chart-bar" data-slot="' + idx + '" x="' + xChi + '" y="' + yChi + '" width="' + subBarW.toFixed(1) + '" height="' + hChi.toFixed(1) + '" rx="2" style="fill:var(--chart-3)" />';
+      var tipMain = escapeHtml("Thu: " + moneyFull(thu) + " đ");
+      var tipSub = escapeHtml((item.fullLabel || item.label || "") + " · Chi: " + moneyFull(chi) + " đ · Chênh lệch: " + (diff > 0 ? "+" : "") + moneyFull(diff) + " đ");
+      hitHtml += '<rect class="svg-chart-hitbox" data-slot="' + idx + '" x="' + (padL + idx * slotW).toFixed(1) + '" y="' + padT + '" width="' + slotW.toFixed(1) + '" height="' + plotH + '" fill="transparent" style="cursor:pointer" ' +
+        'data-tip-main="' + tipMain + '" data-tip-sub="' + tipSub + '" data-cx="' + cx.toFixed(1) + '" data-by="' + topY + '" />';
+      buildLabel(item, idx);
+    });
+  } else {
+    var profits = chartSeries.map(function (x) {
+      return x.profit != null ? Number(x.profit) || 0 : ((Number(x.amount) || 0) - (Number(x.expense) || 0));
+    });
+    var minP = Math.min(0, Math.min.apply(null, profits));
+    var maxP = Math.max(0, Math.max.apply(null, profits));
+    if (minP === 0 && maxP === 0) {
+      container.innerHTML = '<div class="ui-empty">Chưa có dữ liệu lợi nhuận trong kỳ đã chọn</div>';
+      return;
+    }
+    var stepP = niceChartStep_(maxP - minP, 4);
+    var yMaxP = maxP > 0 ? Math.ceil(maxP / stepP) * stepP : 0;
+    var yMinP = minP < 0 ? -Math.ceil(Math.abs(minP) / stepP) * stepP : 0;
+    var spanP = Math.max(stepP, yMaxP - yMinP);
+    var yZero = padT + (yMaxP / spanP) * plotH;
+
+    for (var tick = yMinP; tick <= yMaxP + stepP * 0.001; tick += stepP) {
+      var cleanTick = Math.abs(tick) < stepP * 1e-6 ? 0 : Math.round(tick);
+      var yP = (padT + ((yMaxP - cleanTick) / spanP) * plotH).toFixed(1);
+      var isZero = cleanTick === 0;
+      gridHtml += '<line x1="' + padL + '" y1="' + yP + '" x2="' + (W - padR) + '" y2="' + yP + '" ' +
+        'stroke="' + (isZero ? "var(--foreground)" : "var(--border)") + '" ' +
+        'stroke-opacity="' + (isZero ? "0.32" : "0.75") + '" stroke-width="' + (isZero ? "1.25" : "1") + '" />';
+      gridHtml += '<text x="' + (padL - 8) + '" y="' + (Number(yP) + 4) + '" text-anchor="end" ' +
+        'fill="var(--muted-foreground)" font-size="11" style="font-variant-numeric:tabular-nums">' +
+        escapeHtml(formatCompactAxis_(cleanTick)) + '</text>';
+    }
+
+    var barWP = Math.min(36, Math.max(10, slotW * 0.56));
+    chartSeries.forEach(function (item, idx) {
+      var p = profits[idx];
+      var bh = p !== 0 ? Math.max(2, (Math.abs(p) / spanP) * plotH) : 0;
+      var cx = padL + idx * slotW + slotW / 2;
+      var bx = (cx - barWP / 2).toFixed(1);
+      var by = (p >= 0 ? (yZero - bh) : yZero).toFixed(1);
+      var barFill = p >= 0 ? "var(--positive)" : "var(--destructive)";
+      barsHtml += '<rect class="svg-chart-bar" data-slot="' + idx + '" x="' + bx + '" y="' + by + '" width="' + barWP.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="2" style="fill:' + barFill + '" />';
+      var thuVal = Number(item.amount) || 0;
+      var chiVal = Number(item.expense) || 0;
+      var tipMain = escapeHtml((p > 0 ? "+" : "") + moneyFull(p) + " đ");
+      var tipSub = escapeHtml((item.fullLabel || item.label || "") + " · Thu: " + moneyFull(thuVal) + " đ · Chi: " + moneyFull(chiVal) + " đ");
+      hitHtml += '<rect class="svg-chart-hitbox" data-slot="' + idx + '" x="' + (padL + idx * slotW).toFixed(1) + '" y="' + padT + '" width="' + slotW.toFixed(1) + '" height="' + plotH + '" fill="transparent" style="cursor:pointer" ' +
+        'data-tip-main="' + tipMain + '" data-tip-sub="' + tipSub + '" data-cx="' + cx.toFixed(1) + '" data-by="' + (p >= 0 ? by : yZero.toFixed(1)) + '" />';
+      buildLabel(item, idx);
+    });
+  }
 
   container.innerHTML =
-    '<svg class="svg-chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Biểu đồ doanh thu thực thu theo tháng">' +
-      gridHtml + barsHtml + labelsHtml +
+    '<svg class="svg-chart" viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="Biểu đồ tài chính theo tháng">' +
+      gridHtml + barsHtml + labelsHtml + hitHtml +
     '</svg>' +
     '<div class="svg-chart-tip" hidden></div>';
 
   var svgEl = container.querySelector(".svg-chart");
   var tipEl = container.querySelector(".svg-chart-tip");
   if (!svgEl || !tipEl) return;
-  svgEl.querySelectorAll(".svg-chart-bar").forEach(function (bar) {
-    bar.addEventListener("mouseenter", function () {
+  svgEl.querySelectorAll(".svg-chart-hitbox").forEach(function (box) {
+    box.addEventListener("mouseenter", function () {
+      var slot = box.getAttribute("data-slot");
       svgEl.querySelectorAll(".svg-chart-bar.active").forEach(function (b) { b.classList.remove("active"); });
-      bar.classList.add("active");
-      tipEl.innerHTML = "<strong>" + bar.getAttribute("data-val") + "</strong><span>" + bar.getAttribute("data-label") + "</span>";
-      var cxPct = (Number(bar.getAttribute("data-cx")) / W) * 100;
-      var byPct = (Number(bar.getAttribute("data-by")) / H) * 100;
-      tipEl.style.left = Math.min(88, Math.max(12, cxPct)) + "%";
-      tipEl.style.top = Math.max(16, byPct) + "%";
+      svgEl.querySelectorAll('.svg-chart-bar[data-slot="' + slot + '"]').forEach(function (b) { b.classList.add("active"); });
+      var main = box.getAttribute("data-tip-main") || "";
+      var sub = box.getAttribute("data-tip-sub") || box.getAttribute("data-tip-title") || "";
+      tipEl.innerHTML = "<strong>" + escapeHtml(main) + "</strong><span>" + escapeHtml(sub) + "</span>";
+      var cxPct = (Number(box.getAttribute("data-cx")) / W) * 100;
+      var byPct = (Number(box.getAttribute("data-by")) / H) * 100;
+      tipEl.style.left = Math.min(86, Math.max(14, cxPct)) + "%";
+      tipEl.style.top = Math.max(16, Math.min(84, byPct)) + "%";
       tipEl.hidden = false;
     });
-    bar.addEventListener("mouseleave", function () {
-      bar.classList.remove("active");
+    box.addEventListener("mouseleave", function () {
+      var slot = box.getAttribute("data-slot");
+      svgEl.querySelectorAll('.svg-chart-bar[data-slot="' + slot + '"]').forEach(function (b) { b.classList.remove("active"); });
       tipEl.hidden = true;
     });
   });
 }
 
+function renderDashboardBreakdown_(breakdown) {
+  var revEl = document.getElementById("dash-breakdown-rev");
+  var expEl = document.getElementById("dash-breakdown-exp");
+  var renderList = function (el, items, colorVar, emptyMsg) {
+    if (!el) return;
+    if (!items || !items.length) {
+      el.innerHTML = '<div class="ui-empty" style="padding:1.25rem 0.5rem">' + escapeHtml(emptyMsg) + '</div>';
+      return;
+    }
+    el.innerHTML = items.map(function (r) {
+      var pct = Math.max(0, Math.min(100, Number(r.pct) || 0));
+      var pctLbl = (Number.isInteger(pct) ? pct : pct.toFixed(1)) + "%";
+      return '<div class="breakdown-row">' +
+        '<div class="breakdown-row-head">' +
+          '<span class="breakdown-row-label" title="' + escapeHtml(r.ten || r.ma || "") + '">' + escapeHtml(r.ten || r.ma || "Khác") + '</span>' +
+          '<span class="breakdown-row-meta">' +
+            '<span class="breakdown-row-pct">' + escapeHtml(pctLbl) + '</span>' +
+            '<span class="breakdown-row-amt">' + moneyFull(r.amount || 0) + ' đ</span>' +
+          '</span>' +
+        '</div>' +
+        '<div class="breakdown-bar-track">' +
+          '<div class="breakdown-bar-fill" style="width:' + pct + '%;background:' + colorVar + '"></div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  };
+  var bd = breakdown || {};
+  renderList(revEl, bd.revenueByCategory || [], "var(--chart-1)", "Chưa có doanh thu trong kỳ");
+  renderList(expEl, bd.expenseByGroup || [], "var(--chart-3)", "Chưa có chi phí trong kỳ");
+}
+
+function renderDashboardTopDebtors_(topDebtors) {
+  var el = document.getElementById("dash-top-debtors");
+  if (!el) return;
+  var items = Array.isArray(topDebtors) ? topDebtors : [];
+  if (!items.length) {
+    el.innerHTML = '<div class="ui-empty">Không có khách hàng còn công nợ</div>';
+    return;
+  }
+  el.innerHTML = items.map(function (r, idx) {
+    var initials = (r.ten || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) {
+      return w.charAt(0);
+    }).join("").toUpperCase() || "KH";
+    var subParts = [];
+    if (r.ma_kh) subParts.push(r.ma_kh);
+    if (r.mst) subParts.push("MST: " + r.mst);
+    var maVal = escapeHtml(String(r.ma_kh || ""));
+    return '<button type="button" class="list-row list-row-link" data-ma-kh="' + maVal + '" onclick="openCustomerDebtFromDashboard(this.getAttribute(\'data-ma-kh\'))">' +
+      '<div class="list-avatar" title="Hạng #' + (idx + 1) + '">' + escapeHtml(initials) + '</div>' +
+      '<div class="list-main">' +
+        '<div class="list-title">' + escapeHtml(r.ten || r.ma_kh || "Khách hàng") + '</div>' +
+        '<div class="list-sub">' + escapeHtml(subParts.join(" · ") || "Xem chi tiết công nợ") + '</div>' +
+      '</div>' +
+      '<div class="list-amt num" style="color:var(--destructive)">' + moneyFull(r.debt || 0) + ' đ</div>' +
+    '</button>';
+  }).join("");
+}
+
+function openCustomerDebtFromDashboard(maKh) {
+  if (window.AppUtils && !AppUtils.can("cong_no", "view")) {
+    uiToast("Bạn không có quyền truy cập phân hệ Công nợ", "warn");
+    return;
+  }
+  var target = String(maKh || "").trim();
+  if (!target) return;
+  if (window.CN && typeof CN.openCustomer === "function") {
+    CN.openCustomer(target);
+  } else {
+    window._PENDING_DEBT_MA_KH = target;
+  }
+  showPage("cong-no");
+}
+
+function resolveAnalyticsCols_(d) {
+  var meta = (d && d.analyticsMeta) || {};
+  var defaultGroups = [
+    { code: "BHXH", label: "BHXH" },
+    { code: "LUONG", label: "Lương" },
+    { code: "THUE", label: "Thuế" },
+    { code: "VAN_HANH", label: "Vận hành" }
+  ];
+  var defaultRev = [
+    { code: "GPKD", label: "GPKD" },
+    { code: "HOA_HONG", label: "Hoa hồng" },
+    { code: "KE_TOAN", label: "Kế toán" },
+    { code: "THU_KHAC", label: "Thu khác" }
+  ];
+  var expGroups = (Array.isArray(meta.expenseGroups) && meta.expenseGroups.length) ? meta.expenseGroups : defaultGroups;
+  var revCats = (Array.isArray(meta.revenueCategories) && meta.revenueCategories.length) ? meta.revenueCategories : defaultRev;
+  var expCatsRaw = Array.isArray(meta.expenseCategories) ? meta.expenseCategories : [];
+  var chiCols;
+  if (_dashAnalyticsMode === "detail" && expCatsRaw.length) {
+    var grpOrder = {};
+    expGroups.forEach(function (g, idx) { grpOrder[g.code] = idx; });
+    chiCols = expCatsRaw.slice().sort(function (a, b) {
+      var ga = grpOrder[a.group] != null ? grpOrder[a.group] : 999;
+      var gb = grpOrder[b.group] != null ? grpOrder[b.group] : 999;
+      if (ga !== gb) return ga - gb;
+      return 0;
+    });
+  } else {
+    chiCols = expGroups;
+  }
+  return { chiCols: chiCols, thuCols: revCats, totalCols: 1 + chiCols.length + revCats.length + 3 };
+}
+
+function renderAnalyticsTable_(d) {
+  var thead = document.getElementById("dash-analytics-thead");
+  var tbody = document.getElementById("dash-analytics-tbody");
+  var tfoot = document.getElementById("dash-analytics-tfoot");
+  var yearTotalEl = document.getElementById("dash-analytics-year-total");
+  var cols = resolveAnalyticsCols_(d);
+  var chiCols = cols.chiCols;
+  var thuCols = cols.thuCols;
+  var totalCols = cols.totalCols;
+
+  if (thead) {
+    thead.innerHTML =
+      '<tr class="th-group">' +
+        '<th rowspan="2" class="th-left">Tháng</th>' +
+        '<th colspan="' + Math.max(1, chiCols.length) + '">Chi phí</th>' +
+        '<th colspan="' + Math.max(1, thuCols.length) + '">Doanh thu thực thu</th>' +
+        '<th colspan="3">Tổng hợp</th>' +
+      '</tr>' +
+      '<tr class="th-sub">' +
+        chiCols.map(function (c, i) {
+          return '<th class="num' + (i === 0 ? ' th-sep' : '') + '" title="' + escapeHtml(c.code || "") + '">' + escapeHtml(c.label || c.code || "") + '</th>';
+        }).join("") +
+        thuCols.map(function (r, i) {
+          return '<th class="num' + (i === 0 ? ' th-sep' : '') + '" title="' + escapeHtml(r.code || "") + '">' + escapeHtml(r.label || r.code || "") + '</th>';
+        }).join("") +
+        '<th class="num th-sep">Tổng thu</th>' +
+        '<th class="num">Tổng chi</th>' +
+        '<th class="num">Chênh lệch</th>' +
+      '</tr>';
+  }
+
+  var analyticsSeries = (d && Array.isArray(d.analyticsSeries)) ? d.analyticsSeries : [];
+  var legacyChiMap = { BHXH: "chi_bhxh", LUONG: "chi_luong", THUE: "chi_thue", VAN_HANH: "chi_van_hanh" };
+  var legacyThuMap = { GPKD: "thu_gpkd", HOA_HONG: "thu_hoa_hong", KE_TOAN: "thu_ke_toan", THU_KHAC: "thu_khac" };
+
+  var getChiVal = function (item, col) {
+    if (_dashAnalyticsMode === "detail" && item.chiByCat && item.chiByCat[col.code] != null) {
+      return Number(item.chiByCat[col.code]) || 0;
+    }
+    if (item.chiByGroup && item.chiByGroup[col.code] != null) {
+      return Number(item.chiByGroup[col.code]) || 0;
+    }
+    var leg = legacyChiMap[col.code];
+    return leg ? (Number(item[leg]) || 0) : 0;
+  };
+  var getThuVal = function (item, col) {
+    if (item.thuByCat && item.thuByCat[col.code] != null) {
+      return Number(item.thuByCat[col.code]) || 0;
+    }
+    var leg = legacyThuMap[col.code];
+    return leg ? (Number(item[leg]) || 0) : 0;
+  };
+
+  var chiTotals = chiCols.map(function () { return 0; });
+  var thuTotals = thuCols.map(function () { return 0; });
+  var totalThu = 0, totalChi = 0, totalDiff = 0;
+
+  var fmtCell = function (val, extraCls) {
+    var n = Number(val) || 0;
+    var cls = "num" + (extraCls ? " " + extraCls : "");
+    if (n === 0) return '<td class="' + cls + ' num-muted">—</td>';
+    return '<td class="' + cls + '">' + moneyFull(n) + '</td>';
+  };
+
+  if (tbody) {
+    if (!analyticsSeries.length) {
+      tbody.innerHTML = '<tr><td colspan="' + totalCols + '" class="ui-empty">Không có dữ liệu trong khoảng thời gian đã chọn</td></tr>';
+    } else {
+      tbody.innerHTML = analyticsSeries.map(function (item) {
+        var tongThu = Number(item.tong_thu != null ? item.tong_thu : item.amount) || 0;
+        var tongChi = Number(item.tong_chi) || 0;
+        var diff = Number(item.chenh_lech != null ? item.chenh_lech : (tongThu - tongChi)) || 0;
+        totalThu += tongThu;
+        totalChi += tongChi;
+        totalDiff += diff;
+        var diffCls = diff > 0 ? "num num-pos" : (diff < 0 ? "num num-neg" : "num num-muted");
+
+        var chiCells = chiCols.map(function (c, idx) {
+          var v = getChiVal(item, c);
+          chiTotals[idx] += v;
+          return fmtCell(v, idx === 0 ? "td-sep" : "");
+        }).join("");
+
+        var thuCells = thuCols.map(function (r, idx) {
+          var v = getThuVal(item, r);
+          thuTotals[idx] += v;
+          return fmtCell(v, idx === 0 ? "td-sep" : "");
+        }).join("");
+
+        return '<tr>' +
+          '<td style="font-weight:600">' + escapeHtml(item.fullLabel || item.label || "") + '</td>' +
+          chiCells +
+          thuCells +
+          '<td class="num td-sep" style="font-weight:600">' + (tongThu ? moneyFull(tongThu) : '<span class="num-muted">—</span>') + '</td>' +
+          '<td class="num" style="font-weight:600">' + (tongChi ? moneyFull(tongChi) : '<span class="num-muted">—</span>') + '</td>' +
+          '<td class="' + diffCls + '">' + moneyFull(diff) + '</td>' +
+        '</tr>';
+      }).join("");
+    }
+  }
+
+  if (yearTotalEl) yearTotalEl.textContent = moneyFull(totalThu) + " đ";
+
+  if (tfoot) {
+    if (analyticsSeries.length) {
+      var totDiffCls = totalDiff > 0 ? "num num-pos" : (totalDiff < 0 ? "num num-neg" : "num");
+      tfoot.innerHTML = '<tr style="background:var(--secondary);font-weight:700;border-top:2px solid var(--border)">' +
+        '<td>Tổng cộng</td>' +
+        chiTotals.map(function (v, i) { return '<td class="num' + (i === 0 ? ' td-sep' : '') + '">' + moneyFull(v) + '</td>'; }).join("") +
+        thuTotals.map(function (v, i) { return '<td class="num' + (i === 0 ? ' td-sep' : '') + '">' + moneyFull(v) + '</td>'; }).join("") +
+        '<td class="num td-sep">' + moneyFull(totalThu) + '</td>' +
+        '<td class="num">' + moneyFull(totalChi) + '</td>' +
+        '<td class="' + totDiffCls + '">' + moneyFull(totalDiff) + '</td>' +
+      '</tr>';
+    } else {
+      tfoot.innerHTML = "";
+    }
+  }
+}
+
 function applyDashboardData_(d, section) {
   if (!d) return;
+  _dashLastData = d;
   var set = function (id, val) {
     var el = document.getElementById(id);
     if (el) el.textContent = val;
@@ -742,78 +1255,15 @@ function applyDashboardData_(d, section) {
   }
 
   if (!section || section === "chart") {
-    renderSvgMonthlyChart_(document.getElementById("chart-monthly"), d.chartSeries || []);
+    renderSvgMonthlyChart_(document.getElementById("chart-monthly"), d.chartSeries || [], _dashChartMode);
+  }
+
+  if (!section || section === "kpi" || section === "chart" || section === "top") {
+    renderDashboardBreakdown_(d.breakdown);
   }
 
   if (!section || section === "analytics") {
-    var analyticsSeries = d.analyticsSeries || [];
-    var totals = {
-      chi_bhxh: 0, chi_luong: 0, chi_thue: 0,
-      thu_gpkd: 0, thu_hoa_hong: 0, thu_ke_toan: 0, thu_khac: 0,
-      tong_thu: 0, tong_chi: 0, chenh_lech: 0
-    };
-    analyticsSeries.forEach(function (x) {
-      totals.chi_bhxh += Number(x.chi_bhxh) || 0;
-      totals.chi_luong += Number(x.chi_luong) || 0;
-      totals.chi_thue += Number(x.chi_thue) || 0;
-      totals.thu_gpkd += Number(x.thu_gpkd) || 0;
-      totals.thu_hoa_hong += Number(x.thu_hoa_hong) || 0;
-      totals.thu_ke_toan += Number(x.thu_ke_toan) || 0;
-      totals.thu_khac += Number(x.thu_khac) || 0;
-      totals.tong_thu += Number(x.tong_thu != null ? x.tong_thu : x.amount) || 0;
-      totals.tong_chi += Number(x.tong_chi) || 0;
-      totals.chenh_lech += Number(x.chenh_lech) || 0;
-    });
-    set("dash-analytics-year-total", moneyFull(totals.tong_thu) + " đ");
-    var fmtCell = function (val, extraCls) {
-      var n = Number(val) || 0;
-      var cls = "num" + (extraCls ? " " + extraCls : "");
-      if (n === 0) return '<td class="' + cls + ' num-muted">—</td>';
-      return '<td class="' + cls + '">' + moneyFull(n) + '</td>';
-    };
-    var aBody = document.getElementById("dash-analytics-tbody");
-    if (aBody) {
-      aBody.innerHTML = analyticsSeries.length ? analyticsSeries.map(function (item) {
-        var tongThu = Number(item.tong_thu != null ? item.tong_thu : item.amount) || 0;
-        var tongChi = Number(item.tong_chi) || 0;
-        var diff = Number(item.chenh_lech != null ? item.chenh_lech : (tongThu - tongChi)) || 0;
-        var diffCls = diff > 0 ? "num num-pos" : (diff < 0 ? "num num-neg" : "num num-muted");
-        return '<tr>' +
-          '<td style="font-weight:600">' + escapeHtml(item.fullLabel) + '</td>' +
-          fmtCell(item.chi_bhxh, "td-sep") +
-          fmtCell(item.chi_luong) +
-          fmtCell(item.chi_thue) +
-          fmtCell(item.thu_gpkd, "td-sep") +
-          fmtCell(item.thu_hoa_hong) +
-          fmtCell(item.thu_ke_toan) +
-          fmtCell(item.thu_khac) +
-          '<td class="num td-sep" style="font-weight:600">' + (tongThu ? moneyFull(tongThu) : '<span class="num-muted">—</span>') + '</td>' +
-          '<td class="num" style="font-weight:600">' + (tongChi ? moneyFull(tongChi) : '<span class="num-muted">—</span>') + '</td>' +
-          '<td class="' + diffCls + '">' + moneyFull(diff) + '</td>' +
-        '</tr>';
-      }).join("") : '<tr><td colspan="11" class="ui-empty">Không có dữ liệu trong khoảng thời gian đã chọn</td></tr>';
-    }
-    var aFoot = document.getElementById("dash-analytics-tfoot");
-    if (aFoot) {
-      if (analyticsSeries.length) {
-        var totDiffCls = totals.chenh_lech > 0 ? "num num-pos" : (totals.chenh_lech < 0 ? "num num-neg" : "num");
-        aFoot.innerHTML = '<tr style="background:var(--secondary);font-weight:700;border-top:2px solid var(--border)">' +
-          '<td>Tổng cộng</td>' +
-          '<td class="num td-sep">' + moneyFull(totals.chi_bhxh) + '</td>' +
-          '<td class="num">' + moneyFull(totals.chi_luong) + '</td>' +
-          '<td class="num">' + moneyFull(totals.chi_thue) + '</td>' +
-          '<td class="num td-sep">' + moneyFull(totals.thu_gpkd) + '</td>' +
-          '<td class="num">' + moneyFull(totals.thu_hoa_hong) + '</td>' +
-          '<td class="num">' + moneyFull(totals.thu_ke_toan) + '</td>' +
-          '<td class="num">' + moneyFull(totals.thu_khac) + '</td>' +
-          '<td class="num td-sep">' + moneyFull(totals.tong_thu) + '</td>' +
-          '<td class="num">' + moneyFull(totals.tong_chi) + '</td>' +
-          '<td class="' + totDiffCls + '">' + moneyFull(totals.chenh_lech) + '</td>' +
-        '</tr>';
-      } else {
-        aFoot.innerHTML = "";
-      }
-    }
+    renderAnalyticsTable_(d);
   }
 
   if (!section || section === "top") {
@@ -834,6 +1284,7 @@ function applyDashboardData_(d, section) {
           '</div></div><div class="list-amt num">' + moneyFull(r.amount) + ' đ</div></div>';
       }).join("") : '<div class="ui-empty">Chưa có dữ liệu thu tiền trong khoảng thời gian này</div>';
     }
+    renderDashboardTopDebtors_(d.topDebtors);
   }
 
   if (!section && (_dashTab === "reports" || !_dashHhState.initialized)) {
@@ -855,15 +1306,22 @@ async function renderDashboard(section) {
       AppUtils.skeletonKpis(["kpi-revenue", "kpi-expense", "kpi-profit", "kpi-receivables"]);
     }
     var ab = document.getElementById("dash-analytics-tbody");
-    if ((!section || section === "analytics") && ab) ab.innerHTML = AppUtils.skeletonRows(11, 6);
-    var rl = document.getElementById("recent-list");
-    if ((!section || section === "top") && rl) {
-      rl.innerHTML = [1, 2, 3, 4].map(function () {
-        return '<div class="list-row"><span class="sk-bar" style="width:32px;height:32px;border-radius:99px"></span>' +
-          '<div class="list-main"><span class="sk-bar" style="width:60%;margin-bottom:6px"></span><br><span class="sk-bar" style="width:40%;height:10px"></span></div>' +
-          '<span class="sk-bar" style="width:68px"></span></div>';
-      }).join("");
+    if ((!section || section === "analytics") && ab) {
+      var aCols = resolveAnalyticsCols_(_dashLastData);
+      if (document.getElementById("dash-analytics-thead") && !document.getElementById("dash-analytics-thead").innerHTML.trim()) {
+        renderAnalyticsTable_(_dashLastData || { analyticsSeries: [] });
+      }
+      ab.innerHTML = AppUtils.skeletonRows(aCols.totalCols, 6);
     }
+    var listSkel = [1, 2, 3, 4].map(function () {
+      return '<div class="list-row"><span class="sk-bar" style="width:32px;height:32px;border-radius:99px"></span>' +
+        '<div class="list-main"><span class="sk-bar" style="width:60%;margin-bottom:6px"></span><br><span class="sk-bar" style="width:40%;height:10px"></span></div>' +
+        '<span class="sk-bar" style="width:68px"></span></div>';
+    }).join("");
+    var rl = document.getElementById("recent-list");
+    if ((!section || section === "top") && rl) rl.innerHTML = listSkel;
+    var td = document.getElementById("dash-top-debtors");
+    if ((!section || section === "top") && td) td.innerHTML = listSkel;
   }
 
   try {
@@ -872,7 +1330,7 @@ async function renderDashboard(section) {
       await AppQuery.use(qKey, fetcher, {
         staleTime: section ? 0 : 45000,
         force: !!section,
-        tables: ["DB_GIAO_DICH", "DB_CHI_PHI", "DB_KHACH_HANG"],
+        tables: ["DB_GIAO_DICH", "DB_CHI_PHI", "DB_KHACH_HANG", "DB_DANH_MUC"],
         onData: function (d) { applyDashboardData_(d, section); }
       });
     } else {
@@ -1410,8 +1868,8 @@ function renderTaiKhoanFromAll_(allRes) {
 
 async function renderTaiKhoan(force) {
   var tbody = document.querySelector("#table-taikhoan tbody");
-  var hasCache = !!(window.AppQuery && !force && AppQuery.get("accounts:all") !== undefined);
-  if (!hasCache) {
+  var cachedAll = window.AppQuery ? AppQuery.get("accounts:all") : undefined;
+  if (cachedAll === undefined) {
     if (tbody && window.AppUtils) tbody.innerHTML = AppUtils.skeletonRows(8, 6);
     if (window.AppUtils) {
       var kEl = document.getElementById("kpi-tk-tong");
@@ -1631,13 +2089,42 @@ async function saveTaiKhoan(evt) {
 
   var btn = document.getElementById("tk-save-btn");
   if (btn) { btn.disabled = true; btn.textContent = "Đang lưu..."; }
+
+  var prevAll = window.AppQuery ? AppQuery.get("accounts:all") : undefined;
+  var optId = editId || ("TMP_" + Date.now());
+  var optRow = Object.assign({ id: optId }, payload.data);
+  var rollback = null;
+  if (window.AppQuery && typeof AppQuery.patchList === "function" && prevAll !== undefined) {
+    rollback = AppQuery.patchList("accounts:all", function (item) {
+      return editId && String(item.id) === String(editId);
+    }, function (existing) {
+      return existing ? Object.assign({}, existing, payload.data) : optRow;
+    });
+    renderTaiKhoanFromAll_(AppQuery.get("accounts:all"));
+  }
+
   try {
-    await SheetsAPI.saveRecord(payload);
+    var saved = await SheetsAPI.saveRecord(payload);
+    if (!editId && saved && saved.key && window.AppQuery && typeof AppQuery.patchList === "function") {
+      AppQuery.patchList("accounts:all", function (item) {
+        return String(item.id) === String(optId);
+      }, function (existing) {
+        return existing ? Object.assign({}, existing, { id: saved.key }) : existing;
+      });
+      renderTaiKhoanFromAll_(AppQuery.get("accounts:all"));
+    }
     uiToast(editId ? "Đã cập nhật tài khoản!" : "Đã thêm tài khoản mới!", "ok");
     closeTaiKhoanModal();
-    if (window.AppQuery) AppQuery.invalidate("accounts:all");
     renderTaiKhoan(true);
   } catch (e) {
+    if (rollback) {
+      rollback();
+    } else if (window.AppQuery && prevAll !== undefined) {
+      AppQuery.set("accounts:all", prevAll, { tables: ["DB_TAI_KHOAN"] });
+    }
+    if (window.AppQuery && AppQuery.get("accounts:all") !== undefined) {
+      renderTaiKhoanFromAll_(AppQuery.get("accounts:all"));
+    }
     uiToast("Lỗi: " + (e.message || e), "error");
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = "Lưu tài khoản"; }
@@ -1659,13 +2146,33 @@ async function editTaiKhoan(id) {
 
 async function deleteTaiKhoan(id) {
   if (!id) return;
-  if (!confirm("Xóa tài khoản " + id + "?")) return;
+  var ok = await UI.confirm("Xác nhận xóa tài khoản", "Bạn có chắc muốn xóa tài khoản " + id + "?", { danger: true, okText: "Xóa" });
+  if (!ok) return;
+
+  var prevAll = window.AppQuery ? AppQuery.get("accounts:all") : undefined;
+  var rollback = null;
+  if (window.AppQuery && typeof AppQuery.patchList === "function" && prevAll !== undefined) {
+    rollback = AppQuery.patchList("accounts:all", function (item) {
+      return String(item.id) === String(id);
+    }, function () {
+      return null;
+    });
+    renderTaiKhoanFromAll_(AppQuery.get("accounts:all"));
+  }
+
   try {
     await SheetsAPI.deleteRecord({ table: "DB_TAI_KHOAN", key: id });
     uiToast("Đã xóa tài khoản!", "ok");
-    if (window.AppQuery) AppQuery.invalidate("accounts:all");
     renderTaiKhoan(true);
   } catch (e) {
+    if (rollback) {
+      rollback();
+    } else if (window.AppQuery && prevAll !== undefined) {
+      AppQuery.set("accounts:all", prevAll, { tables: ["DB_TAI_KHOAN"] });
+    }
+    if (window.AppQuery && AppQuery.get("accounts:all") !== undefined) {
+      renderTaiKhoanFromAll_(AppQuery.get("accounts:all"));
+    }
     uiToast("Lỗi xóa: " + (e.message || e), "error");
   }
 }
@@ -1896,39 +2403,48 @@ window.AC_AUTH = (function () {
     var runPrefetch = function () {
       try {
         var can = function (m) { return !window.AppUtils || AppUtils.can(m, "view"); };
+        if (can("dashboard")) {
+          initDashboardFilters_();
+          var dashParams = getDashboardFilterParams_();
+          AppQuery.prefetch("dashboard:" + JSON.stringify(dashParams), function () {
+            return SheetsAPI.getDashboard(dashParams, { silent: true });
+          }, { tables: ["DB_GIAO_DICH", "DB_CHI_PHI", "DB_KHACH_HANG", "DB_DANH_MUC"], staleTime: 45000 });
+        }
         if (can("bieu_phi")) {
           AppQuery.prefetch("invoices:pool", function () {
-            return SheetsAPI.getInvoices({ page: 1, pageSize: "all" });
+            return SheetsAPI.getInvoices({ page: 1, pageSize: "all" }, { silent: true });
           }, { tables: ["DB_GIAO_DICH", "DB_KHACH_HANG", "DB_NHOM_KH"], staleTime: 60000 });
         }
         if (can("khach_hang")) {
           AppQuery.prefetch("customers:pool", function () {
-            return SheetsAPI.getAllCustomersCached(false);
+            return SheetsAPI.getAllCustomersCached(false, { silent: true });
           }, { tables: ["DB_KHACH_HANG", "DB_NHOM_KH"], staleTime: 90000 });
         }
         if (can("chi_phi")) {
           var curYm = (new Date()).getFullYear() + "-" + ("0" + ((new Date()).getMonth() + 1)).slice(-2);
           AppQuery.prefetch("expenses:" + JSON.stringify({ nhom_chi_phi: "", trang_thai: "", q: "", ky: curYm }), function () {
-            return SheetsAPI.getExpenses({ nhom_chi_phi: "", trang_thai: "", q: "", ky: curYm });
+            return SheetsAPI.getExpenses({ nhom_chi_phi: "", trang_thai: "", q: "", ky: curYm }, { silent: true });
           }, { tables: ["DB_CHI_PHI", "DB_TAI_KHOAN"], staleTime: 60000 });
         }
         if (can("nhan_vien")) {
           AppQuery.prefetch("staff:pool", function () {
-            return SheetsAPI.getStaff({ all: true });
+            return SheetsAPI.getStaff({ all: true }, { silent: true });
           }, { tables: ["DB_NHAN_VIEN"], staleTime: 90000 });
         }
         if (can("tai_khoan")) {
           AppQuery.prefetch("accounts:all", function () {
-            return SheetsAPI.getTaiKhoan({ page: 1, pageSize: 500, include_inactive: true });
+            return SheetsAPI.getTaiKhoan({ page: 1, pageSize: 500, include_inactive: true }, { silent: true });
           }, { tables: ["DB_TAI_KHOAN"], staleTime: 90000 });
         }
       } catch (ePf) {}
     };
-    if (typeof window.requestIdleCallback === "function") {
-      window.requestIdleCallback(function () { setTimeout(runPrefetch, 250); }, { timeout: 1500 });
-    } else {
-      setTimeout(runPrefetch, 450);
-    }
+    setTimeout(function () {
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(runPrefetch, { timeout: 1500 });
+      } else {
+        runPrefetch();
+      }
+    }, 1500);
   }
 
   async function init() {
@@ -2423,6 +2939,9 @@ window.onTableSearch = onTableSearch;
 window.goPage = goPage;
 window.renderDebt = renderDebt;
 window.setDebtMode = setDebtMode;
+window.switchDashboardChartMode = switchDashboardChartMode;
+window.switchDashboardAnalyticsMode = switchDashboardAnalyticsMode;
+window.openCustomerDebtFromDashboard = openCustomerDebtFromDashboard;
 window.renderGroups = renderGroups;
 window.onGroupSearch = onGroupSearch;
 window.openGroupModal = openGroupModal;
