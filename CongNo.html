@@ -703,7 +703,7 @@ html.dark #cn-send-sheet {
           <span>Chỉ hiện còn nợ</span>
         </label>
 
-        <button type="button" class="btn btn-primary" onclick="CN.load()" style="height:34px;padding:0 16px;">Xem</button>
+        <button type="button" class="btn btn-primary" onclick="CN.load(true)" style="height:34px;padding:0 16px;">Xem</button>
         <button type="button" class="btn btn-outline" id="cn-btn-back-all" onclick="CN.setMode('all')" style="height:34px;display:none;">← Tổng hợp</button>
       </div>
 
@@ -833,6 +833,9 @@ html.dark #cn-send-sheet {
 (function () {
   "use strict";
 
+  var SUMMARY_PAGE_SIZE = 80;
+  var LEDGER_PAGE_SIZE = 100;
+
   var S = {
     initialized: false,
     mode: "all", // "all" | "kh" | "nhom"
@@ -846,8 +849,26 @@ html.dark #cn-send-sheet {
     pendingCustomer: "",
     skipNextOnShowLoad: false,
     needsRefresh: false,
-    mutationBound: false
+    mutationBound: false,
+    summaryLimit: SUMMARY_PAGE_SIZE,
+    ledgerLimit: LEDGER_PAGE_SIZE,
+    lastFilteredSummary: [],
+    lastLedgerRows: [],
+    delegatesBound: false,
+    floatingMenuRowIdx: -1
   };
+
+  function debounce_(fn, wait) {
+    var t = null;
+    return function () {
+      var ctx = this, args = arguments;
+      if (t) clearTimeout(t);
+      t = setTimeout(function () {
+        t = null;
+        fn.apply(ctx, args);
+      }, wait);
+    };
+  }
 
   function $(id) { return document.getElementById(id); }
 
@@ -895,6 +916,14 @@ html.dark #cn-send-sheet {
     btn.style.display = (showKh || showNhom) ? "" : "none";
   }
 
+  var debouncedDateLoad_ = debounce_(function () {
+    var fromOk = !S.from || /^\d{4}-\d{2}-\d{2}$/.test(S.from);
+    var toOk = !S.to || /^\d{4}-\d{2}-\d{2}$/.test(S.to);
+    if (!fromOk || !toOk) return;
+    if (S.from && S.to && S.from > S.to) return;
+    load();
+  }, 350);
+
   function onDateChange() {
     S.from = ($("cn-from") || {}).value || "";
     S.to = ($("cn-to") || {}).value || "";
@@ -903,11 +932,27 @@ html.dark #cn-send-sheet {
       b.classList.remove("active");
     });
     updateSubTitle();
-    load();
+    debouncedDateLoad_();
   }
 
   function normText(s) {
     return AppUtils.normText(s);
+  }
+
+  function ensureCustSearchKey_(c) {
+    if (!c) return;
+    if (c._cnHayRaw !== undefined && c._cnHayNorm !== undefined) return;
+    var raw = (String(c.ma_kh || "") + " " + String(c.ten_kh || "") + " " + String(c.mst || "") + " " + String(c.nhom_ten || "")).toLowerCase();
+    c._cnHayRaw = raw;
+    c._cnHayNorm = normText(raw);
+  }
+
+  function ensureGroupSearchKey_(g) {
+    if (!g) return;
+    if (g._cnHayRaw !== undefined && g._cnHayNorm !== undefined) return;
+    var raw = (String(g.ten_nhom || "") + " " + String(g.ma_nhom || "") + " " + String(g.nguoi_quan_ly || "")).toLowerCase();
+    g._cnHayRaw = raw;
+    g._cnHayNorm = normText(raw);
   }
 
   function isUnfollowedCust(c) {
@@ -944,12 +989,11 @@ html.dark #cn-send-sheet {
     if (!wrap) return;
     var list = getCustomerListForCombo();
     var qRaw = String(query || "").trim().toLowerCase();
-    var qNorm = normText(qRaw);
+    var qNorm = qRaw ? normText(qRaw) : "";
 
     var matched = !qRaw ? list : list.filter(function (c) {
-      var hayRaw = (String(c.ma_kh || "") + " " + String(c.ten_kh || "") + " " + String(c.mst || "") + " " + String(c.nhom_ten || "")).toLowerCase();
-      if (hayRaw.indexOf(qRaw) >= 0) return true;
-      return normText(hayRaw).indexOf(qNorm) >= 0;
+      ensureCustSearchKey_(c);
+      return c._cnHayRaw.indexOf(qRaw) >= 0 || c._cnHayNorm.indexOf(qNorm) >= 0;
     });
 
     var limit = 50;
@@ -1021,20 +1065,26 @@ html.dark #cn-send-sheet {
     renderComboDropdown("cn-search-dropdown", val, "", selectSearchCustomer);
   }
 
-  function onSearchInput() {
+  var debouncedSearchWork_ = debounce_(function () {
     var val = ($("cn-search") || {}).value || "";
     S.search = val.trim().toLowerCase();
-    syncClearButtons();
-    if (S.mode === "all") renderSummaryTable();
+    S.summaryLimit = SUMMARY_PAGE_SIZE;
+    if (S.mode === "all") renderSummaryTable(true);
     renderComboDropdown("cn-search-dropdown", val, "", selectSearchCustomer);
+  }, 130);
+
+  function onSearchInput() {
+    syncClearButtons();
+    debouncedSearchWork_();
   }
 
   function selectSearchCustomer(maKh) {
     if ($("cn-search")) $("cn-search").value = maKh;
     S.search = String(maKh || "").trim().toLowerCase();
+    S.summaryLimit = SUMMARY_PAGE_SIZE;
     syncClearButtons();
     closeAllComboDropdowns();
-    if (S.mode === "all") renderSummaryTable();
+    if (S.mode === "all") renderSummaryTable(true);
   }
 
   function clearSearch() {
@@ -1043,8 +1093,9 @@ html.dark #cn-send-sheet {
       $("cn-search").focus();
     }
     S.search = "";
+    S.summaryLimit = SUMMARY_PAGE_SIZE;
     syncClearButtons();
-    if (S.mode === "all") renderSummaryTable();
+    if (S.mode === "all") renderSummaryTable(true);
     openSearchDropdown();
   }
 
@@ -1064,6 +1115,12 @@ html.dark #cn-send-sheet {
     renderComboDropdown("cn-customer-dropdown", q, selVal, selectCustomer);
   }
 
+  var debouncedCustDropdown_ = debounce_(function () {
+    var inp = $("cn-customer-input");
+    var q = inp ? inp.value : "";
+    renderComboDropdown("cn-customer-dropdown", q, ($("cn-customer") || {}).value || "", selectCustomer);
+  }, 120);
+
   function onCustomerInput() {
     var inp = $("cn-customer-input");
     var q = inp ? inp.value : "";
@@ -1071,7 +1128,7 @@ html.dark #cn-send-sheet {
       $("cn-customer").value = "";
     }
     syncClearButtons();
-    renderComboDropdown("cn-customer-dropdown", q, ($("cn-customer") || {}).value || "", selectCustomer);
+    debouncedCustDropdown_();
   }
 
   function selectCustomer(maKh) {
@@ -1115,10 +1172,10 @@ html.dark #cn-send-sheet {
     var list = Array.isArray(window._GROUPS_CACHE) ? window._GROUPS_CACHE : [];
     var selVal = ($("cn-group") || {}).value || "";
     var qRaw = String(query || "").trim().toLowerCase();
-    var qNorm = normText(qRaw);
+    var qNorm = qRaw ? normText(qRaw) : "";
     var matched = !qRaw ? list : list.filter(function (g) {
-      var hay = (String(g.ten_nhom || "") + " " + String(g.ma_nhom || "") + " " + String(g.nguoi_quan_ly || "")).toLowerCase();
-      return hay.indexOf(qRaw) >= 0 || normText(hay).indexOf(qNorm) >= 0;
+      ensureGroupSearchKey_(g);
+      return g._cnHayRaw.indexOf(qRaw) >= 0 || g._cnHayNorm.indexOf(qNorm) >= 0;
     });
     var sliced = matched.slice(0, 50);
     if (!sliced.length) {
@@ -1165,12 +1222,17 @@ html.dark #cn-send-sheet {
     renderGroupDropdown(q);
   }
 
+  var debouncedGroupDropdown_ = debounce_(function () {
+    var inp = $("cn-group-input");
+    renderGroupDropdown(inp ? inp.value : "");
+  }, 120);
+
   function onGroupInput() {
     var inp = $("cn-group-input");
     var q = inp ? inp.value : "";
     if (!q.trim() && $("cn-group")) $("cn-group").value = "";
     syncClearButtons();
-    renderGroupDropdown(q);
+    debouncedGroupDropdown_();
   }
 
   function selectGroup(gid) {
@@ -1376,47 +1438,250 @@ html.dark #cn-send-sheet {
     }
   }
 
-  function renderSummaryTable() {
+  function ensureTableDelegates_() {
+    if (S.delegatesBound) return;
+    S.delegatesBound = true;
+
+    var summaryBody = $("cn-summary-body");
+    if (summaryBody) {
+      summaryBody.addEventListener("click", function (e) {
+        var moreBtn = e.target.closest && e.target.closest("[data-cn-more]");
+        if (moreBtn) {
+          var act = moreBtn.getAttribute("data-cn-more");
+          S.summaryLimit = act === "all" ? S.lastFilteredSummary.length : (S.summaryLimit + SUMMARY_PAGE_SIZE);
+          paintSummaryRows_();
+          return;
+        }
+        var tr = e.target.closest && e.target.closest("tr[data-ma-kh]");
+        if (tr) drillCustomer(tr.getAttribute("data-ma-kh"));
+      });
+    }
+
+    var byCustBody = $("cn-by-cust-body");
+    if (byCustBody) {
+      byCustBody.addEventListener("click", function (e) {
+        var tr = e.target.closest && e.target.closest("tr[data-ma-kh]");
+        if (tr) drillCustomer(tr.getAttribute("data-ma-kh"));
+      });
+    }
+
+    var ledgerBody = $("cn-ledger-body");
+    if (ledgerBody) {
+      ledgerBody.addEventListener("click", function (e) {
+        var moreBtn = e.target.closest && e.target.closest("[data-cn-ledger-more]");
+        if (moreBtn) {
+          var act = moreBtn.getAttribute("data-cn-ledger-more");
+          S.ledgerLimit = act === "all" ? S.lastLedgerRows.length : (S.ledgerLimit + LEDGER_PAGE_SIZE);
+          paintLedgerRows_();
+          return;
+        }
+        var docLink = e.target.closest && e.target.closest(".cn-doc-link[data-inv-id]");
+        if (docLink) {
+          e.preventDefault();
+          viewInvoice(docLink.getAttribute("data-inv-id"));
+          return;
+        }
+        var menuBtn = e.target.closest && e.target.closest(".cn-icon-btn[data-row-idx]");
+        if (menuBtn) {
+          e.stopPropagation();
+          openFloatingRowMenu_(parseInt(menuBtn.getAttribute("data-row-idx"), 10), menuBtn);
+        }
+      });
+    }
+  }
+
+  function getFloatingRowMenu_() {
+    var menu = document.getElementById("cn-floating-row-menu");
+    if (!menu) {
+      menu = document.createElement("div");
+      menu.id = "cn-floating-row-menu";
+      menu.className = "cn-row-menu";
+      menu.hidden = true;
+      menu.addEventListener("click", function (e) {
+        var btn = e.target.closest && e.target.closest("button[data-act]");
+        if (!btn) return;
+        var act = btn.getAttribute("data-act");
+        var id = btn.getAttribute("data-id");
+        closeRowMenus();
+        if (act === "view") viewInvoice(id);
+        else if (act === "edit") editPayment(id);
+      });
+      document.body.appendChild(menu);
+    }
+    return menu;
+  }
+
+  function openFloatingRowMenu_(idx, anchorBtn) { 
+    var menu = getFloatingRowMenu_();
+    if (!menu.hidden && S.floatingMenuRowIdx === idx) {
+      closeRowMenus();
+      return;
+    }
+    var r = S.lastLedgerRows[idx];
+    if (!r) return;
+    var canEditThuNo = !window.AppUtils || AppUtils.can("thu_no", "edit");
+    var isInvoice = String(r.loai_gd || "") === "PHAT_SINH" && !!r.id;
+    var canEditPay = r.co != null && !!r.id && canEditThuNo;
+    var html = "";
+    if (isInvoice) {
+      html += '<button type="button" data-act="view" data-id="' + esc(r.id) + '">' +
+        '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" style="width:15px;height:15px;"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg> Xem biểu phí' +
+      '</button>';
+    }
+    if (canEditPay) {
+      html += '<button type="button" data-act="edit" data-id="' + esc(r.id) + '">' +
+        '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" style="width:15px;height:15px;"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg> Sửa đợt thu tiền' +
+      '</button>';
+    }
+    if (!html) return;
+    menu.innerHTML = html;
+    menu.hidden = false;
+    S.floatingMenuRowIdx = idx;
+    if (anchorBtn && anchorBtn.getBoundingClientRect) {
+      var rect = anchorBtn.getBoundingClientRect();
+      var menuW = menu.offsetWidth || 170;
+      var menuH = menu.offsetHeight || 80;
+      var left = Math.max(8, Math.min(window.innerWidth - menuW - 8, rect.right - menuW));
+      var top = (rect.bottom + 4 + menuH > window.innerHeight - 8)
+        ? Math.max(8, rect.top - menuH - 4)
+        : (rect.bottom + 4);
+      menu.style.left = left + "px";
+      menu.style.top = top + "px";
+    }
+  }
+
+  function paintSummaryRows_() {
     var tbody = $("cn-summary-body");
-    if (!tbody || !S.data || !Array.isArray(S.data.customers)) return;
-    var onlyDebt = ($("cn-only-debt") || {}).checked;
-    var q = S.search || "";
-    var qNorm = normText(q);
-
-    var list = S.data.customers.filter(function (c) {
-      if (onlyDebt && Math.round(Number(c.cuoi_ky) || 0) === 0) return false;
-      if (q) {
-        var hay = (String(c.ma_kh || "") + " " + String(c.ten_kh || "") + " " + String(c.nhom_ten || "")).toLowerCase();
-        if (hay.indexOf(q) < 0 && normText(hay).indexOf(qNorm) < 0) return false;
-      }
-      return true;
-    });
-
-    if ($("cn-summary-count")) $("cn-summary-count").textContent = list.length + " khách hàng";
-
+    if (!tbody) return;
+    var list = S.lastFilteredSummary || [];
     if (!list.length) {
       tbody.innerHTML = '<tr><td colspan="8" class="cn-empty">Không có khách hàng phù hợp điều kiện lọc</td></tr>';
       return;
     }
-
-    tbody.innerHTML = list.map(function (c) {
+    var limit = Math.min(list.length, S.summaryLimit || SUMMARY_PAGE_SIZE);
+    var html = [];
+    for (var i = 0; i < limit; i++) {
+      var c = list[i];
       var ck = Number(c.cuoi_ky) || 0;
       var ckCls = ck > 0 ? "cn-debt-pos" : (ck < 0 ? "cn-debt-ok" : "cn-zero");
       var badge = isUnfollowedCust(c) ? ' <span class="cn-pill-mute">Không theo dõi</span>' : '';
-      return '<tr class="cn-row-click" onclick="CN.drillCustomer(\'' + esc(c.ma_kh) + '\')" title="Nhấp để xem sổ chi tiết khách hàng">' +
-        '<td class="mono">' + esc(c.ma_kh) + '</td>' +
-        '<td style="font-weight:500;">' + esc(c.ten_kh || "—") + badge + '</td>' +
-        '<td style="color:var(--muted-foreground);">' + esc(c.nhom_ten || "—") + '</td>' +
-        '<td class="num ' + ((Number(c.dau_ky) || 0) === 0 ? 'cn-zero' : '') + '">' + fmtMoney(c.dau_ky) + '</td>' +
-        '<td class="num ' + ((Number(c.no) || 0) === 0 ? 'cn-zero' : '') + '">' + fmtMoney(c.no) + '</td>' +
-        '<td class="num ' + ((Number(c.co) || 0) === 0 ? 'cn-zero' : 'cn-debt-ok') + '">' + fmtMoney(c.co) + '</td>' +
-        '<td class="num ' + ckCls + '">' + fmtMoney(ck) + '</td>' +
-        '<td class="num cn-zero">' + (Number(c.so_gd) || 0) + '</td>' +
-      '</tr>';
-    }).join("");
+      html.push(
+        '<tr class="cn-row-click" data-ma-kh="' + esc(c.ma_kh) + '" title="Nhấp để xem sổ chi tiết khách hàng">' +
+          '<td class="mono">' + esc(c.ma_kh) + '</td>' +
+          '<td style="font-weight:500;">' + esc(c.ten_kh || "—") + badge + '</td>' +
+          '<td style="color:var(--muted-foreground);">' + esc(c.nhom_ten || "—") + '</td>' +
+          '<td class="num ' + ((Number(c.dau_ky) || 0) === 0 ? 'cn-zero' : '') + '">' + fmtMoney(c.dau_ky) + '</td>' +
+          '<td class="num ' + ((Number(c.no) || 0) === 0 ? 'cn-zero' : '') + '">' + fmtMoney(c.no) + '</td>' +
+          '<td class="num ' + ((Number(c.co) || 0) === 0 ? 'cn-zero' : 'cn-debt-ok') + '">' + fmtMoney(c.co) + '</td>' +
+          '<td class="num ' + ckCls + '">' + fmtMoney(ck) + '</td>' +
+          '<td class="num cn-zero">' + (Number(c.so_gd) || 0) + '</td>' +
+        '</tr>'
+      );
+    }
+    if (limit < list.length) {
+      var remain = list.length - limit;
+      html.push(
+        '<tr><td colspan="8" style="text-align:center;padding:10px 14px;background:var(--muted-bg);">' +
+          '<span style="font-size:12px;color:var(--muted-foreground);margin-right:10px;">Đang hiển thị ' + limit + ' / ' + list.length + ' khách hàng</span>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-cn-more="next" style="margin-right:6px;">Hiển thị thêm (' + Math.min(SUMMARY_PAGE_SIZE, remain) + ')</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-cn-more="all">Hiện tất cả</button>' +
+        '</td></tr>'
+      );
+    }
+    tbody.innerHTML = html.join("");
+  }
+
+  function renderSummaryTable(keepLimit) {
+    ensureTableDelegates_();
+    var tbody = $("cn-summary-body");
+    if (!tbody || !S.data || !Array.isArray(S.data.customers)) return;
+    if (!keepLimit) S.summaryLimit = SUMMARY_PAGE_SIZE;
+    var onlyDebt = ($("cn-only-debt") || {}).checked;
+    var q = S.search || "";
+    var qNorm = q ? normText(q) : "";
+
+    var list = S.data.customers.filter(function (c) {
+      if (onlyDebt && Math.round(Number(c.cuoi_ky) || 0) === 0) return false;
+      if (q) {
+        ensureCustSearchKey_(c);
+        if (c._cnHayRaw.indexOf(q) < 0 && c._cnHayNorm.indexOf(qNorm) < 0) return false;
+      }
+      return true;
+    });
+
+    S.lastFilteredSummary = list;
+    if ($("cn-summary-count")) $("cn-summary-count").textContent = list.length + " khách hàng";
+    paintSummaryRows_();
+  }
+
+  function paintLedgerRows_() {
+    var tbody = $("cn-ledger-body");
+    var res = S.data || {};
+    var rows = S.lastLedgerRows || [];
+    if (!tbody) return;
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="' + (res.is_group ? 9 : 7) + '" class="cn-empty">Không có phát sinh trong kỳ đã chọn</td></tr>';
+      return;
+    }
+    var canEditThuNo = !window.AppUtils || AppUtils.can("thu_no", "edit");
+    var limit = Math.min(rows.length, S.ledgerLimit || LEDGER_PAGE_SIZE);
+    var html = [];
+    for (var idx = 0; idx < limit; idx++) {
+      var r = rows[idx];
+      var khCols = res.is_group
+        ? '<td class="mono">' + esc(r.ma_kh || "") + '</td><td>' + esc(r.ten_kh || "—") + '</td>'
+        : "";
+      var sd = Number(r.so_du) || 0;
+      var sdCls = sd > 0 ? "cn-debt-pos" : (sd < 0 ? "cn-debt-ok" : "cn-zero");
+      var isInvoice = String(r.loai_gd || "") === "PHAT_SINH" && !!r.id;
+      var canEditPay = r.co != null && !!r.id && canEditThuNo;
+
+      var chungTuHtml = isInvoice
+        ? '<a href="javascript:void(0)" class="cn-doc-link" data-inv-id="' + esc(r.id) + '" title="Nhấp để xem biểu phí">' + esc(r.chung_tu || "—") + '</a>'
+        : esc(r.chung_tu || "—");
+
+      var coHtml = r.co != null
+        ? '<span class="cn-debt-ok">' + fmtMoney(r.co) + '</span>'
+        : '<span class="cn-zero">—</span>';
+
+      var actCell = (isInvoice || canEditPay)
+        ? '<td class="cn-row-act">' +
+            '<button type="button" class="cn-icon-btn" data-row-idx="' + idx + '" title="Thao tác">' +
+              '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>' +
+            '</button>' +
+          '</td>'
+        : '<td class="cn-row-act"><span class="cn-zero">—</span></td>';
+
+      html.push(
+        '<tr>' +
+          khCols +
+          '<td>' + esc(fmtDateVN(r.ngay)) + '</td>' +
+          '<td class="mono">' + chungTuHtml + '</td>' +
+          '<td>' + esc(r.dien_giai || "—") + '</td>' +
+          '<td class="num">' + (r.no != null ? fmtMoney(r.no) : '<span class="cn-zero">—</span>') + '</td>' +
+          '<td class="num">' + coHtml + '</td>' +
+          '<td class="num ' + sdCls + '">' + fmtMoney(sd) + '</td>' +
+          actCell +
+        '</tr>'
+      );
+    }
+    if (limit < rows.length) {
+      var remain = rows.length - limit;
+      var span = res.is_group ? 9 : 7;
+      html.push(
+        '<tr><td colspan="' + span + '" style="text-align:center;padding:10px 14px;background:var(--muted-bg);">' +
+          '<span style="font-size:12px;color:var(--muted-foreground);margin-right:10px;">Đang hiển thị ' + limit + ' / ' + rows.length + ' chứng từ</span>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-cn-ledger-more="next" style="margin-right:6px;">Hiển thị thêm (' + Math.min(LEDGER_PAGE_SIZE, remain) + ')</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-cn-ledger-more="all">Hiện tất cả</button>' +
+        '</td></tr>'
+      );
+    }
+    tbody.innerHTML = html.join("");
   }
 
   function renderDetailTables(res) {
+    ensureTableDelegates_();
+    closeRowMenus();
     // Group breakdown
     var byCustBody = $("cn-by-cust-body");
     if (res.is_group && byCustBody) {
@@ -1424,7 +1689,7 @@ html.dark #cn-send-sheet {
       byCustBody.innerHTML = list.length ? list.map(function (c) {
         var ck = Number(c.cuoi_ky) || 0;
         var ckCls = ck > 0 ? "cn-debt-pos" : (ck < 0 ? "cn-debt-ok" : "cn-zero");
-        return '<tr class="cn-row-click" onclick="CN.drillCustomer(\'' + esc(c.ma_kh) + '\')">' +
+        return '<tr class="cn-row-click" data-ma-kh="' + esc(c.ma_kh) + '">' +
           '<td class="mono">' + esc(c.ma_kh) + '</td>' +
           '<td>' + esc(c.ten_kh || "—") + '</td>' +
           '<td class="num">' + fmtMoney(c.dau_ky) + '</td>' +
@@ -1436,71 +1701,16 @@ html.dark #cn-send-sheet {
     }
 
     // Ledger rows
-    var tbody = $("cn-ledger-body");
     var rows = res.rows || [];
+    S.lastLedgerRows = rows;
+    S.ledgerLimit = LEDGER_PAGE_SIZE;
     if ($("cn-ledger-count")) $("cn-ledger-count").textContent = rows.length + " chứng từ";
     if ($("cn-ledger-title")) {
       $("cn-ledger-title").textContent = res.is_group
         ? ("Sổ chi tiết: " + (res.ten_nhom || "Nhóm công ty"))
         : ("Sổ chi tiết: " + (res.ma_kh || "") + (res.ten_kh ? " — " + res.ten_kh : ""));
     }
-
-    if (!tbody) return;
-    if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="' + (res.is_group ? 9 : 7) + '" class="cn-empty">Không có phát sinh trong kỳ đã chọn</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = rows.map(function (r, idx) {
-      var khCols = res.is_group
-        ? '<td class="mono">' + esc(r.ma_kh || "") + '</td><td>' + esc(r.ten_kh || "—") + '</td>'
-        : "";
-      var sd = Number(r.so_du) || 0;
-      var sdCls = sd > 0 ? "cn-debt-pos" : (sd < 0 ? "cn-debt-ok" : "cn-zero");
-      var canEditThuNo = !window.AppUtils || AppUtils.can("thu_no", "edit");
-      var isInvoice = String(r.loai_gd || "") === "PHAT_SINH" && !!r.id;
-      var canEditPay = r.co != null && !!r.id && canEditThuNo;
-
-      var chungTuHtml = isInvoice
-        ? '<a href="javascript:void(0)" class="cn-doc-link" onclick="CN.viewInvoice(\'' + esc(r.id) + '\')" title="Nhấp để xem biểu phí">' + esc(r.chung_tu || "—") + '</a>'
-        : esc(r.chung_tu || "—");
-
-      var coHtml = r.co != null
-        ? '<span class="cn-debt-ok">' + fmtMoney(r.co) + '</span>'
-        : '<span class="cn-zero">—</span>';
-
-      var menuBtns = "";
-      if (isInvoice) {
-        menuBtns += '<button type="button" onclick="CN.viewInvoice(\'' + esc(r.id) + '\')">' +
-          '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" style="width:15px;height:15px;"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg> Xem biểu phí' +
-        '</button>';
-      }
-      if (canEditPay) {
-        menuBtns += '<button type="button" onclick="CN.editPayment(\'' + esc(r.id) + '\')">' +
-          '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" style="width:15px;height:15px;"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg> Sửa đợt thu tiền' +
-        '</button>';
-      }
-
-      var actCell = menuBtns
-        ? '<td class="cn-row-act">' +
-            '<button type="button" class="cn-icon-btn" onclick="CN.toggleRowMenu(\'cn-lm-' + idx + '\', event)" title="Thao tác">' +
-              '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>' +
-            '</button>' +
-            '<div id="cn-lm-' + idx + '" class="cn-row-menu" hidden>' + menuBtns + '</div>' +
-          '</td>'
-        : '<td class="cn-row-act"><span class="cn-zero">—</span></td>';
-
-      return '<tr>' +
-        khCols +
-        '<td>' + esc(fmtDateVN(r.ngay)) + '</td>' +
-        '<td class="mono">' + chungTuHtml + '</td>' +
-        '<td>' + esc(r.dien_giai || "—") + '</td>' +
-        '<td class="num">' + (r.no != null ? fmtMoney(r.no) : '<span class="cn-zero">—</span>') + '</td>' +
-        '<td class="num">' + coHtml + '</td>' +
-        '<td class="num ' + sdCls + '">' + fmtMoney(sd) + '</td>' +
-        actCell +
-      '</tr>';
-    }).join("");
+    paintLedgerRows_();
   }
 
   function applyDebtRes(res) {
@@ -1590,29 +1800,16 @@ html.dark #cn-send-sheet {
   }
 
   function closeRowMenus() {
-    document.querySelectorAll(".cn-row-menu").forEach(function (m) { m.hidden = true; });
+    var menu = document.getElementById("cn-floating-row-menu");
+    if (menu) menu.hidden = true;
+    S.floatingMenuRowIdx = -1;
   }
 
   function toggleRowMenu(menuId, ev) {
     if (ev) ev.stopPropagation();
-    var menu = document.getElementById(menuId);
-    if (!menu) return;
-    var wasHidden = menu.hidden;
-    closeRowMenus();
-    if (!wasHidden) return;
-    menu.hidden = false;
     var btn = ev && ev.currentTarget;
-    if (btn && btn.getBoundingClientRect) {
-      var rect = btn.getBoundingClientRect();
-      var menuW = menu.offsetWidth || 170;
-      var menuH = menu.offsetHeight || 80;
-      var left = Math.max(8, Math.min(window.innerWidth - menuW - 8, rect.right - menuW));
-      var top = (rect.bottom + 4 + menuH > window.innerHeight - 8)
-        ? Math.max(8, rect.top - menuH - 4)
-        : (rect.bottom + 4);
-      menu.style.left = left + "px";
-      menu.style.top = top + "px";
-    }
+    var idx = btn ? parseInt(btn.getAttribute("data-row-idx"), 10) : NaN;
+    if (!isNaN(idx)) openFloatingRowMenu_(idx, btn);
   }
 
   async function viewInvoice(invoiceId) {
@@ -2173,6 +2370,10 @@ html.dark #cn-send-sheet {
       if (!hit) return;
       S.needsRefresh = true;
       if (tables.indexOf("DB_NHOM_KH") >= 0) window._GROUPS_CACHE = null;
+      var pageEl = $("page-cong-no");
+      if (S.initialized && pageEl && pageEl.classList.contains("active") && !S.loading) {
+        load(true);
+      }
     });
   }
   bindMutationListener_();
@@ -2218,7 +2419,7 @@ html.dark #cn-send-sheet {
   }
 
   document.addEventListener("click", function (e) {
-    if (!e.target || !e.target.closest || !e.target.closest(".cn-row-act")) {
+    if (!e.target || !e.target.closest || (!e.target.closest(".cn-row-act") && !e.target.closest("#cn-floating-row-menu"))) {
       closeRowMenus();
     }
   });

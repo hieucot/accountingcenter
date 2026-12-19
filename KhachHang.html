@@ -161,12 +161,22 @@
 
   #page-khach-hang .kh-toolbar{align-items:flex-end;flex-wrap:wrap;gap:10px}
   #page-khach-hang .kh-toolbar-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
-  #page-khach-hang .kh-icon-btn{
-    width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;
-    border-radius:var(--radius-sm);flex-shrink:0;
+  #page-khach-hang .kh-toolbar-icon{
+    width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;
+    border-radius:var(--radius-md);flex-shrink:0;
   }
-  #page-khach-hang .kh-icon-btn svg{width:16px;height:16px}
-  #page-khach-hang .kh-icon-btn.is-busy{opacity:.65;pointer-events:none}
+  #page-khach-hang .kh-toolbar-icon svg{width:16px;height:16px}
+  #page-khach-hang .kh-toolbar-icon.is-busy{opacity:.65;pointer-events:none}
+  #page-khach-hang .kh-gd-date{
+    height:34px;border:1px solid var(--input);border-radius:var(--radius-md);
+    background:var(--card);color:var(--foreground);padding:0 10px;font-size:13px;
+  }
+  #page-khach-hang .kh-btn-del-outline{
+    color:var(--destructive);border-color:var(--pill-err-border);
+  }
+  #page-khach-hang .kh-btn-del-outline:hover{
+    background:var(--pill-err-bg);border-color:var(--destructive);color:var(--destructive);
+  }
   @keyframes khSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
   #page-khach-hang .kh-spin{animation:khSpin .8s linear infinite}
   #page-khach-hang .kh-actions{white-space:nowrap;text-align:right}
@@ -227,21 +237,7 @@
   #page-khach-hang th.num,#page-khach-hang td.num{text-align:right}
 
   /* Row actions */
-  #page-khach-hang .kh-row-act{width:1px;padding:0!important;position:relative;vertical-align:middle}
-  #page-khach-hang .kh-row-act-inner{
-    position:absolute;right:8px;top:50%;transform:translateY(-50%);
-    display:none;align-items:center;gap:2px;background:var(--card);
-    border:1px solid var(--border);border-radius:var(--radius-md);padding:2px;
-  }
-  #page-khach-hang tr.row-click:hover .kh-row-act-inner,
-  #page-khach-hang tr.row-click:focus-within .kh-row-act-inner{display:inline-flex}
-  #page-khach-hang .kh-icon-btn{
-    width:28px;height:28px;border:0;border-radius:var(--radius-sm);background:transparent;
-    color:var(--muted-foreground);display:inline-flex;align-items:center;justify-content:center;padding:0;
-  }
-  #page-khach-hang .kh-icon-btn:hover{background:var(--accent-bg);color:var(--accent-foreground)}
-  #page-khach-hang .kh-icon-btn svg{width:15px;height:15px}
-  #page-khach-hang .kh-icon-btn.danger:hover{color:var(--destructive);background:var(--pill-err-bg)}
+  #page-khach-hang .kh-row-act{width:44px;text-align:right;vertical-align:middle}
   #page-khach-hang .kh-bulk{
     display:flex;align-items:center;gap:10px;flex-wrap:wrap;
     padding:10px 12px;margin-bottom:10px;border:1px solid var(--border);
@@ -349,7 +345,7 @@
   }
   #page-khach-hang .kh-tk-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
     gap: 12px;
   }
   .kh-btn-spinner {
@@ -532,22 +528,22 @@
     margin-top: 0;
   }
   #page-khach-hang .kh-card-more-btn {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--border);
+    border: 1px solid transparent;
     border-radius: var(--radius-sm);
-    background: var(--card);
+    background: transparent;
     color: var(--muted-foreground);
     cursor: pointer;
-    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   }
   #page-khach-hang .kh-card-more-btn:hover {
     background: var(--accent-bg);
     color: var(--accent-foreground);
-    border-color: var(--ring);
+    border-color: var(--border);
   }
   #page-khach-hang .kh-card-dropdown {
     position: absolute;
@@ -702,9 +698,282 @@
   #page-khach-hang .kh-cat-card:hover {
     border-color: var(--ring);
   }
+  @media (max-width: 768px) {
+    #page-khach-hang .kh-m {
+      max-height: 92dvh;
+      width: calc(100vw - 20px);
+    }
+    #page-khach-hang .kh-toolbar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      align-items: end;
+    }
+    #page-khach-hang .kh-toolbar .table-search {
+      grid-column: 1 / -1;
+      max-width: none;
+      width: 100%;
+    }
+    #page-khach-hang .kh-toolbar .field {
+      min-width: 0 !important;
+      width: 100%;
+    }
+    #page-khach-hang .kh-toolbar .kh-col-wrap {
+      display: none;
+    }
+    #page-khach-hang .kh-toolbar-actions {
+      margin-left: 0;
+      justify-content: flex-end;
+    }
+    #page-khach-hang .detail-kpis {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+    }
+    #page-khach-hang .kh-tk-filters {
+      width: 100%;
+      overflow-x: auto;
+      flex-wrap: nowrap !important;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+    #page-khach-hang .kh-tk-filters .btn {
+      flex-shrink: 0;
+    }
+    #page-khach-hang .kh-tk-status-filters {
+      max-width: 100%;
+      overflow-x: auto;
+    }
+    #page-khach-hang .kh-info-dl {
+      grid-template-columns: 115px 1fr;
+      gap: 8px 10px;
+      font-size: 13px;
+    }
+    /* Chi tiết khách hàng - Mobile */
+    #page-khach-hang .detail-hero {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    #page-khach-hang .detail-hero h1 {
+      font-size: 1.125rem;
+      line-height: 1.35;
+    }
+    #page-khach-hang .detail-hero .meta-line {
+      font-size: 0.8125rem;
+      gap: 4px 10px;
+    }
+    #page-khach-hang .kh-hero-btns {
+      display: flex;
+      gap: 8px;
+    }
+    #page-khach-hang .detail-kpis {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+      margin-bottom: 14px;
+    }
+    #page-khach-hang .detail-kpis .card {
+      padding: 12px;
+    }
+    #page-khach-hang .detail-kpis .kpi-val {
+      font-size: 0.95rem !important;
+      line-height: 1.3;
+      white-space: normal;
+      word-break: break-word;
+    }
+    #page-khach-hang #kh-p-taikhoan .kh-sec-bar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    #page-khach-hang #kh-p-taikhoan .kh-tk-actions {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px !important;
+      width: 100%;
+    }
+    #page-khach-hang #kh-p-taikhoan .kh-tk-status-filters {
+      grid-column: 1 / -1;
+      width: 100%;
+      display: flex !important;
+    }
+    #page-khach-hang #kh-p-taikhoan .kh-st-btn {
+      flex: 1 1 0;
+      text-align: center;
+      white-space: nowrap;
+      padding: 6px 8px;
+    }
+    #page-khach-hang #kh-p-taikhoan .kh-tk-actions > .btn {
+      width: 100%;
+      justify-content: center;
+    }
+    #page-khach-hang #kh-p-taikhoan .kh-tk-actions > [data-kh-add="taikhoan"] {
+      grid-column: 1 / -1;
+    }
+    #page-khach-hang .kh-tk-head {
+      flex-wrap: wrap;
+    }
+    #page-khach-hang .kh-info-card {
+      padding: 14px 16px;
+    }
+    #page-khach-hang .kh-gd-filter-card {
+      flex-direction: column;
+      align-items: stretch !important;
+      padding: 12px !important;
+      gap: 10px !important;
+    }
+    #page-khach-hang .kh-gd-filter-controls {
+      flex-direction: column;
+      align-items: stretch !important;
+      gap: 8px !important;
+      width: 100%;
+    }
+    #page-khach-hang .kh-gd-date-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+    }
+    #page-khach-hang .kh-gd-date-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    #page-khach-hang .kh-gd-date-field > span {
+      font-size: 11px;
+    }
+    #page-khach-hang .kh-gd-date {
+      width: 100%;
+      height: 34px;
+      min-width: 0;
+    }
+    #page-khach-hang .kh-gd-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
+    }
+    #page-khach-hang .kh-gd-presets .btn {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+    #page-khach-hang #kh-gd-summary {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px !important;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      width: 100%;
+    }
+    #page-khach-hang #kh-gd-summary > span {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      background: var(--muted-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      font-size: 11.5px;
+      color: var(--muted-foreground);
+    }
+    #page-khach-hang #kh-gd-summary > span strong {
+      font-size: 13px;
+    }
+    #page-khach-hang #kh-cat-m .kh-cat-head {
+      flex-wrap: wrap;
+      padding: 12px 14px !important;
+    }
+    #page-khach-hang #kh-cat-form {
+      grid-template-columns: 1fr !important;
+    }
+    #page-khach-hang #kh-cat-body {
+      grid-template-columns: 1fr !important;
+      padding: 12px 14px !important;
+    }
+  }
+  #page-khach-hang .kh-gd-date-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #page-khach-hang .kh-gd-date-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #page-khach-hang .kh-gd-presets {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #page-khach-hang .kh-inline-card .kh-inline-inp {
+    height: 34px;
+    font-size: 13px;
+  }
+  #page-khach-hang .kh-inline-m-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  #page-khach-hang .kh-inline-m-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  #page-khach-hang .kh-inline-m-field > label {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+  @media (max-width: 560px) {
+    #page-khach-hang .kh-tk-card {
+      padding: 14px;
+      gap: 10px;
+    }
+    #page-khach-hang .kh-tk-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+    #page-khach-hang .kh-tk-lbl {
+      font-size: 11.5px;
+      margin-right: 0;
+    }
+    #page-khach-hang .kh-tk-val {
+      text-align: left;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      width: 100%;
+    }
+    #page-khach-hang .kh-info-dl {
+      grid-template-columns: 1fr !important;
+      gap: 2px !important;
+    }
+    #page-khach-hang .kh-info-dl dt {
+      font-size: 11.5px;
+      margin-top: 10px;
+    }
+    #page-khach-hang .kh-info-dl dt:first-child {
+      margin-top: 0;
+    }
+    #page-khach-hang .kh-info-dl dd {
+      font-size: 13.5px;
+      font-weight: 500;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--rule);
+    }
+    #page-khach-hang .kh-info-dl dd:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+  }
 </style>
 
 <div id="page-khach-hang" class="page">
+  <div id="kh-floating-menu" class="sc-floating-menu" hidden role="menu"></div>
 
   <!-- TOP TABS: Khách hàng (mặc định) | Nhóm khách hàng -->
   <div id="kh-top-tabs" class="detail-tabs" style="margin-bottom:14px">
@@ -720,7 +989,7 @@
         <p class="sub">Danh sách khách hàng</p>
       </div>
       <div class="page-actions">
-        <button type="button" class="btn btn-primary" id="kh-btn-new" data-perm-module="khach_hang" data-perm-action="create">+ Thêm khách hàng</button>
+        <button type="button" class="btn btn-primary btn-sm" id="kh-btn-new" data-perm-module="khach_hang" data-perm-action="create">+ Thêm khách hàng</button>
       </div>
     </div>
 
@@ -774,27 +1043,30 @@
         <span class="kh-switch-track" aria-hidden="true"></span>
         <span>Bỏ theo dõi</span>
       </label>
-      <div class="kh-col-wrap">
-        <button type="button" class="btn btn-outline btn-sm" id="kh-col-btn">Cột hiển thị</button>
-        <div id="kh-col-menu" class="kh-col-menu" hidden></div>
-      </div>
       <div class="kh-toolbar-actions">
-        <button type="button" class="btn btn-outline kh-icon-btn" id="kh-btn-refresh" title="Làm mới dữ liệu" aria-label="Làm mới dữ liệu">
+        <button type="button" class="btn btn-outline kh-toolbar-icon" id="kh-btn-refresh" title="Làm mới dữ liệu" aria-label="Làm mới dữ liệu">
           <svg id="kh-refresh-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
         </button>
-        <button type="button" class="btn btn-outline kh-icon-btn" id="kh-btn-export-excel" data-perm-module="khach_hang" data-perm-action="export" title="Xuất Excel chi tiết đầy đủ" aria-label="Xuất Excel chi tiết đầy đủ">
+        <button type="button" class="btn btn-outline kh-toolbar-icon" id="kh-btn-export-excel" data-perm-module="khach_hang" data-perm-action="export" title="Xuất Excel chi tiết đầy đủ" aria-label="Xuất Excel chi tiết đầy đủ">
           <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         </button>
+        <div class="kh-col-wrap">
+          <button type="button" class="btn btn-outline kh-toolbar-icon" id="kh-col-btn" title="Cột hiển thị" aria-label="Cột hiển thị">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <div id="kh-col-menu" class="kh-col-menu" hidden></div>
+        </div>
       </div>
     </div>
 
     <div class="card table-card">
-      <div class="table-wrap">
+      <div class="table-wrap sc-table-desktop">
         <table class="data" id="kh-table">
           <thead><tr id="kh-head"></tr></thead>
           <tbody id="kh-rows"><tr><td colspan="8" class="kh-msg">Đang tải dữ liệu…</td></tr></tbody>
         </table>
       </div>
+      <div id="kh-mobile-list" class="sc-mobile-list"></div>
     </div>
     <div class="kh-pager">
       <span id="kh-count"></span>
@@ -857,7 +1129,7 @@
           <button type="button" class="btn btn-outline btn-sm" data-tk-filter="CKS">Chữ ký số</button>
           <button type="button" class="btn btn-outline btn-sm" data-tk-filter="NGAN_HANG">Ngân hàng</button>
         </div>
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <div class="kh-tk-actions" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <div class="kh-tk-status-filters" id="kh-tk-status-bar" style="display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:var(--card)">
             <button type="button" class="kh-st-btn active" data-tk-status="DANG_DUNG" title="Chỉ hiện tài khoản đang sử dụng">Đang dùng</button>
             <button type="button" class="kh-st-btn" data-tk-status="NGUNG_DUNG" title="Hiện tài khoản ngưng sử dụng">Ngưng dùng <span id="kh-cnt-ngung-dung" style="font-size:11px;opacity:0.8">(0)</span></button>
@@ -884,34 +1156,50 @@
     </div>
     <div class="detail-panel" id="kh-p-lich">
       <div class="kh-sec-bar"><button type="button" class="btn btn-primary btn-sm" data-kh-add="lich" data-perm-module="khach_hang" data-perm-action="edit">+ Thêm giai đoạn</button></div>
-      <div class="card table-card"><div class="table-wrap"><table class="data"><thead></thead><tbody></tbody></table></div></div>
+      <div class="card table-card">
+        <div class="table-wrap sc-table-desktop"><table class="data"><thead></thead><tbody></tbody></table></div>
+        <div id="kh-lich-mobile-list" class="sc-mobile-list"></div>
+      </div>
     </div>
     <div class="detail-panel" id="kh-p-phi">
       <div class="kh-sec-bar"><button type="button" class="btn btn-primary btn-sm" data-kh-add="phi" data-perm-module="khach_hang" data-perm-action="edit">+ Thêm dịch vụ</button></div>
-      <div class="card table-card"><div class="table-wrap"><table class="data"><thead></thead><tbody></tbody></table></div></div>
+      <div class="card table-card">
+        <div class="table-wrap sc-table-desktop"><table class="data"><thead></thead><tbody></tbody></table></div>
+        <div id="kh-phi-mobile-list" class="sc-mobile-list"></div>
+      </div>
     </div>
     <div class="detail-panel" id="kh-p-pc">
       <div class="kh-sec-bar"><button type="button" class="btn btn-primary btn-sm" data-kh-add="pc" data-perm-module="khach_hang" data-perm-action="edit">+ Phân công</button></div>
-      <div class="card table-card"><div class="table-wrap"><table class="data"><thead></thead><tbody></tbody></table></div></div>
+      <div class="card table-card">
+        <div class="table-wrap sc-table-desktop"><table class="data"><thead></thead><tbody></tbody></table></div>
+        <div id="kh-pc-mobile-list" class="sc-mobile-list"></div>
+      </div>
     </div>
     <div class="detail-panel" id="kh-p-gd">
-      <div class="card" style="padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px">
-          <span style="color:var(--muted);font-weight:500">Từ ngày:</span>
-          <input type="date" id="kh-gd-from" style="height:30px;border:1px solid var(--input);border-radius:var(--radius-sm);background:var(--card);color:var(--foreground);padding:0 8px;font-size:12.5px" />
-          <span style="color:var(--muted-foreground);font-weight:500">Đến ngày:</span>
-          <input type="date" id="kh-gd-to" style="height:30px;border:1px solid var(--input);border-radius:var(--radius-sm);background:var(--card);color:var(--foreground);padding:0 8px;font-size:12.5px" />
-          <button type="button" class="btn btn-primary btn-sm" id="kh-gd-btn-filter">Xem</button>
-          <button type="button" class="btn btn-outline btn-xs" data-gd-preset="month">Tháng này</button>
-          <button type="button" class="btn btn-outline btn-xs" data-gd-preset="year">Năm nay</button>
-          <button type="button" class="btn btn-outline btn-xs" data-gd-preset="all">Tất cả</button>
+      <div class="card kh-gd-filter-card" style="padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div class="kh-gd-filter-controls" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px">
+          <div class="kh-gd-date-pair">
+            <label class="kh-gd-date-field"><span style="color:var(--muted-foreground);font-weight:500">Từ ngày</span><input type="date" id="kh-gd-from" class="kh-gd-date" /></label>
+            <label class="kh-gd-date-field"><span style="color:var(--muted-foreground);font-weight:500">Đến ngày</span><input type="date" id="kh-gd-to" class="kh-gd-date" /></label>
+          </div>
+          <div class="kh-gd-presets">
+            <button type="button" class="btn btn-primary btn-sm" id="kh-gd-btn-filter">Xem</button>
+            <button type="button" class="btn btn-outline btn-xs" data-gd-preset="month">Tháng này</button>
+            <button type="button" class="btn btn-outline btn-xs" data-gd-preset="year">Năm nay</button>
+            <button type="button" class="btn btn-outline btn-xs" data-gd-preset="all">Tất cả</button>
+          </div>
         </div>
         <div id="kh-gd-summary" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12.5px"></div>
       </div>
-      <div class="card table-card"><div class="table-wrap"><table class="data">
-        <thead><tr><th style="width:100px">Ngày</th><th style="width:110px">Loại</th><th style="width:110px">Số HĐ</th><th>Nội dung</th><th class="num" style="width:125px">PS nợ</th><th class="num" style="width:125px">PS có</th><th class="num" style="width:130px">Số dư</th></tr></thead>
-        <tbody></tbody>
-      </table></div></div>
+      <div class="card table-card">
+        <div class="table-wrap sc-table-desktop">
+          <table class="data">
+            <thead><tr><th style="width:100px">Ngày</th><th style="width:110px">Loại</th><th style="width:110px">Số HĐ</th><th>Nội dung</th><th class="num" style="width:125px">PS nợ</th><th class="num" style="width:125px">PS có</th><th class="num" style="width:130px">Số dư</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="kh-gd-mobile-list" class="sc-mobile-list"></div>
+      </div>
     </div>
   </div>
 
@@ -973,7 +1261,7 @@
   <!-- Modal Danh mục nhà cung cấp & Cổng dịch vụ số -->
   <div id="kh-cat-bg" class="kh-m-bg" hidden style="z-index:75"></div>
   <div id="kh-cat-m" class="kh-m" hidden role="dialog" style="z-index:76;max-width:960px;width:95%;max-height:88vh;display:flex;flex-direction:column">
-    <div class="kh-m-head" style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+    <div class="kh-m-head kh-cat-head" style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px">
       <div style="flex:1;min-width:0">
         <h2 style="font-size:16px;font-weight:600;margin:0">Danh mục nhà cung cấp & Cổng dịch vụ số</h2>
         <div style="font-size:12px;color:var(--muted);margin-top:2px">Quản lý và tra cứu nhà cung cấp HĐĐT, Chữ ký số, BHXH, Cổng Thuế và Ngân hàng</div>
@@ -986,7 +1274,7 @@
       </div>
     </div>
     <div style="padding:10px 18px;border-bottom:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--muted-bg)">
-      <input type="text" id="kh-cat-search" placeholder="Tìm nhanh nhà cung cấp, mã ngân hàng..." style="flex:1;min-width:180px;height:32px;padding:0 10px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);color:var(--foreground);font-size:12.5px" />
+      <input type="text" id="kh-cat-search" placeholder="Tìm nhanh nhà cung cấp, mã ngân hàng..." style="flex:1;min-width:180px;height:34px;padding:0 10px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);color:var(--foreground);font-size:13px" />
       <div id="kh-cat-tabs" style="display:flex;gap:4px;flex-wrap:wrap">
         <button type="button" class="btn btn-outline btn-sm active" data-cat-tab="ALL">Tất cả</button>
         <button type="button" class="btn btn-outline btn-sm" data-cat-tab="THUE">Thuế</button>
@@ -1040,31 +1328,22 @@
         <h1>Nhóm khách hàng</h1>
         <p class="sub">Quản lý các nhóm công ty và người đại diện quản lý</p>
       </div>
-      <button type="button" class="btn btn-primary" data-perm-module="khach_hang" data-perm-action="create" onclick="openGroupModal()">+ Thêm nhóm</button>
+      <button type="button" class="btn btn-primary btn-sm" data-perm-module="khach_hang" data-perm-action="create" onclick="openGroupModal()">+ Thêm nhóm</button>
     </div>
 
-    <div class="grid" style="margin-bottom:1rem">
-      <div class="card span-4">
-        <div class="card-head">
-          <span class="label">Tổng số nhóm</span>
-          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
-        </div>
+    <div class="kpi-strip cols-3">
+      <div class="kpi-cell">
+        <span class="kpi-label">Tổng số nhóm</span>
         <div class="kpi-val" id="gr-kpi-groups">—</div>
         <div class="kpi-delta">Nhóm khách hàng</div>
       </div>
-      <div class="card span-4">
-        <div class="card-head">
-          <span class="label">Tổng công ty trong nhóm</span>
-          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/></svg></span>
-        </div>
+      <div class="kpi-cell">
+        <span class="kpi-label">Tổng công ty trong nhóm</span>
         <div class="kpi-val" id="gr-kpi-members">—</div>
         <div class="kpi-delta">Thành viên thuộc nhóm</div>
       </div>
-      <div class="card span-4">
-        <div class="card-head">
-          <span class="label">Tổng phí định kỳ / tháng</span>
-          <span class="ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
-        </div>
+      <div class="kpi-cell">
+        <span class="kpi-label">Tổng phí định kỳ / tháng</span>
         <div class="kpi-val pos" id="gr-kpi-fee">—</div>
         <div class="kpi-delta">Phí hàng tháng cộng gộp</div>
       </div>
@@ -1078,7 +1357,7 @@
     </div>
 
     <div class="card table-card">
-      <div class="table-wrap">
+      <div class="table-wrap sc-table-desktop">
         <table class="data" id="table-groups">
           <thead>
             <tr>
@@ -1092,103 +1371,113 @@
             </tr>
           </thead>
           <tbody id="table-groups-body">
-            <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">Đang tải dữ liệu…</td></tr>
+            <tr><td colspan="7" style="text-align:center;color:var(--muted-foreground);padding:2rem">Đang tải dữ liệu…</td></tr>
           </tbody>
         </table>
       </div>
+      <div id="gr-mobile-list" class="sc-mobile-list"></div>
     </div>
   </div>
 
-  <!-- Modal Thêm / Sửa Nhóm Khách Hàng -->
-  <div id="group-modal-bg" class="ui-overlay" hidden onclick="closeGroupModal()"></div>
-  <div id="group-modal" class="ui-confirm" style="width:min(560px,calc(100vw - 32px));padding:0;border-radius:var(--radius);overflow:hidden;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border)" hidden role="dialog" aria-modal="true">
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--muted-bg)">
-      <h3 id="group-modal-title" style="margin:0;font-size:15px;font-weight:600;color:var(--foreground)">Thêm nhóm khách hàng</h3>
-      <button type="button" onclick="closeGroupModal()" style="border:0;background:transparent;cursor:pointer;font-size:20px;color:var(--muted-foreground);line-height:1;padding:0 4px" aria-label="Đóng">&times;</button>
+  <!-- Modal Thêm / Sửa Nhóm Khách Hàng (Shadcn Dialog) -->
+  <div id="group-modal-bg" class="kh-m-bg" hidden onclick="closeGroupModal()"></div>
+  <div id="group-modal" class="kh-m" style="width:min(560px,calc(100vw - 24px))" hidden role="dialog" aria-modal="true">
+    <div class="kh-m-head">
+      <h2 id="group-modal-title">Thêm nhóm khách hàng</h2>
+      <button type="button" class="kh-m-x" onclick="closeGroupModal()" aria-label="Đóng" title="Đóng">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
     </div>
-    <form id="group-form" onsubmit="event.preventDefault(); saveGroup();" style="margin:0;padding:16px 20px 20px;display:flex;flex-direction:column;gap:12px;max-height:78vh;overflow-y:auto">
-      <input type="hidden" id="gr-form-id" />
-      <div class="field-row" style="gap:12px">
-        <div class="field" style="flex:0 0 150px">
-          <label>Mã nhóm</label>
-          <input type="text" id="gr-form-ma" class="mono" placeholder="Tự sinh nếu trống" />
-        </div>
-        <div class="field" style="flex:1">
-          <label>Tên nhóm công ty <span style="color:var(--negative)">*</span></label>
-          <input type="text" id="gr-form-ten" placeholder="Nhóm Công ty A" required />
+    <form id="group-form" onsubmit="event.preventDefault(); saveGroup();" style="display:flex;flex-direction:column;flex:1;min-height:0;margin:0">
+      <div class="kh-m-scroll">
+        <div class="kh-m-body">
+          <input type="hidden" id="gr-form-id" />
+          <div class="kh-m-row">
+            <label class="kh-field">
+              <span>Mã nhóm</span>
+              <input type="text" id="gr-form-ma" class="mono" placeholder="Tự sinh nếu trống" />
+            </label>
+            <label class="kh-field">
+              <span>Tên nhóm công ty <em style="color:var(--destructive)">*</em></span>
+              <input type="text" id="gr-form-ten" placeholder="Nhóm Công ty A" required />
+            </label>
+          </div>
+          <div class="kh-m-row">
+            <label class="kh-field">
+              <span>Người đại diện / quản lý</span>
+              <input type="text" id="gr-form-ql" placeholder="Họ và tên" />
+            </label>
+            <label class="kh-field">
+              <span>Số điện thoại</span>
+              <input type="text" id="gr-form-sdt" placeholder="09xxxx" />
+            </label>
+          </div>
+          <label class="kh-field">
+            <span>Email liên hệ</span>
+            <input type="email" id="gr-form-email" placeholder="email@congty.com" />
+          </label>
+          <div class="kh-field">
+            <span>Khách hàng thành viên trong nhóm (<span id="gr-member-count">0</span> đã chọn)</span>
+            <div style="position:relative;width:100%">
+              <input type="search" id="gr-member-search" placeholder="Gõ mã KH, tên công ty hoặc MST để chọn thêm…" autocomplete="off"
+                oninput="renderGroupMemberPicker(this.value)" onfocus="renderGroupMemberPicker(this.value)" />
+              <div id="gr-member-dropdown" hidden style="position:absolute;top:calc(100% + 4px);left:0;right:0;width:100%;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:var(--radius-md);max-height:190px;overflow-y:auto;z-index:1300;box-shadow:var(--shadow-popover)"></div> <!-- taste-skill-ignore -->
+            </div>
+            <div id="gr-selected-members" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;min-height:24px"></div>
+          </div>
+          <label class="kh-field">
+            <span>Ghi chú</span>
+            <textarea id="gr-form-ghichu" rows="2" placeholder="Ghi chú thêm…"></textarea>
+          </label>
         </div>
       </div>
-      <div class="field-row" style="gap:12px">
-        <div class="field" style="flex:1">
-          <label>Người đại diện / quản lý</label>
-          <input type="text" id="gr-form-ql" placeholder="Họ và tên" />
-        </div>
-        <div class="field" style="flex:1">
-          <label>Số điện thoại</label>
-          <input type="text" id="gr-form-sdt" placeholder="09xxxx" />
-        </div>
-      </div>
-      <div class="field">
-        <label>Email liên hệ</label>
-        <input type="email" id="gr-form-email" placeholder="email@congty.com" />
-      </div>
-
-      <!-- Chọn nhiều công ty vào nhóm (dạng input tìm kiếm + chip có nút xóa) -->
-      <div class="field">
-        <label>Khách hàng thành viên trong nhóm (<span id="gr-member-count">0</span> đã chọn)</label>
-        <div style="position:relative;width:100%">
-          <input type="search" id="gr-member-search" style="width:100%;box-sizing:border-box" placeholder="Gõ mã KH, tên công ty hoặc MST để chọn thêm…" autocomplete="off"
-            oninput="renderGroupMemberPicker(this.value)" onfocus="renderGroupMemberPicker(this.value)" />
-          <div id="gr-member-dropdown" hidden style="position:absolute;top:calc(100% + 4px);left:0;right:0;width:100%;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:var(--radius-md);max-height:190px;overflow-y:auto;z-index:1300;box-shadow:var(--shadow-popover)"></div> <!-- taste-skill-ignore -->
-        </div>
-        <div id="gr-selected-members" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;min-height:28px"></div>
-      </div>
-
-      <div class="field">
-        <label>Ghi chú</label>
-        <textarea id="gr-form-ghichu" rows="2" placeholder="Ghi chú thêm…" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);color:var(--foreground);font:inherit;font-size:13.5px;resize:vertical;outline:none"></textarea>
-      </div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--rule);padding-top:12px">
+      <div class="kh-m-foot">
         <button type="button" class="btn btn-outline btn-sm" onclick="closeGroupModal()">Hủy</button>
         <button type="submit" class="btn btn-primary btn-sm" id="gr-btn-save">Lưu nhóm</button>
       </div>
     </form>
   </div>
 
-  <!-- Modal Xem & Quản lý Thành Viên Nhóm -->
-  <div id="group-members-bg" class="ui-overlay" hidden onclick="closeGroupMembersModal()"></div>
-  <div id="group-members-modal" class="ui-confirm" style="width:min(680px,calc(100vw - 32px))" hidden role="dialog" aria-modal="true">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
-      <div>
-        <h3 id="grm-title" style="margin:0;font-size:1.05rem;font-weight:600">Thành viên nhóm</h3>
-        <p id="grm-sub" style="margin:2px 0 0;font-size:0.8rem;color:var(--muted)"></p>
+  <!-- Modal Xem & Quản lý Thành Viên Nhóm (Shadcn Dialog) -->
+  <div id="group-members-bg" class="kh-m-bg" hidden onclick="closeGroupMembersModal()"></div>
+  <div id="group-members-modal" class="kh-m" style="width:min(680px,calc(100vw - 24px))" hidden role="dialog" aria-modal="true">
+    <div class="kh-m-head">
+      <div style="min-width:0;flex:1">
+        <h2 id="grm-title">Thành viên nhóm</h2>
+        <p id="grm-sub" style="margin:2px 0 0;font-size:12px;color:var(--muted-foreground)"></p>
       </div>
-      <button type="button" class="btn btn-outline btn-sm" onclick="closeGroupMembersModal()" style="border:0;padding:4px 8px;font-size:1.2rem;line-height:1" aria-label="Đóng">&times;</button>
+      <button type="button" class="kh-m-x" onclick="closeGroupMembersModal()" aria-label="Đóng" title="Đóng">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
     </div>
-    <div class="field" style="margin-bottom:1rem">
-      <label>Thêm khách hàng vào nhóm</label>
-      <div style="position:relative;width:100%">
-        <input type="search" id="grm-member-search" style="width:100%;box-sizing:border-box" placeholder="Gõ mã KH, tên công ty hoặc MST để chọn thêm…" autocomplete="off"
-          oninput="renderGroupMembersModalPicker(this.value)" onfocus="renderGroupMembersModalPicker(this.value)" />
-        <div id="grm-member-dropdown" hidden style="position:absolute;top:calc(100% + 4px);left:0;right:0;width:100%;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:var(--radius-md);max-height:190px;overflow-y:auto;z-index:1300;box-shadow:var(--shadow-popover)"></div> <!-- taste-skill-ignore -->
+    <div class="kh-m-scroll">
+      <div class="kh-m-body">
+        <div class="kh-field">
+          <span>Thêm khách hàng vào nhóm</span>
+          <div style="position:relative;width:100%">
+            <input type="search" id="grm-member-search" placeholder="Gõ mã KH, tên công ty hoặc MST để chọn thêm…" autocomplete="off"
+              oninput="renderGroupMembersModalPicker(this.value)" onfocus="renderGroupMembersModalPicker(this.value)" />
+            <div id="grm-member-dropdown" hidden style="position:absolute;top:calc(100% + 4px);left:0;right:0;width:100%;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:var(--radius-md);max-height:190px;overflow-y:auto;z-index:1300;box-shadow:var(--shadow-popover)"></div> <!-- taste-skill-ignore -->
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-md)">
+          <table class="data" id="table-group-members">
+            <thead>
+              <tr>
+                <th style="width:90px">Mã KH</th>
+                <th>Tên khách hàng</th>
+                <th style="width:120px">MST</th>
+                <th class="num" style="width:120px">Phí tháng</th>
+                <th style="width:70px;text-align:center">Gỡ</th>
+              </tr>
+            </thead>
+            <tbody id="table-group-members-body"></tbody>
+          </table>
+        </div>
       </div>
     </div>
-    <div class="table-wrap" style="max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-md)">
-      <table class="data" id="table-group-members">
-        <thead>
-          <tr>
-            <th style="width:90px">Mã KH</th>
-            <th>Tên khách hàng</th>
-            <th style="width:120px">MST</th>
-            <th class="num" style="width:120px">Phí tháng</th>
-            <th style="width:70px;text-align:center">Gỡ</th>
-          </tr>
-        </thead>
-        <tbody id="table-group-members-body"></tbody>
-      </table>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem">
-      <span id="grm-summary" style="font-size:0.85rem;font-weight:600;color:var(--primary)"></span>
+    <div class="kh-m-foot" style="justify-content:space-between;align-items:center">
+      <span id="grm-summary" style="font-size:13px;font-weight:600;color:var(--foreground)"></span>
       <div style="display:flex;gap:8px">
         <button type="button" class="btn btn-outline btn-sm" onclick="closeGroupMembersModal()">Đóng</button>
         <button type="button" class="btn btn-primary btn-sm" id="grm-btn-save" onclick="saveGroupMembers()">Lưu</button>
@@ -1473,9 +1762,30 @@
     return null;
   }
 
-  function closeAllMenus() {
-    document.querySelectorAll(".kh-menu").forEach(function (m) { m.hidden = true; });
+  var _khFloatMenuKey = "";
+  function openFloatingMenu_(btn, key, html) {
+    var m = document.getElementById("kh-floating-menu");
+    if (!m || !btn) return;
+    if (!m.hidden && _khFloatMenuKey === key) { closeAllMenus(); return; }
+    _khFloatMenuKey = key;
+    m.innerHTML = html;
+    m.hidden = false;
+    var r = btn.getBoundingClientRect();
+    var mw = m.offsetWidth || 180;
+    var mh = m.offsetHeight || 110;
+    var left = Math.min(window.innerWidth - mw - 12, Math.max(12, r.right - mw));
+    var top = r.bottom + 6;
+    if (top + mh > window.innerHeight - 12) top = Math.max(12, r.top - mh - 6);
+    m.style.left = left + "px";
+    m.style.top = top + "px";
   }
+  function closeAllMenus() {
+    var m = document.getElementById("kh-floating-menu");
+    if (m) m.hidden = true;
+    _khFloatMenuKey = "";
+    document.querySelectorAll(".kh-menu").forEach(function (el) { el.hidden = true; });
+  }
+  window._khFloatMenu = { open: openFloatingMenu_, close: closeAllMenus };
 
   var KH_MUTATION_TABLES = {
     apiSetFollow: ["DB_KHACH_HANG"],
@@ -1733,9 +2043,15 @@
   }
 
   function renderHead() {
-    $("kh-head").innerHTML =
+    var head = $("kh-head");
+    if (!head) return;
+    var cols = activeCols();
+    var sig = cols.map(function (c) { return c.id; }).join("|");
+    if (head.getAttribute("data-cols-sig") === sig && head.children.length) return;
+    head.setAttribute("data-cols-sig", sig);
+    head.innerHTML =
       '<th class="kh-check-col"><input type="checkbox" id="kh-check-all" title="Chọn tất cả trang này"/></th>' +
-      activeCols().map(function (c) {
+      cols.map(function (c) {
         var cls = (c.id === "phi" || c.id === "cong_no") ? ' class="num"' : "";
         return "<th" + cls + ">" + esc(c.label) + "</th>";
       }).join("") +
@@ -1782,12 +2098,32 @@
     sel.value = value || "";
   }
 
+  function stripKhVn_(s) {
+    return String(s || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/Đ/g, "D")
+      .toLowerCase();
+  }
+
+  function indexCustomerItem_(it) {
+    if (!it || typeof it !== "object") return it;
+    var raw = [it.ma_kh, it.ten_kh, it.mst, it.loai_hinh_ten, it.loai_dv_ten, it.ten_nv, it.trang_thai_ten, it.ghi_chu]
+      .join(" ")
+      .toLowerCase();
+    it._khHayRaw = raw;
+    it._khHayNorm = stripKhVn_(raw);
+    return it;
+  }
+
   /**
    * Lọc và tìm kiếm trực tiếp trên bộ nhớ trình duyệt (0ms độ trễ)
    */
   function applyClientFilter() {
     if (!Array.isArray(S.pool)) return false;
-    var q = ($("kh-q").value || "").trim().toLowerCase();
+    var qRaw = ($("kh-q").value || "").trim().toLowerCase();
+    var qNorm = qRaw ? stripKhVn_(qRaw) : "";
     var fStatus = $("kh-f-status").value;
     var fLoai = $("kh-f-loai").value;
     var fNv = $("kh-f-nv").value;
@@ -1804,9 +2140,9 @@
         var list = it.ma_nv_list || [];
         if (list.indexOf(fNv) === -1 && String(it.ma_nv || "") !== fNv) return false;
       }
-      if (q) {
-        var str = [it.ma_kh, it.ten_kh, it.mst, it.loai_hinh_ten, it.loai_dv_ten, it.ten_nv, it.trang_thai_ten, it.ghi_chu].join(" ").toLowerCase();
-        if (str.indexOf(q) === -1) return false;
+      if (qRaw) {
+        if (it._khHayRaw === undefined) indexCustomerItem_(it);
+        if (it._khHayRaw.indexOf(qRaw) === -1 && it._khHayNorm.indexOf(qNorm) === -1) return false;
       }
       return true;
     });
@@ -1882,11 +2218,11 @@
         return;
       }
 
-      S.pool = res.items || [];
+      S.pool = (res.items || []).map(indexCustomerItem_);
       S.poolLoaded = true;
       S.needsRefresh = false;
       if (window.AppQuery) {
-        AppQuery.set("customers:pool", S.pool.slice(), { tables: ["DB_KHACH_HANG", "DB_NHOM_KH"] });
+        AppQuery.set("customers:pool", S.pool.slice(), { tables: ["DB_KHACH_HANG", "DB_NHOM_KH"], persist: false });
       }
       window._CUSTOMERS_CACHE = S.pool.slice();
       if (res.filters) S.filters = res.filters;
@@ -2079,31 +2415,19 @@
     var cols = activeCols();
     var colCount = cols.length + 2; // checkbox + actions
 
+    var mList = $("kh-mobile-list");
+    var dotsSvg = '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>';
     if (!res.items || !res.items.length) {
       $("kh-rows").innerHTML = msgRow(colCount, "Không có khách hàng phù hợp");
+      if (mList) mList.innerHTML = '<div class="sc-m-empty">Không có khách hàng phù hợp</div>';
     } else {
       $("kh-rows").innerHTML = res.items.map(function (c) {
         var ma = esc(c.ma_kh);
-        var unfollow = !c.bo_theo_doi;
         var checked = S.selected[c.ma_kh] ? " checked" : "";
         var selCls = S.selected[c.ma_kh] ? " kh-selected" : "";
-        var canKhEdit = !window.AppUtils || AppUtils.can("khach_hang", "edit");
         var menu =
-          '<td class="kh-row-act" style="width:40px">' +
-            '<div class="kh-menu-wrap">' +
-              '<button type="button" class="kh-icon-btn" title="Thao tác" data-act="menu" data-ma="' + ma + '">' +
-                '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>' +
-              '</button>' +
-              '<div class="kh-menu" hidden data-menu-for="' + ma + '">' +
-                '<button type="button" data-act="view" data-ma="' + ma + '">' +
-                  '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg> Xem</button>' +
-                (canKhEdit ? '<button type="button" data-act="edit" data-ma="' + ma + '">' +
-                  '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg> Sửa</button>' +
-                '<button type="button" data-act="follow" data-ma="' + ma + '" data-follow="' + (unfollow ? "0" : "1") + '"' + (unfollow ? ' class="danger"' : "") + '>' +
-                  (unfollow ? "Bỏ theo dõi" : "Theo dõi lại") +
-                '</button>' : '') +
-              '</div>' +
-            '</div>' +
+          '<td class="kh-row-act">' +
+            '<button type="button" class="sc-act-btn" title="Thao tác" aria-label="Thao tác" data-act="menu" data-ma="' + ma + '">' + dotsSvg + '</button>' +
           '</td>';
         return '<tr class="row-click' + selCls + '" data-ma="' + ma + '">' +
           '<td class="kh-check-col" onclick="event.stopPropagation()">' +
@@ -2111,6 +2435,38 @@
           "</td>" +
           cols.map(function (col) { return cellFor(col, c); }).join("") + menu + "</tr>";
       }).join("");
+
+      if (mList) {
+        mList.innerHTML = res.items.map(function (c) {
+          var ma = esc(c.ma_kh);
+          var checked = S.selected[c.ma_kh] ? " checked" : "";
+          var cn = Number(c.cong_no) || 0;
+          var cnColor = cn > 0 ? "color:var(--destructive);font-weight:600" : (cn < 0 ? "color:var(--positive);font-weight:600" : "color:var(--muted-foreground)");
+          var cnText = cn === 0 ? "0 đ" : AppUtils.moneyFull(cn, { suffix: " đ", empty: "0 đ" });
+          return '<div class="sc-m-card" data-ma="' + ma + '" style="cursor:pointer">' +
+            '<div class="sc-m-head">' +
+              '<div style="display:flex;align-items:flex-start;gap:8px;min-width:0;flex:1">' +
+                '<input type="checkbox" class="kh-row-check" data-ma="' + ma + '"' + checked + ' onclick="event.stopPropagation()" style="margin-top:3px;width:15px;height:15px;accent-color:var(--primary);flex-shrink:0" />' +
+                '<div style="min-width:0;flex:1">' +
+                  '<div class="sc-m-title">' + esc(c.ten_kh) + (c.bo_theo_doi ? ' <span class="pill pill-mute">Bỏ theo dõi</span>' : '') + '</div>' +
+                  '<div class="sc-m-sub">' + ma + (c.mst ? (' - MST ' + esc(c.mst)) : '') + (c.loai_hinh_ten ? (' - ' + esc(c.loai_hinh_ten)) : '') + '</div>' +
+                '</div>' +
+              '</div>' +
+              pill(c.trang_thai, c.trang_thai_ten) +
+            '</div>' +
+            '<div class="sc-m-grid">' +
+              '<div class="sc-m-field"><span class="sc-m-lbl">Mức phí</span><span class="sc-m-val mono">' + esc(feeLabel(c.phi_hien_hanh)) + '</span></div>' +
+              '<div class="sc-m-field"><span class="sc-m-lbl">Công nợ</span><span class="sc-m-val mono" style="' + cnColor + '">' + esc(cnText) + '</span></div>' +
+              '<div class="sc-m-field"><span class="sc-m-lbl">NV phụ trách</span><span class="sc-m-val">' + esc(c.ten_nv || "—") + '</span></div>' +
+              '<div class="sc-m-field"><span class="sc-m-lbl">Nhóm</span><span class="sc-m-val">' + esc(c.ten_nhom || "—") + '</span></div>' +
+            '</div>' +
+            '<div class="sc-m-foot" onclick="event.stopPropagation()">' +
+              '<span style="font-size:11.5px;color:var(--muted-foreground)">Nhấn thẻ để xem chi tiết</span>' +
+              '<button type="button" class="sc-act-btn" title="Thao tác" aria-label="Thao tác" data-act="menu" data-ma="' + ma + '">' + dotsSvg + '</button>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+      }
     }
     $("kh-count").textContent = (res.total || 0) + " khách" + (res._ms != null && res._ms > 0 ? " - " + res._ms + "ms" : "");
     renderPagerNums(res);
@@ -2354,14 +2710,26 @@
         S.creatingNew = false;
         S.ma = maNew;
         syncCreatingTabsLock();
+        var newId = (res && (res.key || res.id)) || optCust.id;
+        var newDetail = {
+          _mode: "all",
+          _full: true,
+          ma_kh: maNew,
+          id_kh: newId,
+          khach: Object.assign({}, optCust, { id: newId, ma_kh: maNew }),
+          chi_nhanh: [],
+          lich: [],
+          phi: [],
+          phi_hien_hanh: null,
+          phan_cong: [],
+          tai_khoan: []
+        };
+        S.detail = newDetail;
+        setCachedDetail(maNew, newDetail);
+        setInfoEditMode(false);
+        renderDetail();
+        showTab("taikhoan");
         toast("Đã tạo khách hàng " + maNew + ". Bạn có thể tiếp tục nhập tài khoản, dịch vụ, phân công...", "ok");
-        return call("apiGetCustomerDetail", { ma_kh: maNew }).then(function (d) {
-          S.detail = d;
-          setCachedDetail(maNew, d);
-          setInfoEditMode(false);
-          renderDetail();
-          showTab("taikhoan");
-        });
       }).catch(function (err) {
         restoreKhState_(snapNew);
         applyClientFilter();
@@ -2411,8 +2779,12 @@
     call("apiSaveRecord", { table: "DB_KHACH_HANG", key: khKey, data: data }).then(function () {
       syncPoolCaches_();
       toast("Đã lưu thông tin khách hàng " + newMaKh, "ok");
-      refreshDetail();
-      if (newMaKh !== oldMaKh) loadList(true);
+      if (newMaKh !== oldMaKh) {
+        refreshDetail();
+        loadList(true);
+      } else if (S.detail && S.detail._full) {
+        setCachedDetail(newMaKh, S.detail);
+      }
     }).catch(function (err) {
       restoreKhState_(snapEdit);
       renderDetail();
@@ -2499,7 +2871,33 @@
     }
 
     var req = ++S.detailReq;
-    var extraBuf = null;
+    S._extraLoadingReq = 0;
+
+    function loadExtraDetail_() {
+      if (S.ma !== ma || req !== S.detailReq) return;
+      if (S._extraLoadingReq === req) return;
+      if (S.detail && S.detail._full) return;
+      S._extraLoadingReq = req;
+      call("apiGetCustomerDetail", { ma_kh: ma, mode: "extra" }).then(function (ex) {
+        if (S.ma !== ma || req !== S.detailReq || !ex || ex.error) return;
+        if (S.detail && S.detail.khach) {
+          S.detail.lich = ex.lich || [];
+          S.detail.phi = ex.phi || [];
+          S.detail.phi_hien_hanh = ex.phi_hien_hanh || null;
+          S.detail.phan_cong = ex.phan_cong || [];
+          S.detail._full = true;
+          if (ex.trang_thai) {
+            S.detail.khach.trang_thai = ex.trang_thai;
+            S.detail.khach.trang_thai_ten = ex.trang_thai_ten;
+          }
+          setCachedDetail(ma, S.detail);
+          renderDetail({ skipTaiKhoan: true });
+        }
+      }).catch(function () {
+        if (S._extraLoadingReq === req) S._extraLoadingReq = 0;
+      });
+    }
+    S._loadExtraDetail = loadExtraDetail_;
 
     // 3. Nhịp 1: Tải nhanh phần cốt lõi (Thông tin KH + Chi nhánh + Tài khoản số)
     call("apiGetCustomerDetail", { ma_kh: ma, mode: "core" }).then(function (d) {
@@ -2510,52 +2908,30 @@
         toast(d.error, "err");
         return;
       }
-      if (extraBuf) {
-        d.lich = extraBuf.lich || [];
-        d.phi = extraBuf.phi || [];
-        d.phi_hien_hanh = extraBuf.phi_hien_hanh || null;
-        d.phan_cong = extraBuf.phan_cong || [];
-        if (d.khach && extraBuf.trang_thai) {
-          d.khach.trang_thai = extraBuf.trang_thai;
-          d.khach.trang_thai_ten = extraBuf.trang_thai_ten;
-        }
-        S.detail = d;
-        setCachedDetail(ma, d);
-        renderDetail();
-      } else {
-        if (d.khach && summary && !d.khach.trang_thai && summary.trang_thai) {
+      if (d.khach && summary) {
+        if (!d.khach.trang_thai && summary.trang_thai) {
           d.khach.trang_thai = summary.trang_thai;
           d.khach.trang_thai_ten = summary.trang_thai_ten;
         }
-        S.detail = d;
-        renderDetail();
+        if (!d.khach.loai_dv && summary.loai_dv) {
+          d.khach.loai_dv = summary.loai_dv;
+          d.khach.loai_dv_ten = summary.loai_dv_ten;
+        }
+        if (!d.phi_hien_hanh && summary.phi_hien_hanh) {
+          d.phi_hien_hanh = summary.phi_hien_hanh;
+        }
       }
+      S.detail = d;
+      renderDetail();
       if (S.tab === "gd") loadGd();
+      // 4. Nhịp 2: Sau khi core hiển thị xong mới tải phần phụ ở nền (không tranh chấp tài nguyên với core)
+      loadExtraDetail_();
     }).catch(function (e) {
       if (S.ma !== ma || req !== S.detailReq) return;
       $("kh-d-ten").textContent = "Lỗi";
       $("kh-info").innerHTML = '<div class="kh-err">' + esc(e.message) + "</div>";
       toast(e.message, "err");
     });
-
-    // 4. Nhịp 2: Tải song song Lịch sử hoạt động + Phí DV + Phân công
-    call("apiGetCustomerDetail", { ma_kh: ma, mode: "extra" }).then(function (ex) {
-      if (S.ma !== ma || req !== S.detailReq || !ex || ex.error) return;
-      if (S.detail && S.detail.khach) {
-        S.detail.lich = ex.lich || [];
-        S.detail.phi = ex.phi || [];
-        S.detail.phi_hien_hanh = ex.phi_hien_hanh || null;
-        S.detail.phan_cong = ex.phan_cong || [];
-        if (ex.trang_thai) {
-          S.detail.khach.trang_thai = ex.trang_thai;
-          S.detail.khach.trang_thai_ten = ex.trang_thai_ten;
-        }
-        setCachedDetail(ma, S.detail);
-        renderDetail({ skipTaiKhoan: true });
-      } else {
-        extraBuf = ex;
-      }
-    }).catch(function () {});
   }
 
   function backToList() {
@@ -2583,6 +2959,9 @@
     // Tab giao dịch tải khi người dùng mở
     if (tab === "gd" && S.detail) loadGd();
     if (tab === "taikhoan" && S.detail) renderTaiKhoan();
+    if ((tab === "lich" || tab === "phi" || tab === "pc") && S.detail && !S.detail._full && typeof S._loadExtraDetail === "function") {
+      S._loadExtraDetail();
+    }
   }
 
   function renderDetail(opts) {
@@ -2714,8 +3093,8 @@
         }
         return '<tr data-kind="' + kind + '" data-id="' + esc(r.id) + '">' + cells(r) +
           (showActCol ? ('<td class="kh-actions">' +
-          (canSubEdit ? '<button type="button" class="btn btn-outline btn-sm" data-kh-edit="' + kind + '">Sửa</button>' : '') +
-          (canSubDel ? '<button type="button" class="btn btn-outline btn-sm" data-kh-del="' + kind + '">Xóa</button>' : '') +
+          (canSubEdit ? '<button type="button" class="btn btn-outline btn-xs" data-kh-edit="' + kind + '">Sửa</button>' : '') +
+          (canSubDel ? '<button type="button" class="btn btn-outline btn-xs kh-btn-del-outline" data-kh-del="' + kind + '">Xóa</button>' : '') +
           '</td>') : '') + '</tr>';
       }).join("");
     } else if (editId !== "__NEW__") {
@@ -2723,7 +3102,109 @@
     }
     var tbody = table.querySelector("tbody");
     tbody.innerHTML = htmlRows;
-    tbody.querySelectorAll(".kh-inline-pick").forEach(function (btn) {
+
+    var mList = $("kh-" + kind + "-mobile-list");
+    if (mList) {
+      var buildMobileEditCard = function (rec, idVal) {
+        var cfgM = FORMS[kind];
+        var fieldsHtml = (cfgM && cfgM.fields ? cfgM.fields : []).map(function (f) {
+          var v = rec[f.n];
+          if (v == null) {
+            if (kind === "lich" && f.n === "loai") v = "TRANG_THAI";
+            else if (kind === "lich" && f.n === "trang_thai") v = "DANG_HOAT_DONG";
+            else if (kind === "lich" && f.n === "tu_ngay") v = todayIso();
+            else if (kind === "phi" && (f.n === "ngay_chot" || f.n === "ngay_ap_dung")) v = todayIso();
+            else if (kind === "phi" && f.n === "loai_phi") v = "THANG";
+            else if (kind === "phi" && f.n === "loai_vat") v = "CHUA_VAT";
+            else if (kind === "pc" && f.n === "vai_tro") v = "CHINH";
+            else if (kind === "pc" && f.n === "tu_ngay") v = todayIso();
+            else v = "";
+          }
+          if (f.t === "bool") {
+            return '<label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;cursor:pointer">' +
+              inlineCellInput(kind, f.n, !!v) + '<span>' + esc(f.l) + '</span></label>';
+          }
+          return '<div class="kh-inline-m-field"><label>' + esc(f.l) + (f.req ? ' *' : '') + '</label>' +
+            inlineCellInput(kind, f.n, v) + '</div>';
+        }).join("");
+        return '<div class="sc-m-card kh-inline-card" data-kind="' + kind + '" data-id="' + esc(idVal) + '">' +
+          '<div class="sc-m-head"><div class="sc-m-title">' + (idVal === "__NEW__" ? "Thêm mới" : "Chỉnh sửa") + '</div></div>' +
+          '<div class="kh-inline-m-grid">' + fieldsHtml + '</div>' +
+          '<div class="sc-m-foot" style="justify-content:flex-end">' +
+            '<button type="button" class="btn btn-outline btn-sm" data-kh-inline-cancel="' + kind + '">Hủy</button>' +
+            '<button type="button" class="btn btn-primary btn-sm" data-kh-inline-save="' + kind + '">Lưu</button>' +
+          '</div>' +
+        '</div>';
+      };
+
+      var mHtml = "";
+      if (editId === "__NEW__" && editCells) {
+        mHtml += buildMobileEditCard({}, "__NEW__");
+      }
+      if (rows.length) {
+        mHtml += rows.map(function (r) {
+          if (editId && String(editId) === String(r.id) && editCells) {
+            return buildMobileEditCard(r, r.id);
+          }
+          var actFoot = showActCol
+            ? ('<div class="sc-m-foot" style="justify-content:flex-end">' +
+                (canSubEdit ? '<button type="button" class="btn btn-outline btn-xs" data-kh-edit="' + kind + '">Sửa</button>' : '') +
+                (canSubDel ? '<button type="button" class="btn btn-outline btn-xs kh-btn-del-outline" data-kh-del="' + kind + '">Xóa</button>' : '') +
+              '</div>')
+            : '';
+          if (kind === "lich") {
+            return '<div class="sc-m-card" data-kind="lich" data-id="' + esc(r.id) + '">' +
+              '<div class="sc-m-head">' +
+                '<div class="sc-m-title">' + esc(r.loai_ten || r.loai || "—") + '</div>' +
+                pill(r.trang_thai, r.trang_thai_ten) +
+              '</div>' +
+              '<div class="sc-m-grid">' +
+                '<div class="sc-m-field"><span class="sc-m-lbl">Từ ngày</span><span class="sc-m-val mono">' + esc(r.tu_ngay || "—") + '</span></div>' +
+                '<div class="sc-m-field"><span class="sc-m-lbl">Đến ngày</span><span class="sc-m-val mono">' + esc(r.den_ngay || "Đang kéo dài") + '</span></div>' +
+                (r.ghi_chu ? '<div class="sc-m-field" style="grid-column:1/-1"><span class="sc-m-lbl">Ghi chú</span><span class="sc-m-val">' + esc(r.ghi_chu) + '</span></div>' : '') +
+              '</div>' +
+              actFoot +
+            '</div>';
+          }
+          if (kind === "phi") {
+            return '<div class="sc-m-card" data-kind="phi" data-id="' + esc(r.id) + '">' +
+              '<div class="sc-m-head">' +
+                '<div style="min-width:0;flex:1">' +
+                  '<div class="sc-m-title">' + esc(r.ten_dich_vu_ten || r.ten_dich_vu || "—") + '</div>' +
+                  '<div class="sc-m-sub">' + esc(r.loai_phi_ten || r.loai_phi || "—") + ' - ' + esc(vatLabel(r.loai_vat)) + '</div>' +
+                '</div>' +
+                '<span class="mono" style="font-size:13.5px;font-weight:700;color:var(--foreground);white-space:nowrap">' + money(r.so_tien) + '</span>' +
+              '</div>' +
+              '<div class="sc-m-grid">' +
+                '<div class="sc-m-field"><span class="sc-m-lbl">Xuất HĐ</span><span class="sc-m-val">' + (r.xuat_hoa_don ? "Có" : "Không") + '</span></div>' +
+                '<div class="sc-m-field"><span class="sc-m-lbl">Ngày áp dụng</span><span class="sc-m-val mono">' + esc(r.ngay_ap_dung || "—") + '</span></div>' +
+                '<div class="sc-m-field"><span class="sc-m-lbl">Ngày chốt</span><span class="sc-m-val mono">' + esc(r.ngay_chot || "—") + '</span></div>' +
+                '<div class="sc-m-field"><span class="sc-m-lbl">Tài liệu</span><span class="sc-m-val">' + attachmentHtml(r.tai_lieu) + '</span></div>' +
+                (r.mo_ta ? '<div class="sc-m-field" style="grid-column:1/-1"><span class="sc-m-lbl">Mô tả</span><span class="sc-m-val">' + esc(r.mo_ta) + '</span></div>' : '') +
+                (r.ghi_chu ? '<div class="sc-m-field" style="grid-column:1/-1"><span class="sc-m-lbl">Ghi chú</span><span class="sc-m-val">' + esc(r.ghi_chu) + '</span></div>' : '') +
+              '</div>' +
+              actFoot +
+            '</div>';
+          }
+          return '<div class="sc-m-card" data-kind="pc" data-id="' + esc(r.id) + '">' +
+            '<div class="sc-m-head">' +
+              '<div class="sc-m-title">' + esc(r.ten_nv || r.ma_nv || "—") + '</div>' +
+              '<span class="pill pill-mute">' + esc(r.vai_tro_ten || r.vai_tro || "—") + '</span>' +
+            '</div>' +
+            '<div class="sc-m-grid">' +
+              '<div class="sc-m-field"><span class="sc-m-lbl">Từ ngày</span><span class="sc-m-val mono">' + esc(r.tu_ngay || "—") + '</span></div>' +
+              '<div class="sc-m-field"><span class="sc-m-lbl">Đến ngày</span><span class="sc-m-val mono">' + esc(r.den_ngay || "Đang phụ trách") + '</span></div>' +
+            '</div>' +
+            actFoot +
+          '</div>';
+        }).join("");
+      } else if (editId !== "__NEW__") {
+        mHtml = '<div class="sc-m-empty">Chưa có dữ liệu</div>';
+      }
+      mList.innerHTML = mHtml;
+    }
+
+    panel.querySelectorAll(".kh-inline-pick").forEach(function (btn) {
       btn.onclick = function () {
         var wrap = btn.closest(".kh-inline-file");
         var fileInp = wrap && wrap.querySelector(".kh-file-hidden");
@@ -2764,7 +3245,7 @@
     var saveBtn = e.target.closest("[data-kh-inline-save]");
     if (saveBtn) {
       var kindSave = saveBtn.getAttribute("data-kh-inline-save");
-      var trSave = saveBtn.closest("tr");
+      var trSave = saveBtn.closest("[data-id]");
       if (!trSave) return;
       var idSave = trSave.getAttribute("data-id");
       var isNew = (idSave === "__NEW__");
@@ -3122,7 +3603,7 @@
         '</div>' +
         ((!window.AppUtils || AppUtils.can("khach_hang", "edit") || AppUtils.can("khach_hang", "delete")) ? '<div class="kh-card-menu-wrap" style="position:relative">' +
           '<button type="button" class="kh-card-more-btn" title="Thao tác" data-toggle-card-menu>' +
-            '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>' +
+            '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>' +
           '</button>' +
           '<div class="kh-card-dropdown" style="display:none">' +
             ((!window.AppUtils || AppUtils.can("khach_hang", "edit")) ? '<button type="button" class="kh-dropdown-item" data-kh-edit="taikhoan">' +
@@ -4356,7 +4837,13 @@
         '<span>PS có: <strong class="num num-pos">' + money(res.phat_sinh_co || 0) + '</strong></span>' +
         '<span>Số dư: <strong class="num num-neg">' + money(res.cuoi_ky || 0) + '</strong></span>';
     }
-    tb.innerHTML = items.length ? items.map(function (r) {
+    var mList = document.getElementById("kh-gd-mobile-list");
+    if (!items.length) {
+      tb.innerHTML = msgRow(7, "Không có giao dịch trong khoảng thời gian đã chọn");
+      if (mList) mList.innerHTML = '<div class="sc-m-empty">Không có giao dịch trong khoảng thời gian đã chọn</div>';
+      return;
+    }
+    tb.innerHTML = items.map(function (r) {
       var ngayTxt = r.ngay && /^\d{4}-\d{2}-\d{2}/.test(r.ngay)
         ? r.ngay.slice(8, 10) + "/" + r.ngay.slice(5, 7) + "/" + r.ngay.slice(0, 4)
         : (r.ngay || "—");
@@ -4365,7 +4852,28 @@
         '</td><td class="num mono">' + (r.ps_no != null ? money(r.ps_no) : "—") +
         '</td><td class="num num-pos">' + (r.ps_co != null ? money(r.ps_co) : "—") +
         '</td><td class="num mono" style="font-weight:600">' + money(r.so_du) + "</td></tr>";
-    }).join("") : msgRow(7, "Không có giao dịch trong khoảng thời gian đã chọn");
+    }).join("");
+    if (mList) {
+      mList.innerHTML = items.map(function (r) {
+        var ngayTxt = r.ngay && /^\d{4}-\d{2}-\d{2}/.test(r.ngay)
+          ? r.ngay.slice(8, 10) + "/" + r.ngay.slice(5, 7) + "/" + r.ngay.slice(0, 4)
+          : (r.ngay || "—");
+        return '<div class="sc-m-card">' +
+          '<div class="sc-m-head">' +
+            '<div style="min-width:0;flex:1">' +
+              '<div class="sc-m-title">' + esc(r.loai_gd_ten || r.loai_gd || "Giao dịch") + (r.so_hd ? (' - ' + esc(r.so_hd)) : '') + '</div>' +
+              '<div class="sc-m-sub">' + esc(ngayTxt) + '</div>' +
+            '</div>' +
+            '<span class="mono" style="font-size:13px;font-weight:700;color:var(--foreground)">' + money(r.so_du) + '</span>' +
+          '</div>' +
+          '<div class="sc-m-grid">' +
+            '<div class="sc-m-field"><span class="sc-m-lbl">PS nợ</span><span class="sc-m-val mono">' + (r.ps_no != null ? money(r.ps_no) : "—") + '</span></div>' +
+            '<div class="sc-m-field"><span class="sc-m-lbl">PS có</span><span class="sc-m-val mono num-pos">' + (r.ps_co != null ? money(r.ps_co) : "—") + '</span></div>' +
+          '</div>' +
+          (r.noi_dung ? '<div style="font-size:12px;color:var(--muted-foreground)">' + esc(r.noi_dung) + '</div>' : '') +
+        '</div>';
+      }).join("");
+    }
   }
 
   /* ---------- Form fields ---------- */
@@ -5367,14 +5875,14 @@
     if (_bound) return;
     _bound = true;
 
-    // Tìm kiếm tức thì phía trình duyệt
+    // Tìm kiếm tức thì phía trình duyệt (debounce 150ms)
     on("kh-q", "input", function () {
       clearTimeout(debounce);
       debounce = setTimeout(function () {
         S.page = 1;
         if (S.pool && S.pool.length) applyClientFilter();
         else loadList();
-      }, 50);
+      }, 150);
     });
 
     // Lọc tức thì phía trình duyệt
@@ -5410,47 +5918,88 @@
 
     on("kh-btn-new", "click", openNewCustomerDetail);
 
-    on("kh-rows", "click", function (e) {
+    function openCustomerRowMenu_(btn, ma) {
+      var row = ((S.data && S.data.items) || []).concat(S.pool || []).filter(function (x) { return String(x.ma_kh) === String(ma); })[0];
+      var unfollow = row ? !row.bo_theo_doi : true;
+      var canKhEdit = !window.AppUtils || AppUtils.can("khach_hang", "edit");
+      var maEsc = esc(ma);
+      var html =
+        '<button type="button" data-kh-m-act="view" data-ma="' + maEsc + '">' +
+          '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><circle cx="12" cy="12" r="3"/></svg>' +
+          'Xem chi tiết</button>';
+      if (canKhEdit) {
+        html += '<button type="button" data-kh-m-act="edit" data-ma="' + maEsc + '">' +
+          '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>' +
+          'Sửa thông tin</button>' +
+          '<div class="sc-floating-sep"></div>' +
+          '<button type="button" data-kh-m-act="follow" data-ma="' + maEsc + '"' + (unfollow ? ' class="danger"' : '') + '>' +
+          '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M3 3l18 18"/></svg>' +
+          (unfollow ? "Bỏ theo dõi" : "Theo dõi lại") + '</button>';
+      }
+      openFloatingMenu_(btn, "kh:" + ma, html);
+    }
+
+    function handleCustomerListClick_(e) {
       var actBtn = e.target.closest("[data-act]");
       if (actBtn) {
         e.stopPropagation();
         var ma = actBtn.getAttribute("data-ma");
         var act = actBtn.getAttribute("data-act");
         if (act === "menu") {
-          var menu = document.querySelector('.kh-menu[data-menu-for="' + ma + '"]');
-          var was = menu && !menu.hidden;
-          closeAllMenus();
-          if (menu && was) menu.hidden = true;
-          else if (menu) menu.hidden = false;
+          openCustomerRowMenu_(actBtn, ma);
           return;
         }
         closeAllMenus();
         if (act === "view") openDetail(ma, false);
         else if (act === "edit") openDetail(ma, true);
-        else if (act === "follow") {
-          toggleFollow(ma);
-        }
+        else if (act === "follow") toggleFollow(ma);
         return;
       }
-      if (e.target.closest(".kh-check-col")) return;
-      var tr = e.target.closest("tr[data-ma]");
-      if (tr) openDetail(tr.getAttribute("data-ma"));
-    });
+      if (e.target.closest(".kh-check-col") || e.target.classList.contains("kh-row-check")) return;
+      var rowEl = e.target.closest("tr[data-ma], .sc-m-card[data-ma]");
+      if (rowEl) openDetail(rowEl.getAttribute("data-ma"));
+    }
 
-    on("kh-rows", "change", function (e) {
+    function handleCustomerCheckChange_(e) {
       if (e.target.classList.contains("kh-row-check")) {
         var ma = e.target.getAttribute("data-ma");
-        if (e.target.checked) S.selected[ma] = true;
+        var isOn = e.target.checked;
+        if (isOn) S.selected[ma] = true;
         else delete S.selected[ma];
-        var tr = e.target.closest("tr");
-        if (tr) tr.classList.toggle("kh-selected", e.target.checked);
+        document.querySelectorAll('.kh-row-check[data-ma="' + ma + '"]').forEach(function (cb) {
+          cb.checked = isOn;
+          var tr = cb.closest("tr");
+          if (tr) tr.classList.toggle("kh-selected", isOn);
+        });
         syncBulkBar();
       }
+    }
+
+    on("kh-rows", "click", handleCustomerListClick_);
+    on("kh-mobile-list", "click", handleCustomerListClick_);
+    on("kh-rows", "change", handleCustomerCheckChange_);
+    on("kh-mobile-list", "change", handleCustomerCheckChange_);
+
+    on("kh-floating-menu", "click", function (e) {
+      var btn = e.target.closest("[data-kh-m-act]");
+      if (!btn) return;
+      e.stopPropagation();
+      var ma = btn.getAttribute("data-ma");
+      var act = btn.getAttribute("data-kh-m-act");
+      closeAllMenus();
+      if (act === "view") openDetail(ma, false);
+      else if (act === "edit") openDetail(ma, true);
+      else if (act === "follow") toggleFollow(ma);
     });
 
     document.addEventListener("click", function (e) {
-      if (!e.target.closest(".kh-menu-wrap")) closeAllMenus();
+      var fm = document.getElementById("kh-floating-menu");
+      if (fm && !fm.hidden && !fm.contains(e.target) && !e.target.closest('[data-act="menu"]') && !e.target.closest('[data-gr-menu]')) {
+        closeAllMenus();
+      }
     });
+    window.addEventListener("scroll", closeAllMenus, true);
+    window.addEventListener("resize", closeAllMenus);
 
     var khTable = document.getElementById("kh-table");
     if (khTable) khTable.addEventListener("change", function (e) {
@@ -5755,6 +6304,9 @@
       if (typeof window._khMarkGroupsStale === "function") {
         window._khMarkGroupsStale(tbls);
       }
+      if (isKhPageVisible_() && !S.creatingNew && !S.infoEdit) {
+        loadList(true);
+      }
     });
   }
 
@@ -5825,7 +6377,7 @@
           if (cachedStr) {
             var cData = JSON.parse(cachedStr);
             if (cData && cData.pool && cData.pool.length) {
-              S.pool = cData.pool;
+              S.pool = cData.pool.map(indexCustomerItem_);
               S.poolLoaded = true;
               S.data = S.data || {};
               S.data.stats = cData.stats || recomputePoolStats_(S.pool);
@@ -5850,7 +6402,7 @@
           if (!hasCached && window.AppQuery) {
             var aqCust = AppQuery.get("customers:pool");
             if (Array.isArray(aqCust) && aqCust.length) {
-              S.pool = aqCust;
+              S.pool = aqCust.map(indexCustomerItem_);
               S.poolLoaded = true;
               S.data = S.data || {};
               S.data.stats = recomputePoolStats_(S.pool);
@@ -5969,10 +6521,14 @@ async function renderGroups(force) {
     _allGroupsLoaded = true;
     _groupsNeedsRefresh = false;
 
+    if (!_allCustomersCache.length && Array.isArray(window._CUSTOMERS_CACHE) && window._CUSTOMERS_CACHE.length) {
+      _allCustomersCache = window._CUSTOMERS_CACHE.slice();
+    }
     if (!_allCustomersCache.length) {
       try {
         var cRes = await SheetsAPI.getCustomers({ page: 1, pageSize: 500, q: "" });
         _allCustomersCache = (cRes && cRes.items) || [];
+        if (_allCustomersCache.length) window._CUSTOMERS_CACHE = _allCustomersCache.slice();
       } catch (eC) {}
     }
 
@@ -5986,93 +6542,128 @@ async function renderGroups(force) {
 
 function renderGroupRows(list) {
   var tbody = document.getElementById("table-groups-body");
+  var mList = document.getElementById("gr-mobile-list");
   if (!tbody) return;
   if (!list || !list.length) {
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2.5rem 1rem">Chưa có nhóm công ty nào. Nhấn "+ Thêm nhóm" để tạo nhóm đầu tiên.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted-foreground);padding:2.5rem 1rem">Chưa có nhóm công ty nào. Nhấn "+ Thêm nhóm" để tạo nhóm đầu tiên.</td></tr>';
+    if (mList) mList.innerHTML = '<div class="sc-m-empty">Chưa có nhóm công ty nào. Nhấn "+ Thêm nhóm" để tạo nhóm đầu tiên.</div>';
     return;
   }
   var canGrEdit = !window.AppUtils || AppUtils.can("khach_hang", "edit");
   var canGrDel = !window.AppUtils || AppUtils.can("khach_hang", "delete");
+  var hasAct = canGrEdit || canGrDel;
+  var dotsSvg = '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>';
   tbody.innerHTML = list.map(function (g) {
     var idEsc = escapeHtml(g.id);
     var tenEsc = escapeHtml(g.ten_nhom || "");
-    var menuItems =
-      (canGrEdit ? '<button type="button" onclick="closeAllGroupMenus();openGroupModal(\'' + idEsc + '\')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>Sửa</button>' : '') +
-      (canGrDel ? '<button type="button" class="danger" onclick="closeAllGroupMenus();deleteGroup(\'' + idEsc + '\', \'' + tenEsc + '\')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>Xóa</button>' : '');
     return '<tr>' +
       '<td class="mono font-semibold">' + escapeHtml(g.ma_nhom || g.id) + '</td>' +
       '<td><strong>' + tenEsc + '</strong>' +
-        (g.ghi_chu ? '<div style="font-size:0.75rem;color:var(--muted);margin-top:2px">' + escapeHtml(g.ghi_chu) + '</div>' : '') +
+        (g.ghi_chu ? '<div style="font-size:0.75rem;color:var(--muted-foreground);margin-top:2px">' + escapeHtml(g.ghi_chu) + '</div>' : '') +
       '</td>' +
       '<td>' + escapeHtml(g.nguoi_quan_ly || "—") + '</td>' +
       '<td>' +
-        (g.sdt ? escapeHtml(g.sdt) : '<span style="color:var(--muted)">—</span>') +
-        (g.email ? '<div style="font-size:0.75rem;color:var(--muted);margin-top:2px">' + escapeHtml(g.email) + '</div>' : '') +
+        (g.sdt ? escapeHtml(g.sdt) : '<span style="color:var(--muted-foreground)">—</span>') +
+        (g.email ? '<div style="font-size:0.75rem;color:var(--muted-foreground);margin-top:2px">' + escapeHtml(g.email) + '</div>' : '') +
       '</td>' +
       '<td>' +
-        '<button type="button" class="btn btn-outline btn-sm" onclick="openGroupMembersModal(\'' + idEsc + '\')" style="padding:2px 8px;font-size:0.8rem;white-space:nowrap">' +
+        '<button type="button" class="btn btn-outline btn-xs" onclick="openGroupMembersModal(\'' + idEsc + '\')" style="white-space:nowrap">' +
           (g.so_thanh_vien || 0) + ' thành viên' +
         '</button>' +
       '</td>' +
-      '<td class="num">' + moneyFull(g.tong_phi || 0) + ' đ</td>' +
+      '<td class="num mono">' + moneyFull(g.tong_phi || 0) + ' đ</td>' +
       '<td style="text-align:right;white-space:nowrap">' +
-        (menuItems
-          ? '<div class="kh-menu-wrap kh-group-menu-wrap">' +
-              '<button type="button" class="kh-icon-btn" title="Thao tác" aria-label="Thao tác" onclick="toggleGroupRowMenu(this, event)">' +
-                '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v.01M12 12v.01M12 19v.01"/></svg>' +
-              '</button>' +
-              '<div class="kh-menu kh-group-menu" hidden>' + menuItems + '</div>' +
-            '</div>'
+        (hasAct
+          ? '<button type="button" class="sc-act-btn" data-gr-menu="1" title="Thao tác" aria-label="Thao tác" onclick="toggleGroupRowMenu(this, event, \'' + idEsc + '\', \'' + tenEsc + '\')">' + dotsSvg + '</button>'
           : '') +
       '</td>' +
     '</tr>';
   }).join("");
+
+  if (mList) {
+    mList.innerHTML = list.map(function (g) {
+      var idEsc = escapeHtml(g.id);
+      var tenEsc = escapeHtml(g.ten_nhom || "");
+      var contact = [g.sdt, g.email].filter(Boolean).join(" - ") || "—";
+      return '<div class="sc-m-card">' +
+        '<div class="sc-m-head">' +
+          '<div style="min-width:0;flex:1">' +
+            '<div class="sc-m-title">' + tenEsc + '</div>' +
+            '<div class="sc-m-sub">' + escapeHtml(g.ma_nhom || g.id) + (g.nguoi_quan_ly ? (' - QL: ' + escapeHtml(g.nguoi_quan_ly)) : '') + '</div>' +
+          '</div>' +
+          '<button type="button" class="btn btn-outline btn-xs" onclick="openGroupMembersModal(\'' + idEsc + '\')" style="white-space:nowrap">' + (g.so_thanh_vien || 0) + ' TV</button>' +
+        '</div>' +
+        '<div class="sc-m-grid">' +
+          '<div class="sc-m-field"><span class="sc-m-lbl">Tổng phí/tháng</span><span class="sc-m-val mono">' + moneyFull(g.tong_phi || 0) + ' đ</span></div>' +
+          '<div class="sc-m-field"><span class="sc-m-lbl">Liên hệ</span><span class="sc-m-val">' + escapeHtml(contact) + '</span></div>' +
+        '</div>' +
+        (g.ghi_chu ? '<div style="font-size:12px;color:var(--muted-foreground)">' + escapeHtml(g.ghi_chu) + '</div>' : '') +
+        (hasAct
+          ? '<div class="sc-m-foot"><span></span><button type="button" class="sc-act-btn" data-gr-menu="1" title="Thao tác" aria-label="Thao tác" onclick="toggleGroupRowMenu(this, event, \'' + idEsc + '\', \'' + tenEsc + '\')">' + dotsSvg + '</button></div>'
+          : '') +
+      '</div>';
+    }).join("");
+  }
 }
 
+var _groupSearchTimer = null;
 function onGroupSearch() {
-  var q = ((document.getElementById("search-groups") || {}).value || "").trim().toLowerCase();
-  if (!q) { renderGroupRows(_allGroups); return; }
-  var filtered = _allGroups.filter(function (g) {
-    return (String(g.ma_nhom || g.id || "").toLowerCase().indexOf(q) >= 0) ||
-      (String(g.ten_nhom || "").toLowerCase().indexOf(q) >= 0) ||
-      (String(g.nguoi_quan_ly || "").toLowerCase().indexOf(q) >= 0) ||
-      (String(g.sdt || "").toLowerCase().indexOf(q) >= 0) ||
-      (String(g.email || "").toLowerCase().indexOf(q) >= 0);
-  });
-  renderGroupRows(filtered);
+  clearTimeout(_groupSearchTimer);
+  _groupSearchTimer = setTimeout(function () {
+    var q = ((document.getElementById("search-groups") || {}).value || "").trim().toLowerCase();
+    if (!q) { renderGroupRows(_allGroups); return; }
+    var filtered = _allGroups.filter(function (g) {
+      if (g._grHay === undefined) {
+        g._grHay = [g.ma_nhom || g.id, g.ten_nhom, g.nguoi_quan_ly, g.sdt, g.email].join(" ").toLowerCase();
+      }
+      return g._grHay.indexOf(q) >= 0;
+    });
+    renderGroupRows(filtered);
+  }, 120);
 }
 
 var _grOriginalMembers = [];
 var _grSelectedMembers = [];
 
 async function ensureGroupCustomersLoaded() {
+  if (!_allCustomersCache.length && Array.isArray(window._CUSTOMERS_CACHE) && window._CUSTOMERS_CACHE.length) {
+    _allCustomersCache = window._CUSTOMERS_CACHE.slice();
+    return;
+  }
   if (!_allCustomersCache.length) {
     try {
       var cRes = await SheetsAPI.getCustomers({ page: 1, pageSize: 500, q: "" });
       _allCustomersCache = (cRes && cRes.items) || [];
+      if (_allCustomersCache.length) window._CUSTOMERS_CACHE = _allCustomersCache.slice();
     } catch (eC) {}
   }
 }
 
 function closeAllGroupMenus() {
-  document.querySelectorAll(".kh-group-menu").forEach(function (m) { m.hidden = true; });
+  if (window._khFloatMenu) window._khFloatMenu.close();
 }
 
-function toggleGroupRowMenu(btn, ev) {
+function toggleGroupRowMenu(btn, ev, id, ten) {
   if (ev) ev.stopPropagation();
-  var wrap = btn && btn.closest(".kh-group-menu-wrap");
-  var menu = wrap && wrap.querySelector(".kh-group-menu");
-  if (!menu) return;
-  var wasOpen = !menu.hidden;
-  closeAllGroupMenus();
-  menu.hidden = wasOpen;
-}
-
-if (!window._khGroupMenuBound) {
-  window._khGroupMenuBound = true;
-  document.addEventListener("click", function (e) {
-    if (!e.target.closest(".kh-group-menu-wrap")) closeAllGroupMenus();
-  });
+  var canGrEdit = !window.AppUtils || AppUtils.can("khach_hang", "edit");
+  var canGrDel = !window.AppUtils || AppUtils.can("khach_hang", "delete");
+  var idEsc = escapeHtml(id || "");
+  var tenEsc = escapeHtml(ten || "");
+  var html = "";
+  if (canGrEdit) {
+    html += '<button type="button" onclick="closeAllGroupMenus();openGroupModal(\'' + idEsc + '\')">' +
+      '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>' +
+      'Sửa nhóm</button>';
+  }
+  if (canGrDel) {
+    if (html) html += '<div class="sc-floating-sep"></div>';
+    html += '<button type="button" class="danger" onclick="closeAllGroupMenus();deleteGroup(\'' + idEsc + '\', \'' + tenEsc + '\')">' +
+      '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>' +
+      'Xóa nhóm</button>';
+  }
+  if (html && window._khFloatMenu) {
+    window._khFloatMenu.open(btn, "gr:" + id, html);
+  }
 }
 
 function openGroupModal(id) {

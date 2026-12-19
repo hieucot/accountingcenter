@@ -1,0 +1,351 @@
+<!-- ========================================== -->
+<!-- MODULE HỆ THỐNG: AUDIT LOG & LƯU TRỮ (HeThong.html) -->
+<!-- ========================================== -->
+<style>
+  #page-he-thong .sys-toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  #page-he-thong .sys-select {
+    height: 36px;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+    padding: 0 10px;
+    font-size: 13px;
+    background: var(--card);
+    color: var(--foreground);
+  }
+  #page-he-thong .sys-audit-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 768px) {
+    #page-he-thong .sys-toolbar .table-search {
+      flex: 1 1 100% !important;
+      max-width: none !important;
+      min-width: 0 !important;
+    }
+    #page-he-thong .sys-select {
+      flex: 1 1 auto;
+    }
+    #page-he-thong .sys-audit-pager-mobile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+  }
+  @media (min-width: 769px) {
+    #page-he-thong .sys-audit-pager-mobile { display: none; }
+  }
+</style>
+
+<!-- HỆ THỐNG (AUDIT LOG & LƯU TRỮ DỮ LIỆU NĂM) -->
+<div id="page-he-thong" class="page">
+  <div class="page-head">
+    <div>
+      <h1>Hệ thống &amp; Nhật ký</h1>
+      <p class="sub">Theo dõi lịch sử thao tác (Audit Log) và lưu trữ dữ liệu các năm cũ</p>
+    </div>
+  </div>
+  <div class="detail-tabs" style="margin-bottom:1rem">
+    <button type="button" class="detail-tab active" id="sys-tab-audit" onclick="AC_SYS.switchTab('audit')">Nhật ký thao tác (Audit Log)</button>
+    <button type="button" class="detail-tab" id="sys-tab-archive" data-perm-module="he_thong" data-perm-action="archive_data" onclick="AC_SYS.switchTab('archive')">Lưu trữ dữ liệu theo năm</button>
+  </div>
+
+  <!-- TAB 1: NHẬT KÝ THAO TÁC -->
+  <div id="sys-pane-audit">
+    <div class="table-toolbar sys-toolbar">
+      <div class="table-search" style="flex:1;min-width:220px;max-width:340px">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input type="search" id="sys-audit-q" placeholder="Tìm người dùng, thao tác, nội dung…" oninput="AC_SYS.onAuditSearch()" />
+      </div>
+      <select id="sys-audit-module" class="sys-select" onchange="AC_SYS.loadAudit(1)">
+        <option value="ALL">Tất cả phân hệ</option>
+        <option value="bieu_phi">Biểu phí &amp; Hóa đơn</option>
+        <option value="thu_no">Thu nợ &amp; Tạm ứng</option>
+        <option value="khach_hang">Khách hàng</option>
+        <option value="nhan_vien">Nhân viên &amp; Phân quyền</option>
+        <option value="thong_tin_dn">Thông tin DN</option>
+        <option value="he_thong">Hệ thống</option>
+      </select>
+      <button type="button" class="btn btn-outline btn-sm" onclick="AC_SYS.loadAudit(1)" style="height:36px;display:inline-flex;align-items:center;gap:6px">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        <span>Làm mới</span>
+      </button>
+    </div>
+
+    <!-- Desktop Table -->
+    <div class="card table-card sc-table-desktop">
+      <div class="table-wrap">
+        <table class="data" id="table-sys-audit">
+          <thead>
+            <tr>
+              <th style="width:148px">Thời gian</th>
+              <th style="width:160px">Người thực hiện</th>
+              <th style="width:120px">Phân hệ</th>
+              <th style="width:125px">Hành động</th>
+              <th style="width:115px">Mã đối tượng</th>
+              <th>Chi tiết</th>
+            </tr>
+          </thead>
+          <tbody id="sys-audit-tbody">
+            <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem">Đang tải…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pager sys-audit-pager" id="sys-audit-pager">
+        <span id="sys-audit-info" style="font-size:12.5px;color:var(--muted-foreground)">0 kết quả</span>
+        <div class="bp-pager-nums" id="sys-audit-nums" style="display:flex;gap:4px;align-items:center"></div>
+      </div>
+    </div>
+
+    <!-- Mobile Cards -->
+    <div class="sc-mobile-list" id="sys-audit-mobile-list"></div>
+    <div class="sys-audit-pager-mobile" id="sys-audit-pager-mobile" hidden>
+      <span id="sys-audit-info-m" style="font-size:12px;color:var(--muted-foreground)">0 kết quả</span>
+      <div id="sys-audit-nums-m" style="display:flex;gap:4px;align-items:center"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: LƯU TRỮ DỮ LIỆU THEO NĂM -->
+  <div id="sys-pane-archive" hidden>
+    <div class="ui-alert warn" style="margin-bottom:14px">
+      <div class="ui-alert-title">Lưu trữ dữ liệu giao dịch các năm trước</div>
+      <div>Chỉ các hóa đơn đã tất toán (còn nợ = 0đ) cùng đợt thu tiền tương ứng và các dòng đã xóa mềm của năm được chọn mới được chuyển sang sheet <code>DB_GIAO_DICH_ARCHIVE_YYYY</code>. Hóa đơn còn công nợ sẽ được giữ nguyên trong bảng chính.</div>
+    </div>
+
+    <!-- Desktop Table -->
+    <div class="card table-card sc-table-desktop">
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th style="width:90px">Năm</th>
+              <th class="num">Tổng dòng</th>
+              <th class="num">Hóa đơn</th>
+              <th class="num">Đã tất toán</th>
+              <th class="num">Còn nợ</th>
+              <th class="num">Phiếu thu</th>
+              <th class="num">Đã xóa mềm</th>
+              <th style="width:170px;text-align:right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="sys-archive-tbody">
+            <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:2rem">Đang tải thống kê…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Mobile Cards -->
+    <div class="sc-mobile-list" id="sys-archive-mobile-list"></div>
+  </div>
+</div>
+
+<script>
+window.AC_SYS = (function () {
+  var _tab = "audit";
+  var _pendingTab = "";
+  var _auditPage = 1;
+  var _auditTimer = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function setPendingTab(tab) {
+    _pendingTab = (tab === "archive") ? "archive" : "audit";
+  }
+  function getActiveTab() { return _pendingTab || _tab; }
+
+  function switchTab(tab) {
+    _tab = tab === "archive" ? "archive" : "audit";
+    _pendingTab = "";
+    if ($("sys-tab-audit")) $("sys-tab-audit").classList.toggle("active", _tab === "audit");
+    if ($("sys-tab-archive")) $("sys-tab-archive").classList.toggle("active", _tab === "archive");
+    if ($("sys-pane-audit")) $("sys-pane-audit").hidden = (_tab !== "audit");
+    if ($("sys-pane-archive")) $("sys-pane-archive").hidden = (_tab !== "archive");
+    document.querySelectorAll('#nav-sys-sub [data-sys-sub]').forEach(function (b) {
+      if (b.getAttribute("data-sys-sub") === _tab) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+    if (_tab === "audit") loadAudit(1);
+    else loadArchiveSummary();
+  }
+
+  async function onShow() {
+    var canAudit = AppUtils.can("he_thong", "view_audit");
+    var canArch = AppUtils.can("he_thong", "archive_data");
+    if ($("sys-tab-audit")) $("sys-tab-audit").style.display = canAudit ? "" : "none";
+    if ($("sys-tab-archive")) $("sys-tab-archive").style.display = canArch ? "" : "none";
+    var target = _pendingTab || _tab;
+    if (target === "archive" && canArch) switchTab("archive");
+    else if (canAudit) switchTab("audit");
+    else if (canArch) switchTab("archive");
+  }
+
+  function onAuditSearch() {
+    clearTimeout(_auditTimer);
+    _auditTimer = setTimeout(function () { loadAudit(1); }, 250);
+  }
+
+  async function loadAudit(page) {
+    _auditPage = page || 1;
+    var tb = $("sys-audit-tbody");
+    var ml = $("sys-audit-mobile-list");
+    if (tb && window.AppUtils) tb.innerHTML = AppUtils.skeletonRows(6, 6);
+    try {
+      var res = await SheetsAPI.getAuditLogs({
+        page: _auditPage,
+        pageSize: 20,
+        q: (($("sys-audit-q") || {}).value || "").trim(),
+        module: (($("sys-audit-module") || {}).value || "ALL")
+      });
+      var items = (res && res.items) || [];
+      if (!items.length) {
+        if (tb) tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem">Chưa có nhật ký thao tác nào</td></tr>';
+        if (ml) ml.innerHTML = '<div class="sc-m-empty">Chưa có nhật ký thao tác nào</div>';
+      } else {
+        if (tb) {
+          tb.innerHTML = items.map(function (r) {
+            return '<tr>' +
+              '<td class="mono" style="font-size:12px;color:var(--muted-foreground)">' + escapeHtml(r.thoi_gian || "") + '</td>' +
+              '<td><div style="font-weight:500">' + escapeHtml(r.ho_ten || "—") + '</div>' +
+                (r.username ? '<div style="font-size:11px;color:var(--muted-foreground)">@' + escapeHtml(r.username) + '</div>' : '') + '</td>' +
+              '<td><span class="badge badge-neutral">' + escapeHtml(r.module || "—") + '</span></td>' +
+              '<td><span class="mono" style="font-size:12px;font-weight:600">' + escapeHtml(r.action || "") + '</span></td>' +
+              '<td class="mono" style="font-size:12px">' + escapeHtml(r.record_id || "—") + '</td>' +
+              '<td style="max-width:340px">' + escapeHtml(r.summary || "") + '</td>' +
+            '</tr>';
+          }).join("");
+        }
+        if (ml) {
+          ml.innerHTML = items.map(function (r) {
+            return '<div class="sc-m-card">' +
+              '<div class="sc-m-head">' +
+                '<div style="min-width:0">' +
+                  '<div class="sc-m-title">' + escapeHtml(r.ho_ten || "—") + (r.username ? ' <span style="font-weight:400;font-size:12px;color:var(--muted-foreground)">@' + escapeHtml(r.username) + '</span>' : '') + '</div>' +
+                  '<div class="sc-m-sub mono">' + escapeHtml(r.thoi_gian || "") + '</div>' +
+                '</div>' +
+                '<span class="badge badge-neutral">' + escapeHtml(r.module || "—") + '</span>' +
+              '</div>' +
+              '<div style="font-size:12.5px;color:var(--foreground);line-height:1.45">' + escapeHtml(r.summary || "—") + '</div>' +
+              '<div class="sc-m-foot">' +
+                '<span class="mono" style="font-size:11.5px;font-weight:600;color:var(--foreground)">' + escapeHtml(r.action || "") + '</span>' +
+                '<span class="mono" style="font-size:11.5px;color:var(--muted-foreground)">' + escapeHtml(r.record_id || "—") + '</span>' +
+              '</div>' +
+            '</div>';
+          }).join("");
+        }
+      }
+      if (window.AppUtils) {
+        AppUtils.renderNumberedPager({
+          infoId: "sys-audit-info",
+          numsId: "sys-audit-nums",
+          page: res.page || 1,
+          totalPages: res.totalPages || 1,
+          total: res.total || 0,
+          pageSize: res.pageSize || 20,
+          onPageFn: "AC_SYS.loadAudit"
+        });
+        var pm = $("sys-audit-pager-mobile");
+        if (pm) {
+          pm.hidden = !(res.total > 0);
+          if ($("sys-audit-info-m") && $("sys-audit-info")) $("sys-audit-info-m").innerHTML = $("sys-audit-info").innerHTML;
+          if ($("sys-audit-nums-m") && $("sys-audit-nums")) $("sys-audit-nums-m").innerHTML = $("sys-audit-nums").innerHTML;
+        }
+      }
+    } catch (err) {
+      if (tb) tb.innerHTML = '<tr><td colspan="6" class="ui-empty num-neg">' + escapeHtml(err.message) + '</td></tr>';
+      if (ml) ml.innerHTML = '<div class="sc-m-empty" style="color:var(--destructive)">' + escapeHtml(err.message) + '</div>';
+    }
+  }
+
+  async function loadArchiveSummary() {
+    var tb = $("sys-archive-tbody");
+    var ml = $("sys-archive-mobile-list");
+    if (tb && window.AppUtils) tb.innerHTML = AppUtils.skeletonRows(8, 4);
+    try {
+      var res = await SheetsAPI.getArchiveSummary();
+      var years = (res && res.years) || [];
+      var curYear = String(new Date().getFullYear());
+      if (!years.length) {
+        if (tb) tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:2rem">Chưa có dữ liệu giao dịch</td></tr>';
+        if (ml) ml.innerHTML = '<div class="sc-m-empty">Chưa có dữ liệu giao dịch</div>';
+        return;
+      }
+      if (tb) {
+        tb.innerHTML = years.map(function (y) {
+          var canArchive = /^\d{4}$/.test(y.year) && y.year < curYear && (y.settled_invoices > 0 || y.deleted_rows > 0);
+          return '<tr>' +
+            '<td class="mono" style="font-weight:700">' + escapeHtml(y.year) + '</td>' +
+            '<td class="num mono">' + y.total_rows + '</td>' +
+            '<td class="num mono">' + y.invoices + '</td>' +
+            '<td class="num num-pos">' + y.settled_invoices + '</td>' +
+            '<td class="num ' + (y.unsettled_invoices > 0 ? 'num-neg' : 'num-muted') + '">' + y.unsettled_invoices + '</td>' +
+            '<td class="num mono">' + y.payments + '</td>' +
+            '<td class="num mono">' + y.deleted_rows + '</td>' +
+            '<td style="text-align:right">' +
+              (canArchive
+                ? '<button type="button" class="btn btn-outline btn-sm" onclick="AC_SYS.archiveYear(\'' + escapeHtml(y.year) + '\')">Lưu trữ năm ' + escapeHtml(y.year) + '</button>'
+                : '<span style="font-size:12px;color:var(--muted-foreground)">' + (y.year >= curYear ? 'Năm hiện tại' : 'Không có dữ liệu tất toán') + '</span>') +
+            '</td>' +
+          '</tr>';
+        }).join("");
+      }
+      if (ml) {
+        ml.innerHTML = years.map(function (y) {
+          var canArchive = /^\d{4}$/.test(y.year) && y.year < curYear && (y.settled_invoices > 0 || y.deleted_rows > 0);
+          var statusBadge = y.year >= curYear
+            ? '<span class="badge badge-neutral">Năm hiện tại</span>'
+            : (canArchive ? '<span class="badge badge-ok">Sẵn sàng lưu trữ</span>' : '<span class="badge badge-neutral">Không có dữ liệu tất toán</span>');
+          return '<div class="sc-m-card">' +
+            '<div class="sc-m-head">' +
+              '<div class="sc-m-title mono">Năm ' + escapeHtml(y.year) + '</div>' +
+              statusBadge +
+            '</div>' +
+            '<div class="sc-m-grid">' +
+              '<div class="sc-m-field"><div class="sc-m-lbl">Tổng dòng</div><div class="sc-m-val mono">' + y.total_rows + '</div></div>' +
+              '<div class="sc-m-field"><div class="sc-m-lbl">Hóa đơn</div><div class="sc-m-val mono">' + y.invoices + '</div></div>' +
+              '<div class="sc-m-field"><div class="sc-m-lbl">Đã tất toán</div><div class="sc-m-val num-pos">' + y.settled_invoices + '</div></div>' +
+              '<div class="sc-m-field"><div class="sc-m-lbl">Còn nợ</div><div class="sc-m-val ' + (y.unsettled_invoices > 0 ? 'num-neg' : 'num-muted') + '">' + y.unsettled_invoices + '</div></div>' +
+              '<div class="sc-m-field"><div class="sc-m-lbl">Phiếu thu</div><div class="sc-m-val mono">' + y.payments + '</div></div>' +
+              '<div class="sc-m-field"><div class="sc-m-lbl">Đã xóa mềm</div><div class="sc-m-val mono">' + y.deleted_rows + '</div></div>' +
+            '</div>' +
+            (canArchive ? '<div class="sc-m-foot"><button type="button" class="btn btn-primary btn-sm" style="width:100%;justify-content:center" onclick="AC_SYS.archiveYear(\'' + escapeHtml(y.year) + '\')">Lưu trữ năm ' + escapeHtml(y.year) + '</button></div>' : '') +
+          '</div>';
+        }).join("");
+      }
+    } catch (err) {
+      if (tb) tb.innerHTML = '<tr><td colspan="8" class="ui-empty num-neg">' + escapeHtml(err.message) + '</td></tr>';
+      if (ml) ml.innerHTML = '<div class="sc-m-empty" style="color:var(--destructive)">' + escapeHtml(err.message) + '</div>';
+    }
+  }
+
+  async function archiveYear(year) {
+    var ok = await UI.confirm("Xác nhận lưu trữ năm " + year, "Chuyển các hóa đơn đã tất toán (còn nợ = 0đ), phiếu thu gắn kèm và dòng đã xóa mềm của năm " + year + " sang tab DB_GIAO_DICH_ARCHIVE_" + year + "?", { danger: true, okText: "Lưu trữ ngay" });
+    if (!ok) return;
+    try {
+      var res = await SheetsAPI.archiveYearData({ year: year });
+      uiToast(res.message || "Đã lưu trữ thành công!", "ok");
+      await loadArchiveSummary();
+    } catch (err) {
+      uiToast("Lỗi lưu trữ: " + err.message, "err");
+    }
+  }
+
+  return { onShow: onShow, switchTab: switchTab, setPendingTab: setPendingTab, getActiveTab: getActiveTab, loadAudit: loadAudit, onAuditSearch: onAuditSearch, loadArchiveSummary: loadArchiveSummary, archiveYear: archiveYear };
+})();
+</script>

@@ -1,0 +1,654 @@
+<!-- ========================================== -->
+<!-- MODULE TÀI KHOẢN NGÂN HÀNG (TaiKhoan.html) -->
+<!-- ========================================== -->
+<style>
+  #page-tai-khoan .tk-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  #page-tai-khoan .tk-select {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+    background: var(--card);
+    font-size: 13px;
+    color: var(--foreground);
+  }
+  @media (max-width: 768px) {
+    #page-tai-khoan .tk-toolbar .table-search {
+      flex: 1 1 100%;
+      max-width: none;
+    }
+    #page-tai-khoan .tk-select {
+      width: 100%;
+    }
+    #page-tai-khoan .kpi-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
+
+<!-- TÀI KHOẢN -->
+<div id="page-tai-khoan" class="page">
+  <div class="page-head">
+    <div>
+      <h1>Tài khoản ngân hàng</h1>
+      <p class="sub">Danh sách tài khoản nhận tiền thanh toán</p>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="btn btn-primary btn-sm" data-perm-module="tai_khoan" data-perm-action="create" onclick="openTaiKhoanModal()">+ Thêm tài khoản</button>
+    </div>
+  </div>
+
+  <!-- KPI Tóm tắt tài khoản nhận tiền -->
+  <div class="kpi-strip">
+    <div class="kpi-cell">
+      <span class="kpi-label">Tổng tài khoản</span>
+      <div class="kpi-val" id="kpi-tk-tong">—</div>
+      <div class="kpi-delta">Tất cả tài khoản</div>
+    </div>
+    <div class="kpi-cell">
+      <span class="kpi-label">Cá nhân</span>
+      <div class="kpi-val" id="kpi-tk-canhan">—</div>
+      <div class="kpi-delta">Tài khoản cá nhân</div>
+    </div>
+    <div class="kpi-cell">
+      <span class="kpi-label">Công ty / HKD</span>
+      <div class="kpi-val" id="kpi-tk-dn">—</div>
+      <div class="kpi-delta">Tài khoản doanh nghiệp</div>
+    </div>
+    <div class="kpi-cell">
+      <span class="kpi-label">Đang hoạt động</span>
+      <div class="kpi-val pos" id="kpi-tk-active">—</div>
+      <div class="kpi-delta">Sẵn sàng nhận tiền</div>
+    </div>
+  </div>
+
+  <div class="table-toolbar tk-toolbar">
+    <div class="table-search">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      <input type="search" id="search-taikhoan" placeholder="Tìm theo ID, STK, Chủ TK, Ngân hàng…" onkeydown="if(event.key==='Enter'){this.blur();}" onchange="onTableSearch('search-taikhoan')" />
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <select id="filter-taikhoan-status" class="tk-select" onchange="onTaiKhoanStatusFilter(this.value)">
+        <option value="">Tất cả trạng thái</option>
+        <option value="ACTIVE">Đang hoạt động</option>
+        <option value="INACTIVE">Ngừng sử dụng</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Desktop Table -->
+  <div class="card table-card sc-table-desktop">
+    <div class="table-wrap">
+      <table class="data" id="table-taikhoan">
+        <thead>
+          <tr>
+            <th style="width:90px">ID</th><th>Chủ tài khoản</th><th>Số tài khoản (STK)</th><th>Ngân hàng</th><th style="width:110px">Phân loại</th><th style="width:130px">Trạng thái</th><th>Ghi chú</th><th style="width:60px;text-align:right"></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="pager" id="pager-taikhoan"></div>
+  </div>
+
+  <!-- Mobile Cards -->
+  <div class="sc-mobile-list" id="tk-mobile-list"></div>
+  <div id="tk-floating-menu" class="sc-floating-menu" hidden role="menu"></div>
+
+  <!-- Backdrop + Modal Thêm/Sửa Tài khoản ngân hàng (shadcn Dialog) -->
+  <div id="tk-modal-bg" class="ui-dialog-bg" hidden onclick="closeTaiKhoanModal()"></div>
+  <div id="modal-tai-khoan" class="ui-dialog" hidden role="dialog" aria-modal="true">
+    <div class="ui-dialog-head">
+      <h3 id="tk-modal-title">Thêm tài khoản ngân hàng</h3>
+      <button type="button" class="ui-dialog-close" onclick="closeTaiKhoanModal()" title="Đóng" aria-label="Đóng">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="form-tai-khoan" onsubmit="saveTaiKhoan(event)" class="ui-dialog-body">
+      <input type="hidden" id="tk-edit-id" value="">
+      <input type="hidden" id="tk-bank-code" value="">
+      <input type="hidden" id="tk-bank-name" value="">
+      <input type="hidden" id="tk-bank-short" value="">
+      <input type="hidden" id="tk-bank-bin" value="">
+      <input type="hidden" id="tk-bank-logo" value="">
+
+      <!-- Chọn ngân hàng -->
+      <label style="font-size:12px;font-weight:500;color:var(--foreground);margin-bottom:4px;display:block">Ngân hàng thụ hưởng <span style="color:var(--destructive)">*</span></label>
+      <div id="tk-bank-picker" style="position:relative">
+        <div id="tk-bank-selected" onclick="toggleBankDropdown()" style="border:1px solid var(--input);border-radius:var(--radius-md);padding:9px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:42px;background:var(--card);transition:border-color 0.15s ease;">
+          <span style="color:var(--muted-foreground);font-size:13px">-- Nhấp để chọn ngân hàng --</span>
+        </div>
+        <div id="tk-bank-dropdown" hidden style="position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-popover);z-index:1300;max-height:300px;overflow:hidden;display:flex;flex-direction:column"> <!-- taste-skill-ignore -->
+          <div style="padding:8px 10px;border-bottom:1px solid var(--border);background:var(--muted-bg);">
+            <input type="search" id="tk-bank-search" placeholder="Gõ tên viết tắt hoặc tên đầy đủ để tìm ngân hàng..." oninput="filterBankList(this.value)" style="width:100%;box-sizing:border-box;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);color:var(--foreground);padding:7px 10px;font-size:13px;outline:none;" autocomplete="off">
+          </div>
+          <div id="tk-bank-list" style="overflow-y:auto;flex:1;max-height:240px"></div>
+        </div>
+      </div>
+
+      <div class="field-row" style="gap:12px">
+        <div class="field">
+          <label>Số tài khoản (STK) <span style="color:var(--destructive)">*</span></label>
+          <input type="text" id="tk-so-tk" required class="num" placeholder="0987654321" />
+        </div>
+        <div class="field">
+          <label>Chủ tài khoản (người nhận) <span style="color:var(--destructive)">*</span></label>
+          <input type="text" id="tk-chu-tk" required placeholder="NGUYEN VAN A" style="text-transform:uppercase;" />
+        </div>
+      </div>
+
+      <div class="field-row" style="gap:12px">
+        <div class="field">
+          <label>Phân loại <span style="color:var(--destructive)">*</span></label>
+          <select id="tk-thuoc" required>
+            <option value="CA_NHAN">Cá nhân</option>
+            <option value="CONG_TY">Công ty</option>
+            <option value="HKD">Hộ kinh doanh</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Trạng thái</label>
+          <select id="tk-trang-thai">
+            <option value="ACTIVE">Đang hoạt động</option>
+            <option value="INACTIVE">Ngừng sử dụng</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Ghi chú</label>
+        <textarea id="tk-ghi-chu" rows="2" placeholder="Ghi chú thêm về mục đích sử dụng tài khoản này..."></textarea>
+      </div>
+
+      <!-- Preview VietQR realtime -->
+      <div id="tk-qr-preview" hidden style="text-align:center;padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--muted-bg);">
+        <img id="tk-qr-img" alt="QR Preview" style="width:130px;height:130px;border-radius:var(--radius-sm);margin:0 auto;display:block;background:#fff;padding:4px;">
+        <div style="font-size:11px;color:var(--muted-foreground);margin-top:6px;">Mã QR chuyển khoản chuẩn VietQR (quét thử kiểm tra)</div>
+      </div>
+
+      <div class="ui-dialog-foot" style="margin:4px -20px -18px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeTaiKhoanModal()">Hủy</button>
+        <button type="submit" class="btn btn-primary btn-sm" id="tk-save-btn">Lưu tài khoản</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+/* ===== TÀI KHOẢN NGÂN HÀNG: Danh sách, Floating Menu, Mobile Cards, Modal, VietQR, CRUD ===== */
+var _tkFloatingId = null;
+
+function closeTkFloatingMenu_() {
+  var fm = document.getElementById("tk-floating-menu");
+  if (fm) fm.hidden = true;
+  _tkFloatingId = null;
+}
+
+function toggleTkRowMenu(id, e) {
+  if (e) e.stopPropagation();
+  var btn = e && (e.currentTarget || (e.target && e.target.closest("button")));
+  var fm = document.getElementById("tk-floating-menu");
+  if (!btn || !fm) return;
+  if (!fm.hidden && _tkFloatingId === id) {
+    closeTkFloatingMenu_();
+    return;
+  }
+  var canTkEdit = !window.AppUtils || AppUtils.can("tai_khoan", "edit");
+  var canTkDel = !window.AppUtils || AppUtils.can("tai_khoan", "delete");
+  var idEsc = escapeHtml(id);
+  var html = "";
+  if (canTkEdit) {
+    html += '<button type="button" role="menuitem" onclick="closeTkFloatingMenu_();editTaiKhoan(\'' + idEsc + '\')">' +
+      '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>' +
+      '<span>Sửa tài khoản</span></button>';
+  }
+  if (canTkDel) {
+    if (html) html += '<div class="sc-floating-sep" role="separator"></div>';
+    html += '<button type="button" role="menuitem" class="danger" onclick="closeTkFloatingMenu_();deleteTaiKhoan(\'' + idEsc + '\')">' +
+      '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>' +
+      '<span>Xóa tài khoản</span></button>';
+  }
+  if (!html) return;
+  fm.innerHTML = html;
+  fm.hidden = false;
+  _tkFloatingId = id;
+  var rect = btn.getBoundingClientRect();
+  var fw = fm.offsetWidth || 176;
+  var fh = fm.offsetHeight || 88;
+  var left = Math.max(8, Math.min(rect.right - fw, window.innerWidth - fw - 8));
+  var top = (rect.bottom + 6 + fh > window.innerHeight - 8)
+    ? Math.max(8, rect.top - fh - 6)
+    : (rect.bottom + 6);
+  fm.style.left = left + "px";
+  fm.style.top = top + "px";
+}
+
+function onTaiKhoanStatusFilter(val) {
+  tableState.taikhoan.trang_thai = val || "";
+  tableState.taikhoan.page = 1;
+  renderTaiKhoan();
+}
+
+function renderTaiKhoanFromAll_(allRes) {
+  closeTkFloatingMenu_();
+  var st = tableState.taikhoan;
+  var tbody = document.querySelector("#table-taikhoan tbody");
+  var mobileList = document.getElementById("tk-mobile-list");
+  var allItems = (allRes && Array.isArray(allRes.items)) ? allRes.items : [];
+  var elTotal = document.getElementById("kpi-tk-tong");
+  var elCaNhan = document.getElementById("kpi-tk-canhan");
+  var elDn = document.getElementById("kpi-tk-dn");
+  var elActive = document.getElementById("kpi-tk-active");
+  if (elTotal) elTotal.textContent = allItems.length;
+  if (elCaNhan) elCaNhan.textContent = allItems.filter(function (r) { return r.thuoc === "CA_NHAN"; }).length;
+  if (elDn) elDn.textContent = allItems.filter(function (r) { return r.thuoc === "CONG_TY" || r.thuoc === "HKD"; }).length;
+  if (elActive) elActive.textContent = allItems.filter(function (r) { return (r.trang_thai || "ACTIVE") === "ACTIVE"; }).length;
+
+  var q = String(st.q || "").trim().toLowerCase();
+  var fSt = String(st.trang_thai || "").trim().toUpperCase();
+  var filtered = allItems.filter(function (r) {
+    if (fSt && String(r.trang_thai || "ACTIVE").trim().toUpperCase() !== fSt) return false;
+    if (q) {
+      var hay = [r.id, r.ma_tk, r.chu_tk, r.so_tk, r.bank_short_name, r.bank_code, r.ghi_chu].join(" ").toLowerCase();
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+
+  var pSize = st.pageSize === "all" ? Math.max(1, filtered.length) : Math.max(1, Number(st.pageSize) || 20);
+  var totalPages = Math.max(1, Math.ceil(filtered.length / pSize));
+  var page = Math.min(Math.max(1, Number(st.page) || 1), totalPages);
+  st.page = page;
+  var pageItems = filtered.slice((page - 1) * pSize, page * pSize);
+  var res = { items: pageItems, total: filtered.length, page: page, pageSize: pSize, totalPages: totalPages };
+
+  if (!res.items || !res.items.length) {
+    if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:2.5rem 1rem">Không có tài khoản nào</td></tr>';
+    if (mobileList) mobileList.innerHTML = '<div class="sc-m-empty">Không có tài khoản nào</div>';
+  } else {
+    var thuocBadge = {
+      CA_NHAN: '<span class="badge badge-neutral">Cá nhân</span>',
+      CONG_TY: '<span class="badge badge-ok">Công ty</span>',
+      HKD: '<span class="badge badge-warn">HKD</span>'
+    };
+    var canTkAct = (!window.AppUtils || AppUtils.can("tai_khoan", "edit") || AppUtils.can("tai_khoan", "delete"));
+    var desktopRows = [];
+    var mobileCards = [];
+
+    res.items.forEach(function (r) {
+      var logo = r.bank_logo ? '<img src="' + escapeHtml(r.bank_logo) + '" alt="" style="width:32px;height:32px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--card);vertical-align:middle;margin-right:8px;object-fit:contain;padding:2px;flex-shrink:0">' : '';
+      var codeBadge = r.bank_code ? ' <span class="num" style="font-size:0.75rem;color:var(--muted)">(' + escapeHtml(r.bank_code) + ')</span>' : '';
+      var bankDisplay = '<div style="display:flex;align-items:center;">' + logo + '<span style="font-weight:500;">' + escapeHtml(r.bank_short_name || r.bank_code || "—") + '</span>' + codeBadge + '</div>';
+      var badge = thuocBadge[r.thuoc] || escapeHtml(r.thuoc || "—");
+      var isActive = String(r.trang_thai || "ACTIVE").trim().toUpperCase() !== "INACTIVE";
+      var statusBadge = isActive
+        ? '<span class="badge badge-ok">Đang hoạt động</span>'
+        : '<span class="badge badge-neutral">Ngừng sử dụng</span>';
+      var ownerHtml = '<div><span style="font-weight:600;">' + escapeHtml(r.chu_tk || "—") + '</span>' +
+        (r.ma_tk && r.ma_tk !== r.id ? '<div class="num" style="font-size:0.75rem;color:var(--muted);margin-top:2px;">Mã cũ: ' + escapeHtml(r.ma_tk) + '</div>' : '') + '</div>';
+      var menuBtn = canTkAct
+        ? '<button type="button" class="sc-act-btn" onclick="toggleTkRowMenu(\'' + escapeHtml(r.id) + '\', event)" title="Thao tác" aria-label="Thao tác"><svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg></button>'
+        : '<span style="color:var(--muted);font-size:12px">—</span>';
+
+      desktopRows.push('<tr>' +
+        '<td><span class="mono" style="font-weight:600;color:var(--text);">' + escapeHtml(r.id || "—") + '</span></td>' +
+        '<td>' + ownerHtml + '</td>' +
+        '<td class="mono" style="font-weight:600;">' + escapeHtml(r.so_tk || "—") + '</td>' +
+        '<td>' + bankDisplay + '</td>' +
+        '<td>' + badge + '</td>' +
+        '<td>' + statusBadge + '</td>' +
+        '<td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);">' + escapeHtml(r.ghi_chu || "—") + '</td>' +
+        '<td style="text-align:right">' + menuBtn + '</td></tr>');
+
+      mobileCards.push('<div class="sc-m-card">' +
+        '<div class="sc-m-head">' +
+          '<div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">' +
+            (r.bank_logo ? '<img src="' + escapeHtml(r.bank_logo) + '" alt="" style="width:36px;height:36px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--card);object-fit:contain;padding:2px;flex-shrink:0">' : '') +
+            '<div style="min-width:0">' +
+              '<div class="sc-m-title">' + escapeHtml(r.chu_tk || "—") + '</div>' +
+              '<div class="sc-m-sub mono">' + escapeHtml(r.so_tk || "—") + '</div>' +
+            '</div>' +
+          '</div>' +
+          (canTkAct ? menuBtn : '') +
+        '</div>' +
+        '<div class="sc-m-grid">' +
+          '<div class="sc-m-field"><div class="sc-m-lbl">Ngân hàng</div><div class="sc-m-val">' + escapeHtml(r.bank_short_name || r.bank_code || "—") + '</div></div>' +
+          '<div class="sc-m-field"><div class="sc-m-lbl">Mã TK</div><div class="sc-m-val mono">' + escapeHtml(r.id || "—") + '</div></div>' +
+          (r.ghi_chu ? '<div class="sc-m-field" style="grid-column:1 / -1"><div class="sc-m-lbl">Ghi chú</div><div class="sc-m-val" style="font-weight:400;color:var(--muted-foreground)">' + escapeHtml(r.ghi_chu) + '</div></div>' : '') +
+        '</div>' +
+        '<div class="sc-m-foot">' + badge + statusBadge + '</div>' +
+      '</div>');
+    });
+
+    if (tbody) tbody.innerHTML = desktopRows.join("");
+    if (mobileList) mobileList.innerHTML = mobileCards.join("");
+  }
+  renderPager("pager-taikhoan", "taikhoan", res);
+}
+
+async function renderTaiKhoan(force) {
+  var tbody = document.querySelector("#table-taikhoan tbody");
+  var cachedAll = window.AppQuery ? AppQuery.get("accounts:all") : undefined;
+  if (cachedAll === undefined) {
+    if (tbody && window.AppUtils) tbody.innerHTML = AppUtils.skeletonRows(8, 6);
+    if (window.AppUtils) {
+      var kEl = document.getElementById("kpi-tk-tong");
+      if (kEl && (kEl.textContent === "—" || kEl.textContent === "0" || !kEl.textContent.trim())) {
+        AppUtils.skeletonKpis(["kpi-tk-tong", "kpi-tk-canhan", "kpi-tk-dn", "kpi-tk-active"]);
+      }
+    }
+  }
+  var fetcher = function () {
+    return SheetsAPI.getTaiKhoan({ page: 1, pageSize: 500, include_inactive: true });
+  };
+  if (window.AppQuery) {
+    await AppQuery.use("accounts:all", fetcher, {
+      staleTime: force ? 0 : 60000,
+      force: !!force,
+      tables: ["DB_TAI_KHOAN"],
+      onData: renderTaiKhoanFromAll_
+    });
+  } else {
+    var res = await fetcher();
+    renderTaiKhoanFromAll_(res);
+  }
+}
+
+var _vietqrBanks = null;
+
+async function loadVietQrBanks() {
+  if (_vietqrBanks) return _vietqrBanks;
+  try {
+    var res = await SheetsAPI.getVietQrBanks();
+    _vietqrBanks = (res && res.banks) || [];
+  } catch (e) {
+    _vietqrBanks = [];
+    console.warn("Không tải được danh sách ngân hàng VietQR:", e);
+  }
+  return _vietqrBanks;
+}
+
+function openTaiKhoanModal(editData) {
+  var bg = document.getElementById("tk-modal-bg");
+  var modal = document.getElementById("modal-tai-khoan");
+  if (bg) bg.hidden = false;
+  if (modal) modal.hidden = false;
+  document.getElementById("tk-edit-id").value = "";
+  document.getElementById("tk-modal-title").textContent = "Thêm tài khoản ngân hàng";
+  document.getElementById("tk-so-tk").value = "";
+  document.getElementById("tk-chu-tk").value = "";
+  document.getElementById("tk-thuoc").value = "CA_NHAN";
+  document.getElementById("tk-trang-thai").value = "ACTIVE";
+  document.getElementById("tk-ghi-chu").value = "";
+  resetBankSelection();
+  var qrPrev = document.getElementById("tk-qr-preview");
+  if (qrPrev) qrPrev.hidden = true;
+
+  if (editData) {
+    document.getElementById("tk-edit-id").value = editData.id || "";
+    document.getElementById("tk-modal-title").textContent = "Sửa tài khoản ngân hàng (" + editData.id + ")";
+    document.getElementById("tk-so-tk").value = editData.so_tk || "";
+    document.getElementById("tk-chu-tk").value = editData.chu_tk || "";
+    document.getElementById("tk-thuoc").value = editData.thuoc || "CA_NHAN";
+    document.getElementById("tk-trang-thai").value = editData.trang_thai || "ACTIVE";
+    document.getElementById("tk-ghi-chu").value = editData.ghi_chu || "";
+    if (editData.bank_code) {
+      setBankSelection({
+        code: editData.bank_code,
+        shortName: editData.bank_short_name || "",
+        name: editData.bank_name || "",
+        logo: editData.bank_logo || "",
+        bin: editData.bank_bin || ""
+      });
+    }
+  }
+
+  loadVietQrBanks().then(function (banks) {
+    renderBankList(banks);
+  });
+}
+
+function closeTaiKhoanModal() {
+  var bg = document.getElementById("tk-modal-bg");
+  var modal = document.getElementById("modal-tai-khoan");
+  if (bg) bg.hidden = true;
+  if (modal) modal.hidden = true;
+  var dd = document.getElementById("tk-bank-dropdown");
+  if (dd) dd.hidden = true;
+}
+
+function resetBankSelection() {
+  document.getElementById("tk-bank-code").value = "";
+  document.getElementById("tk-bank-name").value = "";
+  document.getElementById("tk-bank-short").value = "";
+  document.getElementById("tk-bank-bin").value = "";
+  document.getElementById("tk-bank-logo").value = "";
+  var sel = document.getElementById("tk-bank-selected");
+  if (sel) sel.innerHTML = '<span style="color:var(--muted-foreground);font-size:13px">-- Nhấp để chọn ngân hàng --</span>';
+}
+
+function setBankSelection(bank) {
+  document.getElementById("tk-bank-code").value = bank.code || "";
+  document.getElementById("tk-bank-name").value = bank.name || "";
+  document.getElementById("tk-bank-short").value = bank.shortName || "";
+  document.getElementById("tk-bank-bin").value = bank.bin || "";
+  document.getElementById("tk-bank-logo").value = bank.logo || "";
+  var sel = document.getElementById("tk-bank-selected");
+  if (sel) {
+    var logoHtml = bank.logo ? '<img src="' + escapeHtml(bank.logo) + '" style="width:24px;height:24px;border-radius:var(--radius-xs);object-fit:contain;background:var(--card);border:1px solid var(--rule);padding:1px;flex-shrink:0;">' : '';
+    sel.innerHTML = '<div style="display:flex;align-items:center;gap:10px;width:100%">' +
+      logoHtml +
+      '<div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px">' +
+        '<span style="font-weight:700;font-size:13px;color:var(--foreground)">' + escapeHtml(bank.shortName || bank.code) + '</span>' +
+        '<span class="mono" style="font-size:11.5px;color:var(--muted-foreground)">(' + escapeHtml(bank.code) + ')</span>' +
+        '<span style="font-size:12px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(bank.name) + '</span>' +
+      '</div>' +
+      '<span style="font-size:11px;color:var(--muted-foreground);cursor:pointer;white-space:nowrap" title="Đổi ngân hàng">Thay đổi</span>' +
+    '</div>';
+  }
+  var dd = document.getElementById("tk-bank-dropdown");
+  if (dd) dd.hidden = true;
+  updateTkQrPreview();
+}
+
+function toggleBankDropdown() {
+  var dd = document.getElementById("tk-bank-dropdown");
+  if (!dd) return;
+  dd.hidden = !dd.hidden;
+  if (!dd.hidden) {
+    var search = document.getElementById("tk-bank-search");
+    if (search) { search.value = ""; search.focus(); }
+    loadVietQrBanks().then(function (banks) { renderBankList(banks); });
+  }
+}
+
+function renderBankList(banks, filter) {
+  var list = document.getElementById("tk-bank-list");
+  if (!list) return;
+  var q = (filter || "").toLowerCase().trim();
+  var filtered = q ? banks.filter(function (b) {
+    return (b.shortName + " " + b.code + " " + b.name).toLowerCase().indexOf(q) >= 0;
+  }) : banks;
+
+  if (!filtered.length) {
+    list.innerHTML = '<div style="padding:16px;text-align:center;color:var(--muted);font-size:13px">Không tìm thấy ngân hàng nào</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(function (b) {
+    var logo = b.logo ? '<img src="' + escapeHtml(b.logo) + '" style="width:24px;height:24px;border-radius:var(--radius-xs);object-fit:contain;flex-shrink:0;background:var(--card);border:1px solid var(--rule);padding:1px;" loading="lazy">' : '<div style="width:24px;height:24px;border-radius:var(--radius-xs);background:var(--secondary);flex-shrink:0"></div>';
+    return '<div class="bank-option" onclick=\'selectBankFromList(' + JSON.stringify(b).replace(/'/g, "&#39;") + ')\' style="display:flex;align-items:center;gap:10px;padding:7px 12px;cursor:pointer;border-bottom:1px solid var(--rule);transition:background .1s" onmouseenter="this.style.background=\'var(--accent-bg)\'" onmouseleave="this.style.background=\'transparent\'">' +
+      logo +
+      '<div style="flex:1;min-width:0">' +
+        '<div style="font-size:12.5px;font-weight:600;color:var(--foreground);">' + escapeHtml(b.shortName) + ' <span class="mono" style="font-weight:400;font-size:11.5px;color:var(--muted-foreground)">(' + escapeHtml(b.code) + ')</span></div>' +
+        '<div style="font-size:11px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(b.name) + '</div>' +
+      '</div></div>';
+  }).join("");
+}
+
+function selectBankFromList(bank) {
+  setBankSelection(bank);
+}
+
+function filterBankList(q) {
+  if (!_vietqrBanks) return;
+  renderBankList(_vietqrBanks, q);
+}
+
+function updateTkQrPreview() {
+  var soTk = (document.getElementById("tk-so-tk") || {}).value || "";
+  var chuTk = (document.getElementById("tk-chu-tk") || {}).value || "";
+  var bankCode = (document.getElementById("tk-bank-code") || {}).value || "";
+  var qrPrev = document.getElementById("tk-qr-preview");
+  var qrImg = document.getElementById("tk-qr-img");
+  if (!qrPrev || !qrImg) return;
+  if (soTk && bankCode) {
+    var url = "https://vietqr.app/img?acc=" + encodeURIComponent(soTk) +
+      "&bank=" + encodeURIComponent(bankCode) +
+      "&amount=0&des=&fullacc=true" +
+      "&holder=" + encodeURIComponent(chuTk) +
+      "&template=qronly&showinfo=false";
+    qrImg.src = url;
+    qrPrev.hidden = false;
+  } else {
+    qrPrev.hidden = true;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  var soTkInput = document.getElementById("tk-so-tk");
+  var chuTkInput = document.getElementById("tk-chu-tk");
+  if (soTkInput) soTkInput.addEventListener("input", updateTkQrPreview);
+  if (chuTkInput) chuTkInput.addEventListener("input", updateTkQrPreview);
+});
+
+async function saveTaiKhoan(evt) {
+  evt.preventDefault();
+  var bankCode = document.getElementById("tk-bank-code").value.trim();
+  if (!bankCode) { uiToast("Vui lòng chọn ngân hàng", "warn"); return; }
+
+  var editId = document.getElementById("tk-edit-id").value.trim();
+  var payload = {
+    table: "DB_TAI_KHOAN",
+    key: editId,
+    data: {
+      chu_tk: document.getElementById("tk-chu-tk").value.trim(),
+      so_tk: document.getElementById("tk-so-tk").value.trim(),
+      bank_code: bankCode,
+      bank_name: document.getElementById("tk-bank-name").value.trim(),
+      bank_short_name: document.getElementById("tk-bank-short").value.trim(),
+      bank_bin: document.getElementById("tk-bank-bin").value.trim(),
+      bank_logo: document.getElementById("tk-bank-logo").value.trim(),
+      thuoc: document.getElementById("tk-thuoc").value,
+      trang_thai: document.getElementById("tk-trang-thai").value,
+      ghi_chu: document.getElementById("tk-ghi-chu").value.trim()
+    }
+  };
+
+  var btn = document.getElementById("tk-save-btn");
+  if (btn) { btn.disabled = true; btn.textContent = "Đang lưu..."; }
+
+  var prevAll = window.AppQuery ? AppQuery.get("accounts:all") : undefined;
+  var optId = editId || ("TMP_" + Date.now());
+  var optRow = Object.assign({ id: optId }, payload.data);
+  var rollback = null;
+  if (window.AppQuery && typeof AppQuery.patchList === "function" && prevAll !== undefined) {
+    rollback = AppQuery.patchList("accounts:all", function (item) {
+      return editId && String(item.id) === String(editId);
+    }, function (existing) {
+      return existing ? Object.assign({}, existing, payload.data) : optRow;
+    });
+    renderTaiKhoanFromAll_(AppQuery.get("accounts:all"));
+  }
+
+  try {
+    var saved = await SheetsAPI.saveRecord(payload);
+    if (!editId && saved && saved.key && window.AppQuery && typeof AppQuery.patchList === "function") {
+      AppQuery.patchList("accounts:all", function (item) {
+        return String(item.id) === String(optId);
+      }, function (existing) {
+        return existing ? Object.assign({}, existing, { id: saved.key }) : existing;
+      });
+      renderTaiKhoanFromAll_(AppQuery.get("accounts:all"));
+    }
+    uiToast(editId ? "Đã cập nhật tài khoản!" : "Đã thêm tài khoản mới!", "ok");
+    closeTaiKhoanModal();
+    renderTaiKhoan(true);
+  } catch (e) {
+    if (rollback) {
+      rollback();
+    } else if (window.AppQuery && prevAll !== undefined) {
+      AppQuery.set("accounts:all", prevAll, { tables: ["DB_TAI_KHOAN"] });
+    }
+    if (window.AppQuery && AppQuery.get("accounts:all") !== undefined) {
+      renderTaiKhoanFromAll_(AppQuery.get("accounts:all"));
+    }
+    uiToast("Lỗi: " + (e.message || e), "error");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Lưu tài khoản"; }
+  }
+}
+
+async function editTaiKhoan(id) {
+  if (!id) return;
+  try {
+    var cached = window.AppQuery ? AppQuery.get("accounts:all") : null;
+    var res = (cached && Array.isArray(cached.items)) ? cached : await SheetsAPI.getTaiKhoan({ page: 1, pageSize: 500, include_inactive: true });
+    var found = (res.items || []).filter(function (r) { return r.id === id; })[0];
+    if (found) openTaiKhoanModal(found);
+    else uiToast("Không tìm thấy tài khoản " + id, "warn");
+  } catch (e) {
+    uiToast("Lỗi: " + e.message, "error");
+  }
+}
+
+async function deleteTaiKhoan(id) {
+  if (!id) return;
+  var ok = await UI.confirm("Xác nhận xóa tài khoản", "Bạn có chắc muốn xóa tài khoản " + id + "?", { danger: true, okText: "Xóa" });
+  if (!ok) return;
+
+  var prevAll = window.AppQuery ? AppQuery.get("accounts:all") : undefined;
+  var rollback = null;
+  if (window.AppQuery && typeof AppQuery.patchList === "function" && prevAll !== undefined) {
+    rollback = AppQuery.patchList("accounts:all", function (item) {
+      return String(item.id) === String(id);
+    }, function () {
+      return null;
+    });
+    renderTaiKhoanFromAll_(AppQuery.get("accounts:all"));
+  }
+
+  try {
+    await SheetsAPI.deleteRecord({ table: "DB_TAI_KHOAN", key: id });
+    uiToast("Đã xóa tài khoản!", "ok");
+    renderTaiKhoan(true);
+  } catch (e) {
+    if (rollback) {
+      rollback();
+    } else if (window.AppQuery && prevAll !== undefined) {
+      AppQuery.set("accounts:all", prevAll, { tables: ["DB_TAI_KHOAN"] });
+    }
+    if (window.AppQuery && AppQuery.get("accounts:all") !== undefined) {
+      renderTaiKhoanFromAll_(AppQuery.get("accounts:all"));
+    }
+    uiToast("Lỗi xóa: " + (e.message || e), "error");
+  }
+}
+
+document.addEventListener("click", function (evt) {
+  var picker = document.getElementById("tk-bank-picker");
+  var dd = document.getElementById("tk-bank-dropdown");
+  if (picker && dd && !picker.contains(evt.target)) dd.hidden = true;
+  var fm = document.getElementById("tk-floating-menu");
+  if (fm && !fm.hidden && !fm.contains(evt.target) && !(evt.target.closest && evt.target.closest(".sc-act-btn"))) {
+    closeTkFloatingMenu_();
+  }
+});
+window.addEventListener("scroll", closeTkFloatingMenu_, true);
+window.addEventListener("resize", closeTkFloatingMenu_);
+</script>
