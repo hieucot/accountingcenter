@@ -147,7 +147,7 @@ function ensureDatabaseSchema_() {
     // Thêm cột id, kh_id_cha, nhom_id và thông tin chung mở rộng vào DB_KHACH_HANG
     ensureSheetColumns_(ss, "DB_KHACH_HANG", [
       "id", "kh_id_cha", "nhom_id", "dia_chi", "ke_khai_gtgt",
-      "ngay_thanh_lap", "nguoi_lien_he", "chuc_danh_nlh", "sdt_nlh", "email_nlh"
+      "ngay_thanh_lap", "nguoi_lien_he", "chuc_danh_nlh", "sdt_nlh", "email_nlh", "logo_url"
     ]);
 
     // Thêm cột kh_id, nhom_id vào các bảng con để trỏ ID bất biến
@@ -1020,6 +1020,78 @@ function getDanhMucMapRaw_(nhom) {
   return map;
 }
 
+function getDanhMucMapsBulk_(nhoms) {
+  var out = {};
+  var missing = [];
+  if (!_MEMO_) _MEMO_ = {};
+  for (var i = 0; i < nhoms.length; i++) {
+    var nm = String(nhoms[i]);
+    if (_MEMO_["dm|" + nm]) {
+      out[nm] = _MEMO_["dm|" + nm];
+    } else {
+      out[nm] = {};
+      missing.push(nm);
+    }
+  }
+  if (missing.length > 0) {
+    var needSet = {};
+    for (var m = 0; m < missing.length; m++) needSet[missing[m]] = true;
+    var rows = getSheetObjects_("DB_DANH_MUC") || [];
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r];
+      var g = String(row.nhom || "");
+      if (!needSet[g]) continue;
+      var ma = String(row.ma || "").trim();
+      if (!ma) continue;
+      out[g][ma] = String(row.ten || ma);
+    }
+    for (var k = 0; k < missing.length; k++) {
+      var gn = missing[k];
+      if (gn === "NHOM_TAI_KHOAN" && Object.keys(out[gn]).length === 0) {
+        out[gn] = {
+          "THUE": "Thuế điện tử",
+          "HDDT": "Hóa đơn điện tử",
+          "BHXH": "Bảo hiểm xã hội",
+          "CKS": "Chữ ký số (Token)",
+          "NGAN_HANG": "Ngân hàng công ty"
+        };
+      } else if (gn === "HANG_MUC" && Object.keys(out[gn]).length === 0) {
+        out[gn] = {
+          "GPKD": "GPKD",
+          "HOA_HONG": "Hoa hồng",
+          "KE_TOAN": "Kế toán",
+          "THU_KHAC": "Thu khác"
+        };
+      }
+      _MEMO_["dm|" + gn] = out[gn];
+    }
+  }
+  return out;
+}
+
+function formatDmyStr_(v) {
+  if (v === null || v === undefined || v === "") return "";
+  if (v instanceof Date) {
+    if (isNaN(v.getTime())) return "";
+    return Utilities.formatDate(v, Session.getScriptTimeZone() || "Asia/Ho_Chi_Minh", "dd/MM/yyyy");
+  }
+  var s = String(v).trim();
+  if (!s) return "";
+  var mDmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (mDmy) {
+    return ("0" + mDmy[1]).slice(-2) + "/" + ("0" + mDmy[2]).slice(-2) + "/" + mDmy[3];
+  }
+  var mIso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (mIso) {
+    return ("0" + mIso[3]).slice(-2) + "/" + ("0" + mIso[2]).slice(-2) + "/" + mIso[1];
+  }
+  var d = new Date(s);
+  if (!isNaN(d.getTime())) {
+    return Utilities.formatDate(d, Session.getScriptTimeZone() || "Asia/Ho_Chi_Minh", "dd/MM/yyyy");
+  }
+  return s;
+}
+
 function isBoTheoDoi_(v) {
   return v === false || String(v).toUpperCase() === "FALSE";
 }
@@ -1221,7 +1293,7 @@ function getCustomerIndex_() {
         mst: String(pick_(it, ["mst", "ma_so_thue"]) || ""),
         dia_chi: String(pick_(it, ["dia_chi", "diachi", "dia_chi_cty", "address"]) || ""),
         ke_khai_gtgt: String(pick_(it, ["ke_khai_gtgt"]) || ""),
-        ngay_thanh_lap: String(pick_(it, ["ngay_thanh_lap"]) || ""),
+        ngay_thanh_lap: formatDmyStr_(pick_(it, ["ngay_thanh_lap"])),
         nguoi_lien_he: String(pick_(it, ["nguoi_lien_he"]) || ""),
         chuc_danh_nlh: String(pick_(it, ["chuc_danh_nlh"]) || ""),
         sdt_nlh: String(pick_(it, ["sdt_nlh"]) || "").replace(/^'/, ""),
@@ -1616,6 +1688,7 @@ function apiGetDashboard(params) {
       ma_kh: cMa,
       ten: String(k.ten_kh || ""),
       mst: String(k.mst || ""),
+      logo_url: String(k.logo_url || "").trim(),
       _hidden: !!k._hidden
     };
     if (cId && (!custById[cId] || !obj._hidden)) custById[cId] = obj;
@@ -1662,6 +1735,7 @@ function apiGetDashboard(params) {
             ma_kh: ma,
             ten: info.ten || String(r.noi_dung || ma || "Khách lẻ"),
             mst: info.mst || "",
+            logo_url: info.logo_url || "",
             txCount: 0,
             amount: 0
           };
@@ -1684,6 +1758,7 @@ function apiGetDashboard(params) {
           ma_kh: c.ma_kh || k,
           ten: c.ten || k,
           mst: c.mst || "",
+          logo_url: c.logo_url || "",
           debt: debtByKh[k]
         });
       }
@@ -2815,7 +2890,7 @@ function matchPaymentsToInvoices_(allGd) {
 
 function apiGetInvoiceById(params) {
   params = params || {};
-  var auth = requirePermission_(params, [["bieu_phi", "view"], ["cong_no", "view"], ["thu_no", "view"]]);
+  var auth = requirePermission_(params, [["bieu_phi", "view"], ["cong_no", "view"], ["thu_no", "view"], ["khach_hang", "view"]]);
   if (auth.error) return auth;
   var id = String(params.id || "").trim();
   if (!id) return { error: "Thiếu mã biểu phí" };
@@ -2938,6 +3013,7 @@ function apiGetInvoices(params) {
       ky_hieu: khKey,
       ma_kh: String(r.ma_kh || ""),
       ten_kh: String(kh.ten_kh || (gr.ten_nhom ? "[Nhóm] " + gr.ten_nhom : "") || r.ten_kh || ""),
+      logo_url: String(kh.logo_url || "").trim(),
       bo_theo_doi: isBoTheoDoi_(kh.theo_doi),
       mst: String(kh.mst || r.mst || ""),
       noi_dung: String(r.noi_dung || ""),
@@ -3940,7 +4016,7 @@ function apiGetDebt(params) {
     var dauKy = 0, no = 0, co = 0;
     var perCust = {};
     members.forEach(function (m) {
-      perCust[m.ma_kh] = { ma_kh: m.ma_kh, ten_kh: m.ten_kh, dau_ky: 0, no: 0, co: 0, cuoi_ky: 0 };
+      perCust[m.ma_kh] = { ma_kh: m.ma_kh, ten_kh: m.ten_kh, logo_url: String(m.logo_url || "").trim(), dau_ky: 0, no: 0, co: 0, cuoi_ky: 0 };
     });
 
     var periodGds = [];
@@ -4097,6 +4173,7 @@ function apiGetDebt(params) {
       summaryMap[mk] = {
         ma_kh: mk,
         ten_kh: String(c.ten_kh || ""),
+        logo_url: String(c.logo_url || "").trim(),
         nhom_ten: groupNameMap[String(c.nhom_id || "")] || "",
         bo_theo_doi: !!c.bo_theo_doi,
         dau_ky: 0,
@@ -4304,6 +4381,47 @@ function apiUploadCompanyLogo(payload) {
     };
   } catch (e) {
     return { error: "Lỗi upload logo: " + e.message };
+  }
+}
+
+/** Upload logo khách hàng lên Google Drive */
+function apiUploadCustomerLogo(payload) {
+  payload = payload || {};
+  var auth = requirePermission_(payload, "khach_hang", "edit");
+  if (auth.error) return auth;
+  var base64Data = String(payload.base64 || "");
+  var maKh = String(payload.ma_kh || "KH").replace(/[^A-Za-z0-9_-]/g, "");
+  var fileName = String(payload.fileName || ("KH_LOGO_" + maKh + "_" + Utilities.formatDate(new Date(), TZ_, "yyyyMMdd_HHmmss") + ".png"));
+  var mimeType = String(payload.mimeType || "image/png");
+  if (!base64Data) return { error: "Không có dữ liệu ảnh logo" };
+
+  try {
+    var parentFolderId = "1G4_ZkiJv2YBTcXOw7GVQdzCeVnsHvHOq";
+    var folderName = "AccountingCenter_Logo";
+    var parentFolder;
+    try {
+      parentFolder = DriveApp.getFolderById(parentFolderId);
+    } catch (eParent) {
+      parentFolder = DriveApp.getRootFolder();
+    }
+    var subFolders = parentFolder.getFoldersByName(folderName);
+    var folder = subFolders.hasNext() ? subFolders.next() : parentFolder.createFolder(folderName);
+
+    var rawBase64 = base64Data.indexOf(",") >= 0 ? base64Data.split(",")[1] : base64Data;
+    var decoded = Utilities.base64Decode(rawBase64);
+    var blob = Utilities.newBlob(decoded, mimeType, fileName);
+    var file = folder.createFile(blob);
+    try {
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    } catch (eShare) {}
+    var fileId = file.getId();
+    return {
+      ok: true,
+      url: "https://drive.google.com/thumbnail?id=" + fileId + "&sz=w256",
+      viewUrl: file.getUrl()
+    };
+  } catch (e) {
+    return { error: "Lỗi upload logo khách hàng: " + e.message };
   }
 }
 
@@ -5986,7 +6104,7 @@ function apiGetCustomerDetail(params) {
       : ["DB_KHACH_HANG", "DB_NHOM_KH", "DB_DANH_MUC", "DB_TAI_KHOAN_KH", "DB_LICH_SU_HOAT_DONG", "DB_PHI_DV", "DB_PHAN_CONG", "DB_NHAN_VIEN"]);
 
   var verSig = getSheetVersSig_(verSheets);
-  var cacheKey = "kh_dtl|" + mode + "|" + (idKH || maKH) + "|" + verSig;
+  var cacheKey = "kh_dtl_v2|" + mode + "|" + (idKH || maKH) + "|" + verSig;
   try {
     var hit = getScriptCache_().get(cacheKey);
     if (hit) return JSON.parse(hit);
@@ -6006,13 +6124,17 @@ function apiGetCustomerDetail(params) {
   var needCore = (mode === "core" || mode === "all");
   var needExtra = (mode === "extra" || mode === "all");
 
-  var mapHinh = needCore ? getDanhMucMap_("LOAI_HINH") : {};
-  var mapDv = getDanhMucMap_("LOAI_DV");
-  var mapNhomTk = needCore ? getDanhMucMap_("NHOM_TAI_KHOAN") : {};
-  var mapTrangThai = needExtra ? getDanhMucMap_("TRANG_THAI_KH") : {};
-  var mapLoaiLich = needExtra ? getDanhMucMap_("LOAI_LICH") : {};
-  var mapLoaiPhi = needExtra ? getDanhMucMap_("LOAI_PHI") : {};
-  var mapVaiTro = needExtra ? getDanhMucMap_("VAI_TRO") : {};
+  var dmKeys = ["LOAI_DV"];
+  if (needCore) dmKeys.push("LOAI_HINH", "NHOM_TAI_KHOAN");
+  if (needExtra) dmKeys.push("TRANG_THAI_KH", "LOAI_LICH", "LOAI_PHI", "VAI_TRO");
+  var dmAll = getDanhMucMapsBulk_(dmKeys);
+  var mapHinh = dmAll.LOAI_HINH || {};
+  var mapDv = dmAll.LOAI_DV || {};
+  var mapNhomTk = dmAll.NHOM_TAI_KHOAN || {};
+  var mapTrangThai = dmAll.TRANG_THAI_KH || {};
+  var mapLoaiLich = dmAll.LOAI_LICH || {};
+  var mapLoaiPhi = dmAll.LOAI_PHI || {};
+  var mapVaiTro = dmAll.VAI_TRO || {};
 
   var khOut = null;
   var chiNhanh = [];
@@ -6026,7 +6148,7 @@ function apiGetCustomerDetail(params) {
     khOut.xuat_hoa_don = (khOut.xuat_hoa_don === true || khOut.xuat_hoa_don === "TRUE" || khOut.xuat_hoa_don === 1);
     khOut.dia_chi = String(pick_(khOut, ["dia_chi", "diachi", "dia_chi_cty", "address"]) || "");
     khOut.ke_khai_gtgt = String(pick_(khOut, ["ke_khai_gtgt"]) || "");
-    khOut.ngay_thanh_lap = String(pick_(khOut, ["ngay_thanh_lap"]) || "");
+    khOut.ngay_thanh_lap = formatDmyStr_(pick_(khOut, ["ngay_thanh_lap"]));
     khOut.nguoi_lien_he = String(pick_(khOut, ["nguoi_lien_he"]) || "");
     khOut.chuc_danh_nlh = String(pick_(khOut, ["chuc_danh_nlh"]) || "");
     khOut.sdt_nlh = String(pick_(khOut, ["sdt_nlh"]) || "").replace(/^'/, "");
@@ -6426,7 +6548,7 @@ function apiExportCustomersFull(params) {
       ten_kh_cha: cha ? String(cha.ten_kh || "") : "",
       dia_chi: String(pick_(kh, ["dia_chi", "diachi", "dia_chi_cty", "address"]) || ""),
       ke_khai_gtgt: String(pick_(kh, ["ke_khai_gtgt"]) || ""),
-      ngay_thanh_lap: String(pick_(kh, ["ngay_thanh_lap"]) || ""),
+      ngay_thanh_lap: formatDmyStr_(pick_(kh, ["ngay_thanh_lap"])),
       nguoi_lien_he: String(pick_(kh, ["nguoi_lien_he"]) || ""),
       chuc_danh_nlh: String(pick_(kh, ["chuc_danh_nlh"]) || ""),
       sdt_nlh: String(pick_(kh, ["sdt_nlh"]) || "").replace(/^'/, ""),
@@ -6536,6 +6658,7 @@ var TABLES_ = {
       loai_hinh:      { t: "dm", nhom: "LOAI_HINH", req: true },
       loai_dv:        { t: "dm", nhom: "LOAI_DV" },
       xuat_hoa_don:   { t: "bool" },
+      logo_url:       { t: "text" },
       ghi_chu:        { t: "text" }
     }
   },
@@ -6741,15 +6864,29 @@ function validateRec_(tname, def, data, isNew, key, t) {
     if (empty) continue;
     if (f.t === "dm" && !getDanhMucMap_(f.nhom)[v]) return "Giá trị không hợp lệ (" + n + "): " + v;
     if (f.t === "fk") {
-      var found = getSheetObjects_(f.fk).some(function (r) {
-        if (f.fk === "DB_KHACH_HANG") {
-          return String(r.id) === String(v) || String(r.ma_kh) === String(v);
+      var found = false;
+      var vStr = String(v);
+      if (f.fk === tname && t && t.values) {
+        var fkIdCol = colOf_(t, "id");
+        var fkCodeCol = f.fk === "DB_KHACH_HANG" ? colOf_(t, "ma_kh") : (f.fk === "DB_NHAN_VIEN" ? colOf_(t, "ma_nv") : colOf_(t, TABLES_[f.fk].key));
+        for (var fi = 0; fi < t.values.length; fi++) {
+          var fkRow = t.values[fi];
+          if ((fkIdCol >= 0 && String(fkRow[fkIdCol]) === vStr) || (fkCodeCol >= 0 && String(fkRow[fkCodeCol]) === vStr)) {
+            found = true;
+            break;
+          }
         }
-        if (f.fk === "DB_NHAN_VIEN") {
-          return String(r.id) === String(v) || String(r.ma_nv) === String(v);
-        }
-        return String(r[TABLES_[f.fk].key]) === String(v);
-      });
+      } else {
+        found = getSheetObjects_(f.fk).some(function (r) {
+          if (f.fk === "DB_KHACH_HANG") {
+            return String(r.id) === vStr || String(r.ma_kh) === vStr;
+          }
+          if (f.fk === "DB_NHAN_VIEN") {
+            return String(r.id) === vStr || String(r.ma_nv) === vStr;
+          }
+          return String(r[TABLES_[f.fk].key]) === vStr;
+        });
+      }
       if (!found) return "Không tìm thấy " + f.fk + ": " + v;
     }
     if (f.t === "num" && f.min !== undefined && v < f.min) return n + " phải lớn hơn hoặc bằng " + f.min;
@@ -6941,7 +7078,8 @@ function apiSaveRecord(p) {
       ok: true,
       key: keyVal,
       id: keyVal,
-      ma_kh: p.table === "DB_KHACH_HANG" ? (data.ma_kh || "") : ""
+      ma_kh: p.table === "DB_KHACH_HANG" ? (data.ma_kh || "") : "",
+      ma_kh_changed: (p.table === "DB_KHACH_HANG" && !isNew && !!oldMaKh && !!newMaKh && oldMaKh !== newMaKh)
     };
   } finally {
     lock.releaseLock();
@@ -7021,7 +7159,7 @@ function apiGetCustomerTransactions(params) {
   var tuNgay = String(params.tu_ngay || "").trim();
   var denNgay = String(params.den_ngay || "").trim();
 
-  var txCacheKey = "cust_tx_v1|" +
+  var txCacheKey = "cust_tx_v2|" +
     cacheVer_("DB_GIAO_DICH") + "|" +
     cacheVer_("DB_DANH_MUC") + "|" +
     khId + "|" + maKH + "|" + tuNgay + "|" + denNgay;
@@ -7030,8 +7168,9 @@ function apiGetCustomerTransactions(params) {
     if (cachedTx) return cachedTx;
   } catch (eTxRead) {}
 
-  var mapLoaiGd = getDanhMucMap_("LOAI_GD");
-  var mapHangMuc = getDanhMucMap_("HANG_MUC");
+  var dmTx = getDanhMucMapsBulk_(["LOAI_GD", "HANG_MUC"]);
+  var mapLoaiGd = dmTx.LOAI_GD || {};
+  var mapHangMuc = dmTx.HANG_MUC || {};
 
   var all = (getSheetObjects_("DB_GIAO_DICH") || []).filter(function (r) {
     if (r.da_xoa) return false;
@@ -7039,11 +7178,30 @@ function apiGetCustomerTransactions(params) {
     return maKH && String(r.ma_kh || "").trim() === maKH;
   });
 
-  all.forEach(function (r) { r._iso = parseToIsoDate_(r.ngay) || ""; });
+  var paidByRef = {};
+  all.forEach(function (r) {
+    r._iso = parseToIsoDate_(r.ngay) || "";
+    if (String(r.loai_gd) !== "PHAT_SINH" && r.ref_id) {
+      var rk = String(r.ref_id).trim();
+      paidByRef[rk] = (paidByRef[rk] || 0) + (Number(r.so_tien) || 0);
+    }
+  });
   all.sort(function (a, b) {
     if (a._iso !== b._iso) return a._iso.localeCompare(b._iso);
     return (parseDmy_(a.ngay) || 0) - (parseDmy_(b.ngay) || 0);
   });
+
+  function fmtVat_(v) {
+    if (v === "" || v === null || v === undefined) return "";
+    var s = String(v).trim();
+    if (s.toUpperCase() === "KCT") return "KCT";
+    var n = parseFloat(s.replace(/%/g, "").trim());
+    if (!isNaN(n)) {
+      if (n > 0 && n < 1) n = Math.round(n * 10000) / 100;
+      return n + "%";
+    }
+    return s;
+  }
 
   var dauKy = 0, totalNo = 0, totalCo = 0, run = 0;
   var inPeriod = [];
@@ -7056,11 +7214,15 @@ function apiGetCustomerTransactions(params) {
     } else if ((!tuNgay || !r._iso || r._iso >= tuNgay) && (!denNgay || !r._iso || r._iso <= denNgay)) {
       if (isNo) { totalNo += amt; run += amt; }
       else { totalCo += amt; run -= amt; }
+      var rowId = String(r.id || "");
+      var daThu = isNo ? (paidByRef[rowId] || 0) : 0;
       inPeriod.push({
-        id: String(r.id || ""),
+        id: rowId,
         ngay: r._iso || String(r.ngay || ""),
         loai_gd: String(r.loai_gd || ""),
         loai_gd_ten: lookupTen_(mapLoaiGd, r.loai_gd),
+        ky_hieu: String(r.ky_hieu || ""),
+        so_hd_raw: String(r.so_hd || ""),
         so_hd: (String(r.ky_hieu || "") ? String(r.ky_hieu) + "-" : "") + String(r.so_hd || ""),
         noi_dung: String(r.noi_dung || ""),
         noi_dung_ck: String(r.noi_dung_ck || ""),
@@ -7068,7 +7230,18 @@ function apiGetCustomerTransactions(params) {
         so_tien: amt,
         ps_no: isNo ? amt : null,
         ps_co: isNo ? null : amt,
-        so_du: run
+        so_du: run,
+        link_unc: String(r.link_unc || ""),
+        ref_id: String(r.ref_id || ""),
+        trang_thai_tt: String(r.trang_thai_tt || ""),
+        hinh_thuc_tt: String(r.hinh_thuc_tt || ""),
+        ma_tk_nhan: String(r.ma_tk_nhan || ""),
+        ghi_chu: String(r.ghi_chu || ""),
+        thue_suat: fmtVat_(r.thue_suat),
+        tien_thue: Number(r.tien_thue) || 0,
+        tong_tien_chua_thue: Number(r.tong_tien_chua_thue) || 0,
+        chi_tiet_dich_vu: String(r.chi_tiet_dich_vu || ""),
+        da_thu: daThu
       });
     }
   });

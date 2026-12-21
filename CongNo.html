@@ -566,15 +566,450 @@
   background: var(--secondary);
 }
 
-@media (max-width: 900px) {
-  .cn-kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+/* Desktop defaults cho label ngắn, bộ lọc gọn & danh sách card mobile */
+.cn-lbl-short { display: none; }
+.cn-m-filter-btn, .cn-m-filter-chips, .cn-filter-sheet-bg, .cn-sheet-head { display: none; }
+.cn-filter-primary { display: flex; align-items: flex-end; gap: 8px; flex: 1 1 260px; min-width: 240px; }
+.cn-filter-sheet, .cn-sheet-body, .cn-sheet-dates { display: contents; }
+.cn-filter-sheet .cn-presets { flex: 1 1 100%; }
+.cn-mobile-list { display: none; flex-direction: column; gap: 10px; }
+
+/* Avatar tròn KH đồng bộ với KhachHang & HoaDon */
+.cn-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--muted-bg);
+  color: var(--muted-foreground);
+  border: 1px solid var(--border);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+  user-select: none;
+}
+.cn-avatar.has-img { background: var(--card); }
+.cn-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Card công nợ mobile */
+.cn-m-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.cn-m-card.is-clickable { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cn-m-card.is-clickable:active { background: var(--accent-bg); }
+.cn-m-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cn-m-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+.cn-m-title-wrap { min-width: 0; flex: 1; }
+.cn-m-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--foreground);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cn-m-sub {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cn-m-end {
+  text-align: right;
+  flex-shrink: 0;
+}
+.cn-m-end-lbl {
+  font-size: 10.5px;
+  color: var(--muted-foreground);
+  line-height: 1.2;
+}
+.cn-m-end-val {
+  font-size: 14.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+.cn-m-grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+.cn-m-metric {
+  background: var(--muted-bg);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cn-m-metric span {
+  font-size: 10.5px;
+  color: var(--muted-foreground);
+}
+.cn-m-metric strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cn-m-ledger-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cn-m-ledger-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.cn-m-date {
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.cn-m-amt-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.cn-m-desc {
+  font-size: 12.5px;
+  color: var(--foreground);
+  line-height: 1.4;
+  word-break: break-word;
+}
+.cn-m-ledger-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--rule);
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.cn-m-ledger-foot strong {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.cn-m-empty {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.cn-m-more-bar {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.cn-m-more-btns {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.cn-m-more-btns .btn { flex: 1; justify-content: center; }
+
+.cn-m-filter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 11px;
+  font-weight: 600;
+}
+.cn-m-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.cn-m-chip.is-accent {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+.cn-m-filter-btn:focus-visible,
+.cn-m-chip:focus-visible,
+.cn-seg-btn:focus-visible,
+.cn-preset-pill:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.cn-m-filter-btn:focus:not(:focus-visible),
+.cn-m-chip:focus:not(:focus-visible),
+.cn-seg-btn:focus:not(:focus-visible),
+.cn-preset-pill:focus:not(:focus-visible) {
+  outline: none;
 }
 
-@media (max-width: 560px) {
-  .cn-kpi-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 900px) {
+  .cn-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+  #page-cong-no .cn-wrap { gap: 12px; }
+  #page-cong-no .cn-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  #page-cong-no .cn-head-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  #page-cong-no .cn-seg {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+  #page-cong-no .cn-seg-btn {
+    padding: 0 6px;
+    font-size: 12.5px;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+  }
+  #page-cong-no .cn-lbl-full { display: none; }
+  #page-cong-no .cn-lbl-short { display: inline; }
+  #page-cong-no #cn-btn-send-debt,
+  #page-cong-no #cn-btn-export {
+    justify-content: center;
+    min-height: 36px;
+  }
+  #page-cong-no .cn-ratio-card { padding: 10px 12px; }
+  #page-cong-no .cn-ratio-head {
+    font-size: 12px;
+    gap: 8px;
+  }
+  #page-cong-no .sc-col-wrap { display: none !important; }
+
+  /* Gom bộ lọc mobile: 1 dòng tìm nhanh + nút Lọc mở Shadcn Bottom Sheet */
+  #page-cong-no .cn-filter-bar {
+    background: transparent;
+    border: none;
+    padding: 0;
+    gap: 8px;
+  }
+  #page-cong-no .cn-filter-main-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  #page-cong-no .cn-filter-primary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    flex: none;
+    min-width: 0;
+  }
+  #page-cong-no .cn-filter-primary .cn-field {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+  }
+  #page-cong-no .cn-filter-primary .cn-field > label {
+    display: none;
+  }
+  #page-cong-no .cn-filter-primary .cn-input {
+    height: 36px;
+  }
+  #page-cong-no .cn-m-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 36px;
+    padding: 0 11px;
+    flex-shrink: 0;
+  }
+  #page-cong-no .cn-m-filter-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #page-cong-no .cn-filter-sheet-bg {
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / 0.45);
+    z-index: 1150;
+  }
+  #page-cong-no .cn-filter-sheet-bg:not([hidden]) {
+    display: block;
+  }
+  #page-cong-no .cn-filter-sheet {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    max-height: 84dvh;
+    background: var(--popover);
+    color: var(--popover-foreground);
+    border-top: 1px solid var(--border);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.18);
+    z-index: 1160;
+    overflow: hidden;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  #page-cong-no .cn-filter-sheet.is-open {
+    display: flex;
+    flex-direction: column;
+  }
+  #page-cong-no .cn-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  #page-cong-no .cn-sheet-close {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: 20px;
+    line-height: 1;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  #page-cong-no .cn-sheet-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px 16px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #page-cong-no .cn-sheet-dates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  #page-cong-no .cn-sheet-dates .cn-field {
+    min-width: 0 !important;
+  }
+  #page-cong-no .cn-sheet-body .cn-input {
+    width: 100%;
+    height: 36px;
+  }
+  #page-cong-no .cn-sheet-body .btn {
+    width: 100%;
+    justify-content: center;
+    height: 38px !important;
+  }
+  #page-cong-no #cn-btn-back-all { display: none !important; }
+
+  /* Ẩn table desktop, hiện danh sách card trên mobile */
+  #page-cong-no .cn-card {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    overflow: visible;
+  }
+  #page-cong-no .cn-card-head {
+    padding: 2px 2px 8px;
+    border-bottom: none;
+  }
+  #page-cong-no .cn-table-desktop { display: none !important; }
+  #page-cong-no .cn-mobile-list { display: flex; }
+
+  /* Modal Gửi công nợ trên mobile */
+  #cn-send-modal {
+    width: calc(100vw - 12px);
+    height: 92dvh;
+    max-height: 92dvh;
+  }
+  #cn-send-modal .cn-modal-head {
+    padding: 10px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #cn-send-modal .cn-modal-head h2 {
+    font-size: 14px !important;
+  }
+  #cn-send-modal .cn-modal-toolbar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  #cn-send-modal .cn-modal-toolbar .cn-field {
+    min-width: 0 !important;
+    width: 100%;
+    flex: 1 1 100% !important;
+  }
+  #cn-send-modal .cn-modal-body {
+    padding: 10px;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
   }
 }
 /* Print / PDF paper Dark Mode preservation */
@@ -607,8 +1042,8 @@ html.dark #cn-send-sheet {
       <div class="cn-head-actions">
         <div class="cn-seg" role="tablist" aria-label="Chế độ xem công nợ">
           <button type="button" class="cn-seg-btn active" id="cn-mode-all" onclick="CN.setMode('all')">Tổng hợp</button>
-          <button type="button" class="cn-seg-btn" id="cn-mode-kh" onclick="CN.setMode('kh')">Theo khách hàng</button>
-          <button type="button" class="cn-seg-btn" id="cn-mode-nhom" onclick="CN.setMode('nhom')">Theo nhóm khách hàng</button>
+          <button type="button" class="cn-seg-btn" id="cn-mode-kh" onclick="CN.setMode('kh')"><span class="cn-lbl-full">Theo khách hàng</span><span class="cn-lbl-short">Khách hàng</span></button>
+          <button type="button" class="cn-seg-btn" id="cn-mode-nhom" onclick="CN.setMode('nhom')"><span class="cn-lbl-full">Theo nhóm khách hàng</span><span class="cn-lbl-short">Nhóm</span></button>
         </div>
         <button type="button" class="btn btn-primary btn-sm" id="cn-btn-send-debt" onclick="CN.openSendDebtModal()" style="display:none;" title="Gửi phiếu đối chiếu công nợ kèm mã QR cho khách hàng">
           Gửi công nợ cho khách
@@ -654,67 +1089,95 @@ html.dark #cn-send-sheet {
       </div>
     </div>
 
-    <!-- Filter Bar (dưới KPI) -->
-    <div class="cn-filter-bar">
-      <div class="cn-filter-row">
-        <div class="cn-field" style="min-width:145px;">
-          <label for="cn-from">Từ ngày</label>
-          <input type="date" id="cn-from" class="cn-input" onchange="CN.onDateChange()" />
-        </div>
-        <div class="cn-field" style="min-width:145px;">
-          <label for="cn-to">Đến ngày</label>
-          <input type="date" id="cn-to" class="cn-input" onchange="CN.onDateChange()" />
+    <!-- Filter Bar (Desktop inline / Mobile 1-line search + Shadcn Bottom Sheet) -->
+    <div class="cn-filter-bar" id="cn-m-filter-wrap">
+      <div class="cn-filter-row cn-filter-main-row">
+        <div class="cn-filter-primary">
+          <div class="cn-field" id="cn-field-search" style="flex:1;min-width:220px;">
+            <label for="cn-search">Tìm khách hàng</label>
+            <div class="cn-combo">
+              <input type="text" id="cn-search" class="cn-input" placeholder="Tìm mã KH, tên công ty…" autocomplete="off"
+                onfocus="CN.openSearchDropdown()" oninput="CN.onSearchInput()" onkeydown="CN.onComboKeydown(event, 'search')" />
+              <button type="button" class="cn-combo-clear" id="cn-search-clear" title="Xóa tìm kiếm" hidden onclick="CN.clearSearch()">&times;</button>
+              <div id="cn-search-dropdown" class="cn-cust-dropdown" hidden></div>
+            </div>
+          </div>
+
+          <div class="cn-field" id="cn-field-kh" style="flex:1;min-width:240px;display:none;">
+            <label for="cn-customer-input">Tìm khách hàng</label>
+            <div class="cn-combo">
+              <input type="hidden" id="cn-customer" value="" />
+              <input type="text" id="cn-customer-input" class="cn-input" placeholder="Chọn mã KH, tên công ty…" autocomplete="off"
+                onfocus="CN.openCustomerDropdown()" oninput="CN.onCustomerInput()" onkeydown="CN.onComboKeydown(event, 'kh')" />
+              <button type="button" class="cn-combo-clear" id="cn-customer-clear" title="Bỏ chọn khách hàng" hidden onclick="CN.clearCustomer()">&times;</button>
+              <div id="cn-customer-dropdown" class="cn-cust-dropdown" hidden></div>
+            </div>
+          </div>
+
+          <div class="cn-field" id="cn-field-nhom" style="flex:1;min-width:240px;display:none;">
+            <label for="cn-group-input">Nhóm công ty</label>
+            <div class="cn-combo">
+              <input type="hidden" id="cn-group" value="" />
+              <input type="text" id="cn-group-input" class="cn-input" placeholder="Chọn tên, mã nhóm…" autocomplete="off"
+                onfocus="CN.openGroupDropdown()" oninput="CN.onGroupInput()" onkeydown="CN.onComboKeydown(event, 'nhom')" />
+              <button type="button" class="cn-combo-clear" id="cn-group-clear" title="Bỏ chọn nhóm" hidden onclick="CN.clearGroup()">&times;</button>
+              <div id="cn-group-dropdown" class="cn-cust-dropdown" hidden></div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-outline btn-sm cn-m-filter-btn" id="cn-m-filter-btn" aria-expanded="false" onclick="CN.toggleMobileFilterSheet()">
+            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+            <span>Lọc</span>
+            <span class="cn-m-filter-badge" id="cn-m-filter-badge" hidden>0</span>
+          </button>
         </div>
 
-        <div class="cn-field" id="cn-field-search" style="flex:1;min-width:240px;">
-          <label for="cn-search">Tìm khách hàng</label>
-          <div class="cn-combo">
-            <input type="text" id="cn-search" class="cn-input" placeholder="Nhấp chọn hoặc nhập mã KH, tên công ty…" autocomplete="off"
-              onfocus="CN.openSearchDropdown()" oninput="CN.onSearchInput()" onkeydown="CN.onComboKeydown(event, 'search')" />
-            <button type="button" class="cn-combo-clear" id="cn-search-clear" title="Xóa tìm kiếm" hidden onclick="CN.clearSearch()">&times;</button>
-            <div id="cn-search-dropdown" class="cn-cust-dropdown" hidden></div>
+        <div class="cn-m-filter-chips" id="cn-m-filter-chips">
+          <button type="button" class="cn-m-chip" id="cn-m-period-pill" onclick="CN.toggleMobileFilterSheet(true)">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span id="cn-m-period-text">30 ngày gần nhất</span>
+          </button>
+          <button type="button" class="cn-m-chip is-accent" id="cn-m-debt-pill" hidden onclick="CN.toggleMobileFilterSheet(true)">Chỉ còn nợ</button>
+          <button type="button" class="cn-m-chip" id="cn-m-back-chip" style="display:none;" onclick="CN.setMode('all')">← Tổng hợp</button>
+        </div>
+
+        <div class="cn-filter-sheet-bg" id="cn-filter-sheet-bg" hidden onclick="CN.toggleMobileFilterSheet(false)"></div>
+        <div class="cn-filter-sheet" id="cn-filter-sheet">
+          <div class="cn-sheet-head">
+            <span>Bộ lọc &amp; kỳ công nợ</span>
+            <button type="button" class="cn-sheet-close" onclick="CN.toggleMobileFilterSheet(false)" aria-label="Đóng">&times;</button>
+          </div>
+          <div class="cn-sheet-body">
+            <div class="cn-sheet-dates">
+              <div class="cn-field" style="min-width:145px;">
+                <label for="cn-from">Từ ngày</label>
+                <input type="date" id="cn-from" class="cn-input" onchange="CN.onDateChange()" />
+              </div>
+              <div class="cn-field" style="min-width:145px;">
+                <label for="cn-to">Đến ngày</label>
+                <input type="date" id="cn-to" class="cn-input" onchange="CN.onDateChange()" />
+              </div>
+            </div>
+
+            <label class="cn-check-label" id="cn-only-debt-wrap" title="Chỉ hiển thị khách hàng có số dư cuối kỳ khác 0">
+              <input type="checkbox" id="cn-only-debt" onchange="CN.onOnlyDebtChange()" />
+              <span>Chỉ hiện còn nợ</span>
+            </label>
+
+            <button type="button" class="btn btn-primary" onclick="CN.applyMobileFilter()" style="height:34px;padding:0 16px;">Xem</button>
+            <button type="button" class="btn btn-outline" id="cn-btn-back-all" onclick="CN.setMode('all')" style="height:34px;display:none;">← Tổng hợp</button>
+
+            <div class="cn-presets">
+              <span style="font-size:12px;color:var(--muted-foreground);margin-right:4px;">Kỳ nhanh:</span>
+              <button type="button" class="cn-preset-pill active" data-preset="30d" onclick="CN.applyPreset('30d')">30 ngày gần nhất</button>
+              <button type="button" class="cn-preset-pill" data-preset="this_month" onclick="CN.applyPreset('this_month')">Tháng này</button>
+              <button type="button" class="cn-preset-pill" data-preset="last_month" onclick="CN.applyPreset('last_month')">Tháng trước</button>
+              <button type="button" class="cn-preset-pill" data-preset="this_quarter" onclick="CN.applyPreset('this_quarter')">Quý này</button>
+              <button type="button" class="cn-preset-pill" data-preset="this_year" onclick="CN.applyPreset('this_year')">Năm nay</button>
+              <button type="button" class="cn-preset-pill" data-preset="all" onclick="CN.applyPreset('all')">Tất cả</button>
+            </div>
           </div>
         </div>
-
-        <div class="cn-field" id="cn-field-kh" style="flex:1;min-width:260px;display:none;">
-          <label for="cn-customer-input">Tìm khách hàng</label>
-          <div class="cn-combo">
-            <input type="hidden" id="cn-customer" value="" />
-            <input type="text" id="cn-customer-input" class="cn-input" placeholder="Nhấp chọn hoặc nhập mã KH, tên công ty…" autocomplete="off"
-              onfocus="CN.openCustomerDropdown()" oninput="CN.onCustomerInput()" onkeydown="CN.onComboKeydown(event, 'kh')" />
-            <button type="button" class="cn-combo-clear" id="cn-customer-clear" title="Bỏ chọn khách hàng" hidden onclick="CN.clearCustomer()">&times;</button>
-            <div id="cn-customer-dropdown" class="cn-cust-dropdown" hidden></div>
-          </div>
-        </div>
-
-        <div class="cn-field" id="cn-field-nhom" style="flex:1;min-width:260px;display:none;">
-          <label for="cn-group-input">Nhóm công ty</label>
-          <div class="cn-combo">
-            <input type="hidden" id="cn-group" value="" />
-            <input type="text" id="cn-group-input" class="cn-input" placeholder="Nhấp chọn hoặc nhập tên, mã nhóm…" autocomplete="off"
-              onfocus="CN.openGroupDropdown()" oninput="CN.onGroupInput()" onkeydown="CN.onComboKeydown(event, 'nhom')" />
-            <button type="button" class="cn-combo-clear" id="cn-group-clear" title="Bỏ chọn nhóm" hidden onclick="CN.clearGroup()">&times;</button>
-            <div id="cn-group-dropdown" class="cn-cust-dropdown" hidden></div>
-          </div>
-        </div>
-
-        <label class="cn-check-label" id="cn-only-debt-wrap" title="Chỉ hiển thị khách hàng có số dư cuối kỳ khác 0">
-          <input type="checkbox" id="cn-only-debt" onchange="CN.renderSummaryTable()" />
-          <span>Chỉ hiện còn nợ</span>
-        </label>
-
-        <button type="button" class="btn btn-primary" onclick="CN.load(true)" style="height:34px;padding:0 16px;">Xem</button>
-        <button type="button" class="btn btn-outline" id="cn-btn-back-all" onclick="CN.setMode('all')" style="height:34px;display:none;">← Tổng hợp</button>
-      </div>
-
-      <div class="cn-presets">
-        <span style="font-size:12px;color:var(--muted-foreground);margin-right:4px;">Kỳ nhanh:</span>
-        <button type="button" class="cn-preset-pill active" data-preset="30d" onclick="CN.applyPreset('30d')">30 ngày gần nhất</button>
-        <button type="button" class="cn-preset-pill" data-preset="this_month" onclick="CN.applyPreset('this_month')">Tháng này</button>
-        <button type="button" class="cn-preset-pill" data-preset="last_month" onclick="CN.applyPreset('last_month')">Tháng trước</button>
-        <button type="button" class="cn-preset-pill" data-preset="this_quarter" onclick="CN.applyPreset('this_quarter')">Quý này</button>
-        <button type="button" class="cn-preset-pill" data-preset="this_year" onclick="CN.applyPreset('this_year')">Năm nay</button>
-        <button type="button" class="cn-preset-pill" data-preset="all" onclick="CN.applyPreset('all')">Tất cả</button>
       </div>
     </div>
 
@@ -722,10 +1185,19 @@ html.dark #cn-send-sheet {
     <div class="cn-card" id="cn-summary-wrap">
       <div class="cn-card-head">
         <span class="cn-card-title" id="cn-summary-title">Công nợ theo khách hàng</span>
-        <span style="font-size:12px;color:var(--muted-foreground)" id="cn-summary-count">0 khách hàng</span>
+        <div style="display:inline-flex;align-items:center;gap:8px">
+          <span style="font-size:12px;color:var(--muted-foreground)" id="cn-summary-count">0 khách hàng</span>
+          <div class="sc-col-wrap">
+            <button type="button" class="btn btn-outline btn-xs" id="cn-sum-col-btn" title="Tùy chỉnh & ghim cột" aria-label="Tùy chỉnh & ghim cột" style="display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 8px">
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>Cột</span>
+            </button>
+            <div id="cn-sum-col-menu" class="sc-col-popover" hidden></div>
+          </div>
+        </div>
       </div>
-      <div class="table-wrap">
-        <table class="cn-table" id="cn-table-summary">
+      <div class="table-wrap cn-table-desktop">
+        <table class="cn-table sc-dt" id="cn-table-summary">
           <thead>
             <tr>
               <th>Mã KH</th>
@@ -743,6 +1215,9 @@ html.dark #cn-send-sheet {
           </tbody>
         </table>
       </div>
+      <div class="cn-mobile-list" id="cn-summary-mobile-list">
+        <div class="cn-m-empty">Đang tải dữ liệu công nợ…</div>
+      </div>
     </div>
 
     <!-- Panel 2: Tóm tắt từng công ty trong nhóm (chỉ hiện ở mode 'nhom') -->
@@ -750,8 +1225,8 @@ html.dark #cn-send-sheet {
       <div class="cn-card-head">
         <span class="cn-card-title">Công nợ từng công ty trong nhóm</span>
       </div>
-      <div class="table-wrap">
-        <table class="cn-table" id="cn-table-by-cust">
+      <div class="table-wrap cn-table-desktop">
+        <table class="cn-table sc-dt" id="cn-table-by-cust">
           <thead>
             <tr>
               <th>Mã KH</th>
@@ -765,6 +1240,7 @@ html.dark #cn-send-sheet {
           <tbody id="cn-by-cust-body"></tbody>
         </table>
       </div>
+      <div class="cn-mobile-list" id="cn-by-cust-mobile-list"></div>
     </div>
 
     <!-- Panel 3: Sổ chi tiết phát sinh (mode 'kh' hoặc 'nhom') -->
@@ -773,12 +1249,12 @@ html.dark #cn-send-sheet {
         <span class="cn-card-title" id="cn-ledger-title">Sổ chi tiết công nợ</span>
         <span style="font-size:12px;color:var(--muted-foreground)" id="cn-ledger-count">0 chứng từ</span>
       </div>
-      <div class="table-wrap">
-        <table class="cn-table" id="cn-table-ledger">
+      <div class="table-wrap cn-table-desktop">
+        <table class="cn-table sc-dt" id="cn-table-ledger">
           <thead>
             <tr>
-              <th id="cn-th-ma-kh" style="display:none;">Mã KH</th>
-              <th id="cn-th-ten-kh" style="display:none;">Tên công ty</th>
+              <th id="cn-th-ma-kh" data-sc-mode-hidden="1" style="display:none;">Mã KH</th>
+              <th id="cn-th-ten-kh" data-sc-mode-hidden="1" style="display:none;">Tên công ty</th>
               <th>Ngày</th>
               <th>Chứng từ</th>
               <th>Diễn giải</th>
@@ -791,6 +1267,7 @@ html.dark #cn-send-sheet {
           <tbody id="cn-ledger-body"></tbody>
         </table>
       </div>
+      <div class="cn-mobile-list" id="cn-ledger-mobile-list"></div>
     </div>
   </div>
 </div>
@@ -876,6 +1353,87 @@ html.dark #cn-send-sheet {
 
   function fmtMoney(n) { return AppUtils.moneyFull(n, { suffix: " đ", empty: "0 đ" }); }
 
+  function fmtMoneyShort(n) {
+    var v = Number(n) || 0;
+    if (!v) return "0";
+    var sign = v < 0 ? "-" : "";
+    var a = Math.abs(v);
+    if (a >= 1e9) return sign + (a / 1e9).toFixed(2).replace(/\.?0+$/, "").replace(".", ",") + "tỷ";
+    if (a >= 1e6) return sign + (a / 1e6).toFixed(1).replace(/\.0$/, "").replace(".", ",") + "tr";
+    if (a >= 1e3) return sign + Math.round(a / 1e3) + "k";
+    return sign + String(Math.round(a));
+  }
+
+  function cnAvatarHtml_(c) {
+    var url = String((c && c.logo_url) || "").trim();
+    if (!url && c && c.ma_kh) {
+      var found = findCustomerByCode(c.ma_kh);
+      if (found && found.logo_url) url = String(found.logo_url).trim();
+    }
+    var code = String((c && c.ma_kh) || "").trim();
+    if (!code) {
+      var parts = String((c && c.ten_kh) || "").trim().split(/\s+/).filter(Boolean);
+      code = parts.length ? parts[parts.length - 1].slice(0, 3).toUpperCase() : "KH";
+    }
+    var label = code.length > 5 ? code.slice(0, 5) : code;
+    if (url && (url.indexOf("https://") === 0 || url.indexOf("http://") === 0 || url.indexOf("data:image/") === 0)) {
+      return '<span class="cn-avatar has-img"><img src="' + esc(url) + '" alt="' + esc(label) + '" loading="lazy" onerror="this.parentElement.classList.remove(\'has-img\');this.parentElement.textContent=\'' + esc(label) + '\'" /></span>';
+    }
+    return '<span class="cn-avatar">' + esc(label) + '</span>';
+  }
+
+  var PRESET_LABELS_ = {
+    "30d": "30 ngày gần nhất",
+    "this_month": "Tháng này",
+    "last_month": "Tháng trước",
+    "this_quarter": "Quý này",
+    "this_year": "Năm nay",
+    "all": "Tất cả"
+  };
+
+  function updateMobileFilterUi_() {
+    var pText = $("cn-m-period-text");
+    if (pText) {
+      if (PRESET_LABELS_[S.preset]) pText.textContent = PRESET_LABELS_[S.preset];
+      else if (S.from && S.to) pText.textContent = fmtDateVN(S.from) + " – " + fmtDateVN(S.to);
+      else if (S.from) pText.textContent = "Từ " + fmtDateVN(S.from);
+      else pText.textContent = "Tất cả";
+    }
+    var onlyDebt = S.mode === "all" && !!(($("cn-only-debt") || {}).checked);
+    var debtPill = $("cn-m-debt-pill");
+    if (debtPill) debtPill.hidden = !onlyDebt;
+    var count = 0;
+    if (S.preset && S.preset !== "30d") count++;
+    if (onlyDebt) count++;
+    var badge = $("cn-m-filter-badge");
+    if (badge) {
+      badge.hidden = count === 0;
+      badge.textContent = String(count);
+    }
+  }
+
+  function toggleMobileFilterSheet(forceOpen) {
+    var sheet = $("cn-filter-sheet");
+    var bg = $("cn-filter-sheet-bg");
+    var btn = $("cn-m-filter-btn");
+    if (!sheet) return;
+    var nextOpen = typeof forceOpen === "boolean" ? forceOpen : !sheet.classList.contains("is-open");
+    sheet.classList.toggle("is-open", nextOpen);
+    if (bg) bg.hidden = !nextOpen;
+    if (btn) btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+  }
+
+  function onOnlyDebtChange() {
+    updateMobileFilterUi_();
+    renderSummaryTable();
+  }
+
+  function applyMobileFilter() {
+    toggleMobileFilterSheet(false);
+    updateMobileFilterUi_();
+    load(true);
+  }
+
   function fmtDateVN(str) { return AppUtils.fmtDateVN(str, "—"); }
 
   function isoDate(d) { return AppUtils.toIsoDate(d); }
@@ -894,6 +1452,8 @@ html.dark #cn-send-sheet {
     if ($("cn-from")) $("cn-from").value = from;
     if ($("cn-to")) $("cn-to").value = to;
     updateSubTitle();
+    updateMobileFilterUi_();
+    toggleMobileFilterSheet(false);
     if (!skipLoad) load();
   }
 
@@ -932,6 +1492,7 @@ html.dark #cn-send-sheet {
       b.classList.remove("active");
     });
     updateSubTitle();
+    updateMobileFilterUi_();
     debouncedDateLoad_();
   }
 
@@ -1327,15 +1888,30 @@ html.dark #cn-send-sheet {
     if ($("cn-field-kh")) $("cn-field-kh").style.display = mode === "kh" ? "" : "none";
     if ($("cn-field-nhom")) $("cn-field-nhom").style.display = mode === "nhom" ? "" : "none";
     if ($("cn-btn-back-all")) $("cn-btn-back-all").style.display = mode === "all" ? "none" : "";
+    if ($("cn-m-back-chip")) $("cn-m-back-chip").style.display = mode === "all" ? "none" : "";
 
     if ($("cn-summary-wrap")) $("cn-summary-wrap").style.display = mode === "all" ? "" : "none";
     if ($("cn-group-summary-wrap")) $("cn-group-summary-wrap").style.display = mode === "nhom" ? "" : "none";
     if ($("cn-ledger-wrap")) $("cn-ledger-wrap").style.display = mode === "all" ? "none" : "";
-    if ($("cn-th-ma-kh")) $("cn-th-ma-kh").style.display = mode === "nhom" ? "" : "none";
-    if ($("cn-th-ten-kh")) $("cn-th-ten-kh").style.display = mode === "nhom" ? "" : "none";
+    var thMaKh = $("cn-th-ma-kh");
+    var thTenKh = $("cn-th-ten-kh");
+    if (thMaKh) {
+      thMaKh.style.display = mode === "nhom" ? "" : "none";
+      if (mode === "nhom") thMaKh.removeAttribute("data-sc-mode-hidden");
+      else thMaKh.setAttribute("data-sc-mode-hidden", "1");
+    }
+    if (thTenKh) {
+      thTenKh.style.display = mode === "nhom" ? "" : "none";
+      if (mode === "nhom") thTenKh.removeAttribute("data-sc-mode-hidden");
+      else thTenKh.setAttribute("data-sc-mode-hidden", "1");
+    }
+    var ledTbl = $("cn-table-ledger");
+    if (ledTbl && ledTbl._scDtCtrl && typeof ledTbl._scDtCtrl.sync === "function") ledTbl._scDtCtrl.sync();
 
     closeAllComboDropdowns();
+    toggleMobileFilterSheet(false);
     updateSubTitle();
+    updateMobileFilterUi_();
 
     if (mode === "kh" && preselectVal && $("cn-customer")) {
       $("cn-customer").value = preselectVal;
@@ -1404,7 +1980,8 @@ html.dark #cn-send-sheet {
       var el = $(id);
       if (!el) return;
       var num = Number(val) || 0;
-      el.textContent = fmtMoney(num);
+      el.textContent = fmtMoneyShort(num);
+      el.title = fmtMoney(num);
       el.classList.remove("pos", "neg", "zero");
       if (num === 0) el.classList.add("zero");
       else if (mode === "co") el.classList.add("pos");
@@ -1430,7 +2007,11 @@ html.dark #cn-send-sheet {
         ratioCard.style.display = "";
         var pct = totalDue > 0 ? Math.min(100, Math.round((paid / totalDue) * 100)) : 100;
         if ($("cn-ratio-pct")) $("cn-ratio-pct").textContent = pct + "%";
-        if ($("cn-ratio-detail")) $("cn-ratio-detail").textContent = fmtMoney(paid) + " / " + fmtMoney(totalDue);
+        var rDet = $("cn-ratio-detail");
+        if (rDet) {
+          rDet.textContent = fmtMoneyShort(paid) + " / " + fmtMoneyShort(totalDue);
+          rDet.title = fmtMoney(paid) + " / " + fmtMoney(totalDue);
+        }
         if ($("cn-ratio-fill")) $("cn-ratio-fill").style.width = pct + "%";
       } else {
         ratioCard.style.display = "none";
@@ -1442,52 +2023,49 @@ html.dark #cn-send-sheet {
     if (S.delegatesBound) return;
     S.delegatesBound = true;
 
-    var summaryBody = $("cn-summary-body");
-    if (summaryBody) {
-      summaryBody.addEventListener("click", function (e) {
-        var moreBtn = e.target.closest && e.target.closest("[data-cn-more]");
-        if (moreBtn) {
-          var act = moreBtn.getAttribute("data-cn-more");
-          S.summaryLimit = act === "all" ? S.lastFilteredSummary.length : (S.summaryLimit + SUMMARY_PAGE_SIZE);
-          paintSummaryRows_();
-          return;
-        }
-        var tr = e.target.closest && e.target.closest("tr[data-ma-kh]");
-        if (tr) drillCustomer(tr.getAttribute("data-ma-kh"));
-      });
-    }
+    var onSummaryClick = function (e) {
+      var moreBtn = e.target.closest && e.target.closest("[data-cn-more]");
+      if (moreBtn) {
+        var act = moreBtn.getAttribute("data-cn-more");
+        S.summaryLimit = act === "all" ? S.lastFilteredSummary.length : (S.summaryLimit + SUMMARY_PAGE_SIZE);
+        paintSummaryRows_();
+        return;
+      }
+      var target = e.target.closest && e.target.closest("[data-ma-kh]");
+      if (target) drillCustomer(target.getAttribute("data-ma-kh"));
+    };
+    if ($("cn-summary-body")) $("cn-summary-body").addEventListener("click", onSummaryClick);
+    if ($("cn-summary-mobile-list")) $("cn-summary-mobile-list").addEventListener("click", onSummaryClick);
 
-    var byCustBody = $("cn-by-cust-body");
-    if (byCustBody) {
-      byCustBody.addEventListener("click", function (e) {
-        var tr = e.target.closest && e.target.closest("tr[data-ma-kh]");
-        if (tr) drillCustomer(tr.getAttribute("data-ma-kh"));
-      });
-    }
+    var onByCustClick = function (e) {
+      var target = e.target.closest && e.target.closest("[data-ma-kh]");
+      if (target) drillCustomer(target.getAttribute("data-ma-kh"));
+    };
+    if ($("cn-by-cust-body")) $("cn-by-cust-body").addEventListener("click", onByCustClick);
+    if ($("cn-by-cust-mobile-list")) $("cn-by-cust-mobile-list").addEventListener("click", onByCustClick);
 
-    var ledgerBody = $("cn-ledger-body");
-    if (ledgerBody) {
-      ledgerBody.addEventListener("click", function (e) {
-        var moreBtn = e.target.closest && e.target.closest("[data-cn-ledger-more]");
-        if (moreBtn) {
-          var act = moreBtn.getAttribute("data-cn-ledger-more");
-          S.ledgerLimit = act === "all" ? S.lastLedgerRows.length : (S.ledgerLimit + LEDGER_PAGE_SIZE);
-          paintLedgerRows_();
-          return;
-        }
-        var docLink = e.target.closest && e.target.closest(".cn-doc-link[data-inv-id]");
-        if (docLink) {
-          e.preventDefault();
-          viewInvoice(docLink.getAttribute("data-inv-id"));
-          return;
-        }
-        var menuBtn = e.target.closest && e.target.closest(".cn-icon-btn[data-row-idx]");
-        if (menuBtn) {
-          e.stopPropagation();
-          openFloatingRowMenu_(parseInt(menuBtn.getAttribute("data-row-idx"), 10), menuBtn);
-        }
-      });
-    }
+    var onLedgerClick = function (e) {
+      var moreBtn = e.target.closest && e.target.closest("[data-cn-ledger-more]");
+      if (moreBtn) {
+        var act = moreBtn.getAttribute("data-cn-ledger-more");
+        S.ledgerLimit = act === "all" ? S.lastLedgerRows.length : (S.ledgerLimit + LEDGER_PAGE_SIZE);
+        paintLedgerRows_();
+        return;
+      }
+      var docLink = e.target.closest && e.target.closest(".cn-doc-link[data-inv-id]");
+      if (docLink) {
+        e.preventDefault();
+        viewInvoice(docLink.getAttribute("data-inv-id"));
+        return;
+      }
+      var menuBtn = e.target.closest && e.target.closest(".cn-icon-btn[data-row-idx]");
+      if (menuBtn) {
+        e.stopPropagation();
+        openFloatingRowMenu_(parseInt(menuBtn.getAttribute("data-row-idx"), 10), menuBtn);
+      }
+    };
+    if ($("cn-ledger-body")) $("cn-ledger-body").addEventListener("click", onLedgerClick);
+    if ($("cn-ledger-mobile-list")) $("cn-ledger-mobile-list").addEventListener("click", onLedgerClick);
   }
 
   function getFloatingRowMenu_() {
@@ -1552,16 +2130,22 @@ html.dark #cn-send-sheet {
 
   function paintSummaryRows_() {
     var tbody = $("cn-summary-body");
-    if (!tbody) return;
+    var mList = $("cn-summary-mobile-list");
+    if (!tbody && !mList) return;
     var list = S.lastFilteredSummary || [];
     if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="8" class="cn-empty">Không có khách hàng phù hợp điều kiện lọc</td></tr>';
+      if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="cn-empty">Không có khách hàng phù hợp điều kiện lọc</td></tr>';
+      if (mList) mList.innerHTML = '<div class="cn-m-empty">Không có khách hàng phù hợp điều kiện lọc</div>';
       return;
     }
     var limit = Math.min(list.length, S.summaryLimit || SUMMARY_PAGE_SIZE);
     var html = [];
+    var mHtml = [];
     for (var i = 0; i < limit; i++) {
       var c = list[i];
+      var dk = Number(c.dau_ky) || 0;
+      var noVal = Number(c.no) || 0;
+      var coVal = Number(c.co) || 0;
       var ck = Number(c.cuoi_ky) || 0;
       var ckCls = ck > 0 ? "cn-debt-pos" : (ck < 0 ? "cn-debt-ok" : "cn-zero");
       var badge = isUnfollowedCust(c) ? ' <span class="cn-pill-mute">Không theo dõi</span>' : '';
@@ -1570,12 +2154,38 @@ html.dark #cn-send-sheet {
           '<td class="mono">' + esc(c.ma_kh) + '</td>' +
           '<td style="font-weight:500;">' + esc(c.ten_kh || "—") + badge + '</td>' +
           '<td style="color:var(--muted-foreground);">' + esc(c.nhom_ten || "—") + '</td>' +
-          '<td class="num ' + ((Number(c.dau_ky) || 0) === 0 ? 'cn-zero' : '') + '">' + fmtMoney(c.dau_ky) + '</td>' +
-          '<td class="num ' + ((Number(c.no) || 0) === 0 ? 'cn-zero' : '') + '">' + fmtMoney(c.no) + '</td>' +
-          '<td class="num ' + ((Number(c.co) || 0) === 0 ? 'cn-zero' : 'cn-debt-ok') + '">' + fmtMoney(c.co) + '</td>' +
-          '<td class="num ' + ckCls + '">' + fmtMoney(ck) + '</td>' +
-          '<td class="num cn-zero">' + (Number(c.so_gd) || 0) + '</td>' +
+          '<td class="num ' + (dk === 0 ? 'cn-zero' : '') + '" data-sort="' + dk + '" title="' + esc(fmtMoney(dk)) + '">' + esc(fmtMoneyShort(dk)) + '</td>' +
+          '<td class="num ' + (noVal === 0 ? 'cn-zero' : '') + '" data-sort="' + noVal + '" title="' + esc(fmtMoney(noVal)) + '">' + esc(fmtMoneyShort(noVal)) + '</td>' +
+          '<td class="num ' + (coVal === 0 ? 'cn-zero' : 'cn-debt-ok') + '" data-sort="' + coVal + '" title="' + esc(fmtMoney(coVal)) + '">' + esc(fmtMoneyShort(coVal)) + '</td>' +
+          '<td class="num ' + ckCls + '" data-sort="' + ck + '" title="' + esc(fmtMoney(ck)) + '">' + esc(fmtMoneyShort(ck)) + '</td>' +
+          '<td class="num cn-zero" data-sort="' + (Number(c.so_gd) || 0) + '">' + (Number(c.so_gd) || 0) + '</td>' +
         '</tr>'
+      );
+      var subBits = [];
+      if (c.ma_kh) subBits.push('<span class="mono">' + esc(c.ma_kh) + '</span>');
+      if (c.nhom_ten) subBits.push('<span>' + esc(c.nhom_ten) + '</span>');
+      if (Number(c.so_gd) > 0) subBits.push('<span>' + (Number(c.so_gd) || 0) + ' GD</span>');
+      mHtml.push(
+        '<article class="cn-m-card is-clickable" data-ma-kh="' + esc(c.ma_kh) + '">' +
+          '<div class="cn-m-head">' +
+            '<div class="cn-m-head-left">' +
+              cnAvatarHtml_(c) +
+              '<div class="cn-m-title-wrap">' +
+                '<div class="cn-m-name">' + esc(c.ten_kh || "—") + '</div>' +
+                '<div class="cn-m-sub">' + subBits.join('<span>•</span>') + badge + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="cn-m-end" title="' + esc(fmtMoney(ck)) + '">' +
+              '<div class="cn-m-end-lbl">Cuối kỳ</div>' +
+              '<div class="cn-m-end-val ' + ckCls + '">' + esc(fmtMoneyShort(ck)) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="cn-m-grid3">' +
+            '<div class="cn-m-metric" title="' + esc(fmtMoney(dk)) + '"><span>Đầu kỳ</span><strong class="' + (dk === 0 ? 'cn-zero' : '') + '">' + esc(fmtMoneyShort(dk)) + '</strong></div>' +
+            '<div class="cn-m-metric" title="' + esc(fmtMoney(noVal)) + '"><span>PS nợ</span><strong class="' + (noVal === 0 ? 'cn-zero' : '') + '">' + esc(fmtMoneyShort(noVal)) + '</strong></div>' +
+            '<div class="cn-m-metric" title="' + esc(fmtMoney(coVal)) + '"><span>Đã thu</span><strong class="' + (coVal === 0 ? 'cn-zero' : 'cn-debt-ok') + '">' + esc(fmtMoneyShort(coVal)) + '</strong></div>' +
+          '</div>' +
+        '</article>'
       );
     }
     if (limit < list.length) {
@@ -1587,8 +2197,18 @@ html.dark #cn-send-sheet {
           '<button type="button" class="btn btn-outline btn-sm" data-cn-more="all">Hiện tất cả</button>' +
         '</td></tr>'
       );
+      mHtml.push(
+        '<div class="cn-m-more-bar">' +
+          '<span style="font-size:12px;color:var(--muted-foreground);">Đang hiển thị ' + limit + ' / ' + list.length + ' khách hàng</span>' +
+          '<div class="cn-m-more-btns">' +
+            '<button type="button" class="btn btn-outline btn-sm" data-cn-more="next">Xem thêm (' + Math.min(SUMMARY_PAGE_SIZE, remain) + ')</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" data-cn-more="all">Hiện tất cả</button>' +
+          '</div>' +
+        '</div>'
+      );
     }
-    tbody.innerHTML = html.join("");
+    if (tbody) tbody.innerHTML = html.join("");
+    if (mList) mList.innerHTML = mHtml.join("");
   }
 
   function renderSummaryTable(keepLimit) {
@@ -1616,40 +2236,47 @@ html.dark #cn-send-sheet {
 
   function paintLedgerRows_() {
     var tbody = $("cn-ledger-body");
+    var mList = $("cn-ledger-mobile-list");
     var res = S.data || {};
     var rows = S.lastLedgerRows || [];
-    if (!tbody) return;
+    if (!tbody && !mList) return;
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="' + (res.is_group ? 9 : 7) + '" class="cn-empty">Không có phát sinh trong kỳ đã chọn</td></tr>';
+      if (tbody) tbody.innerHTML = '<tr><td colspan="' + (res.is_group ? 9 : 7) + '" class="cn-empty">Không có phát sinh trong kỳ đã chọn</td></tr>';
+      if (mList) mList.innerHTML = '<div class="cn-m-empty">Không có phát sinh trong kỳ đã chọn</div>';
       return;
     }
     var canEditThuNo = !window.AppUtils || AppUtils.can("thu_no", "edit");
     var limit = Math.min(rows.length, S.ledgerLimit || LEDGER_PAGE_SIZE);
     var html = [];
+    var mHtml = [];
     for (var idx = 0; idx < limit; idx++) {
       var r = rows[idx];
       var khCols = res.is_group
         ? '<td class="mono">' + esc(r.ma_kh || "") + '</td><td>' + esc(r.ten_kh || "—") + '</td>'
-        : "";
+        : '<td style="display:none"></td><td style="display:none"></td>';
       var sd = Number(r.so_du) || 0;
       var sdCls = sd > 0 ? "cn-debt-pos" : (sd < 0 ? "cn-debt-ok" : "cn-zero");
       var isInvoice = String(r.loai_gd || "") === "PHAT_SINH" && !!r.id;
       var canEditPay = r.co != null && !!r.id && canEditThuNo;
+      var noNum = r.no != null ? (Number(r.no) || 0) : 0;
+      var coNum = r.co != null ? (Number(r.co) || 0) : 0;
 
       var chungTuHtml = isInvoice
         ? '<a href="javascript:void(0)" class="cn-doc-link" data-inv-id="' + esc(r.id) + '" title="Nhấp để xem biểu phí">' + esc(r.chung_tu || "—") + '</a>'
         : esc(r.chung_tu || "—");
 
       var coHtml = r.co != null
-        ? '<span class="cn-debt-ok">' + fmtMoney(r.co) + '</span>'
+        ? '<span class="cn-debt-ok" title="' + esc(fmtMoney(coNum)) + '">' + esc(fmtMoneyShort(coNum)) + '</span>'
         : '<span class="cn-zero">—</span>';
 
-      var actCell = (isInvoice || canEditPay)
-        ? '<td class="cn-row-act">' +
-            '<button type="button" class="cn-icon-btn" data-row-idx="' + idx + '" title="Thao tác">' +
-              '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>' +
-            '</button>' +
-          '</td>'
+      var menuBtnHtml = (isInvoice || canEditPay)
+        ? '<button type="button" class="cn-icon-btn" data-row-idx="' + idx + '" title="Thao tác" aria-label="Thao tác">' +
+            '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>' +
+          '</button>'
+        : '';
+
+      var actCell = menuBtnHtml
+        ? '<td class="cn-row-act">' + menuBtnHtml + '</td>'
         : '<td class="cn-row-act"><span class="cn-zero">—</span></td>';
 
       html.push(
@@ -1658,11 +2285,35 @@ html.dark #cn-send-sheet {
           '<td>' + esc(fmtDateVN(r.ngay)) + '</td>' +
           '<td class="mono">' + chungTuHtml + '</td>' +
           '<td>' + esc(r.dien_giai || "—") + '</td>' +
-          '<td class="num">' + (r.no != null ? fmtMoney(r.no) : '<span class="cn-zero">—</span>') + '</td>' +
-          '<td class="num">' + coHtml + '</td>' +
-          '<td class="num ' + sdCls + '">' + fmtMoney(sd) + '</td>' +
+          '<td class="num" data-sort="' + noNum + '"' + (r.no != null ? ' title="' + esc(fmtMoney(noNum)) + '"' : '') + '>' + (r.no != null ? esc(fmtMoneyShort(noNum)) : '<span class="cn-zero">—</span>') + '</td>' +
+          '<td class="num" data-sort="' + coNum + '">' + coHtml + '</td>' +
+          '<td class="num ' + sdCls + '" data-sort="' + sd + '" title="' + esc(fmtMoney(sd)) + '">' + esc(fmtMoneyShort(sd)) + '</td>' +
           actCell +
         '</tr>'
+      );
+
+      var amtBadge = r.co != null
+        ? '<strong class="cn-debt-ok" title="' + esc(fmtMoney(coNum)) + '">-' + esc(fmtMoneyShort(coNum)) + '</strong>'
+        : (r.no != null ? '<strong title="' + esc(fmtMoney(noNum)) + '">+' + esc(fmtMoneyShort(noNum)) + '</strong>' : '<span class="cn-zero">—</span>');
+      var grpCustTag = res.is_group && (r.ma_kh || r.ten_kh)
+        ? '<div class="cn-m-sub"><span class="cn-pill-mute">' + esc((r.ma_kh || "") + (r.ten_kh ? " — " + r.ten_kh : "")) + '</span></div>'
+        : '';
+      mHtml.push(
+        '<article class="cn-m-card">' +
+          '<div class="cn-m-ledger-top">' +
+            '<div class="cn-m-ledger-meta">' +
+              '<span class="cn-m-date">' + esc(fmtDateVN(r.ngay)) + '</span>' +
+              '<span class="mono" style="font-size:12.5px;">' + chungTuHtml + '</span>' +
+            '</div>' +
+            '<div class="cn-m-amt-wrap">' + amtBadge + menuBtnHtml + '</div>' +
+          '</div>' +
+          grpCustTag +
+          '<div class="cn-m-desc">' + esc(r.dien_giai || "—") + '</div>' +
+          '<div class="cn-m-ledger-foot">' +
+            '<span>' + (r.co != null ? 'Thu tiền (PS có)' : 'Phát sinh nợ') + '</span>' +
+            '<span title="' + esc(fmtMoney(sd)) + '">Số dư: <strong class="' + sdCls + '">' + esc(fmtMoneyShort(sd)) + '</strong></span>' +
+          '</div>' +
+        '</article>'
       );
     }
     if (limit < rows.length) {
@@ -1675,8 +2326,18 @@ html.dark #cn-send-sheet {
           '<button type="button" class="btn btn-outline btn-sm" data-cn-ledger-more="all">Hiện tất cả</button>' +
         '</td></tr>'
       );
+      mHtml.push(
+        '<div class="cn-m-more-bar">' +
+          '<span style="font-size:12px;color:var(--muted-foreground);">Đang hiển thị ' + limit + ' / ' + rows.length + ' chứng từ</span>' +
+          '<div class="cn-m-more-btns">' +
+            '<button type="button" class="btn btn-outline btn-sm" data-cn-ledger-more="next">Xem thêm (' + Math.min(LEDGER_PAGE_SIZE, remain) + ')</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" data-cn-ledger-more="all">Hiện tất cả</button>' +
+          '</div>' +
+        '</div>'
+      );
     }
-    tbody.innerHTML = html.join("");
+    if (tbody) tbody.innerHTML = html.join("");
+    if (mList) mList.innerHTML = mHtml.join("");
   }
 
   function renderDetailTables(res) {
@@ -1684,20 +2345,60 @@ html.dark #cn-send-sheet {
     closeRowMenus();
     // Group breakdown
     var byCustBody = $("cn-by-cust-body");
-    if (res.is_group && byCustBody) {
+    var byCustMobile = $("cn-by-cust-mobile-list");
+    if (res.is_group && (byCustBody || byCustMobile)) {
       var list = res.by_customer || [];
-      byCustBody.innerHTML = list.length ? list.map(function (c) {
-        var ck = Number(c.cuoi_ky) || 0;
-        var ckCls = ck > 0 ? "cn-debt-pos" : (ck < 0 ? "cn-debt-ok" : "cn-zero");
-        return '<tr class="cn-row-click" data-ma-kh="' + esc(c.ma_kh) + '">' +
-          '<td class="mono">' + esc(c.ma_kh) + '</td>' +
-          '<td>' + esc(c.ten_kh || "—") + '</td>' +
-          '<td class="num">' + fmtMoney(c.dau_ky) + '</td>' +
-          '<td class="num">' + fmtMoney(c.no) + '</td>' +
-          '<td class="num">' + fmtMoney(c.co) + '</td>' +
-          '<td class="num ' + ckCls + '">' + fmtMoney(ck) + '</td>' +
-        '</tr>';
-      }).join("") : '<tr><td colspan="6" class="cn-empty">Nhóm chưa có khách hàng</td></tr>';
+      if (!list.length) {
+        if (byCustBody) byCustBody.innerHTML = '<tr><td colspan="6" class="cn-empty">Nhóm chưa có khách hàng</td></tr>';
+        if (byCustMobile) byCustMobile.innerHTML = '<div class="cn-m-empty">Nhóm chưa có khách hàng</div>';
+      } else {
+        if (byCustBody) {
+          byCustBody.innerHTML = list.map(function (c) {
+            var dk = Number(c.dau_ky) || 0;
+            var noVal = Number(c.no) || 0;
+            var coVal = Number(c.co) || 0;
+            var ck = Number(c.cuoi_ky) || 0;
+            var ckCls = ck > 0 ? "cn-debt-pos" : (ck < 0 ? "cn-debt-ok" : "cn-zero");
+            return '<tr class="cn-row-click" data-ma-kh="' + esc(c.ma_kh) + '">' +
+              '<td class="mono">' + esc(c.ma_kh) + '</td>' +
+              '<td>' + esc(c.ten_kh || "—") + '</td>' +
+              '<td class="num" data-sort="' + dk + '" title="' + esc(fmtMoney(dk)) + '">' + esc(fmtMoneyShort(dk)) + '</td>' +
+              '<td class="num" data-sort="' + noVal + '" title="' + esc(fmtMoney(noVal)) + '">' + esc(fmtMoneyShort(noVal)) + '</td>' +
+              '<td class="num" data-sort="' + coVal + '" title="' + esc(fmtMoney(coVal)) + '">' + esc(fmtMoneyShort(coVal)) + '</td>' +
+              '<td class="num ' + ckCls + '" data-sort="' + ck + '" title="' + esc(fmtMoney(ck)) + '">' + esc(fmtMoneyShort(ck)) + '</td>' +
+            '</tr>';
+          }).join("");
+        }
+        if (byCustMobile) {
+          byCustMobile.innerHTML = list.map(function (c) {
+            var dk = Number(c.dau_ky) || 0;
+            var noVal = Number(c.no) || 0;
+            var coVal = Number(c.co) || 0;
+            var ck = Number(c.cuoi_ky) || 0;
+            var ckCls = ck > 0 ? "cn-debt-pos" : (ck < 0 ? "cn-debt-ok" : "cn-zero");
+            return '<article class="cn-m-card is-clickable" data-ma-kh="' + esc(c.ma_kh) + '">' +
+              '<div class="cn-m-head">' +
+                '<div class="cn-m-head-left">' +
+                  cnAvatarHtml_(c) +
+                  '<div class="cn-m-title-wrap">' +
+                    '<div class="cn-m-name">' + esc(c.ten_kh || "—") + '</div>' +
+                    '<div class="cn-m-sub"><span class="mono">' + esc(c.ma_kh || "") + '</span></div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="cn-m-end" title="' + esc(fmtMoney(ck)) + '">' +
+                  '<div class="cn-m-end-lbl">Cuối kỳ</div>' +
+                  '<div class="cn-m-end-val ' + ckCls + '">' + esc(fmtMoneyShort(ck)) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="cn-m-grid3">' +
+                '<div class="cn-m-metric" title="' + esc(fmtMoney(dk)) + '"><span>Đầu kỳ</span><strong class="' + (dk === 0 ? 'cn-zero' : '') + '">' + esc(fmtMoneyShort(dk)) + '</strong></div>' +
+                '<div class="cn-m-metric" title="' + esc(fmtMoney(noVal)) + '"><span>PS nợ</span><strong class="' + (noVal === 0 ? 'cn-zero' : '') + '">' + esc(fmtMoneyShort(noVal)) + '</strong></div>' +
+                '<div class="cn-m-metric" title="' + esc(fmtMoney(coVal)) + '"><span>PS có</span><strong class="' + (coVal === 0 ? 'cn-zero' : 'cn-debt-ok') + '">' + esc(fmtMoneyShort(coVal)) + '</strong></div>' +
+              '</div>' +
+            '</article>';
+          }).join("");
+        }
+      }
     }
 
     // Ledger rows
@@ -1741,6 +2442,7 @@ html.dark #cn-send-sheet {
         updateSendDebtButtonVisibility();
         updateKpis({ dau_ky: 0, phat_sinh_no: 0, phat_sinh_co: 0, cuoi_ky: 0 });
         if ($("cn-ledger-body")) $("cn-ledger-body").innerHTML = '<tr><td colspan="7" class="cn-empty">Vui lòng chọn khách hàng để xem sổ chi tiết</td></tr>';
+        if ($("cn-ledger-mobile-list")) $("cn-ledger-mobile-list").innerHTML = '<div class="cn-m-empty">Vui lòng chọn khách hàng để xem sổ chi tiết</div>';
         return;
       }
       params.ma_kh = ma;
@@ -1752,7 +2454,9 @@ html.dark #cn-send-sheet {
         updateSendDebtButtonVisibility();
         updateKpis({ dau_ky: 0, phat_sinh_no: 0, phat_sinh_co: 0, cuoi_ky: 0 });
         if ($("cn-by-cust-body")) $("cn-by-cust-body").innerHTML = "";
+        if ($("cn-by-cust-mobile-list")) $("cn-by-cust-mobile-list").innerHTML = "";
         if ($("cn-ledger-body")) $("cn-ledger-body").innerHTML = '<tr><td colspan="9" class="cn-empty">Vui lòng chọn nhóm công ty để xem sổ chi tiết</td></tr>';
+        if ($("cn-ledger-mobile-list")) $("cn-ledger-mobile-list").innerHTML = '<div class="cn-m-empty">Vui lòng chọn nhóm công ty để xem sổ chi tiết</div>';
         return;
       }
       params.nhom_id = nhomId;
@@ -1766,11 +2470,13 @@ html.dark #cn-send-sheet {
         if (window.AppUtils) {
           AppUtils.skeletonKpis(["cn-kpi-dau-ky", "cn-kpi-ps-no", "cn-kpi-ps-co", "cn-kpi-cuoi-ky"]);
         }
-        if (S.mode === "all" && $("cn-summary-body")) {
-          $("cn-summary-body").innerHTML = window.AppUtils ? AppUtils.skeletonRows(8, 7) : '<tr><td colspan="8" class="cn-empty">Đang tải dữ liệu công nợ…</td></tr>';
-        } else if ($("cn-ledger-body")) {
+        if (S.mode === "all") {
+          if ($("cn-summary-body")) $("cn-summary-body").innerHTML = window.AppUtils ? AppUtils.skeletonRows(8, 7) : '<tr><td colspan="8" class="cn-empty">Đang tải dữ liệu công nợ…</td></tr>';
+          if ($("cn-summary-mobile-list")) $("cn-summary-mobile-list").innerHTML = '<div class="cn-m-empty">Đang tải dữ liệu công nợ…</div>';
+        } else {
           var cSpan = S.mode === "nhom" ? 9 : 7;
-          $("cn-ledger-body").innerHTML = window.AppUtils ? AppUtils.skeletonRows(cSpan, 7) : '<tr><td colspan="' + cSpan + '" class="cn-empty">Đang tải sổ chi tiết…</td></tr>';
+          if ($("cn-ledger-body")) $("cn-ledger-body").innerHTML = window.AppUtils ? AppUtils.skeletonRows(cSpan, 7) : '<tr><td colspan="' + cSpan + '" class="cn-empty">Đang tải sổ chi tiết…</td></tr>';
+          if ($("cn-ledger-mobile-list")) $("cn-ledger-mobile-list").innerHTML = '<div class="cn-m-empty">Đang tải sổ chi tiết…</div>';
         }
       }
 
@@ -2453,7 +3159,32 @@ html.dark #cn-send-sheet {
     copyTransferInfo: copyTransferInfo,
     copySendDebtImage: copySendDebtImage,
     openSendDebtPdf: openSendDebtPdf,
-    downloadSendDebtPdf: downloadSendDebtPdf
+    downloadSendDebtPdf: downloadSendDebtPdf,
+    toggleMobileFilterSheet: toggleMobileFilterSheet,
+    onOnlyDebtChange: onOnlyDebtChange,
+    applyMobileFilter: applyMobileFilter
   };
+})();
+(function () {
+  if (window.AppUtils && typeof AppUtils.enhanceDataTable === "function") {
+    AppUtils.enhanceDataTable("cn-table-summary", {
+      storageKey: "cn_summary",
+      defaultPins: { 0: "left", last: "right" },
+      lockedCols: [0, 1],
+      colBtnId: "cn-sum-col-btn",
+      colMenuId: "cn-sum-col-menu"
+    });
+    AppUtils.enhanceDataTable("cn-table-by-cust", {
+      storageKey: "cn_by_cust",
+      defaultPins: { 0: "left" },
+      lockedCols: [0, 1]
+    });
+    AppUtils.enhanceDataTable("cn-table-ledger", {
+      storageKey: "cn_ledger",
+      manageVisibility: false,
+      defaultPins: { last: "right" },
+      lockedCols: [2]
+    });
+  }
 })();
 </script>

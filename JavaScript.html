@@ -1025,6 +1025,27 @@ function renderDashboardBreakdown_(breakdown) {
   renderList(expEl, bd.expenseByGroup || [], "var(--chart-3)", "Chưa có chi phí trong kỳ");
 }
 
+function renderDashCustAvatar_(r, idx) {
+  r = r || {};
+  var maRaw = String(r.ma_kh || "").trim().toUpperCase();
+  var fb = maRaw;
+  if (!fb) {
+    var words = String(r.ten || "").trim().split(/\s+/).filter(Boolean);
+    var lastW = words.length ? words[words.length - 1] : "KH";
+    fb = lastW.slice(0, 3).toUpperCase();
+  }
+  var lenCls = fb.length >= 6 ? " is-xs" : (fb.length >= 5 ? " is-compact" : "");
+  var logo = String(r.logo_url || r.logo || "").trim();
+  var hasLogo = /^(https?:\/\/|data:image\/)/i.test(logo);
+  var tip = "Hạng #" + ((idx || 0) + 1) + (r.ten ? (" — " + r.ten) : "");
+  return '<div class="list-avatar' + lenCls + '" title="' + escapeHtml(tip) + '">' +
+    (hasLogo
+      ? '<img src="' + escapeHtml(logo) + '" alt="' + escapeHtml(fb) + '" loading="lazy" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'flex\'" />' +
+        '<span class="list-avatar-fb" style="display:none">' + escapeHtml(fb) + '</span>'
+      : '<span class="list-avatar-fb">' + escapeHtml(fb) + '</span>') +
+  '</div>';
+}
+
 function renderDashboardTopDebtors_(topDebtors) {
   var el = document.getElementById("dash-top-debtors");
   if (!el) return;
@@ -1034,15 +1055,12 @@ function renderDashboardTopDebtors_(topDebtors) {
     return;
   }
   el.innerHTML = items.map(function (r, idx) {
-    var initials = (r.ten || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) {
-      return w.charAt(0);
-    }).join("").toUpperCase() || "KH";
     var subParts = [];
     if (r.ma_kh) subParts.push(r.ma_kh);
     if (r.mst) subParts.push("MST: " + r.mst);
     var maVal = escapeHtml(String(r.ma_kh || ""));
     return '<button type="button" class="list-row list-row-link" data-ma-kh="' + maVal + '" onclick="openCustomerDebtFromDashboard(this.getAttribute(\'data-ma-kh\'))">' +
-      '<div class="list-avatar" title="Hạng #' + (idx + 1) + '">' + escapeHtml(initials) + '</div>' +
+      renderDashCustAvatar_(r, idx) +
       '<div class="list-main">' +
         '<div class="list-title">' + escapeHtml(r.ten || r.ma_kh || "Khách hàng") + '</div>' +
         '<div class="list-sub">' + escapeHtml(subParts.join(" - ") || "Xem chi tiết công nợ") + '</div>' +
@@ -1336,15 +1354,12 @@ function applyDashboardData_(d, section) {
     if (topList) {
       var topItems = d.topCustomers || [];
       topList.innerHTML = topItems.length ? topItems.map(function (r, idx) {
-        var initials = (r.ten || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) {
-          return w.charAt(0);
-        }).join("").toUpperCase();
         var subParts = [];
         if (r.ma_kh) subParts.push(r.ma_kh);
         if (r.mst) subParts.push("MST: " + r.mst);
         subParts.push((r.txCount || 0) + " đợt thu");
-        return '<div class="list-row"><div class="list-avatar" title="Hạng #' + (idx + 1) + '">' + escapeHtml(initials) +
-          '</div><div class="list-main"><div class="list-title">' + escapeHtml(r.ten) +
+        return '<div class="list-row">' + renderDashCustAvatar_(r, idx) +
+          '<div class="list-main"><div class="list-title">' + escapeHtml(r.ten) +
           '</div><div class="list-sub">' + escapeHtml(subParts.join(" - ")) +
           '</div></div><div class="list-amt num">' + moneyFull(r.amount) + ' đ</div></div>';
       }).join("") : '<div class="ui-empty">Chưa có dữ liệu thu tiền trong khoảng thời gian này</div>';
@@ -2894,5 +2909,22 @@ window.exportDashboardImage = exportDashboardImage;
 window.closeDashImgModal = closeDashImgModal;
 window.copyDashExportImage = copyDashExportImage;
 window.downloadDashExportImage = downloadDashExportImage;
+
+(function initDashDataTables_() {
+  if (!window.AppUtils || typeof AppUtils.enhanceDataTable !== "function") return;
+  AppUtils.enhanceDataTable("dash-analytics-table", {
+    storageKey: "dash_analytics",
+    manageVisibility: false,
+    colBtnId: "dash-an-col-btn",
+    colMenuId: "dash-an-col-menu"
+  });
+  AppUtils.enhanceDataTable("table-dash-hh", {
+    storageKey: "dash_hh",
+    defaultPins: { 0: "left", last: "right" },
+    lockedCols: [0, 1],
+    colBtnId: "dash-hh-col-btn",
+    colMenuId: "dash-hh-col-menu"
+  });
+})();
 
 </script>

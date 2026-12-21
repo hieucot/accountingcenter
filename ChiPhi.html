@@ -820,28 +820,37 @@
         <input type="search" id="cp-filter-q" placeholder="Tìm khoản chi, TK, chủ TK, người chi…" oninput="CP.onSearchInput()" />
       </div>
 
-      <div class="cp-seg" id="cp-presets">
-        <button type="button" class="cp-seg-btn active" data-cp-preset="month" onclick="CP.setPreset('month')">Tháng này</button>
-        <button type="button" class="cp-seg-btn" data-cp-preset="prev_month" onclick="CP.setPreset('prev_month')">Tháng trước</button>
-        <button type="button" class="cp-seg-btn" data-cp-preset="year" onclick="CP.setPreset('year')">Năm nay</button>
-        <button type="button" class="cp-seg-btn" data-cp-preset="all" onclick="CP.setPreset('all')">Tất cả</button>
+      <div class="sc-m-filter-toggle-row" style="width:100%;margin-bottom:0">
+        <button type="button" class="btn btn-outline btn-sm" id="cp-m-filter-btn" aria-expanded="false" style="display:inline-flex;align-items:center;gap:6px">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+          <span>Bộ lọc kỳ &amp; nhóm</span>
+        </button>
       </div>
 
-      <input type="month" id="cp-filter-month" class="cp-ctrl mono" onchange="CP.onMonthChange()" title="Chọn tháng chi phí" />
+      <div id="cp-m-filter-wrap" class="sc-m-collapsible-filters is-collapsed-mobile" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px">
+        <div class="cp-seg" id="cp-presets">
+          <button type="button" class="cp-seg-btn active" data-cp-preset="month" onclick="CP.setPreset('month')">Tháng này</button>
+          <button type="button" class="cp-seg-btn" data-cp-preset="prev_month" onclick="CP.setPreset('prev_month')">Tháng trước</button>
+          <button type="button" class="cp-seg-btn" data-cp-preset="year" onclick="CP.setPreset('year')">Năm nay</button>
+          <button type="button" class="cp-seg-btn" data-cp-preset="all" onclick="CP.setPreset('all')">Tất cả</button>
+        </div>
 
-      <select id="cp-filter-group" class="cp-ctrl" onchange="CP.applyClientFilter()">
-        <option value="">Tất cả nhóm</option>
-        <option value="LUONG">Chi lương</option>
-        <option value="BHXH">BHXH</option>
-        <option value="THUE">Thuế &amp; Lệ phí</option>
-        <option value="VAN_HANH">Vận hành &amp; Khác</option>
-      </select>
+        <input type="month" id="cp-filter-month" class="cp-ctrl mono" onchange="CP.onMonthChange()" title="Chọn tháng chi phí" />
 
-      <select id="cp-filter-status" class="cp-ctrl" onchange="CP.applyClientFilter()">
-        <option value="">Tất cả trạng thái</option>
-        <option value="DA_CHI">Đã chi</option>
-        <option value="CHO_CHI">Chờ chi</option>
-      </select>
+        <select id="cp-filter-group" class="cp-ctrl" onchange="CP.applyClientFilter()">
+          <option value="">Tất cả nhóm</option>
+          <option value="LUONG">Chi lương</option>
+          <option value="BHXH">BHXH</option>
+          <option value="THUE">Thuế &amp; Lệ phí</option>
+          <option value="VAN_HANH">Vận hành &amp; Khác</option>
+        </select>
+
+        <select id="cp-filter-status" class="cp-ctrl" onchange="CP.applyClientFilter()">
+          <option value="">Tất cả trạng thái</option>
+          <option value="DA_CHI">Đã chi</option>
+          <option value="CHO_CHI">Chờ chi</option>
+        </select>
+      </div>
 
       <div class="cp-toolbar-spacer" style="flex:1;"></div>
 
@@ -853,13 +862,20 @@
         <button type="button" class="btn btn-outline bp-btn-excel cp-tool-btn" id="cp-btn-export" data-perm-module="chi_phi" data-perm-action="export" onclick="CP.exportExcel()" title="Xuất danh sách ra file Excel / CSV" aria-label="Xuất khẩu Excel">
           <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         </button>
+
+        <div class="sc-col-wrap">
+          <button type="button" class="btn btn-outline cp-tool-btn" id="cp-col-btn" title="Tùy chỉnh & ghim cột" aria-label="Tùy chỉnh & ghim cột">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </button>
+          <div id="cp-col-menu" class="sc-col-popover" hidden></div>
+        </div>
       </div>
     </div>
 
     <!-- Expense Table (Desktop) -->
     <div class="card table-card cp-table-desktop">
       <div class="table-wrap">
-        <table class="data">
+        <table class="data sc-dt" id="cp-table">
           <thead>
             <tr>
               <th style="width:86px">Kỳ</th>
@@ -2664,5 +2680,24 @@ window.CP = (function () {
     remove: remove,
     exportExcel: exportExcel
   };
+})();
+(function () {
+  if (window.AppUtils && typeof AppUtils.enhanceDataTable === "function") {
+    AppUtils.enhanceDataTable("cp-table", {
+      storageKey: "cp_list",
+      defaultPins: { 0: "left", last: "right" },
+      lockedCols: [0, 2],
+      colBtnId: "cp-col-btn",
+      colMenuId: "cp-col-menu"
+    });
+  }
+  var cpMFiltBtn = document.getElementById("cp-m-filter-btn");
+  var cpMFiltWrap = document.getElementById("cp-m-filter-wrap");
+  if (cpMFiltBtn && cpMFiltWrap) {
+    cpMFiltBtn.addEventListener("click", function () {
+      var collapsed = cpMFiltWrap.classList.toggle("is-collapsed-mobile");
+      cpMFiltBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    });
+  }
 })();
 </script>

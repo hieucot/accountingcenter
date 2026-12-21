@@ -470,7 +470,13 @@
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         <input type="search" id="nv-search" placeholder="Tìm mã NV, họ tên, SĐT, email, chức danh…" oninput="NV.onSearch()" />
       </div>
-      <div class="kh-tk-status-filters" id="nv-status-filter" style="display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:var(--card)">
+      <div class="sc-m-filter-toggle-row" style="width:100%;margin-bottom:0">
+        <button type="button" class="btn btn-outline btn-sm" id="nv-m-filter-btn" aria-expanded="false" style="display:inline-flex;align-items:center;gap:6px">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+          <span>Lọc trạng thái</span>
+        </button>
+      </div>
+      <div class="kh-tk-status-filters sc-m-collapsible-filters is-collapsed-mobile" id="nv-status-filter" style="display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:var(--card)">
         <button type="button" class="kh-st-btn active" data-nv-status="DANG_LAM" onclick="NV.setStatusFilter('DANG_LAM')">Đang làm</button>
         <button type="button" class="kh-st-btn" data-nv-status="NGHI_VIEC" onclick="NV.setStatusFilter('NGHI_VIEC')">Nghỉ việc</button>
         <button type="button" class="kh-st-btn" data-nv-status="CHUA_VAO_LAM" onclick="NV.setStatusFilter('CHUA_VAO_LAM')">Sắp vào làm</button>
@@ -483,12 +489,18 @@
         <button type="button" class="btn btn-outline nv-tool-btn" id="nv-btn-export" onclick="NV.exportStaffExcel()" title="Xuất danh sách nhân viên ra Excel" aria-label="Xuất danh sách nhân viên ra Excel">
           <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         </button>
+        <div class="sc-col-wrap">
+          <button type="button" class="btn btn-outline nv-tool-btn" id="nv-col-btn" title="Tùy chỉnh & ghim cột" aria-label="Tùy chỉnh & ghim cột">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </button>
+          <div id="nv-col-menu" class="sc-col-popover" hidden></div>
+        </div>
       </div>
     </div>
 
     <div class="card table-card">
       <div class="table-wrap sc-table-desktop">
-        <table class="data" id="nv-table">
+        <table class="data sc-dt" id="nv-table">
           <thead>
             <tr>
               <th style="width:90px">Mã NV</th>
@@ -3343,5 +3355,24 @@ window.NV = (function () {
     saveAuth: saveAuth,
     applyPermissions: applyPermissions
   };
+})();
+(function () {
+  if (window.AppUtils && typeof AppUtils.enhanceDataTable === "function") {
+    AppUtils.enhanceDataTable("nv-table", {
+      storageKey: "nv_list",
+      defaultPins: { 0: "left", last: "right" },
+      lockedCols: [0, 1],
+      colBtnId: "nv-col-btn",
+      colMenuId: "nv-col-menu"
+    });
+  }
+  var nvMFiltBtn = document.getElementById("nv-m-filter-btn");
+  var nvStatusEl = document.getElementById("nv-status-filter");
+  if (nvMFiltBtn && nvStatusEl) {
+    nvMFiltBtn.addEventListener("click", function () {
+      var collapsed = nvStatusEl.classList.toggle("is-collapsed-mobile");
+      nvMFiltBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    });
+  }
 })();
 </script>

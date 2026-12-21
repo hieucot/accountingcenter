@@ -1441,6 +1441,78 @@ html.dark #inv-qr-box {
   color: var(--muted-foreground);
 }
 
+/* Avatar tròn kiểu Gmail chọn hóa đơn trên mobile & KPI gọn */
+#page-ds-bieu-phi .bp-kpi-short { display: none; }
+.bp-m-av-check {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease;
+}
+.bp-m-av-check:active { transform: scale(0.94); }
+.bp-m-av-check:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.bp-m-av-check:focus:not(:focus-visible) { outline: none; }
+.bp-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: var(--muted-bg);
+  color: var(--muted-foreground);
+  border: 1px solid var(--border);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+  user-select: none;
+  transition: opacity .15s ease, transform .15s ease;
+}
+.bp-avatar.has-img {
+  background: var(--card);
+}
+.bp-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.bp-m-av-tick {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  transition: opacity .15s ease, transform .15s ease;
+}
+.bp-m-av-check.is-selected .bp-avatar {
+  opacity: 0;
+  transform: scale(0.7);
+}
+.bp-m-av-check.is-selected .bp-m-av-tick {
+  opacity: 1;
+  transform: scale(1);
+}
+
 /* ===== RESPONSIVE DESKTOP/MOBILE CHO HÓA ĐƠN & TẠO BIỂU PHÍ ===== */
 @media (max-width: 768px) {
   #page-ds-bieu-phi .page-head {
@@ -1464,41 +1536,96 @@ html.dark #inv-qr-box {
     min-height: 36px;
   }
   #page-ds-bieu-phi .kpi-strip.cols-3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
   #page-ds-bieu-phi .kpi-strip.cols-3 .kpi-cell:first-child {
-    grid-column: 1 / -1;
+    grid-column: 1 / -1 !important;
   }
+  #page-ds-bieu-phi .bp-kpi-full { display: none; }
+  #page-ds-bieu-phi .bp-kpi-short { display: inline; }
   #page-ds-bieu-phi .bp-toolbar {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
     align-items: center;
   }
   #page-ds-bieu-phi .bp-toolbar .table-search {
-    flex: 1 1 100% !important;
+    order: 1;
+    flex: 1 1 0 !important;
     max-width: none !important;
     min-width: 0 !important;
   }
+  #page-ds-bieu-phi .bp-toolbar .bp-filter-trigger-wrap {
+    order: 2;
+    flex-shrink: 0;
+  }
+  #page-ds-bieu-phi .bp-toolbar .bp-tool-btn {
+    order: 3;
+    flex-shrink: 0;
+    padding: 0 9px;
+    min-width: 36px;
+    justify-content: center;
+  }
+  #page-ds-bieu-phi .bp-toolbar > div[style*="flex:1"] {
+    display: none;
+  }
+  #page-ds-bieu-phi .bp-toolbar .bp-date-pill {
+    order: 10;
+    flex: 0 1 auto;
+  }
+  #page-ds-bieu-phi #bp-active-filter-chips,
+  #page-ds-bieu-phi #bp-pay-active-filter-chips {
+    order: 11;
+    flex: 1 1 100%;
+    margin-left: 0 !important;
+  }
   #page-ds-bieu-phi .bp-filter-popup {
     position: fixed;
-    left: 12px;
-    right: 12px;
-    top: 68px;
-    width: auto;
-    max-width: calc(100vw - 24px);
-    max-height: calc(100dvh - 88px);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    width: 100%;
+    max-width: 100vw;
+    max-height: 84dvh;
+    border-radius: 16px 16px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.18);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     overflow: hidden;
     z-index: 1160;
+  }
+  #page-ds-bieu-phi .bp-filter-popup:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+  }
+  #page-ds-bieu-phi .bp-filter-popup .bp-fp-body {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    flex: 1 1 auto;
   }
   #page-ds-bieu-phi .bp-fp-grid {
     grid-template-columns: 1fr;
   }
-  #page-ds-bieu-phi .bp-bulk-bar {
+  #page-ds-bieu-phi .bp-bulk-bar:not([hidden]) {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    margin: 0;
+    border-radius: 14px 14px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.16);
+    z-index: 1050;
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
-    padding: 10px 12px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
   }
   #page-ds-bieu-phi .bp-bulk-right {
     flex-wrap: wrap;
@@ -1518,6 +1645,7 @@ html.dark #inv-qr-box {
     flex-wrap: wrap;
     gap: 8px;
   }
+  #page-ds-bieu-phi .bp-col-wrap { display: none !important; }
   #page-ds-bieu-phi .bp-table-desktop { display: none !important; }
   #page-ds-bieu-phi .bp-mobile-list { display: flex; }
 
@@ -1610,20 +1738,108 @@ html.dark #inv-qr-box {
   #page-tao-bieu-phi .bp-inv-totals-box {
     width: 100% !important;
   }
-  #page-tao-bieu-phi .bp-inv-footer {
-    flex-direction: column;
-    align-items: stretch !important;
-    gap: 10px;
+  #page-tao-bieu-phi {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
   }
-  #page-tao-bieu-phi .bp-inv-footer > div {
-    display: flex;
-    width: 100%;
-    gap: 8px;
+  #page-tao-bieu-phi .bp-inv-footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 950;
+    margin-top: 0 !important;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -4px 16px -6px color-mix(in srgb, var(--foreground) 12%, transparent);
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  #page-tao-bieu-phi .bp-inv-footer > .bp-inv-footer-left,
+  #page-tao-bieu-phi .bp-inv-footer > .bp-inv-footer-right {
+    display: contents;
   }
   #page-tao-bieu-phi .bp-inv-footer .btn {
-    flex: 1;
+    min-height: 40px;
+    padding: 0 12px;
     justify-content: center;
-    min-height: 38px;
+    white-space: nowrap;
+  }
+  #page-tao-bieu-phi .bp-inv-footer-btn-preview {
+    flex: 0 0 auto;
+    order: 1;
+  }
+  #page-tao-bieu-phi .bp-inv-footer-btn-cancel {
+    flex: 0 0 auto;
+    order: 2;
+  }
+  #page-tao-bieu-phi .bp-inv-footer-btn-save {
+    flex: 1 1 auto;
+    order: 3;
+    font-weight: 600;
+  }
+  #page-tao-bieu-phi .bp-inv-lbl-desktop { display: none; }
+  #page-tao-bieu-phi .bp-inv-lbl-mobile { display: inline; }
+  #page-tao-bieu-phi .bp-inv-ctrl-sm,
+  #page-tao-bieu-phi #inv-hinh-thuc-tt,
+  #page-tao-bieu-phi #inv-vat-mode,
+  #page-tao-bieu-phi #inv-vat-rate,
+  #page-tao-bieu-phi #inv-hang-muc {
+    min-height: 36px !important;
+    height: 36px !important;
+  }
+}
+
+/* Chuẩn Shadcn (Preset bIkeymG) cho trang Tạo Biểu phí */
+#page-tao-bieu-phi .bp-inv-lbl-mobile { display: none; }
+#page-tao-bieu-phi .bp-inv-ctrl-sm {
+  height: 32px;
+  font-size: 12.5px;
+  font-family: inherit;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-sm);
+  padding: 0 8px;
+  background: var(--card);
+  color: var(--foreground);
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+#page-tao-bieu-phi .bp-inv-ctrl-sm:focus:not(:focus-visible),
+#page-tao-bieu-phi input:focus:not(:focus-visible),
+#page-tao-bieu-phi select:focus:not(:focus-visible),
+#page-tao-bieu-phi button:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+#page-tao-bieu-phi .bp-inv-ctrl-sm:focus-visible,
+#page-tao-bieu-phi input:focus-visible,
+#page-tao-bieu-phi select:focus-visible,
+#page-tao-bieu-phi button:focus-visible {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 35%, transparent);
+}
+#page-tao-bieu-phi #inv-date {
+  width: 142px;
+}
+#page-tao-bieu-phi #inv-kyhieu {
+  width: 82px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+#page-tao-bieu-phi #inv-so {
+  width: 86px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+#page-tao-bieu-phi .bp-inv-footer-btn-preview svg {
+  margin-right: 6px;
+}
+@media (max-width: 768px) {
+  #page-tao-bieu-phi .bp-inv-footer-btn-preview svg {
+    margin-right: 4px;
   }
 }
 </style>
@@ -1813,7 +2029,7 @@ html.dark #inv-qr-box {
   <!-- Table Card (Desktop) -->
   <div class="card table-card bp-table-desktop">
     <div class="table-wrap">
-      <table class="data" id="table-invoices">
+      <table class="data sc-dt" id="table-invoices">
         <thead><tr id="bp-table-head"></tr></thead>
         <tbody id="bp-table-body">
           <tr><td colspan="12" style="text-align:center;padding:2rem;color:var(--bp-text-muted);">Đang tải dữ liệu…</td></tr>
@@ -2007,7 +2223,7 @@ html.dark #inv-qr-box {
 
     <div class="card table-card bp-table-desktop">
       <div class="table-wrap">
-        <table class="data" id="bp-payments-table">
+        <table class="data sc-dt" id="bp-payments-table">
           <thead>
             <tr>
               <th style="width:105px">Ngày thu</th>
@@ -2080,25 +2296,19 @@ html.dark #inv-qr-box {
       <div class="bp-inv-paper">
         <!-- Tiêu đề tờ hóa đơn -->
         <div class="bp-inv-title-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-            <div style="width:130px">
-              <span class="pill" style="font-size:11px;font-weight:600;background:var(--secondary);color:var(--secondary-foreground);border:1px solid var(--border)">Bản nháp điện tử</span>
+          <div style="text-align:center">
+            <h2 class="bp-inv-main-title">BIỂU PHÍ DỊCH VỤ</h2>
+            <div class="bp-inv-date-row" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:6px">
+              <label for="inv-date" style="font-size:12.5px;color:var(--muted-foreground)">Ngày lập:</label>
+              <input type="date" id="inv-date" class="bp-inv-ctrl-sm" />
             </div>
-            <div style="text-align:center;flex:1;min-width:240px">
-              <h2 class="bp-inv-main-title">BIỂU PHÍ DỊCH VỤ</h2>
-              <div class="bp-inv-date-row">
-                <span>Ngày lập:</span>
-                <input type="date" id="inv-date" style="border:none;border-bottom:1px dashed var(--ring);padding:1px 4px;font-size:13px;font-family:inherit;background:transparent" />
-              </div>
-            </div>
-            <div style="width:130px;text-align:right"></div>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule);flex-wrap:wrap;gap:8px">
-            <div style="display:flex;align-items:center;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
               <span id="inv-company-name-badge" style="font-size:11px;font-weight:600;color:var(--muted-foreground);letter-spacing:0.5px;text-transform:uppercase">ACCOUNTING CENTER</span>
               <div style="display:flex;align-items:center;gap:6px;font-size:12px">
-                <label style="color:var(--muted-foreground);font-weight:500;">Hạng mục:</label>
-                <select id="inv-hang-muc" style="font-weight:600;font-size:12px;border:1px solid var(--input);border-radius:var(--radius-sm);padding:3px 8px;background:var(--card);outline:none;cursor:pointer;color:var(--foreground);">
+                <label for="inv-hang-muc" style="color:var(--muted-foreground);font-weight:500;">Hạng mục:</label>
+                <select id="inv-hang-muc" class="bp-inv-ctrl-sm" style="font-weight:600;cursor:pointer;">
                   <option value="KE_TOAN" selected>Kế toán</option>
                   <option value="HOA_HONG">Hoa hồng</option>
                   <option value="GPKD">GPKD</option>
@@ -2106,15 +2316,15 @@ html.dark #inv-qr-box {
                 </select>
               </div>
             </div>
-            <div style="display:flex;align-items:center;gap:12px">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
               <div style="display:flex;align-items:center;gap:6px;font-size:12px">
-                <label style="color:var(--muted)">Ký hiệu:</label>
-                <input type="text" id="inv-kyhieu" style="width:72px;font-weight:600;text-transform:uppercase;font-size:12px;border:none;border-bottom:1px solid var(--border);padding:1px 4px;background:transparent" oninput="updateLiveVietQr()" />
+                <label for="inv-kyhieu" style="color:var(--muted-foreground)">Ký hiệu:</label>
+                <input type="text" id="inv-kyhieu" class="bp-inv-ctrl-sm" oninput="updateLiveVietQr()" />
               </div>
               <div style="display:flex;align-items:center;gap:6px;font-size:12px">
-                <label style="color:var(--muted)">Số:</label>
-                <input type="text" id="inv-so" style="width:80px;font-weight:700;font-size:13px;letter-spacing:1px;border:none;border-bottom:1px solid var(--border);padding:1px 4px;background:transparent" oninput="updateLiveVietQr()" placeholder="1" />
-                <button type="button" class="btn btn-ghost btn-sm" onclick="fetchNextInvoiceNumber()" style="font-size:11px;padding:0 4px;color:var(--muted)" title="Sinh số tiếp theo">↻</button>
+                <label for="inv-so" style="color:var(--muted-foreground)">Số:</label>
+                <input type="text" id="inv-so" class="bp-inv-ctrl-sm" oninput="updateLiveVietQr()" placeholder="1" />
+                <button type="button" class="btn btn-ghost btn-sm" onclick="fetchNextInvoiceNumber()" style="font-size:12px;height:32px;padding:0 6px;color:var(--muted-foreground)" title="Sinh số tiếp theo">↻</button>
               </div>
               <div id="inv-dup-warn" style="color:var(--destructive);font-size:11px" hidden></div>
             </div>
@@ -2125,7 +2335,7 @@ html.dark #inv-qr-box {
         <div class="bp-inv-buyer-section">
           <!-- Search KH -->
           <div class="inv-cust-search-wrap" style="position:relative">
-            <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Khách hàng <em>*</em></label>
+            <label style="font-size:12px;color:var(--muted-foreground);display:block;margin-bottom:4px">Khách hàng <em>*</em></label>
             <div style="position:relative;display:flex;align-items:center">
               <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:0.45;pointer-events:none"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/></svg>
               <input type="text" id="inv-cust-search" placeholder="Tìm theo Mã KH, Tên khách hàng hoặc MST..." autocomplete="off"
@@ -2154,8 +2364,8 @@ html.dark #inv-qr-box {
             <input type="text" id="inv-cust-dia-chi" placeholder="Tự điền sau khi chọn (hoặc nhập tay nếu chưa có)" class="bp-autofill-locked" readonly tabindex="-1" aria-readonly="true" />
           </div>
           <div style="display:flex;align-items:center;gap:10px;font-size:12px">
-            <label style="color:var(--muted)">Hình thức TT:</label>
-            <select id="inv-hinh-thuc-tt" style="height:28px;font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 6px">
+            <label for="inv-hinh-thuc-tt" style="color:var(--muted-foreground)">Hình thức TT:</label>
+            <select id="inv-hinh-thuc-tt" class="bp-inv-ctrl-sm">
               <option value="CK" selected>Chuyển khoản (CK)</option>
               <option value="TM/CK">TM/CK</option>
               <option value="TM">Tiền mặt (TM)</option>
@@ -2261,9 +2471,9 @@ html.dark #inv-qr-box {
         <div style="display:flex;justify-content:flex-end;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
           <div class="bp-inv-totals-box" style="width:400px;max-width:100%;display:flex;flex-direction:column;gap:8px">
             <!-- Tùy chọn tính thuế VAT -->
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding-bottom:6px;border-bottom:1px solid var(--rule)">
-              <span style="color:var(--muted)">Thuế VAT:</span>
-              <select id="inv-vat-mode" onchange="onVatModeChange()" style="height:26px;font-size:12px;border:1px solid var(--input);border-radius:var(--radius-xs);background:var(--card);color:var(--foreground);padding:0 6px">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding-bottom:6px;border-bottom:1px solid var(--border)">
+              <label for="inv-vat-mode" style="color:var(--muted-foreground)">Thuế VAT:</label>
+              <select id="inv-vat-mode" class="bp-inv-ctrl-sm" onchange="onVatModeChange()">
                 <option value="vat">Có VAT</option>
                 <option value="none" selected>Không tính VAT</option>
               </select>
@@ -2272,14 +2482,14 @@ html.dark #inv-qr-box {
             <!-- Chi tiết VAT (ẩn khi chọn Không tính VAT) -->
             <div id="inv-vat-rows" style="display:flex;flex-direction:column;gap:8px">
               <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px">
-                <span style="color:var(--muted)">Tổng tiền hàng:</span>
-                <span id="inv-subtotal" class="mono" style="font-weight:600">0</span>
+                <span style="color:var(--muted-foreground)">Tổng tiền hàng:</span>
+                <span id="inv-subtotal" class="mono" style="font-weight:600;color:var(--foreground)">0</span>
               </div>
 
               <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px">
                 <div style="display:flex;align-items:center;gap:6px">
-                  <span style="color:var(--muted)">Thuế suất GTGT:</span>
-                  <select id="inv-vat-rate" onchange="calcInvoiceTotals()" style="padding:1px 6px;height:26px;font-size:12px;border:1px solid var(--border);border-radius:4px">
+                  <label for="inv-vat-rate" style="color:var(--muted-foreground)">Thuế suất GTGT:</label>
+                  <select id="inv-vat-rate" class="bp-inv-ctrl-sm" onchange="calcInvoiceTotals()">
                     <option value="10" selected>10%</option>
                     <option value="8">8%</option>
                     <option value="5">5%</option>
@@ -2287,32 +2497,33 @@ html.dark #inv-qr-box {
                     <option value="KCT">KCT</option>
                   </select>
                 </div>
-                <span id="inv-vat-amount" class="mono" style="font-weight:600">0</span>
+                <span id="inv-vat-amount" class="mono" style="font-weight:600;color:var(--foreground)">0</span>
               </div>
             </div>
 
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px;padding-top:6px;border-top:1px solid var(--rule)">
-              <strong style="color:var(--text);font-size:16px">Tổng cộng thanh toán:</strong>
-              <strong id="inv-total-amount" style="font-size:16px;font-weight:800;color:var(--text)" data-raw="0">0 đ</strong>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:15px;padding-top:6px;border-top:1px solid var(--border)">
+              <strong style="color:var(--foreground);font-size:15.5px;font-weight:600">Tổng cộng thanh toán:</strong>
+              <strong id="inv-total-amount" style="font-size:16px;font-weight:700;color:var(--foreground)" data-raw="0">0 đ</strong>
             </div>
 
-            <div style="text-align:right;font-size:12px;color:var(--muted);font-style:italic">
-              Số tiền viết bằng chữ: <span id="inv-words-amount" style="font-weight:500;color:var(--text)">Không đồng</span>
+            <div style="text-align:right;font-size:12px;color:var(--muted-foreground);font-style:italic">
+              Số tiền viết bằng chữ: <span id="inv-words-amount" style="font-weight:500;color:var(--foreground)">Không đồng</span>
             </div>
           </div>
         </div>
 
         <!-- Footer hành động -->
         <div class="bp-inv-footer" style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
-          <div style="display:flex;gap:8px">
-            <button type="button" class="btn btn-outline" onclick="openInvoicePreviewModal()">
-              <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="margin-right:6px"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-              Xem trước & In
+          <div class="bp-inv-footer-left" style="display:flex;gap:8px">
+            <button type="button" class="btn btn-outline bp-inv-footer-btn-preview" onclick="openInvoicePreviewModal()">
+              <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              <span class="bp-inv-lbl-desktop">Xem trước &amp; In</span>
+              <span class="bp-inv-lbl-mobile">Xem trước</span>
             </button>
           </div>
-          <div style="display:flex;gap:8px">
-            <button type="button" class="btn btn-outline" onclick="showPage('ds-bieu-phi')">Hủy bỏ</button>
-            <button type="button" class="btn btn-primary" id="btn-save-detailed-invoice" onclick="submitDetailedInvoice()">
+          <div class="bp-inv-footer-right" style="display:flex;gap:8px">
+            <button type="button" class="btn btn-outline bp-inv-footer-btn-cancel" onclick="showPage('ds-bieu-phi')">Hủy bỏ</button>
+            <button type="button" class="btn btn-primary bp-inv-footer-btn-save" id="btn-save-detailed-invoice" onclick="submitDetailedInvoice()">
               Lưu
             </button>
           </div>
@@ -2325,7 +2536,7 @@ html.dark #inv-qr-box {
         <div class="bp-inv-qr-card">
           <div class="card-title">
             <span>Tài khoản nhận tiền</span>
-            <span style="font-size:11px;font-weight:400;color:var(--muted)">Bên mình</span>
+            <span style="font-size:11px;font-weight:400;color:var(--muted-foreground)">Bên mình</span>
           </div>
           <div class="field" style="margin:0;position:relative;">
             <!-- Giữ hidden select để tương thích code cũ -->
@@ -2339,7 +2550,7 @@ html.dark #inv-qr-box {
               </div>
               <div id="inv-bank-dropdown" hidden style="position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-popover);z-index:1300;max-height:280px;overflow:hidden;display:flex;flex-direction:column"> <!-- taste-skill-ignore -->
                 <div style="padding:8px 10px;border-bottom:1px solid var(--border);background:var(--muted-bg);">
-                  <input type="search" id="inv-bank-search" placeholder="Gõ tên ngân hàng, STK, chủ TK để tìm..." oninput="filterInvoiceBankList(this.value)" style="width:100%;box-sizing:border-box;border:1px solid var(--input);border-radius:var(--radius-sm);background:var(--card);color:var(--foreground);padding:6px 10px;font-size:12px;outline:none;" autocomplete="off">
+                  <input type="search" id="inv-bank-search" class="bp-inv-ctrl-sm" placeholder="Gõ tên ngân hàng, STK, chủ TK để tìm..." oninput="filterInvoiceBankList(this.value)" style="width:100%;" autocomplete="off">
                 </div>
                 <div id="inv-bank-list" style="overflow-y:auto;flex:1;max-height:220px"></div>
               </div>
@@ -2348,10 +2559,10 @@ html.dark #inv-qr-box {
           <div id="inv-my-bank-preview" style="background:var(--muted-bg);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px;font-size:12.5px;display:flex;flex-direction:column;gap:4px">
             <div style="display:flex;align-items:center;gap:6px">
               <span id="inv-bank-logo-ph" style="font-weight:700;color:var(--primary)">[Bank]</span>
-              <strong id="inv-bank-shortname" style="font-weight:700;color:var(--foreground)">Đang tải…</strong>
+              <strong id="inv-bank-shortname" style="font-weight:600;color:var(--foreground)">Đang tải…</strong>
             </div>
-            <div><strong style="color:var(--foreground);font-weight:700">STK:</strong> <strong id="inv-bank-account-num" class="mono" style="font-weight:700;color:var(--foreground)">—</strong></div>
-            <div><strong style="color:var(--foreground);font-weight:700">Chủ TK:</strong> <strong id="inv-bank-holder" style="text-transform:uppercase;font-weight:700;color:var(--foreground)">—</strong></div>
+            <div><strong style="color:var(--foreground);font-weight:600">STK:</strong> <strong id="inv-bank-account-num" class="mono" style="font-weight:600;color:var(--foreground)">—</strong></div>
+            <div><strong style="color:var(--foreground);font-weight:600">Chủ TK:</strong> <strong id="inv-bank-holder" style="text-transform:uppercase;font-weight:600;color:var(--foreground)">—</strong></div>
           </div>
         </div>
 
@@ -2361,7 +2572,7 @@ html.dark #inv-qr-box {
             <span>Mã VietQR chuyển khoản</span>
             <span class="badge badge-ok" style="font-size:11px;height:20px;padding:0 7px">Napas247</span>
           </div>
-          <div style="font-size:12px;color:var(--muted)">Quét bằng ứng dụng ngân hàng bất kỳ để tự động điền đúng STK, số tiền và nội dung.</div>
+          <div style="font-size:12px;color:var(--muted-foreground)">Quét bằng ứng dụng ngân hàng bất kỳ để tự động điền đúng STK, số tiền và nội dung.</div>
 
           <div id="inv-qr-box" class="print-paper" style="border:1px solid var(--border);border-radius:var(--radius-md);padding:8px;text-align:center;min-height:220px;display:flex;align-items:center;justify-content:center;position:relative">
             <img id="inv-qr-img" src="" alt="Mã VietQR" style="width:100%;max-width:210px;height:auto;aspect-ratio:1/1;object-fit:contain;margin:0 auto;display:none" />
@@ -2372,7 +2583,7 @@ html.dark #inv-qr-box {
           </div>
 
           <div class="qr-meta" style="font-size:12.5px;gap:6px">
-            <div class="qr-row"><span>Số tiền</span><strong id="inv-qr-money" class="mono" style="font-size:15px;font-weight:800;color:var(--text)">0 đ</strong></div>
+            <div class="qr-row"><span>Số tiền</span><strong id="inv-qr-money" class="mono" style="font-size:15px;font-weight:700;color:var(--foreground)">0 đ</strong></div>
             <div class="qr-row"><span>Ngân hàng</span><span id="inv-qr-bank-name">—</span></div>
             <div class="qr-row"><span>Số tài khoản</span><span id="inv-qr-acc-no" class="mono">—</span></div>
           </div>
@@ -2380,10 +2591,10 @@ html.dark #inv-qr-box {
           <!-- Nội dung chuyển khoản tùy chỉnh / chỉnh sửa được -->
           <div style="margin-top:2px;display:flex;flex-direction:column;gap:3px">
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px">
-              <span style="color:var(--muted);font-weight:500">Nội dung chuyển khoản:</span>
-              <button type="button" class="btn btn-ghost btn-sm" onclick="resetQrMemo()" style="font-size:11px;padding:0 4px;color:var(--muted)" title="Khôi phục nội dung mặc định">↻ Mặc định</button>
+              <label for="inv-qr-memo-input" style="color:var(--muted-foreground);font-weight:500">Nội dung chuyển khoản:</label>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="resetQrMemo()" style="font-size:11px;padding:0 4px;color:var(--muted-foreground)" title="Khôi phục nội dung mặc định">↻ Mặc định</button>
             </div>
-            <input type="text" id="inv-qr-memo-input" oninput="onCustomMemoInput()" style="width:100%;box-sizing:border-box;font-size:12.5px;font-weight:600;padding:6px 8px;border:1px solid var(--input);border-radius:var(--radius-sm);color:var(--foreground);background:var(--card)" placeholder="TT BIEU PHI..." />
+            <input type="text" id="inv-qr-memo-input" class="bp-inv-ctrl-sm" oninput="onCustomMemoInput()" style="width:100%;font-weight:600" placeholder="TT BIEU PHI..." />
           </div>
 
           <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
@@ -4227,13 +4438,43 @@ html.dark #inv-qr-box {
     updateBulkBar();
   }
 
+  function moneyCompactBp_(n) {
+    var v = Number(n) || 0;
+    if (!v) return "0";
+    var sign = v < 0 ? "-" : "";
+    var a = Math.abs(v);
+    if (a >= 1e9) return sign + (a / 1e9).toFixed(2).replace(/\.?0+$/, "").replace(".", ",") + "tỷ";
+    if (a >= 1e6) return sign + (a / 1e6).toFixed(1).replace(/\.0$/, "").replace(".", ",") + "tr";
+    if (a >= 1e3) return sign + Math.round(a / 1e3) + "k";
+    return sign + String(Math.round(a));
+  }
+
+  function bpAvatarHtml_(it) {
+    var url = String((it && it.logo_url) || "").trim();
+    var code = String((it && it.ma_kh) || "").trim();
+    if (!code) {
+      var parts = String((it && it.ten_kh) || "").trim().split(/\s+/).filter(Boolean);
+      code = parts.length ? parts[parts.length - 1].slice(0, 3).toUpperCase() : "KH";
+    }
+    var label = code.length > 5 ? code.slice(0, 5) : code;
+    if (url && (url.indexOf("https://") === 0 || url.indexOf("http://") === 0 || url.indexOf("data:image/") === 0)) {
+      return '<span class="bp-avatar has-img"><img src="' + esc(url) + '" alt="' + esc(label) + '" loading="lazy" onerror="this.parentElement.classList.remove(\'has-img\');this.parentElement.textContent=\'' + esc(label) + '\'" /></span>';
+    }
+    return '<span class="bp-avatar">' + esc(label) + '</span>';
+  }
+
+  function setKpiValue_(el, val) {
+    if (!el) return;
+    var full = moneyFull(val || 0) + " đ";
+    var shortVal = moneyCompactBp_(val || 0);
+    el.title = full;
+    el.innerHTML = '<span class="bp-kpi-full">' + esc(full) + '</span><span class="bp-kpi-short">' + esc(shortVal) + '</span>';
+  }
+
   function renderKPIs() {
-    var kpiTotal = $("bp-kpi-total");
-    var kpiPaid = $("bp-kpi-paid");
-    var kpiDebt = $("bp-kpi-debt");
-    if (kpiTotal) kpiTotal.textContent = moneyFull(S.data.totalAmount || 0) + " đ";
-    if (kpiPaid) kpiPaid.textContent = moneyFull(S.data.totalPaid || 0) + " đ";
-    if (kpiDebt) kpiDebt.textContent = moneyFull(S.data.totalDebt || 0) + " đ";
+    setKpiValue_($("bp-kpi-total"), S.data.totalAmount || 0);
+    setKpiValue_($("bp-kpi-paid"), S.data.totalPaid || 0);
+    setKpiValue_($("bp-kpi-debt"), S.data.totalDebt || 0);
   }
 
   function renderHead() {
@@ -4302,11 +4543,16 @@ html.dark #inv-qr-box {
       var quickPayBtn = (canPay && (Number(it.con_lai) || 0) > 0)
         ? '<button type="button" class="btn btn-primary btn-sm" style="height:28px;padding:0 10px;font-size:12px;" onclick="BP.openSinglePaymentModal(\'' + id + '\')">Thu tiền</button>'
         : '';
+      var paidFull = moneyFull(it.da_thu || 0) + " đ";
+      var debtFull = moneyFull(it.con_lai || 0) + " đ";
       mobileCards.push(
-        '<article class="bp-m-card' + (isChecked ? ' is-selected' : '') + '">' +
+        '<article class="bp-m-card' + (isChecked ? ' is-selected' : '') + '" data-bp-card-id="' + id + '">' +
           '<div class="bp-m-head">' +
             '<div class="bp-m-head-left">' +
-              '<input type="checkbox" class="bp-m-check" data-id="' + id + '" ' + (isChecked ? 'checked' : '') + ' onchange="BP.toggleSelectRow(\'' + id + '\')" aria-label="Chọn hóa đơn ' + esc(it.so || '') + '" />' +
+              '<button type="button" class="bp-m-av-check' + (isChecked ? ' is-selected' : '') + '" data-bp-m-id="' + id + '" onclick="BP.toggleSelectRow(\'' + id + '\')" title="Chọn hóa đơn" aria-label="Chọn hóa đơn ' + esc(it.so || '') + '" aria-pressed="' + (isChecked ? 'true' : 'false') + '">' +
+                bpAvatarHtml_(it) +
+                '<span class="bp-m-av-tick" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>' +
+              '</button>' +
               '<div style="min-width:0;flex:1;">' +
                 '<div class="bp-m-code-row">' +
                   '<a href="javascript:void(0)" class="bp-m-code" onclick="BP.viewRow(\'' + id + '\')">' + esc((it.ky_hieu ? it.ky_hieu + " - " : "") + (it.so || "—")) + '</a>' +
@@ -4314,7 +4560,7 @@ html.dark #inv-qr-box {
                 '</div>' +
               '</div>' +
             '</div>' +
-            '<div class="bp-m-amount">' + moneyFull(it.tong) + ' đ</div>' +
+            '<div class="bp-m-amount" title="' + esc(moneyFull(it.tong || 0) + ' đ') + '">' + moneyFull(it.tong) + ' đ</div>' +
           '</div>' +
           '<div class="bp-m-cust">' +
             '<div class="bp-m-cust-name">' + esc(it.ten_kh || "—") + '</div>' +
@@ -4324,11 +4570,10 @@ html.dark #inv-qr-box {
           '<div class="bp-m-badges">' +
             renderStatusPill(it.trang_thai) +
             (it.hang_muc_ten || it.hang_muc ? '<span class="pill pill-mute">' + esc(it.hang_muc_ten || it.hang_muc) + '</span>' : '') +
-            (isGui ? '<span class="pill pill-ok">Đã gửi KH</span>' : '<span class="pill pill-mute">Chưa gửi KH</span>') +
           '</div>' +
           '<div class="bp-m-money-grid">' +
-            '<div class="bp-m-money-cell"><span>Đã thu</span><strong style="color:var(--positive);">' + (it.da_thu > 0 ? moneyFull(it.da_thu) + ' đ' : '0 đ') + '</strong></div>' +
-            '<div class="bp-m-money-cell"><span>Còn nợ</span><strong style="color:' + (it.con_lai > 0 ? 'var(--destructive)' : 'var(--muted-foreground)') + ';">' + (it.con_lai > 0 ? moneyFull(it.con_lai) + ' đ' : '0 đ') + '</strong></div>' +
+            '<div class="bp-m-money-cell" title="' + esc(paidFull) + '"><span>Đã thu</span><strong style="color:var(--positive);">' + esc(moneyCompactBp_(it.da_thu || 0)) + '</strong></div>' +
+            '<div class="bp-m-money-cell" title="' + esc(debtFull) + '"><span>Còn nợ</span><strong style="color:' + (it.con_lai > 0 ? 'var(--destructive)' : 'var(--muted-foreground)') + ';">' + esc(moneyCompactBp_(it.con_lai || 0)) + '</strong></div>' +
           '</div>' +
           '<div class="bp-m-foot">' +
             '<div class="bp-m-foot-left">' +
@@ -4886,6 +5131,21 @@ html.dark #inv-qr-box {
     chkAll.indeterminate = cnt > 0 && cnt < items.length;
   }
 
+  function syncMobileCardSelection_(id, isSel) {
+    var mList = $("bp-mobile-inv-list");
+    if (!mList) return;
+    var btns = mList.querySelectorAll(".bp-m-av-check");
+    for (var k = 0; k < btns.length; k++) {
+      if (id === null || btns[k].getAttribute("data-bp-m-id") === String(id)) {
+        btns[k].classList.toggle("is-selected", !!isSel);
+        btns[k].setAttribute("aria-pressed", isSel ? "true" : "false");
+        var card = btns[k].closest && btns[k].closest(".bp-m-card");
+        if (card) card.classList.toggle("is-selected", !!isSel);
+        if (id !== null) break;
+      }
+    }
+  }
+
   function toggleSelectAll(checked) {
     var items = (S.data && S.data.items) || [];
     for (var i = 0; i < items.length; i++) {
@@ -4902,6 +5162,7 @@ html.dark #inv-qr-box {
         if (tr) tr.classList.toggle("row-selected", !!checked);
       }
     }
+    syncMobileCardSelection_(null, !!checked);
     syncCheckAllState_();
     updateBulkBar();
   }
@@ -4928,6 +5189,7 @@ html.dark #inv-qr-box {
         }
       }
     }
+    syncMobileCardSelection_(id, isSel);
     syncCheckAllState_();
     updateBulkBar();
   }
@@ -4943,6 +5205,7 @@ html.dark #inv-qr-box {
         if (tr) tr.classList.remove("row-selected");
       }
     }
+    syncMobileCardSelection_(null, false);
     syncCheckAllState_();
     updateBulkBar();
   }
@@ -8764,31 +9027,79 @@ html.dark #inv-qr-box {
     }
   }
 
-  /* ===== TÙY BIẾN CỘT & XUẤT EXCEL ===== */
+  /* ===== TÙY BIẾN CỘT (HIỂN THỊ + GHIM TRÁI/PHẢI + ĐẶT LẠI) & XUẤT EXCEL ===== */
+  function getInvDtCtrl_() {
+    var tbl = $("table-invoices");
+    return tbl && tbl._scDtCtrl ? tbl._scDtCtrl : null;
+  }
+
   function initColMenu() {
     var menu = $("bp-col-menu");
     if (!menu) return;
-    menu.innerHTML = S.cols.map(function (c) {
-      return '<label class="bp-col-item">' +
-        '<input type="checkbox" ' + (c.active ? 'checked' : '') + ' onchange="BP.toggleCol(\'' + c.id + '\')" />' +
-        '<span>' + esc(c.label) + '</span>' +
-      '</label>';
+    menu.classList.add("sc-col-menu");
+    var ctrl = getInvDtCtrl_();
+    var pinLeftSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="4" x2="4" y2="20"/><polyline points="14 8 10 12 14 16"/><line x1="10" y1="12" x2="20" y2="12"/></svg>';
+    var pinRightSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="20" y1="4" x2="20" y2="20"/><polyline points="10 8 14 12 10 16"/><line x1="4" y1="12" x2="14" y2="12"/></svg>';
+    var thCursor = 1; // 0 là cột checkbox
+    var rowsHtml = S.cols.map(function (c) {
+      var thIdx = c.active ? thCursor++ : -1;
+      var pin = (c.active && ctrl && typeof ctrl.getPin === "function") ? ctrl.getPin(thIdx) : "";
+      var disPin = !c.active ? " disabled" : "";
+      return '<div class="sc-col-row">' +
+        '<label><input type="checkbox" ' + (c.active ? 'checked' : '') + ' onchange="BP.toggleCol(\'' + c.id + '\')" /> ' + esc(c.label) + '</label>' +
+        '<div class="sc-col-pins">' +
+          '<button type="button" class="sc-pin-btn' + (pin === "left" ? " is-pinned" : "") + '"' + disPin + ' onclick="BP.toggleColPin(' + thIdx + ', \'left\', event)" title="' + (pin === "left" ? "Bỏ ghim trái" : "Ghim bên trái") + '">' + pinLeftSvg + '</button>' +
+          '<button type="button" class="sc-pin-btn' + (pin === "right" ? " is-pinned" : "") + '"' + disPin + ' onclick="BP.toggleColPin(' + thIdx + ', \'right\', event)" title="' + (pin === "right" ? "Bỏ ghim phải" : "Ghim bên phải") + '">' + pinRightSvg + '</button>' +
+        '</div>' +
+      '</div>';
     }).join("");
+    menu.innerHTML =
+      '<div class="sc-col-menu-head">' +
+        '<span class="sc-col-menu-title">Hiển thị &amp; ghim cột</span>' +
+        '<button type="button" class="sc-col-reset-btn" onclick="BP.resetColsDefault(event)" title="Khôi phục cột, ghim &amp; độ rộng mặc định">Đặt lại</button>' +
+      '</div>' + rowsHtml;
   }
 
   function toggleColMenu(e) {
     if (e) e.stopPropagation();
     var menu = $("bp-col-menu");
-    if (menu) menu.hidden = !menu.hidden;
+    if (!menu) return;
+    var willOpen = menu.hidden;
+    if (willOpen) initColMenu();
+    menu.hidden = !willOpen;
   }
 
   function toggleCol(colId) {
     var col = S.cols.filter(function (c) { return c.id === colId; })[0];
-    if (col) {
-      col.active = !col.active;
-      renderHead();
-      renderBody();
+    if (!col) return;
+    col.active = !col.active;
+    renderHead();
+    renderBody();
+    var ctrl = getInvDtCtrl_();
+    if (ctrl && typeof ctrl.sync === "function") ctrl.sync();
+    initColMenu();
+  }
+
+  function toggleColPin(thIdx, side, e) {
+    if (e) e.stopPropagation();
+    if (thIdx < 0) return;
+    var ctrl = getInvDtCtrl_();
+    if (ctrl && typeof ctrl.togglePin === "function") {
+      ctrl.togglePin(thIdx, side);
+      initColMenu();
     }
+  }
+
+  function resetColsDefault(e) {
+    if (e) e.stopPropagation();
+    S.cols.forEach(function (c) {
+      c.active = (c.id !== "hang_muc");
+    });
+    renderHead();
+    renderBody();
+    var ctrl = getInvDtCtrl_();
+    if (ctrl && typeof ctrl.reset === "function") ctrl.reset();
+    initColMenu();
   }
 
   async function exportExcel() {
@@ -9066,8 +9377,23 @@ html.dark #inv-qr-box {
     applyOptimisticInvoiceUpdate: applyOptimisticInvoiceUpdate,
     applyOptimisticInvoiceCreate: applyOptimisticInvoiceCreate,
     resetCache: resetCache,
-    hasCachedData: hasCachedData
+    hasCachedData: hasCachedData,
+    toggleColPin: toggleColPin,
+    resetColsDefault: resetColsDefault
   };
+
+  if (window.AppUtils && typeof AppUtils.enhanceDataTable === "function") {
+    AppUtils.enhanceDataTable("table-invoices", {
+      storageKey: "bp_invoices",
+      manageVisibility: false,
+      defaultPins: { 0: "left", 1: "left", last: "right" }
+    });
+    AppUtils.enhanceDataTable("bp-payments-table", {
+      storageKey: "bp_payments",
+      defaultPins: { 0: "left", last: "right" },
+      lockedCols: [0, 2]
+    });
+  }
 
   // Không tự động gọi init() khi DOMContentLoaded để tránh gọi API trước khi đăng nhập;
   // module sẽ tự khởi tạo qua BP.onShow() khi người dùng mở trang Biểu phí sau khi đăng nhập.
