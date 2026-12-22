@@ -25,9 +25,9 @@
 }
 
 .cn-sub {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted-foreground);
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 .cn-head-actions {
@@ -1037,7 +1037,7 @@ html.dark #cn-send-sheet {
     <div class="cn-head">
       <div>
         <h1>Quản lý công nợ</h1>
-        <p class="cn-sub" id="cn-sub">Tổng hợp phải thu 30 ngày gần nhất</p>
+        <p class="cn-sub" id="cn-sub">Quản lý công nợ đầu kỳ, phát sinh trong kỳ và phiếu báo nợ</p>
       </div>
       <div class="cn-head-actions">
         <div class="cn-seg" role="tablist" aria-label="Chế độ xem công nợ">
@@ -1458,14 +1458,7 @@ html.dark #cn-send-sheet {
   }
 
   function updateSubTitle() {
-    var sub = $("cn-sub");
-    if (!sub) return;
-    var rangeTxt = S.from && S.to
-      ? ("từ " + fmtDateVN(S.from) + " đến " + fmtDateVN(S.to))
-      : (S.from ? ("từ " + fmtDateVN(S.from)) : "toàn bộ thời gian");
-    if (S.mode === "all") sub.textContent = "Tổng hợp phải thu tất cả khách hàng (" + rangeTxt + ")";
-    else if (S.mode === "kh") sub.textContent = "Sổ chi tiết phát sinh công nợ theo khách hàng (" + rangeTxt + ")";
-    else sub.textContent = "Tổng hợp và sổ chi tiết công nợ theo nhóm công ty (" + rangeTxt + ")";
+    // Subtitle giữ cố định theo thiết kế, không ghi đè theo bộ lọc
   }
 
   function updateSendDebtButtonVisibility() {

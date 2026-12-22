@@ -499,7 +499,7 @@
     </div>
 
     <div class="card table-card">
-      <div class="table-wrap sc-table-desktop">
+      <div class="table-wrap sc-dt-wrap sc-table-desktop">
         <table class="data sc-dt" id="nv-table">
           <thead>
             <tr>
@@ -527,29 +527,32 @@
 
   <!-- DETAIL VIEW -->
   <div id="nv-detail-view" hidden>
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:14px">
-      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">
-        <button type="button" class="btn btn-outline btn-sm" onclick="NV.backToList()">← Quay lại danh sách</button>
-        <div style="display:flex;align-items:center;gap:12px">
-          <div class="ac-avatar-box" id="nv-d-avatar-box">
-            <button type="button" class="ac-avatar-trigger" id="nv-d-avatar-trigger" onclick="NV.triggerInfoAvatarUpload()" title="Ảnh đại diện nhân viên" aria-label="Đổi ảnh đại diện nhân viên" disabled>
-              <div id="nv-d-avatar" class="staff-avatar staff-avatar-lg"><span class="staff-avatar-fb">—</span></div>
-              <span class="ac-avatar-cam" id="nv-d-avatar-cam" hidden aria-hidden="true">
-                <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
-              </span>
-            </button>
-            <button type="button" class="ac-avatar-rm" id="nv-d-avatar-rm" onclick="NV.removeInfoAvatar(event)" hidden title="Gỡ ảnh đại diện" aria-label="Gỡ ảnh đại diện">
-              <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-            <input type="file" id="nv-info-avatar-file" accept="image/*" hidden onchange="NV.onInfoAvatarFileSelected(this)" />
+    <div style="margin-bottom:10px">
+      <button type="button" class="btn btn-outline btn-sm" onclick="NV.backToList()">← Quay lại danh sách</button>
+    </div>
+    <div class="card ac-hero-card">
+      <div class="ac-hero-identity">
+        <div class="ac-avatar-box" id="nv-d-avatar-box">
+          <button type="button" class="ac-avatar-trigger" id="nv-d-avatar-trigger" onclick="NV.triggerInfoAvatarUpload()" title="Ảnh đại diện nhân viên" aria-label="Đổi ảnh đại diện nhân viên" disabled>
+            <div id="nv-d-avatar" class="staff-avatar staff-avatar-xl"><span class="staff-avatar-fb">—</span></div>
+            <span class="ac-avatar-cam" id="nv-d-avatar-cam" hidden aria-hidden="true">
+              <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </span>
+          </button>
+          <button type="button" class="ac-avatar-rm" id="nv-d-avatar-rm" onclick="NV.removeInfoAvatar(event)" hidden title="Gỡ ảnh đại diện" aria-label="Gỡ ảnh đại diện">
+            <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+          <input type="file" id="nv-info-avatar-file" accept="image/*" hidden onchange="NV.onInfoAvatarFileSelected(this)" />
+        </div>
+        <div class="ac-hero-meta">
+          <div class="ac-hero-title-row">
+            <h1 id="nv-d-name">—</h1>
+            <span id="nv-d-status"></span>
           </div>
-          <div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <h1 id="nv-d-name" style="margin:0;font-size:1.35rem;letter-spacing:-0.01em">—</h1>
-              <code class="mono" id="nv-d-ma" style="font-size:12px;padding:2px 7px;background:var(--secondary);border:1px solid var(--border);border-radius:var(--radius-xs)">—</code>
-              <span id="nv-d-status"></span>
-            </div>
-            <div id="nv-d-sub" style="font-size:12.5px;color:var(--muted);margin-top:3px">—</div>
+          <div class="ac-hero-sub-row">
+            <span class="ac-hero-sub-item mono ac-hero-code" id="nv-d-ma">—</span>
+            <span class="ac-hero-sub-item" id="nv-d-sub">—</span>
+            <span class="ac-hero-sub-item" id="nv-d-contact" hidden></span>
           </div>
         </div>
       </div>
@@ -785,8 +788,8 @@
       </div>
 
       <div class="card table-card">
-        <div class="table-wrap sc-table-desktop">
-          <table class="data">
+        <div class="table-wrap sc-dt-wrap sc-table-desktop">
+          <table class="data sc-dt" id="nv-kh-table">
             <thead>
               <tr>
                 <th style="width:95px">Mã KH</th>
@@ -882,8 +885,8 @@
       </div>
 
       <div class="card table-card">
-        <div class="table-wrap sc-table-desktop">
-          <table class="data">
+        <div class="table-wrap sc-dt-wrap sc-table-desktop">
+          <table class="data sc-dt" id="nv-hh-table">
             <thead>
               <tr>
                 <th style="width:90px">Tháng</th>
@@ -1090,12 +1093,12 @@
           <span style="font-size:12.5px;font-weight:600;color:var(--text)">Ma trận phân quyền chi tiết theo module</span>
           <span style="font-size:11.5px;color:var(--muted)">Tích chọn từng quyền để tùy chỉnh</span>
         </div>
-        <div style="border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden">
-          <table class="data" style="width:100%;margin:0;font-size:12.5px">
+        <div class="sc-dt-wrap" style="border:1px solid var(--border);border-radius:var(--radius-md);max-height:360px">
+          <table class="data sc-dt" id="nv-auth-matrix-table" style="margin:0">
             <thead>
-              <tr style="background:var(--secondary)">
-                <th style="padding:8px 12px;width:210px">Phân hệ / Module</th>
-                <th style="padding:8px 12px">Quyền được cấp</th>
+              <tr>
+                <th style="width:210px">Phân hệ / Module</th>
+                <th>Quyền được cấp</th>
               </tr>
             </thead>
             <tbody id="nv-auth-matrix-body"></tbody>
@@ -1340,7 +1343,9 @@ window.NV = (function () {
   function esc(s) { return AppUtils.esc(s); }
   function isoToday() { return AppUtils.todayIso(); }
   function isoMonthStart() { return AppUtils.monthStartIso(); }
-  function fmtDateVN(iso) { return AppUtils.fmtDateVN(iso, "—"); }
+  function fmtDateVN(iso, emptyVal) { return AppUtils.fmtDateVN(iso, emptyVal !== undefined ? emptyVal : "—"); }
+  function fmtMonthVN(m, emptyVal) { return AppUtils.fmtMonthVN ? AppUtils.fmtMonthVN(m, emptyVal !== undefined ? emptyVal : "—") : (m || (emptyVal !== undefined ? emptyVal : "—")); }
+  function fmtSoHd(v, emptyVal) { return AppUtils.fmtSoHdLabel ? AppUtils.fmtSoHdLabel(v, emptyVal !== undefined ? emptyVal : "—") : (v || (emptyVal !== undefined ? emptyVal : "—")); }
   function fmtMoney(n) { return AppUtils.moneyFull(n, { suffix: " đ", empty: "—" }); }
   function statusBadge(st) {
     if (st === "NGHI_VIEC") return '<span class="pill pill-mute">Nghỉ việc</span>';
@@ -2559,7 +2564,11 @@ window.NV = (function () {
     var file = input && input.files && input.files[0];
     if (!file || !window.AppUtils) return;
     var trig = $("nv-d-avatar-trigger");
-    if (trig) trig.disabled = true;
+    if (trig) {
+      trig.disabled = true;
+      trig.classList.add("is-uploading");
+      trig.setAttribute("aria-busy", "true");
+    }
     try {
       var compressed = await AppUtils.compressAvatarImage(file, 320, 0.86);
       var staffId = ($("nv-info-id") || {}).value || S.currentKey || "NV";
@@ -2583,6 +2592,10 @@ window.NV = (function () {
     } catch (err) {
       uiToast("Lỗi cập nhật ảnh đại diện: " + (err.message || err), "err");
     } finally {
+      if (trig) {
+        trig.classList.remove("is-uploading");
+        trig.removeAttribute("aria-busy");
+      }
       syncAvatarInteractiveUi_();
     }
   }
@@ -2594,7 +2607,7 @@ window.NV = (function () {
     var avEl = $("nv-d-avatar");
     var st = S.currentStaff || {};
     if (avEl && window.AppUtils) {
-      avEl.outerHTML = AppUtils.renderAvatar({ url: "", name: st.ho_ten || st.ma_nv, size: "lg" })
+      avEl.outerHTML = AppUtils.renderAvatar({ url: "", name: st.ho_ten || st.ma_nv, size: "xl" })
         .replace('<span class="staff-avatar', '<div id="nv-d-avatar" class="staff-avatar')
         .replace(/<\/span>$/, "</div>");
     }
@@ -2743,7 +2756,7 @@ window.NV = (function () {
     var avUrl = S.infoEditing ? (($("nv-info-avatar-url") || {}).value || "") : (st.avatar_url || "");
     var avEl = $("nv-d-avatar");
     if (avEl && window.AppUtils) {
-      avEl.outerHTML = AppUtils.renderAvatar({ url: avUrl, name: st.ho_ten || st.ma_nv, size: "lg" })
+      avEl.outerHTML = AppUtils.renderAvatar({ url: avUrl, name: st.ho_ten || st.ma_nv, size: "xl" })
         .replace('<span class="staff-avatar', '<div id="nv-d-avatar" class="staff-avatar')
         .replace(/<\/span>$/, "</div>");
     }
@@ -2752,6 +2765,12 @@ window.NV = (function () {
     if ($("nv-d-ma")) $("nv-d-ma").textContent = st.ma_nv || st.id || "—";
     if ($("nv-d-status")) $("nv-d-status").innerHTML = statusBadge(st.trang_thai);
     if ($("nv-d-sub")) $("nv-d-sub").textContent = st.chuc_danh || "Nhân viên";
+    var contactEl = $("nv-d-contact");
+    if (contactEl) {
+      var contactTxt = st.sdt || st.email || "";
+      contactEl.textContent = contactTxt;
+      contactEl.hidden = !contactTxt;
+    }
 
     var personalEl = $("nv-info-view-personal");
     if (personalEl) {
@@ -3023,7 +3042,7 @@ window.NV = (function () {
       var stNorm = String(h.trang_thai || "CHO_CHI_TRA").toUpperCase();
       if (stFilter && stNorm !== stFilter) return false;
       if (!qNorm) return true;
-      var hay = AppUtils.normText([h.ma_kh, h.ten_kh, h.so_hd, h.noi_dung, h.ghi_chu].join(" "));
+      var hay = AppUtils.normText([h.ma_kh, h.ten_kh, h.so_hd, fmtSoHd(h.so_hd, ""), fmtMonthVN(h.thang, ""), h.noi_dung, h.ghi_chu].join(" "));
       return hay.indexOf(qNorm) >= 0;
     });
 
@@ -3049,7 +3068,8 @@ window.NV = (function () {
     }
     tbody.innerHTML = list.map(function (h, idx) {
       var shareNote = h.so_nv_chia > 1 ? ' <span style="font-size:0.75rem;color:var(--muted)">(chia ' + h.so_nv_chia + ' NV)</span>' : '';
-      var thangTxt = h.thang ? (h.thang.split("-").reverse().join("/")) : "—";
+      var thangTxt = fmtMonthVN(h.thang);
+      var soHdTxt = fmtSoHd(h.so_hd);
       var isPaid = String(h.trang_thai || "").toUpperCase() === "DA_CHI_TRA";
       var stBadge = isPaid
         ? '<span class="pill pill-ok">Đã chi trả</span>' + (h.ngay_chi_tra ? '<div style="font-size:0.7rem;color:var(--muted);margin-top:2px">' + fmtDateVN(h.ngay_chi_tra) + '</div>' : '')
@@ -3063,7 +3083,7 @@ window.NV = (function () {
       return '<tr>' +
         '<td class="mono">' + esc(thangTxt) + '</td>' +
         '<td class="mono">' + fmtDateVN(h.ngay) + '</td>' +
-        '<td class="mono">' + esc(h.so_hd || "—") + '</td>' +
+        '<td class="mono">' + esc(soHdTxt) + '</td>' +
         '<td><span style="font-weight:600;color:var(--foreground)">' + esc(h.ten_kh || h.ma_kh || "—") + '</span></td>' +
         '<td>' + esc(h.noi_dung || "—") + (h.ghi_chu ? '<div style="font-size:0.75rem;color:var(--muted);margin-top:2px;">' + esc(h.ghi_chu) + '</div>' : '') + '</td>' +
         '<td class="num mono">' + fmtMoney(h.so_tien) + '</td>' +
@@ -3075,7 +3095,8 @@ window.NV = (function () {
     }).join("");
     if (mList) {
       mList.innerHTML = list.map(function (h, idx) {
-        var thangTxt = h.thang ? (h.thang.split("-").reverse().join("/")) : "—";
+        var thangTxt = fmtMonthVN(h.thang);
+        var soHdTxt = fmtSoHd(h.so_hd, "");
         var isPaid = String(h.trang_thai || "").toUpperCase() === "DA_CHI_TRA";
         var stBadge = isPaid ? '<span class="pill pill-ok">Đã chi trả</span>' : '<span class="pill pill-mute">Chờ chi trả</span>';
         var actBtn = "";
@@ -3088,7 +3109,7 @@ window.NV = (function () {
           '<div class="sc-m-head">' +
             '<div style="min-width:0;flex:1">' +
               '<div class="sc-m-title">' + esc(h.ten_kh || h.ma_kh || "—") + '</div>' +
-              '<div class="sc-m-sub">' + esc(thangTxt) + ' - ' + fmtDateVN(h.ngay) + (h.so_hd ? (' - HĐ ' + esc(h.so_hd)) : '') + '</div>' +
+              '<div class="sc-m-sub">' + esc(thangTxt) + ' - ' + fmtDateVN(h.ngay) + (soHdTxt ? (' - ' + esc(soHdTxt)) : '') + '</div>' +
             '</div>' +
             stBadge +
           '</div>' +

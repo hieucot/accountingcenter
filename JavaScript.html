@@ -143,7 +143,9 @@ window.SheetsAPI = (function () {
     apiUpdateMyProfile: ["DB_NHAN_VIEN"],
     apiUploadStaffAvatar: ["DB_NHAN_VIEN"],
     apiBatchAddAssignments: ["DB_PHAN_CONG"],
-    apiHandoverStaffAssignments: ["DB_PHAN_CONG", "DB_NHAN_VIEN"]
+    apiHandoverStaffAssignments: ["DB_PHAN_CONG", "DB_NHAN_VIEN"],
+    apiUpdateNotificationState: ["DB_THONG_BAO_STATE"],
+    apiSaveNotificationSettings: ["DB_THONG_BAO_STATE"]
   };
 
   function resolveMutationTables_(serverFn, args) {
@@ -243,6 +245,12 @@ window.SheetsAPI = (function () {
     getMyProfile: function (params, opts) { return run("apiGetMyProfile", params || {}, opts); },
     updateMyProfile: function (payload) { return run("apiUpdateMyProfile", payload || {}); },
     uploadStaffAvatar: function (payload) { return run("apiUploadStaffAvatar", payload || {}); },
+    getNotifications: function (params, opts) { return run("apiGetNotifications", params || {}, opts); },
+    markNotificationsRead: function (payload, opts) { return run("apiMarkNotificationsRead", payload || {}, opts || { silent: true }); },
+    updateNotificationState: function (payload) { return run("apiUpdateNotificationState", payload || {}); },
+    getNotificationSettings: function () { return run("apiGetNotificationSettings", {}); },
+    saveNotificationSettings: function (payload) { return run("apiSaveNotificationSettings", payload || {}); },
+    sendTestNotificationDigest: function (payload) { return run("apiSendTestNotificationDigest", payload || {}); },
     saveStaffAuth: function (payload) { return run("apiSaveStaffAuth", payload || {}); },
     bootstrap: function () { return run("apiBootstrap", {}); },
     getAuditLogs: function (params) { return run("apiGetAuditLogs", params || {}); },
@@ -372,7 +380,8 @@ var titles = {
   "tai-khoan": "Tài khoản NH",
   "thong-tin-dn": "Thông tin DN",
   "he-thong": "Hệ thống & Nhật ký",
-  "ho-so-ca-nhan": "Thiết lập tài khoản"
+  "ho-so-ca-nhan": "Thiết lập tài khoản",
+  "thong-bao": "Trung tâm Thông báo"
 };
 
 function applyTheme_(mode) {
@@ -457,6 +466,7 @@ function canAccessPage(id) {
   if (id === "thong-tin-dn") return AppUtils.can("thong_tin_dn", "view");
   if (id === "he-thong") return AppUtils.can("he_thong", "view_audit") || AppUtils.can("he_thong", "archive_data");
   if (id === "ho-so-ca-nhan") return true;
+  if (id === "thong-bao") return true;
   return true;
 }
 
@@ -484,7 +494,7 @@ function showPage(id) {
   } else {
     var btn = document.querySelector('[data-page="' + id + '"]');
     if (btn) btn.setAttribute("aria-current", "page");
-    if (id === "thong-tin-dn") toggleSystemMenu(true);
+    if (id === "thong-tin-dn" || id === "thong-bao") toggleSystemMenu(true);
   }
 
   var pageTitle = titles[id] || id;
@@ -496,6 +506,7 @@ function showPage(id) {
   if (mt) mt.textContent = pageTitle;
   var sb = document.getElementById("sidebar");
   if (sb) sb.classList.remove("open");
+  if (window.AC_NOTIF && typeof AC_NOTIF.closePopover === "function") AC_NOTIF.closePopover();
   loadPageData(id);
   syncServerVersionsThrottled_();
 }
@@ -531,30 +542,38 @@ async function showSystemSub(tab) {
 function toggleSystemMenu(forceOpen) {
   var wrap = document.getElementById("nav-sys-group");
   var sub = document.getElementById("nav-sys-sub");
+  var tog = document.getElementById("nav-sys-toggle");
   if (!wrap || !sub) return;
   if (typeof forceOpen === "boolean") {
     sub.hidden = !forceOpen;
     wrap.classList.toggle("open", forceOpen);
+    if (tog) tog.setAttribute("aria-expanded", forceOpen ? "true" : "false");
     return;
   }
-  var pDn = document.getElementById("page-thong-tin-dn");
-  var pHt = document.getElementById("page-he-thong");
-  var onSysPage = !!((pDn && pDn.classList.contains("active")) || (pHt && pHt.classList.contains("active")));
   var sb = document.getElementById("sidebar");
-  var isCollapsed = !!(sb && sb.classList.contains("collapsed"));
-  if (!sub.hidden && onSysPage && !isCollapsed) {
-    sub.hidden = true;
-    wrap.classList.remove("open");
+  var isCollapsed = !!(sb && sb.classList.contains("collapsed") && window.innerWidth > 900);
+  var visibleItems = Array.prototype.slice.call(sub.querySelectorAll(".nav-sub-item")).filter(function (el) {
+    return el.style.display !== "none";
+  });
+  if (isCollapsed) {
+    if (visibleItems.length === 1) {
+      sub.hidden = false;
+      wrap.classList.add("open");
+      if (tog) tog.setAttribute("aria-expanded", "true");
+      visibleItems[0].click();
+      return;
+    }
+    sb.classList.remove("collapsed");
+    try { localStorage.setItem("ac_sidebar_collapsed", "0"); } catch (e) {}
+    sub.hidden = false;
+    wrap.classList.add("open");
+    if (tog) tog.setAttribute("aria-expanded", "true");
     return;
   }
-  sub.hidden = false;
-  wrap.classList.add("open");
-  if (!onSysPage || isCollapsed) {
-    var firstVisible = Array.prototype.slice.call(sub.querySelectorAll(".nav-sub-item")).filter(function (el) {
-      return el.style.display !== "none";
-    })[0];
-    if (firstVisible) firstVisible.click();
-  }
+  var willOpen = sub.hidden;
+  sub.hidden = !willOpen;
+  wrap.classList.toggle("open", willOpen);
+  if (tog) tog.setAttribute("aria-expanded", willOpen ? "true" : "false");
 }
 
 async function loadPageData(id) {
@@ -583,6 +602,7 @@ async function loadPageData(id) {
     if (id === "thong-tin-dn") await renderThongTinDn();
     if (id === "he-thong" && window.AC_SYS) await AC_SYS.onShow();
     if (id === "ho-so-ca-nhan" && window.AC_ME) await AC_ME.onShow();
+    if (id === "thong-bao" && window.AC_NOTIF) await AC_NOTIF.onShow();
   } catch (err) {
     console.error(err);
     if (window.UI && UI.toast) {
@@ -593,20 +613,27 @@ async function loadPageData(id) {
 
 var _dashTab = "overview";
 function switchDashboardTab(tab) {
-  _dashTab = (tab === "analytics" || tab === "reports") ? tab : "overview";
+  _dashTab = (tab === "analytics" || tab === "reports" || tab === "alerts") ? tab : "overview";
   var tabs = {
     overview: { btn: "dash-seg-overview", pane: "dash-tab-overview" },
     analytics: { btn: "dash-seg-analytics", pane: "dash-tab-analytics" },
-    reports: { btn: "dash-seg-reports", pane: "dash-tab-reports" }
+    reports: { btn: "dash-seg-reports", pane: "dash-tab-reports" },
+    alerts: { btn: "dash-seg-alerts", pane: "dash-tab-alerts" }
   };
   Object.keys(tabs).forEach(function (k) {
     var b = document.getElementById(tabs[k].btn);
     var p = document.getElementById(tabs[k].pane);
-    if (b) b.classList.toggle("active", k === _dashTab);
-    if (p) p.hidden = (k !== _dashTab);
+    var isActive = (k === _dashTab);
+    if (b) {
+      b.classList.toggle("active", isActive);
+      b.setAttribute("aria-selected", isActive ? "true" : "false");
+    }
+    if (p) p.hidden = !isActive;
   });
   if (_dashTab === "reports") {
     loadDashCommissionReport();
+  } else if (_dashTab === "alerts" && window.AC_NOTIF && typeof AC_NOTIF.onDashboardAlertsShow === "function") {
+    AC_NOTIF.onDashboardAlertsShow();
   }
 }
 
@@ -2113,18 +2140,18 @@ window.AC_AUTH = (function () {
     });
     var sysGroup = document.getElementById("nav-sys-group");
     if (sysGroup) {
-      var canSysAny = AppUtils.can("thong_tin_dn", "view") || AppUtils.can("he_thong", "view_audit") || AppUtils.can("he_thong", "archive_data");
-      sysGroup.style.display = canSysAny ? "" : "none";
+      sysGroup.style.display = "";
     }
     if (window.BP && typeof BP.applyPermissions === "function") BP.applyPermissions();
     if (window.NV && typeof NV.applyPermissions === "function") NV.applyPermissions();
     if (window.KH && typeof KH.applyPermissions === "function") KH.applyPermissions();
     if (window.CN && typeof CN.applyPermissions === "function") CN.applyPermissions();
     if (window.CP && typeof CP.applyPermissions === "function") CP.applyPermissions();
+    if (window.AC_NOTIF && typeof AC_NOTIF.applyPermissions === "function") AC_NOTIF.applyPermissions();
   }
 
   function navigateFirstAllowedPage() {
-    var candidates = ["dashboard", "ds-bieu-phi", "khach-hang", "cong-no", "chi-phi", "tai-khoan", "nhan-vien", "thong-tin-dn", "he-thong"];
+    var candidates = ["dashboard", "ds-bieu-phi", "khach-hang", "cong-no", "chi-phi", "tai-khoan", "nhan-vien", "thong-tin-dn", "he-thong", "thong-bao"];
     for (var i = 0; i < candidates.length; i++) {
       if (canAccessPage(candidates[i])) {
         showPage(candidates[i]);
@@ -2148,6 +2175,7 @@ window.AC_AUTH = (function () {
         if (boot && boot.user) {
           if (window.AppUtils && AppUtils.setUser) AppUtils.setUser(boot.user);
           updateUserUi(boot.user);
+          applyPermissionsToDom();
         }
         if (boot && boot.company_profile) {
           window._COMPANY_PROFILE = boot.company_profile;
@@ -2160,6 +2188,9 @@ window.AC_AUTH = (function () {
       } catch (eBoot) {}
     }
     navigateFirstAllowedPage();
+    if (window.AC_NOTIF && typeof AC_NOTIF.initAfterAuth === "function") {
+      setTimeout(function () { AC_NOTIF.initAfterAuth(); }, 180);
+    }
     scheduleIdlePrefetch_();
   }
 
@@ -2287,6 +2318,9 @@ window.AC_AUTH = (function () {
     window._CUSTOMERS_CACHE = null;
     if (window.AppQuery) AppQuery.clear();
     if (window.BP && typeof BP.resetCache === "function") BP.resetCache();
+    if (window.AC_NOTIF && typeof AC_NOTIF.reset === "function") AC_NOTIF.reset();
+    if (typeof switchDashboardTab === "function") switchDashboardTab("overview");
+    if (typeof toggleSystemMenu === "function") toggleSystemMenu(false);
     _prefetchDone = false;
     try { sessionStorage.clear(); } catch (eS) {}
     showAuthErr("");
@@ -2298,6 +2332,9 @@ window.AC_AUTH = (function () {
     if (window.AppUtils) AppUtils.setUser(null);
     if (window.AppQuery) AppQuery.clear();
     if (window.BP && typeof BP.resetCache === "function") BP.resetCache();
+    if (window.AC_NOTIF && typeof AC_NOTIF.reset === "function") AC_NOTIF.reset();
+    if (typeof switchDashboardTab === "function") switchDashboardTab("overview");
+    if (typeof toggleSystemMenu === "function") toggleSystemMenu(false);
     _prefetchDone = false;
     showAuthErr(msg || "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
     showOverlay("login");
@@ -2597,6 +2634,7 @@ function closeTopbarUserMenu() {
 
 function toggleTopbarUserMenu(evt) {
   if (evt) evt.stopPropagation();
+  if (window.AC_NOTIF && typeof AC_NOTIF.closePopover === "function") AC_NOTIF.closePopover();
   var m = document.getElementById("topbar-user-menu");
   var btn = document.getElementById("topbar-user-avatar");
   if (!m || !btn) return;

@@ -41,13 +41,91 @@ window.AppUtils = (function () {
     return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-01";
   }
 
+  function pad2_(n) {
+    var v = parseInt(n, 10);
+    if (isNaN(v)) return String(n || "");
+    return v < 10 ? "0" + v : String(v);
+  }
+
   function fmtDateVN(str, emptyVal) {
-    if (!str) return emptyVal !== undefined ? emptyVal : "—";
+    var fallback = emptyVal !== undefined ? emptyVal : "—";
+    if (str == null || str === "") return fallback;
+    if (str instanceof Date) {
+      if (isNaN(str.getTime())) return fallback;
+      return pad2_(str.getDate()) + "/" + pad2_(str.getMonth() + 1) + "/" + str.getFullYear();
+    }
     var s = String(str).trim();
+    if (!s || s === "—" || s === "-") return fallback;
     if (s.indexOf("T") >= 0) s = s.split("T")[0];
-    var p = s.split("-");
-    if (p.length === 3 && p[0].length === 4) return p[2] + "/" + p[1] + "/" + p[0];
+    else if (/^\d{4}[-/]\d{1,2}[-/]\d{1,2}\s+/.test(s)) s = s.split(/\s+/)[0];
+    var mIso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+    if (mIso) return pad2_(mIso[3]) + "/" + pad2_(mIso[2]) + "/" + mIso[1];
+    var mVn = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+    if (mVn) return pad2_(mVn[1]) + "/" + pad2_(mVn[2]) + "/" + mVn[3];
     return s;
+  }
+
+  function fmtDateTimeVN(str, emptyVal) {
+    var fallback = emptyVal !== undefined ? emptyVal : "—";
+    if (str == null || str === "") return fallback;
+    if (str instanceof Date) {
+      if (isNaN(str.getTime())) return fallback;
+      return fmtDateVN(str, fallback) + " " + pad2_(str.getHours()) + ":" + pad2_(str.getMinutes());
+    }
+    var s = String(str).trim();
+    if (!s || s === "—" || s === "-") return fallback;
+    var m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})[T\s](\d{1,2}):(\d{2})/);
+    if (m) return pad2_(m[3]) + "/" + pad2_(m[2]) + "/" + m[1] + " " + pad2_(m[4]) + ":" + m[5];
+    var mVn = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})\s+(\d{1,2}):(\d{2})/);
+    if (mVn) return pad2_(mVn[1]) + "/" + pad2_(mVn[2]) + "/" + mVn[3] + " " + pad2_(mVn[4]) + ":" + mVn[5];
+    return fmtDateVN(s, fallback);
+  }
+
+  function fmtMonthVN(str, emptyVal) {
+    var fallback = emptyVal !== undefined ? emptyVal : "—";
+    if (str == null || str === "") return fallback;
+    if (str instanceof Date) {
+      if (isNaN(str.getTime())) return fallback;
+      return pad2_(str.getMonth() + 1) + "/" + str.getFullYear();
+    }
+    var s = String(str).trim();
+    if (!s || s === "—" || s === "-") return fallback;
+    if (s.indexOf("T") >= 0) s = s.split("T")[0];
+    var mIso = s.match(/^(\d{4})[-/](\d{1,2})(?:[-/]\d{1,2})?$/);
+    if (mIso) return pad2_(mIso[2]) + "/" + mIso[1];
+    var mVn = s.match(/^(\d{1,2})[-/](\d{4})$/);
+    if (mVn) return pad2_(mVn[1]) + "/" + mVn[2];
+    var mFullVn = s.match(/^\d{1,2}[-/](\d{1,2})[-/](\d{4})$/);
+    if (mFullVn) return pad2_(mFullVn[1]) + "/" + mFullVn[2];
+    return s;
+  }
+
+  function fmtSoHdLabel(soHd, emptyVal) {
+    var fallback = emptyVal !== undefined ? emptyVal : "—";
+    if (soHd == null) return fallback;
+    var raw = String(soHd).trim();
+    if (!raw || raw === "—" || raw === "-") return fallback;
+    var norm = raw.toUpperCase().replace(/\s+/g, "_");
+    var SPECIAL_MAP = {
+      TAM_UNG: "Tạm ứng",
+      UNG_TRUOC: "Tạm ứng",
+      DAT_COC: "Đặt cọc",
+      THU_CONG: "Thủ công",
+      MANUAL: "Thủ công",
+      PHI_DV: "Phí dịch vụ",
+      PHAT_SINH: "Phí phát sinh",
+      DIEU_CHINH: "Điều chỉnh",
+      KHONG_HD: "Không xuất HĐ",
+      NO_INV: "Không xuất HĐ",
+      HOA_HONG: "Hoa hồng"
+    };
+    if (SPECIAL_MAP[norm]) return SPECIAL_MAP[norm];
+    var dashIdx = norm.lastIndexOf("-");
+    if (dashIdx > 0) {
+      var tail = norm.slice(dashIdx + 1);
+      if (SPECIAL_MAP[tail]) return SPECIAL_MAP[tail];
+    }
+    return raw;
   }
 
   function moneyFull(n, opts) {
@@ -544,6 +622,9 @@ window.AppUtils = (function () {
     todayIso: todayIso,
     monthStartIso: monthStartIso,
     fmtDateVN: fmtDateVN,
+    fmtDateTimeVN: fmtDateTimeVN,
+    fmtMonthVN: fmtMonthVN,
+    fmtSoHdLabel: fmtSoHdLabel,
     moneyFull: moneyFull,
     fmtCompactVND: fmtCompactVND,
     computePeriodRange: computePeriodRange,
@@ -579,18 +660,18 @@ window.AppQuery = (function () {
 
   var TABLE_DEPS = {
     DB_GIAO_DICH: {
-      prefixes: ["invoices:", "invPay:", "payments:", "debt:", "dashboard:", "customers:pool", "commission:", "me:"],
+      prefixes: ["invoices:", "invPay:", "payments:", "debt:", "dashboard:", "customers:pool", "commission:", "me:", "notif:"],
       storageKeys: ["bp_invoices_pool_v3", "bp_payments_pool_v2"],
       markBp: true
     },
     DB_CHI_PHI: {
-      prefixes: ["expenses:", "dashboard:"]
+      prefixes: ["expenses:", "dashboard:", "notif:"]
     },
     DB_DANH_MUC: {
       prefixes: ["expenses:", "expenseCategories", "dashboard:", "invoices:"]
     },
     DB_KHACH_HANG: {
-      prefixes: ["customers:", "debt:", "invoices:", "dashboard:"],
+      prefixes: ["customers:", "debt:", "invoices:", "dashboard:", "notif:"],
       storageKeys: ["kh_pool_cache", "kh_detail_cache_v1"],
       clearCustomersCache: true
     },
@@ -600,23 +681,23 @@ window.AppQuery = (function () {
       clearCustomersCache: true
     },
     DB_PHI_DV: {
-      prefixes: ["customers:"],
+      prefixes: ["customers:", "notif:"],
       storageKeys: ["kh_pool_cache", "kh_detail_cache_v1"]
     },
     DB_DICH_VU_KH: {
-      prefixes: ["customers:"],
+      prefixes: ["customers:", "notif:"],
       storageKeys: ["kh_pool_cache", "kh_detail_cache_v1"]
     },
     DB_LICH_SU_HOAT_DONG: {
-      prefixes: ["customers:"],
+      prefixes: ["customers:", "notif:"],
       storageKeys: ["kh_pool_cache", "kh_detail_cache_v1"]
     },
     DB_PHAN_CONG: {
-      prefixes: ["customers:", "staff:", "me:"],
+      prefixes: ["customers:", "staff:", "me:", "notif:"],
       storageKeys: ["kh_pool_cache", "kh_detail_cache_v1"]
     },
     DB_TAI_KHOAN_KH: {
-      prefixes: ["customers:"],
+      prefixes: ["customers:", "notif:"],
       storageKeys: ["kh_detail_cache_v1"]
     },
     DB_NHA_CUNG_CAP: {
@@ -624,11 +705,11 @@ window.AppQuery = (function () {
       storageKeys: ["kh_detail_cache_v1"]
     },
     DB_NHAN_VIEN: {
-      prefixes: ["staff:", "commission:", "customers:", "me:"],
+      prefixes: ["staff:", "commission:", "customers:", "me:", "notif:"],
       storageKeys: ["nv_pool_cache_v1"]
     },
     DB_HOA_HONG: {
-      prefixes: ["commission:", "staff:", "dashboard:", "me:"]
+      prefixes: ["commission:", "staff:", "dashboard:", "me:", "notif:"]
     },
     DB_TAI_KHOAN: {
       prefixes: ["accounts:", "expenses:", "invoices:"]
@@ -636,12 +717,18 @@ window.AppQuery = (function () {
     DB_THONG_TIN_DN: {
       prefixes: ["company:"],
       clearCompanyProfile: true
+    },
+    DB_THONG_BAO: {
+      prefixes: ["notif:"]
+    },
+    DB_THONG_BAO_STATE: {
+      prefixes: ["notif:"]
     }
   };
 
   function userScope() {
     var u = window._CURRENT_USER;
-    return (u && (u.id || u.username)) ? String(u.id || u.username) : "anon";
+    return (u && (u.user_id || u.id || u.username)) ? String(u.user_id || u.id || u.username) : "anon";
   }
 
   function storageKey(key) {

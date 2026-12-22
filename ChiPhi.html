@@ -760,7 +760,7 @@
     <div class="page-head">
       <div>
         <h1>Quản lý Chi phí</h1>
-        <p class="cp-finding" id="cp-finding-line">Đang tổng hợp số liệu chi phí…</p>
+        <p class="sub">Quản lý theo dõi chi phí vận hành</p>
       </div>
       <div class="cp-head-acts" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <button type="button" class="btn btn-outline btn-sm" id="cp-btn-cats" onclick="CP.openCatModal()">Danh mục chi phí</button>
@@ -1552,17 +1552,7 @@ window.CP = (function () {
     var vh = Number(byG.VAN_HANH) || 0;
     var commRef = Number(sum.commission_paid_ref) || 0;
 
-    var periodLabel = _preset === "year"
-      ? ("Năm " + new Date().getFullYear() + " (theo ngày chi)")
-      : (_preset === "all" ? "Toàn thời gian" : ("Tháng " + fmtKyVN(($("cp-filter-month") || {}).value || currentMonthKey()) + " (theo ngày chi)"));
-    var findingEl = $("cp-finding-line");
-    if (findingEl) {
-      findingEl.innerHTML = escapeHtml(periodLabel) + ": đã chi <strong>" + fmtMoney(paid) + " đ</strong> (" + (sum.paid_count || 0) + " phiếu)" +
-        (pending > 0
-          ? ' - còn <strong style="color:var(--warning)">' + (sum.pending_count || 0) + " khoản chờ chi (" + fmtMoney(pending) + " đ)</strong>"
-          : " - không có khoản chờ chi") +
-        " - Hoa hồng đã chi trả: <strong>" + fmtMoney(commRef) + " đ</strong>";
-    }
+
 
     if ($("cp-kpi-paid")) $("cp-kpi-paid").textContent = fmtMoney(paid) + " đ";
     if ($("cp-kpi-paid-cnt")) $("cp-kpi-paid-cnt").textContent = (sum.paid_count || 0) + " phiếu đã chi - khớp Dashboard";

@@ -20,13 +20,13 @@
       <div class="me-id-meta">
         <div class="me-name-row">
           <h1 id="me-h-name">—</h1>
-          <code class="mono" id="me-h-ma" style="font-size:12px;padding:2px 7px;background:var(--secondary);border:1px solid var(--border);border-radius:var(--radius-xs)">—</code>
           <span id="me-h-status"></span>
-          <span id="me-h-role" class="badge badge-neutral">—</span>
         </div>
         <div class="me-sub-row">
-          <span class="me-sub-item mono" id="me-h-username">@—</span>
+          <span class="me-sub-item mono ac-hero-code" id="me-h-ma">—</span>
           <span class="me-sub-item" id="me-h-chucdanh">—</span>
+          <span class="me-sub-item" id="me-h-role">—</span>
+          <span class="me-sub-item mono" id="me-h-username">@—</span>
         </div>
       </div>
     </div>
@@ -287,8 +287,8 @@
     </div>
 
     <div class="card table-card">
-      <div class="table-wrap sc-table-desktop">
-        <table class="data" id="me-kh-table">
+      <div class="table-wrap sc-dt-wrap sc-table-desktop">
+        <table class="data sc-dt" id="me-kh-table">
           <thead>
             <tr>
               <th style="width:92px">Mã KH</th>
@@ -379,8 +379,8 @@
     </div>
 
     <div class="card table-card">
-      <div class="table-wrap sc-table-desktop">
-        <table class="data" id="me-hh-table">
+      <div class="table-wrap sc-dt-wrap sc-table-desktop">
+        <table class="data sc-dt" id="me-hh-table">
           <thead>
             <tr>
               <th style="width:90px">Tháng</th>
@@ -427,7 +427,22 @@ window.AC_ME = (function () {
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return window.AppUtils ? AppUtils.esc(s) : escapeHtml(s); }
-  function fmtDate(iso) { return (window.AppUtils && AppUtils.fmtDateVN) ? (AppUtils.fmtDateVN(iso) || "—") : (iso || "—"); }
+  function fmtDate(iso, emptyVal) {
+    var fb = emptyVal !== undefined ? emptyVal : "—";
+    return (window.AppUtils && AppUtils.fmtDateVN) ? AppUtils.fmtDateVN(iso, fb) : (iso || fb);
+  }
+  function fmtDateTime(iso, emptyVal) {
+    var fb = emptyVal !== undefined ? emptyVal : "—";
+    return (window.AppUtils && AppUtils.fmtDateTimeVN) ? AppUtils.fmtDateTimeVN(iso, fb) : fmtDate(iso, fb);
+  }
+  function fmtMonth(m, emptyVal) {
+    var fb = emptyVal !== undefined ? emptyVal : "—";
+    return (window.AppUtils && AppUtils.fmtMonthVN) ? AppUtils.fmtMonthVN(m, fb) : (m || fb);
+  }
+  function fmtSoHd(v, emptyVal) {
+    var fb = emptyVal !== undefined ? emptyVal : "—";
+    return (window.AppUtils && AppUtils.fmtSoHdLabel) ? AppUtils.fmtSoHdLabel(v, fb) : (v || fb);
+  }
   function fmtMoney(n) { return (Number(n) || 0).toLocaleString("vi-VN") + " đ"; }
   function curMonthKey() {
     var d = new Date();
@@ -466,7 +481,7 @@ window.AC_ME = (function () {
       '<div><div class="ac-info-lbl">Trạng thái</div><div class="ac-info-val">' + statusBadge(p.trang_thai) + '</div></div>' +
       '<div><div class="ac-info-lbl">Tên đăng nhập</div><div class="ac-info-val mono">@' + esc(p.username || "—") + '</div></div>' +
       '<div><div class="ac-info-lbl">Vai trò hệ thống</div><div class="ac-info-val">' + esc(roleBadgeLabel(p.role_code, p.role_label)) + '</div></div>' +
-      '<div><div class="ac-info-lbl">Đăng nhập gần nhất</div><div class="ac-info-val mono">' + esc(p.last_login || "—") + '</div></div>';
+      '<div><div class="ac-info-lbl">Đăng nhập gần nhất</div><div class="ac-info-val mono">' + esc(fmtDateTime(p.last_login)) + '</div></div>';
   }
 
   async function ensureBanks() {
@@ -804,7 +819,11 @@ window.AC_ME = (function () {
     if (S.uploadingAvatar) return;
     S.uploadingAvatar = true;
     var trig = $("me-avatar-trigger");
-    if (trig) trig.disabled = true;
+    if (trig) {
+      trig.disabled = true;
+      trig.classList.add("is-uploading");
+      trig.setAttribute("aria-busy", "true");
+    }
     try {
       var compressed = await AppUtils.compressAvatarImage(file, 320, 0.86);
       var res = await SheetsAPI.uploadStaffAvatar({
@@ -823,7 +842,11 @@ window.AC_ME = (function () {
       uiToast("Lỗi cập nhật ảnh: " + (err.message || err), "err");
     } finally {
       S.uploadingAvatar = false;
-      if (trig) trig.disabled = false;
+      if (trig) {
+        trig.disabled = false;
+        trig.classList.remove("is-uploading");
+        trig.removeAttribute("aria-busy");
+      }
     }
   }
 
@@ -1180,7 +1203,7 @@ window.AC_ME = (function () {
       if (stFilter === "DA_CHI_TRA" && !isPaid) return false;
       if (stFilter === "CHO_CHI_TRA" && isPaid) return false;
       if (q) {
-        var hay = [c.ma_kh, c.ten_kh, c.so_hd, c.noi_dung, c.ghi_chu].join(" ").toLowerCase();
+        var hay = [c.ma_kh, c.ten_kh, c.so_hd, fmtSoHd(c.so_hd, ""), fmtMonth(c.thang, ""), c.noi_dung, c.ghi_chu].join(" ").toLowerCase();
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
@@ -1217,10 +1240,12 @@ window.AC_ME = (function () {
     tbody.innerHTML = pageItems.map(function (c) {
       var isPaid = String(c.trang_thai || "").toUpperCase() === "DA_CHI_TRA";
       var stPill = isPaid ? '<span class="pill pill-ok">Đã chi trả</span>' : '<span class="pill pill-warn">Chờ chi trả</span>';
+      var thangTxt = fmtMonth(c.thang);
+      var soHdTxt = fmtSoHd(c.so_hd);
       return '<tr>' +
-        '<td class="mono">' + esc(c.thang || "—") + '</td>' +
+        '<td class="mono">' + esc(thangTxt) + '</td>' +
         '<td class="mono">' + esc(fmtDate(c.ngay)) + '</td>' +
-        '<td class="mono">' + esc(c.so_hd || "—") + '</td>' +
+        '<td class="mono">' + esc(soHdTxt) + '</td>' +
         '<td><div style="font-weight:500">' + esc(c.ten_kh || c.ma_kh || "—") + '</div>' + (c.ma_kh ? '<div class="mono" style="font-size:11px;color:var(--muted-foreground)">' + esc(c.ma_kh) + '</div>' : '') + '</td>' +
         '<td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + esc(c.noi_dung || c.ghi_chu || "") + '">' + esc(c.noi_dung || c.ghi_chu || "—") + '</td>' +
         '<td class="num mono">' + fmtMoney(c.so_tien) + '</td>' +
@@ -1234,11 +1259,17 @@ window.AC_ME = (function () {
       mList.innerHTML = pageItems.map(function (c) {
         var isPaid = String(c.trang_thai || "").toUpperCase() === "DA_CHI_TRA";
         var stPill = isPaid ? '<span class="pill pill-ok">Đã chi trả</span>' : '<span class="pill pill-warn">Chờ chi trả</span>';
+        var thangTxt = fmtMonth(c.thang);
+        var ngayTxt = fmtDate(c.ngay, "");
+        var soHdTxt = fmtSoHd(c.so_hd, "");
+        var subParts = [thangTxt];
+        if (ngayTxt) subParts.push(ngayTxt);
+        if (soHdTxt) subParts.push(soHdTxt);
         return '<div class="sc-m-card">' +
           '<div class="sc-m-head">' +
             '<div style="min-width:0;flex:1">' +
               '<div class="sc-m-title">' + esc(c.ten_kh || c.ma_kh || "—") + '</div>' +
-              '<div class="sc-m-sub mono">' + esc(c.thang || "—") + (c.so_hd ? ' - HĐ ' + esc(c.so_hd) : '') + '</div>' +
+              '<div class="sc-m-sub mono">' + esc(subParts.join(" - ")) + '</div>' +
             '</div>' +
             stPill +
           '</div>' +
@@ -1270,8 +1301,8 @@ window.AC_ME = (function () {
         "Loại hình": c.loai_hinh_ten || c.loai_hinh || "",
         "Kê khai GTGT": c.ke_khai_gtgt || "",
         "Vai trò": c.vai_tro_ten || c.vai_tro || "",
-        "Từ ngày": fmtDate(c.tu_ngay),
-        "Đến ngày": c.den_ngay ? fmtDate(c.den_ngay) : "",
+        "Từ ngày": fmtDate(c.tu_ngay, ""),
+        "Đến ngày": fmtDate(c.den_ngay, ""),
         "Trạng thái": c.dang_dam_nhan ? "Đang đảm nhận" : "Đã kết thúc",
         "Ghi chú": c.ghi_chu || ""
       };
@@ -1290,9 +1321,9 @@ window.AC_ME = (function () {
     var data = rows.map(function (c, i) {
       return {
         "STT": i + 1,
-        "Tháng": c.thang || "",
-        "Ngày": fmtDate(c.ngay),
-        "Số HĐ": c.so_hd || "",
+        "Tháng": fmtMonth(c.thang, ""),
+        "Ngày": fmtDate(c.ngay, ""),
+        "Số HĐ": fmtSoHd(c.so_hd, ""),
         "Mã KH": c.ma_kh || "",
         "Tên khách hàng": c.ten_kh || "",
         "Nội dung": c.noi_dung || c.ghi_chu || "",

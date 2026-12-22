@@ -4375,13 +4375,13 @@
     renderDetail();
   }
 
-  function openDetail(ma, startEdit) {
+  function openDetail(ma, startEdit, initialTab) {
     S.creatingNew = false;
     S.inlineEdit = { lich: null, phi: null, pc: null };
     S.ma = ma;
     S.gd = {};
     S.detail = null;
-    S.tab = startEdit ? "info" : "taikhoan";
+    S.tab = initialTab ? String(initialTab) : (startEdit ? "info" : "taikhoan");
     $("kh-list").hidden = true;
     $("kh-detail").hidden = false;
     syncCreatingTabsLock();
@@ -9096,9 +9096,10 @@
       }
     },
     openDetail: openDetail,
-    openCustomer: function (ma) {
+    openCustomer: function (ma, initialTab) {
       if (!ma) return;
       S.pendingOpenMa = ma;
+      S.pendingOpenTab = initialTab ? String(initialTab) : "";
       if (typeof showPage === "function") showPage("khach-hang");
     },
     onShow: function () {
@@ -9107,8 +9108,10 @@
       if (typeof switchKhMainTab === "function") switchKhMainTab("list");
       if (S.pendingOpenMa) {
         var pMa = S.pendingOpenMa;
+        var pTab = S.pendingOpenTab || "";
         S.pendingOpenMa = "";
-        openDetail(pMa, false);
+        S.pendingOpenTab = "";
+        openDetail(pMa, false, pTab);
         return;
       }
       if (!S.ma) backToList();
