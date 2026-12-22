@@ -554,6 +554,66 @@
   #page-khach-hang .kh-tk-card:hover {
     border-color: var(--ring);
   }
+  #page-khach-hang .kh-tk-drag-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    margin-left: -6px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted-foreground);
+    cursor: grab;
+    flex-shrink: 0;
+    opacity: 0.55;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: opacity .12s ease, background-color .12s ease, color .12s ease;
+  }
+  #page-khach-hang .kh-tk-drag-handle:hover {
+    opacity: 1;
+    background: var(--accent-bg);
+    color: var(--foreground);
+  }
+  #page-khach-hang .kh-tk-drag-handle:active {
+    cursor: grabbing;
+  }
+  #page-khach-hang .kh-tk-drag-handle:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
+  }
+  #page-khach-hang .kh-tk-drag-handle:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--ring);
+    opacity: 1;
+  }
+  #page-khach-hang .kh-tk-card.is-dragging {
+    opacity: 0.45;
+    border-style: dashed;
+    border-color: var(--ring);
+  }
+  #page-khach-hang .kh-tk-card.is-drag-over {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 35%, transparent);
+  }
+  #page-khach-hang .kh-tk-m-status-bar {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--card);
+    min-width: 0;
+  }
+  #page-khach-hang .kh-tk-m-status-bar .kh-st-btn {
+    padding: 0 9px;
+    height: 34px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
   #page-khach-hang .kh-tk-head {
     display: flex;
     align-items: center;
@@ -571,13 +631,113 @@
     gap: 6px;
     font-family: inherit;
   }
-  #page-khach-hang .kh-tk-badge {
+  #page-khach-hang .kh-tk-badge,
+  #page-khach-hang .kh-phi-var-badge {
+    display: inline-flex;
+    align-items: center;
     font-size: 11px;
     font-weight: 500;
     padding: 2px 8px;
     border-radius: 9999px;
     background: var(--secondary);
     color: var(--secondary-foreground);
+    white-space: nowrap;
+  }
+  #page-khach-hang .kh-phi-type-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 9999px;
+    border: 1px solid var(--border);
+    background: var(--muted-bg);
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+  #page-khach-hang .kh-phi-ended {
+    opacity: 0.68;
+  }
+  #page-khach-hang .kh-phi-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #page-khach-hang .kh-phi-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #page-khach-hang .kh-phi-sum-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--muted-bg);
+    font-size: 12px;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+  #page-khach-hang .kh-phi-sum-item strong {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+  #page-khach-hang .kh-file-drop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 150px;
+  }
+  #page-khach-hang .kh-file-drop-inp {
+    cursor: pointer;
+    padding-right: 24px;
+    border-style: dashed;
+    transition: border-color .15s ease, background-color .15s ease;
+  }
+  #page-khach-hang .kh-file-drop-inp:hover,
+  #page-khach-hang .kh-file-drop.is-drag-over .kh-file-drop-inp {
+    border-color: var(--ring);
+    background: var(--accent-bg);
+  }
+  #page-khach-hang .kh-file-drop.is-uploading .kh-file-drop-inp {
+    opacity: 0.65;
+    cursor: wait;
+  }
+  #page-khach-hang .kh-file-clear {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    line-height: 1;
+    padding: 0;
+  }
+  #page-khach-hang .kh-file-clear:hover {
+    background: var(--accent-bg);
+    color: var(--foreground);
+  }
+  #page-khach-hang .kh-file-clear[hidden] {
+    display: none;
+  }
+  #page-khach-hang .kh-phi-date-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 126px;
   }
   #page-khach-hang .kh-tk-row {
     display: flex;
@@ -1408,6 +1568,18 @@
       gap: 6px;
       margin-bottom: 6px;
     }
+    #page-khach-hang .kh-tk-m-tabs {
+      display: flex !important;
+      gap: 6px;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+      margin-bottom: 6px;
+    }
+    #page-khach-hang .kh-tk-m-tabs .btn {
+      flex-shrink: 0;
+    }
     #page-khach-hang .kh-tk-m-bar .sc-m-filter-btn,
     #page-khach-hang .kh-tk-m-bar .sc-m-more-wrap {
       display: inline-flex;
@@ -1473,6 +1645,7 @@
     }
   }
   #page-khach-hang .kh-tk-m-bar,
+  #page-khach-hang .kh-tk-m-tabs,
   #page-khach-hang .kh-gd-m-bar {
     display: none;
   }
@@ -1835,13 +2008,13 @@
         </div>
       </div>
 
-      <!-- Mobile 1-line bar cho tab Tài khoản -->
+      <!-- Mobile 1-line bar + tab nhóm cho tab Tài khoản -->
       <div class="kh-tk-m-bar" id="kh-tk-m-bar">
-        <button type="button" class="btn btn-outline sc-m-filter-btn" id="kh-tk-m-filter-btn" aria-label="Mở bộ lọc tài khoản">
-          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
-          <span>Bộ lọc</span>
-          <span id="kh-tk-m-filter-badge" class="sc-m-filter-badge" hidden>0</span>
-        </button>
+        <div class="kh-tk-m-status-bar" id="kh-tk-m-status-bar" role="group" aria-label="Trạng thái tài khoản">
+          <button type="button" class="kh-st-btn active" data-tk-status="DANG_DUNG">Đang dùng</button>
+          <button type="button" class="kh-st-btn" data-tk-status="NGUNG_DUNG">Ngưng <span id="kh-cnt-ngung-dung-m" style="font-size:11px;opacity:0.8">(0)</span></button>
+          <button type="button" class="kh-st-btn" data-tk-status="ALL">Tất cả</button>
+        </div>
         <div style="display:inline-flex;align-items:center;gap:6px">
           <button type="button" class="btn btn-primary btn-sm" style="height:36px" data-kh-add="taikhoan" data-perm-module="khach_hang" data-perm-action="edit">+ Thêm</button>
           <div class="sc-m-more-wrap">
@@ -1861,43 +2034,13 @@
           </div>
         </div>
       </div>
-      <div id="kh-tk-active-chips" class="sc-filter-chips" hidden aria-label="Bộ lọc tài khoản đang áp dụng"></div>
-
-      <!-- Mobile Filter Bottom Sheet cho tab Tài khoản -->
-      <div id="kh-tk-sheet-bg" class="sc-sheet-bg" hidden></div>
-      <div id="kh-tk-sheet" class="sc-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="kh-tk-sheet-title">
-        <div class="sc-sheet-handle" aria-hidden="true"></div>
-        <div class="sc-sheet-head">
-          <h3 id="kh-tk-sheet-title">Bộ lọc tài khoản</h3>
-          <button type="button" class="kh-m-x" id="kh-tk-sheet-close" aria-label="Đóng">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-        <div class="sc-sheet-body">
-          <div class="sc-sheet-field">
-            <label for="kh-tk-mf-nhom">Nhóm dịch vụ</label>
-            <select id="kh-tk-mf-nhom">
-              <option value="ALL">Tất cả nhóm</option>
-              <option value="THUE">Thuế điện tử</option>
-              <option value="HDDT">Hóa đơn điện tử</option>
-              <option value="BHXH">Bảo hiểm xã hội</option>
-              <option value="CKS">Chữ ký số</option>
-              <option value="NGAN_HANG">Ngân hàng</option>
-            </select>
-          </div>
-          <div class="sc-sheet-field">
-            <label for="kh-tk-mf-status">Trạng thái tài khoản</label>
-            <select id="kh-tk-mf-status">
-              <option value="DANG_DUNG">Đang dùng</option>
-              <option value="NGUNG_DUNG">Ngưng dùng</option>
-              <option value="ALL">Tất cả trạng thái</option>
-            </select>
-          </div>
-        </div>
-        <div class="sc-sheet-foot">
-          <button type="button" class="btn btn-outline" id="kh-tk-sheet-reset">Đặt lại</button>
-          <button type="button" class="btn btn-primary" id="kh-tk-sheet-apply">Áp dụng</button>
-        </div>
+      <div class="kh-tk-filters kh-tk-m-tabs" id="kh-tk-m-tabs" role="tablist" aria-label="Nhóm tài khoản">
+        <button type="button" class="btn btn-outline btn-sm active" data-tk-filter="ALL">Tất cả</button>
+        <button type="button" class="btn btn-outline btn-sm" data-tk-filter="THUE">Thuế điện tử</button>
+        <button type="button" class="btn btn-outline btn-sm" data-tk-filter="HDDT">Hóa đơn điện tử</button>
+        <button type="button" class="btn btn-outline btn-sm" data-tk-filter="BHXH">Bảo hiểm xã hội</button>
+        <button type="button" class="btn btn-outline btn-sm" data-tk-filter="CKS">Chữ ký số</button>
+        <button type="button" class="btn btn-outline btn-sm" data-tk-filter="NGAN_HANG">Ngân hàng</button>
       </div>
 
       <div id="kh-tk-list" style="margin-top:14px;display:flex;flex-direction:column;gap:18px"></div>
@@ -1922,7 +2065,17 @@
       </div>
     </div>
     <div class="detail-panel" id="kh-p-phi">
-      <div class="kh-sec-bar"><button type="button" class="btn btn-primary btn-sm" data-kh-add="phi" data-perm-module="khach_hang" data-perm-action="edit">+ Thêm dịch vụ</button></div>
+      <div class="kh-sec-bar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div class="kh-phi-bar-left">
+          <div class="kh-tk-status-filters" id="kh-phi-status-bar" role="group" aria-label="Lọc hiệu lực dịch vụ" style="display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:var(--card)">
+            <button type="button" class="kh-st-btn active" data-phi-status="ALL">Tất cả</button>
+            <button type="button" class="kh-st-btn" data-phi-status="DANG_AP_DUNG">Đang áp dụng <span id="kh-cnt-phi-active" style="font-size:11px;opacity:0.8">(0)</span></button>
+            <button type="button" class="kh-st-btn" data-phi-status="DA_KET_THUC">Đã kết thúc</button>
+          </div>
+          <div class="kh-phi-summary" id="kh-phi-summary" hidden></div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-kh-add="phi" data-perm-module="khach_hang" data-perm-action="edit">+ Thêm dịch vụ</button>
+      </div>
       <div class="card table-card">
         <div class="table-wrap sc-table-desktop"><table class="data"><thead></thead><tbody></tbody></table></div>
         <div id="kh-phi-mobile-list" class="sc-mobile-list"></div>
@@ -2447,6 +2600,13 @@
     { ma: "BAO_GOM_VAT", ten: "Bao gồm VAT" }
   ];
 
+  var KIEU_PHI_OPTS = [
+    { ma: "CO_DINH", ten: "Cố định định kỳ" },
+    { ma: "PHAT_SINH", ten: "Theo phát sinh / Vụ việc" },
+    { ma: "THEO_BAC", ten: "Theo bậc chứng từ / HĐ" }
+  ];
+  var PHI_STATUS_FILTER = "ALL";
+
   var FORMS = {
     khach: { table: "DB_KHACH_HANG", title: "khách hàng", fields: [
       { n: "ma_kh", l: "Mã khách hàng", t: "text", req: 1 },
@@ -2468,12 +2628,14 @@
     ]},
     phi: { table: "DB_PHI_DV", title: "dịch vụ cung cấp", fields: [
       { n: "ten_dich_vu", l: "Tên dịch vụ", t: "select", opt: "LOAI_DV", req: 1 },
-      { n: "mo_ta", l: "Mô tả", t: "text" },
+      { n: "kieu_phi", l: "Cách tính phí", t: "select", opt: "KIEU_PHI" },
+      { n: "mo_ta", l: "Mô tả / Khung giá", t: "text", ph: "Mô tả hoặc khung giá theo bậc…" },
       { n: "xuat_hoa_don", l: "Xuất hóa đơn", t: "bool" },
       { n: "ngay_chot", l: "Ngày chốt", t: "date", req: 1 },
       { n: "ngay_ap_dung", l: "Áp dụng từ", t: "date", req: 1 },
-      { n: "loai_phi", l: "Chu kỳ", t: "select", opt: "LOAI_PHI", req: 1 },
-      { n: "so_tien", l: "Số tiền (đ)", t: "number", req: 1 },
+      { n: "den_ngay", l: "Đến ngày (trống = đang áp dụng)", t: "date" },
+      { n: "loai_phi", l: "Chu kỳ", t: "select", opt: "LOAI_PHI" },
+      { n: "so_tien", l: "Số tiền (đ, để trống nếu phát sinh)", t: "number", ph: "Trống = phát sinh" },
       { n: "loai_vat", l: "Thuế VAT", t: "select", opt: "VAT" },
       { n: "tai_lieu", l: "Tài liệu đính kèm", t: "file_url" },
       { n: "ghi_chu", l: "Ghi chú", t: "text" }
@@ -2625,10 +2787,77 @@
     if (a >= 1e3) return fmtUnit_(a / 1e3, "k");
     return sign + a.toLocaleString("vi-VN") + "đ";
   }
+  function normKieuPhiClient_(v) {
+    var s = String(v || "").trim().toUpperCase();
+    if (s === "PHAT_SINH" || s === "THEO_BAC" || s === "CO_DINH") return s;
+    return "CO_DINH";
+  }
+  function kieuPhiShort_(v) {
+    var kp = normKieuPhiClient_(v);
+    if (kp === "PHAT_SINH") return "Phát sinh";
+    if (kp === "THEO_BAC") return "Theo bậc";
+    return "Cố định";
+  }
+  function kieuPhiFull_(v) {
+    var kp = normKieuPhiClient_(v);
+    if (kp === "PHAT_SINH") return "Theo phát sinh / Vụ việc";
+    if (kp === "THEO_BAC") return "Theo bậc chứng từ / HĐ";
+    return "Cố định định kỳ";
+  }
+  function phiVarText_(r) {
+    var kp = normKieuPhiClient_(r && r.kieu_phi);
+    if (kp === "THEO_BAC") return "Theo bậc CT";
+    if (kp === "PHAT_SINH") return "Theo phát sinh";
+    return "Thỏa thuận";
+  }
+  function phiAmountHtml_(r) {
+    if (r && r.so_tien != null && r.so_tien !== "" && Number(r.so_tien) > 0) {
+      return '<span class="mono" style="font-weight:600">' + money(r.so_tien) + "</span>";
+    }
+    return '<span class="kh-phi-var-badge">' + esc(phiVarText_(r)) + "</span>";
+  }
+  function phiStatusInfo_(r) {
+    var today = todayIso();
+    var apd = toYmd(r && r.ngay_ap_dung);
+    var den = toYmd(r && r.den_ngay);
+    if (den && den < today) return { code: "DA_KET_THUC", label: "Đã kết thúc", cls: "pill-mute" };
+    if (apd && apd > today) return { code: "CHUA_HIEU_LUC", label: "Sắp áp dụng", cls: "pill-warn" };
+    return { code: "DANG_AP_DUNG", label: "Đang áp dụng", cls: "pill-ok" };
+  }
+  function pickPhiHienHanhClient_(arr) {
+    var today = todayIso();
+    var best = null;
+    (arr || []).forEach(function (r) {
+      var apd = toYmd(r && r.ngay_ap_dung);
+      if (!apd || apd > today) return;
+      var den = toYmd(r && r.den_ngay);
+      if (den && den < today) return;
+      if (!best) { best = r; return; }
+      var cHas = (r.so_tien != null && r.so_tien !== "" && Number(r.so_tien) > 0) ? 1 : 0;
+      var pHas = (best.so_tien != null && best.so_tien !== "" && Number(best.so_tien) > 0) ? 1 : 0;
+      if (cHas !== pHas) { if (cHas > pHas) best = r; return; }
+      var pApd = toYmd(best.ngay_ap_dung) || "";
+      if (apd !== pApd) { if (apd > pApd) best = r; return; }
+      var cFix = normKieuPhiClient_(r.kieu_phi) === "CO_DINH" ? 1 : 0;
+      var pFix = normKieuPhiClient_(best.kieu_phi) === "CO_DINH" ? 1 : 0;
+      if (cFix > pFix) best = r;
+    });
+    return best;
+  }
   function feeLabel(phi) {
-    if (!phi || !phi.so_tien) return "—";
-    var ck = CHU_KY_SHORT[phi.loai_phi] || (phi.loai_phi_ten ? "/" + phi.loai_phi_ten : "");
-    return moneyCompact_(phi.so_tien) + ck;
+    if (!phi) return "—";
+    if (phi.so_tien != null && phi.so_tien !== "" && Number(phi.so_tien) > 0) {
+      var ck = CHU_KY_SHORT[phi.loai_phi] || (phi.loai_phi_ten ? "/" + phi.loai_phi_ten : "");
+      return moneyCompact_(phi.so_tien) + ck;
+    }
+    return phiVarText_(phi);
+  }
+  function feeHeroLabel_(phi) {
+    if (!phi) return "—";
+    if (phi.so_tien != null && phi.so_tien !== "" && Number(phi.so_tien) > 0) {
+      return money(phi.so_tien) + (CHU_KY[phi.loai_phi] || "");
+    }
+    return phiVarText_(phi);
   }
   function isoOf(s) {
     return toYmd(s);
@@ -3213,7 +3442,7 @@
         return '<td' + colAttr + ' class="' + pinCls.trim() + '" style="white-space:nowrap;color:var(--muted-foreground);' + wStyle + '">' + (row.bo_theo_doi ? "Không" : "Có") + "</td>";
       case "ten_nv": return '<td' + colAttr + ' class="' + pinCls.trim() + '" style="white-space:nowrap;' + wStyle + '">' + esc(row.ten_nv || "—") + "</td>";
       case "phi":
-        var phiFull = (row.phi_hien_hanh && row.phi_hien_hanh.so_tien != null) ? AppUtils.moneyFull(row.phi_hien_hanh.so_tien, { suffix: " đ" }) : "";
+        var phiFull = (row.phi_hien_hanh && Number(row.phi_hien_hanh.so_tien) > 0) ? AppUtils.moneyFull(row.phi_hien_hanh.so_tien, { suffix: " đ" }) : (row.phi_hien_hanh ? kieuPhiFull_(row.phi_hien_hanh.kieu_phi) : "");
         return '<td' + colAttr + ' class="num' + pinCls + '" style="white-space:nowrap;' + wStyle + '"' + (phiFull ? ' title="' + esc(phiFull) + '"' : '') + '>' + esc(feeLabel(row.phi_hien_hanh)) + "</td>";
       case "cong_no":
         var cn = Number(row.cong_no) || 0;
@@ -3235,12 +3464,50 @@
     "kh-f-loai": "kh-mf-loai",
     "kh-f-nv": "kh-mf-nv"
   };
+  function renderStaffOptionsHtml_(items, selectedVal, allowResignedSelect) {
+    var active = [];
+    var resigned = [];
+    (items || []).forEach(function (o) {
+      if (o && (o.nghi || o.trang_thai === "NGHI_VIEC")) resigned.push(o);
+      else if (o) active.push(o);
+    });
+    var selStr = selectedVal == null ? "" : String(selectedVal);
+    var html = active.map(function (o) {
+      return '<option value="' + esc(o.ma) + '"' + (selStr !== "" && selStr === String(o.ma) ? " selected" : "") + ">" + esc(o.ten) + "</option>";
+    }).join("");
+    if (resigned.length) {
+      html += '<optgroup label="Đã nghỉ việc">' + resigned.map(function (o) {
+        var isSel = selStr !== "" && selStr === String(o.ma);
+        var disAttr = (!allowResignedSelect && !isSel) ? " disabled" : "";
+        return '<option value="' + esc(o.ma) + '" style="color:var(--muted-foreground)"' + (isSel ? " selected" : "") + disAttr + ">" + esc(o.ten) + " (Đã nghỉ)</option>";
+      }).join("") + "</optgroup>";
+    }
+    return html;
+  }
+
+  function renderStaffNameHtml_(r) {
+    var name = esc((r && (r.ten_nv || r.ma_nv)) || "—");
+    var isNghi = !!(r && (r.nv_nghi || r.nv_trang_thai === "NGHI_VIEC"));
+    if (!isNghi && r && r.ma_nv && S.opts && Array.isArray(S.opts.NV)) {
+      for (var i = 0; i < S.opts.NV.length; i++) {
+        if (String(S.opts.NV[i].ma) === String(r.ma_nv)) {
+          isNghi = !!(S.opts.NV[i].nghi || S.opts.NV[i].trang_thai === "NGHI_VIEC");
+          break;
+        }
+      }
+    }
+    if (!isNghi) return name;
+    return name + ' <span class="pill pill-mute" style="font-size:11px;padding:1px 6px;margin-left:4px;vertical-align:middle">Đã nghỉ</span>';
+  }
+
   function fillSelect(id, items, value, first) {
     var sel = $(id);
     if (!sel) return;
-    var optsHtml = '<option value="">' + first + "</option>" + (items || []).map(function (o) {
-      return '<option value="' + esc(o.ma) + '">' + esc(o.ten) + "</option>";
-    }).join("");
+    var optsHtml = '<option value="">' + first + "</option>" + (id === "kh-f-nv"
+      ? renderStaffOptionsHtml_(items, value, true)
+      : (items || []).map(function (o) {
+          return '<option value="' + esc(o.ma) + '">' + esc(o.ten) + "</option>";
+        }).join(""));
     sel.innerHTML = optsHtml;
     sel.value = value || "";
     var mirrorId = MOBILE_FILTER_MIRROR[id];
@@ -3610,16 +3877,20 @@
       });
 
       var sPhi = (res.phi || []).map(function (p) {
+        var stPhi = phiStatusInfo_(p);
         return {
           "Mã KH": p.ma_kh,
           "Tên khách hàng": p.ten_kh,
           "Tên dịch vụ": p.ten_dich_vu_ten,
-          "Chu kỳ": p.loai_phi_ten,
-          "Số tiền": p.so_tien,
+          "Cách tính": p.kieu_phi_ten || kieuPhiFull_(p.kieu_phi),
+          "Chu kỳ": p.loai_phi_ten || "",
+          "Số tiền": (p.so_tien != null && Number(p.so_tien) > 0) ? p.so_tien : phiVarText_(p),
           "Thuế VAT": p.loai_vat,
           "Xuất HĐ": p.xuat_hoa_don ? "Có" : "Không",
           "Ngày chốt": p.ngay_chot,
           "Ngày áp dụng": p.ngay_ap_dung,
+          "Đến ngày": p.den_ngay || "Đang áp dụng",
+          "Hiệu lực": stPhi.label,
           "Mô tả": p.mo_ta,
           "Ghi chú": p.ghi_chu
         };
@@ -4380,7 +4651,7 @@
       $("kh-d-follow").textContent = kh.bo_theo_doi ? "Theo dõi lại" : "Bỏ theo dõi";
       $("kh-k-hinh").textContent = kh.loai_hinh_ten || kh.loai_hinh || "—";
       $("kh-k-dv").textContent = phiHienHanh ? (phiHienHanh.ten_dich_vu_ten || phiHienHanh.ten_dich_vu || "—") : (kh.loai_dv_ten || kh.loai_dv || "—");
-      $("kh-k-phi").textContent = phiHienHanh ? money(phiHienHanh.so_tien) + (CHU_KY[phiHienHanh.loai_phi] || "") : "—";
+      $("kh-k-phi").textContent = feeHeroLabel_(phiHienHanh);
       $("kh-k-xhd").textContent = phiHienHanh ? (phiHienHanh.xuat_hoa_don ? "Có" : "Không") : (kh.xuat_hoa_don ? "Có" : "Không");
     }
 
@@ -4397,29 +4668,70 @@
         "<td>" + inlineCellInput("lich", "den_ngay", r.den_ngay || "") + "</td>" +
         "<td>" + inlineCellInput("lich", "ghi_chu", r.ghi_chu || "") + "</td>";
     });
-    renderChild("phi", ["Tên dịch vụ", "Mô tả", "Xuất HĐ", "Ngày chốt", "Áp dụng", "Chu kỳ", "Số tiền", "Thuế VAT", "Tài liệu đính kèm", "Ghi chú"], (d && d.phi) || [], function (r) {
+    var allPhi = (d && d.phi) || [];
+    var activePhiRows = allPhi.filter(function (r) { return phiStatusInfo_(r).code === "DANG_AP_DUNG"; });
+    var phiActiveCntEl = $("kh-cnt-phi-active");
+    if (phiActiveCntEl) phiActiveCntEl.textContent = "(" + activePhiRows.length + ")";
+    var phiBar = $("kh-phi-status-bar");
+    if (phiBar) {
+      phiBar.querySelectorAll("[data-phi-status]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-phi-status") === PHI_STATUS_FILTER);
+      });
+    }
+    var phiSumEl = $("kh-phi-summary");
+    if (phiSumEl) {
+      if (allPhi.length) {
+        var sumFixed = activePhiRows.reduce(function (acc, r) {
+          return acc + (r.so_tien != null && Number(r.so_tien) > 0 ? Number(r.so_tien) : 0);
+        }, 0);
+        var varCnt = activePhiRows.filter(function (r) { return !(r.so_tien != null && Number(r.so_tien) > 0); }).length;
+        var parts = ['<span class="kh-phi-sum-item"><strong>' + activePhiRows.length + '</strong> dịch vụ đang áp dụng</span>'];
+        if (sumFixed > 0) parts.push('<span class="kh-phi-sum-item">Tổng cố định: <strong class="mono">' + money(sumFixed) + '</strong></span>');
+        if (varCnt > 0) parts.push('<span class="kh-phi-sum-item"><strong>' + varCnt + '</strong> theo phát sinh / bậc</span>');
+        phiSumEl.innerHTML = parts.join("");
+        phiSumEl.hidden = false;
+      } else {
+        phiSumEl.hidden = true;
+      }
+    }
+    var visiblePhi = allPhi.filter(function (r) {
+      if (PHI_STATUS_FILTER === "ALL") return true;
+      return phiStatusInfo_(r).code === PHI_STATUS_FILTER;
+    });
+    renderChild("phi", ["Tên dịch vụ", "Cách tính", "Mô tả", "Xuất HĐ", "Ngày chốt", "Hiệu lực", "Chu kỳ", "Số tiền", "Thuế VAT", "Tài liệu", "Ghi chú"], visiblePhi, function (r) {
+      var stP = phiStatusInfo_(r);
+      var dateRangeHtml = '<div style="display:flex;flex-direction:column;gap:3px">' +
+        '<span class="mono" style="font-size:12px;white-space:nowrap">' + esc(r.ngay_ap_dung || "—") + (r.den_ngay ? ' → ' + esc(r.den_ngay) : '') + '</span>' +
+        '<span><span class="pill ' + stP.cls + '">' + esc(stP.label) + '</span></span>' +
+      '</div>';
       return '<td style="font-weight:500">' + esc(r.ten_dich_vu_ten || r.ten_dich_vu || "—") + "</td>" +
+        '<td><span class="kh-phi-type-badge" title="' + esc(kieuPhiFull_(r.kieu_phi)) + '">' + esc(kieuPhiShort_(r.kieu_phi)) + '</span></td>' +
         '<td style="max-width:200px;white-space:normal">' + esc(r.mo_ta || "—") + "</td>" +
         '<td style="white-space:nowrap">' + (r.xuat_hoa_don ? "Có" : "Không") + "</td>" +
-        "<td>" + esc(r.ngay_chot) + "</td><td>" + esc(r.ngay_ap_dung) + "</td><td>" + esc(r.loai_phi_ten || r.loai_phi) +
-        '</td><td class="num">' + money(r.so_tien) + "</td>" +
+        "<td>" + esc(r.ngay_chot) + "</td>" +
+        "<td>" + dateRangeHtml + "</td>" +
+        "<td>" + esc(r.loai_phi_ten || r.loai_phi || "—") + "</td>" +
+        '<td class="num">' + phiAmountHtml_(r) + "</td>" +
         '<td style="white-space:nowrap">' + esc(vatLabel(r.loai_vat)) + "</td>" +
         "<td>" + attachmentHtml(r.tai_lieu) + "</td>" +
         "<td>" + esc(r.ghi_chu) + "</td>";
     }, function (r) {
+      var kpVal = normKieuPhiClient_(r.kieu_phi);
+      var defaultCycle = r.id ? (r.loai_phi || "") : (kpVal === "CO_DINH" ? "THANG" : "");
       return "<td>" + inlineCellInput("phi", "ten_dich_vu", r.ten_dich_vu || "") + "</td>" +
+        "<td>" + inlineCellInput("phi", "kieu_phi", kpVal) + "</td>" +
         "<td>" + inlineCellInput("phi", "mo_ta", r.mo_ta || "") + "</td>" +
         '<td style="text-align:center">' + inlineCellInput("phi", "xuat_hoa_don", !!r.xuat_hoa_don) + "</td>" +
         "<td>" + inlineCellInput("phi", "ngay_chot", r.ngay_chot || todayIso()) + "</td>" +
-        "<td>" + inlineCellInput("phi", "ngay_ap_dung", r.ngay_ap_dung || todayIso()) + "</td>" +
-        "<td>" + inlineCellInput("phi", "loai_phi", r.loai_phi || "THANG") + "</td>" +
-        "<td>" + inlineCellInput("phi", "so_tien", r.so_tien || "") + "</td>" +
+        '<td><div class="kh-phi-date-stack">' + inlineCellInput("phi", "ngay_ap_dung", r.ngay_ap_dung || todayIso()) + inlineCellInput("phi", "den_ngay", r.den_ngay || "") + '</div></td>' +
+        "<td>" + inlineCellInput("phi", "loai_phi", defaultCycle) + "</td>" +
+        "<td>" + inlineCellInput("phi", "so_tien", (r.so_tien != null && Number(r.so_tien) > 0) ? r.so_tien : "") + "</td>" +
         "<td>" + inlineCellInput("phi", "loai_vat", r.loai_vat || "CHUA_VAT") + "</td>" +
         "<td>" + inlineCellInput("phi", "tai_lieu", r.tai_lieu || "") + "</td>" +
         "<td>" + inlineCellInput("phi", "ghi_chu", r.ghi_chu || "") + "</td>";
     });
     renderChild("pc", ["Nhân viên", "Vai trò", "Từ ngày", "Đến ngày"], (d && d.phan_cong) || [], function (r) {
-      return "<td>" + esc(r.ten_nv || r.ma_nv) + "</td><td>" + esc(r.vai_tro_ten || r.vai_tro) + "</td><td>" +
+      return "<td>" + renderStaffNameHtml_(r) + "</td><td>" + esc(r.vai_tro_ten || r.vai_tro) + "</td><td>" +
         esc(r.tu_ngay) + "</td><td>" + esc(r.den_ngay || "Đang phụ trách") + "</td>";
     }, function (r) {
       return "<td>" + inlineCellInput("pc", "ma_nv", r.ma_nv || "") + "</td>" +
@@ -4444,27 +4756,35 @@
       return '<input type="checkbox" class="kh-inline-chk" name="' + f.n + '"' + (val ? " checked" : "") + "/>";
     }
     if (f.t === "select") {
-      var list = f.opt === "VAT" ? VAT_OPTS : (f.opt === "GTGT" ? GTGT_OPTS : ((S.opts && S.opts[f.opt]) || []));
+      var list = f.opt === "VAT" ? VAT_OPTS : (f.opt === "GTGT" ? GTGT_OPTS : (f.opt === "KIEU_PHI" ? KIEU_PHI_OPTS : ((S.opts && S.opts[f.opt]) || [])));
+      if (f.opt === "NV") {
+        return '<select class="kh-inline-inp" name="' + f.n + '">' +
+          '<option value="">Chọn…</option>' +
+          renderStaffOptionsHtml_(list, val, false) + "</select>";
+      }
+      var blankLabel = (kind === "phi" && f.n === "loai_phi") ? "Không chọn" : "Chọn…";
       return '<select class="kh-inline-inp" name="' + f.n + '">' +
-        '<option value="">Chọn…</option>' +
+        (f.opt === "KIEU_PHI" ? "" : '<option value="">' + blankLabel + '</option>') +
         list.map(function (o) {
           return '<option value="' + esc(o.ma) + '"' + (String(val) === String(o.ma) ? " selected" : "") + ">" + esc(o.ten) + "</option>";
         }).join("") + "</select>";
     }
     if (f.t === "date") {
-      return '<input type="date" class="kh-inline-inp" name="' + f.n + '" value="' + esc(toYmd(val)) + '"/>';
+      return '<input type="date" class="kh-inline-inp" name="' + f.n + '" value="' + esc(toYmd(val)) + '"' + (f.n === "den_ngay" ? ' title="Đến ngày (để trống = đang áp dụng)"' : '') + '/>';
     }
     if (f.t === "number") {
-      return '<input type="number" class="kh-inline-inp" min="0" step="1000" name="' + f.n + '" value="' + esc(val || "") + '" placeholder="0"/>';
+      var numPh = f.ph || "0";
+      return '<input type="number" class="kh-inline-inp" min="0" step="1000" name="' + f.n + '" value="' + esc(val === null || val === undefined ? "" : val) + '" placeholder="' + esc(numPh) + '"/>';
     }
     if (f.t === "file_url") {
-      return '<div class="kh-inline-file">' +
-        '<input type="text" class="kh-inline-inp" name="' + f.n + '" value="' + esc(val || "") + '" placeholder="Link / Tệp…"/>' +
+      var hasVal = !!(val && String(val).trim());
+      return '<div class="kh-inline-file kh-file-drop">' +
+        '<input type="text" class="kh-inline-inp kh-file-drop-inp" name="' + f.n + '" value="' + esc(val || "") + '" readonly placeholder="Chọn hoặc kéo thả tệp…" title="Bấm để chọn tệp hoặc kéo thả tệp vào đây"/>' +
+        '<button type="button" class="kh-file-clear" title="Xóa tệp đính kèm" aria-label="Xóa tệp đính kèm"' + (hasVal ? '' : ' hidden') + '>&times;</button>' +
         '<input type="file" class="kh-file-hidden" style="display:none"/>' +
-        '<button type="button" class="btn btn-outline btn-xs kh-inline-pick">Tải lên</button>' +
       "</div>";
     }
-    return '<input type="text" class="kh-inline-inp" name="' + f.n + '" value="' + esc(val || "") + '"/>';
+    return '<input type="text" class="kh-inline-inp" name="' + f.n + '" value="' + esc(val || "") + '"' + (f.ph ? ' placeholder="' + esc(f.ph) + '"' : '') + '/>';
   }
 
   function renderChild(kind, cols, rows, cells, editCells) {
@@ -4495,7 +4815,8 @@
               '<button type="button" class="btn btn-outline btn-sm" data-kh-inline-cancel="' + kind + '">Hủy</button>' +
             "</td></tr>";
         }
-        return '<tr data-kind="' + kind + '" data-id="' + esc(r.id) + '">' + cells(r) +
+        var rowCls = (kind === "phi" && phiStatusInfo_(r).code === "DA_KET_THUC") ? ' class="kh-phi-ended"' : '';
+        return '<tr' + rowCls + ' data-kind="' + kind + '" data-id="' + esc(r.id) + '">' + cells(r) +
           (showActCol ? ('<td class="kh-actions">' +
           (canSubEdit ? '<button type="button" class="btn btn-outline btn-xs" data-kh-edit="' + kind + '">Sửa</button>' : '') +
           (canSubDel ? '<button type="button" class="btn btn-outline btn-xs kh-btn-del-outline" data-kh-del="' + kind + '">Xóa</button>' : '') +
@@ -4518,6 +4839,7 @@
             else if (kind === "lich" && f.n === "trang_thai") v = "DANG_HOAT_DONG";
             else if (kind === "lich" && f.n === "tu_ngay") v = todayIso();
             else if (kind === "phi" && (f.n === "ngay_chot" || f.n === "ngay_ap_dung")) v = todayIso();
+            else if (kind === "phi" && f.n === "kieu_phi") v = "CO_DINH";
             else if (kind === "phi" && f.n === "loai_phi") v = "THANG";
             else if (kind === "phi" && f.n === "loai_vat") v = "CHUA_VAT";
             else if (kind === "pc" && f.n === "vai_tro") v = "CHINH";
@@ -4571,20 +4893,25 @@
             '</div>';
           }
           if (kind === "phi") {
-            return '<div class="sc-m-card" data-kind="phi" data-id="' + esc(r.id) + '">' +
+            var stM = phiStatusInfo_(r);
+            var subParts = [kieuPhiShort_(r.kieu_phi)];
+            if (r.loai_phi_ten || r.loai_phi) subParts.push(r.loai_phi_ten || r.loai_phi);
+            subParts.push(vatLabel(r.loai_vat));
+            return '<div class="sc-m-card' + (stM.code === "DA_KET_THUC" ? ' kh-phi-ended' : '') + '" data-kind="phi" data-id="' + esc(r.id) + '">' +
               '<div class="sc-m-head">' +
                 '<div style="min-width:0;flex:1">' +
-                  '<div class="sc-m-title">' + esc(r.ten_dich_vu_ten || r.ten_dich_vu || "—") + '</div>' +
-                  '<div class="sc-m-sub">' + esc(r.loai_phi_ten || r.loai_phi || "—") + ' - ' + esc(vatLabel(r.loai_vat)) + '</div>' +
+                  '<div class="sc-m-title" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span>' + esc(r.ten_dich_vu_ten || r.ten_dich_vu || "—") + '</span><span class="pill ' + stM.cls + '">' + esc(stM.label) + '</span></div>' +
+                  '<div class="sc-m-sub">' + esc(subParts.join(" · ")) + '</div>' +
                 '</div>' +
-                '<span class="mono" style="font-size:13.5px;font-weight:700;color:var(--foreground);white-space:nowrap">' + money(r.so_tien) + '</span>' +
+                '<div style="flex-shrink:0">' + phiAmountHtml_(r) + '</div>' +
               '</div>' +
               '<div class="sc-m-grid">' +
                 '<div class="sc-m-field"><span class="sc-m-lbl">Xuất HĐ</span><span class="sc-m-val">' + (r.xuat_hoa_don ? "Có" : "Không") + '</span></div>' +
                 '<div class="sc-m-field"><span class="sc-m-lbl">Ngày áp dụng</span><span class="sc-m-val mono">' + esc(r.ngay_ap_dung || "—") + '</span></div>' +
+                '<div class="sc-m-field"><span class="sc-m-lbl">Đến ngày</span><span class="sc-m-val mono">' + esc(r.den_ngay || "Đang áp dụng") + '</span></div>' +
                 '<div class="sc-m-field"><span class="sc-m-lbl">Ngày chốt</span><span class="sc-m-val mono">' + esc(r.ngay_chot || "—") + '</span></div>' +
                 '<div class="sc-m-field"><span class="sc-m-lbl">Tài liệu</span><span class="sc-m-val">' + attachmentHtml(r.tai_lieu) + '</span></div>' +
-                (r.mo_ta ? '<div class="sc-m-field" style="grid-column:1/-1"><span class="sc-m-lbl">Mô tả</span><span class="sc-m-val">' + esc(r.mo_ta) + '</span></div>' : '') +
+                (r.mo_ta ? '<div class="sc-m-field" style="grid-column:1/-1"><span class="sc-m-lbl">Mô tả / Khung giá</span><span class="sc-m-val">' + esc(r.mo_ta) + '</span></div>' : '') +
                 (r.ghi_chu ? '<div class="sc-m-field" style="grid-column:1/-1"><span class="sc-m-lbl">Ghi chú</span><span class="sc-m-val">' + esc(r.ghi_chu) + '</span></div>' : '') +
               '</div>' +
               actFoot +
@@ -4592,7 +4919,7 @@
           }
           return '<div class="sc-m-card" data-kind="pc" data-id="' + esc(r.id) + '">' +
             '<div class="sc-m-head">' +
-              '<div class="sc-m-title">' + esc(r.ten_nv || r.ma_nv || "—") + '</div>' +
+              '<div class="sc-m-title">' + renderStaffNameHtml_(r) + '</div>' +
               '<span class="pill pill-mute">' + esc(r.vai_tro_ten || r.vai_tro || "—") + '</span>' +
             '</div>' +
             '<div class="sc-m-grid">' +
@@ -4608,39 +4935,82 @@
       mList.innerHTML = mHtml;
     }
 
-    panel.querySelectorAll(".kh-inline-pick").forEach(function (btn) {
-      btn.onclick = function () {
-        var wrap = btn.closest(".kh-inline-file");
-        var fileInp = wrap && wrap.querySelector(".kh-file-hidden");
-        var textInp = wrap && wrap.querySelector('[name="tai_lieu"]');
-        if (!fileInp || !textInp) return;
-        fileInp.onchange = function () {
-          var file = fileInp.files && fileInp.files[0];
-          if (!file) return;
-          if (file.size > 10 * 1024 * 1024) { toast("Tệp đính kèm tối đa 10MB", "err"); return; }
-          btn.disabled = true; btn.textContent = "Đang tải…";
-          var reader = new FileReader();
-          reader.onload = function (ev) {
-            call("apiUploadServiceAttachment", {
-              base64: ev.target.result,
-              fileName: file.name,
-              mimeType: file.type || "application/octet-stream"
-            }).then(function (res) {
-              if (res && res.ok && res.url) {
-                textInp.value = (res.name || file.name) + "|" + res.url;
-                toast("Đã tải lên tài liệu đính kèm", "ok");
-              } else {
-                toast((res && res.error) || "Upload thất bại", "err");
-              }
-            }).catch(function (err) {
-              toast(err.message, "err");
-            }).then(function () {
-              btn.disabled = false; btn.textContent = "Tải lên";
-            });
-          };
-          reader.readAsDataURL(file);
+    panel.querySelectorAll(".kh-file-drop").forEach(function (wrap) {
+      var fileInp = wrap.querySelector(".kh-file-hidden");
+      var textInp = wrap.querySelector('[name="tai_lieu"]');
+      var clrBtn = wrap.querySelector(".kh-file-clear");
+      if (!fileInp || !textInp) return;
+      var uploading = false;
+      function syncClear_() {
+        if (clrBtn) clrBtn.hidden = !String(textInp.value || "").trim();
+      }
+      function uploadFile_(file) {
+        if (!file || uploading) return;
+        if (file.size > 10 * 1024 * 1024) { toast("Tệp đính kèm tối đa 10MB", "err"); return; }
+        uploading = true;
+        wrap.classList.add("is-uploading");
+        var prevPh = textInp.placeholder;
+        textInp.placeholder = "Đang tải lên…";
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          call("apiUploadServiceAttachment", {
+            base64: ev.target.result,
+            fileName: file.name,
+            mimeType: file.type || "application/octet-stream"
+          }).then(function (res) {
+            if (res && res.ok && res.url) {
+              textInp.value = (res.name || file.name) + "|" + res.url;
+              syncClear_();
+              toast("Đã tải lên tài liệu đính kèm", "ok");
+            } else {
+              toast((res && res.error) || "Upload thất bại", "err");
+            }
+          }).catch(function (err) {
+            toast((err && err.message) || "Upload thất bại", "err");
+          }).then(function () {
+            uploading = false;
+            wrap.classList.remove("is-uploading");
+            textInp.placeholder = prevPh;
+            fileInp.value = "";
+          });
         };
-        fileInp.click();
+        reader.onerror = function () {
+          uploading = false;
+          wrap.classList.remove("is-uploading");
+          textInp.placeholder = prevPh;
+          toast("Không thể đọc tệp đính kèm", "err");
+        };
+        reader.readAsDataURL(file);
+      }
+      textInp.onclick = function () {
+        if (!uploading) fileInp.click();
+      };
+      fileInp.onchange = function () {
+        var file = fileInp.files && fileInp.files[0];
+        if (file) uploadFile_(file);
+      };
+      if (clrBtn) {
+        clrBtn.onclick = function (ev) {
+          ev.stopPropagation();
+          textInp.value = "";
+          fileInp.value = "";
+          syncClear_();
+        };
+      }
+      wrap.ondragenter = wrap.ondragover = function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (!uploading) wrap.classList.add("is-drag-over");
+      };
+      wrap.ondragleave = function (ev) {
+        if (!wrap.contains(ev.relatedTarget)) wrap.classList.remove("is-drag-over");
+      };
+      wrap.ondrop = function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        wrap.classList.remove("is-drag-over");
+        var file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+        if (file) uploadFile_(file);
       };
     });
   }
@@ -4672,6 +5042,17 @@
         var overlapErr = checkDateOverlapClient(data.tu_ngay, data.den_ngay, isNew ? "" : idSave);
         if (overlapErr) { toast(overlapErr, "err"); return; }
       }
+      if (kindSave === "phi") {
+        if (data.ngay_ap_dung && data.den_ngay && toYmd(data.den_ngay) < toYmd(data.ngay_ap_dung)) {
+          toast("Ngày kết thúc phải sau hoặc bằng ngày áp dụng", "err");
+          return;
+        }
+        if (data.so_tien !== "" && data.so_tien != null && Number(data.so_tien) < 0) {
+          toast("Số tiền phải lớn hơn hoặc bằng 0", "err");
+          return;
+        }
+        data.kieu_phi = normKieuPhiClient_(data.kieu_phi);
+      }
       var snapInline = snapshotKhState_();
       saveBtn.disabled = true;
       saveBtn.textContent = "Đang lưu…";
@@ -4682,10 +5063,17 @@
         optRec.trang_thai_ten = resolveOptionLabel_("TRANG_THAI_KH", data.trang_thai) || STATUS_NAME[data.trang_thai] || data.trang_thai;
       } else if (kindSave === "phi") {
         optRec.ten_dich_vu_ten = resolveOptionLabel_("LOAI_DV", data.ten_dich_vu) || data.ten_dich_vu;
-        optRec.loai_phi_ten = resolveOptionLabel_("LOAI_PHI", data.loai_phi) || data.loai_phi;
+        optRec.loai_phi_ten = data.loai_phi ? (resolveOptionLabel_("LOAI_PHI", data.loai_phi) || data.loai_phi) : "";
+        optRec.kieu_phi = normKieuPhiClient_(data.kieu_phi);
+        optRec.kieu_phi_ten = kieuPhiFull_(optRec.kieu_phi);
+        optRec.so_tien = (data.so_tien === "" || data.so_tien == null) ? null : Number(data.so_tien);
+        optRec.hieu_luc = phiStatusInfo_(optRec).code;
       } else if (kindSave === "pc") {
         optRec.ten_nv = resolveOptionLabel_("NV", data.ma_nv) || data.ma_nv;
         optRec.vai_tro_ten = resolveOptionLabel_("VAI_TRO", data.vai_tro) || data.vai_tro;
+        var nvMatch = ((S.opts && S.opts.NV) || []).filter(function (o) { return String(o.ma) === String(data.ma_nv); })[0];
+        optRec.nv_trang_thai = nvMatch ? (nvMatch.trang_thai || "") : "";
+        optRec.nv_nghi = !!(nvMatch && (nvMatch.nghi || nvMatch.trang_thai === "NGHI_VIEC"));
       }
       if (S.detail) {
         var arrKey = kindSave === "lich" ? "lich" : (kindSave === "phi" ? "phi" : "phan_cong");
@@ -4709,8 +5097,14 @@
             S.data.stats = recomputePoolStats_(S.pool);
           }
         } else if (kindSave === "phi") {
-          S.detail.phi_hien_hanh = optRec;
-          patchPoolRow_(S.ma, { phi_hien_hanh: optRec, loai_dv: data.ten_dich_vu, loai_dv_ten: optRec.ten_dich_vu_ten, xuat_hoa_don: !!data.xuat_hoa_don });
+          var bestPhiNow = pickPhiHienHanhClient_(arr);
+          S.detail.phi_hien_hanh = bestPhiNow;
+          patchPoolRow_(S.ma, {
+            phi_hien_hanh: bestPhiNow,
+            loai_dv: bestPhiNow ? bestPhiNow.ten_dich_vu : data.ten_dich_vu,
+            loai_dv_ten: bestPhiNow ? bestPhiNow.ten_dich_vu_ten : optRec.ten_dich_vu_ten,
+            xuat_hoa_don: bestPhiNow ? !!bestPhiNow.xuat_hoa_don : !!data.xuat_hoa_don
+          });
         } else if (kindSave === "pc" && !data.den_ngay) {
           patchPoolRow_(S.ma, { ma_nv: data.ma_nv, ten_nv: optRec.ten_nv });
         }
@@ -4997,12 +5391,14 @@
     var cqtLabel = acc.nhom_dv === "NGAN_HANG" ? "Chi nhánh:" : (acc.nhom_dv === "BHXH" ? "Cơ quan BHXH:" : (acc.nhom_dv === "THUE" ? "Cơ quan thuế:" : "Cơ quan / CN:"));
     var holderLabel = acc.nhom_dv === "NGAN_HANG" ? "Chủ tài khoản:" : (acc.nhom_dv === "CKS" ? "Nơi giữ Token:" : "Nơi giữ:");
 
-    return '<div class="kh-tk-card' + (isInactive ? ' is-inactive' : '') + '" data-kind="taikhoan" data-id="' + esc(acc.id) + '">' +
+    var dragHandleHtml = isManagerUser_() ? '<span role="button" tabindex="0" class="kh-tk-drag-handle" title="Kéo để sắp xếp vị trí" aria-label="Kéo để sắp xếp vị trí"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5" r="1.6"/><circle cx="15" cy="5" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="19" r="1.6"/></svg></span>' : '';
+
+    return '<div class="kh-tk-card' + (isInactive ? ' is-inactive' : '') + '" data-kind="taikhoan" data-id="' + esc(acc.id) + '" data-tk-nhom="' + esc(acc.nhom_dv || "") + '">' +
       '<div class="kh-tk-head">' +
         '<div class="kh-tk-title">' +
+          dragHandleHtml +
           logoHtml +
           '<span>' + esc(acc.nha_cung_cap || meta.title) + '</span>' +
-          (acc.nha_cung_cap ? '<span class="kh-tk-badge">' + esc(meta.title) + '</span>' : '') +
           (isInactive ? '<span class="kh-tk-status-badge">Ngưng dùng</span>' : '') +
         '</div>' +
         '<div class="kh-card-menu-wrap" style="position:relative">' +
@@ -5461,54 +5857,199 @@
     openHandoverCopyModal("");
   }
 
-  function renderTkMobileFilterUi_() {
-    var chips = [];
-    if (TK_FILTER && TK_FILTER !== "ALL") {
-      var m = TK_META[TK_FILTER];
-      chips.push({ key: "nhom", label: "Nhóm: " + (m ? m.title : TK_FILTER) });
-    }
-    if (TK_STATUS_FILTER && TK_STATUS_FILTER !== "DANG_DUNG") {
-      var stLbl = TK_STATUS_FILTER === "NGUNG_DUNG" ? "Ngưng dùng" : "Tất cả trạng thái";
-      chips.push({ key: "status", label: "Trạng thái: " + stLbl });
-    }
-    var badge = $("kh-tk-m-filter-badge");
-    if (badge) {
-      badge.textContent = String(chips.length);
-      badge.hidden = chips.length === 0;
-    }
-    var chipsEl = $("kh-tk-active-chips");
-    if (!chipsEl) return;
-    if (!chips.length) {
-      chipsEl.hidden = true;
-      chipsEl.innerHTML = "";
-      return;
-    }
-    chipsEl.hidden = false;
-    chipsEl.innerHTML = chips.map(function (ch) {
-      return '<span class="sc-filter-chip">' +
-        '<span>' + esc(ch.label) + '</span>' +
-        '<button type="button" data-tk-clear="' + ch.key + '" aria-label="Bỏ ' + esc(ch.label) + '" title="Bỏ lọc">&times;</button>' +
-      '</span>';
-    }).join("") + '<button type="button" class="sc-filter-clear-all" data-tk-clear="all">Xóa lọc</button>';
+  function syncTkStatusBars_() {
+    ["kh-tk-status-bar", "kh-tk-m-status-bar"].forEach(function (barId) {
+      var bar = $(barId);
+      if (!bar) return;
+      bar.querySelectorAll("[data-tk-status]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-tk-status") === TK_STATUS_FILTER);
+      });
+    });
   }
 
-  function openTkFilterSheet_() {
-    if ($("kh-tk-mf-nhom")) $("kh-tk-mf-nhom").value = TK_FILTER || "ALL";
-    if ($("kh-tk-mf-status")) $("kh-tk-mf-status").value = TK_STATUS_FILTER || "DANG_DUNG";
-    if ($("kh-tk-sheet-bg")) $("kh-tk-sheet-bg").hidden = false;
-    if ($("kh-tk-sheet")) $("kh-tk-sheet").hidden = false;
+  function sortTaiKhoanList_(arr) {
+    return (arr || []).slice().sort(function (a, b) {
+      var oa = Number(a.thu_tu) > 0 ? Number(a.thu_tu) : 999999;
+      var ob = Number(b.thu_tu) > 0 ? Number(b.thu_tu) : 999999;
+      return oa - ob;
+    });
   }
-  function closeTkFilterSheet_() {
-    if ($("kh-tk-sheet-bg")) $("kh-tk-sheet-bg").hidden = true;
-    if ($("kh-tk-sheet")) $("kh-tk-sheet").hidden = true;
+
+  function saveTaiKhoanGroupOrder_(gridEl, prevOrder) {
+    if (!gridEl || !S.detail || !S.detail.tai_khoan) return;
+    var cards = Array.prototype.slice.call(gridEl.querySelectorAll(".kh-tk-card[data-id]"));
+    var orderedIds = cards.map(function (c) { return c.getAttribute("data-id"); }).filter(Boolean);
+    if (orderedIds.length < 2) return;
+    if (prevOrder && orderedIds.join("|") === prevOrder.join("|")) return;
+
+    var prevThuTu = {};
+    S.detail.tai_khoan.forEach(function (a) { prevThuTu[a.id] = Number(a.thu_tu) || 0; });
+
+    var posMap = {};
+    orderedIds.forEach(function (id, idx) { posMap[id] = idx + 1; });
+    S.detail.tai_khoan.forEach(function (a) {
+      if (posMap[a.id]) a.thu_tu = posMap[a.id];
+    });
+    S.detail.tai_khoan = sortTaiKhoanList_(S.detail.tai_khoan);
+    if (S.ma) setCachedDetail(S.ma, S.detail);
+
+    call("apiReorderCustomerAccounts", { ma_kh: S.ma, ids: orderedIds }).then(function () {
+      toast("Đã lưu thứ tự tài khoản", "ok");
+    }).catch(function (err) {
+      if (S.detail && S.detail.tai_khoan) {
+        S.detail.tai_khoan.forEach(function (a) {
+          if (Object.prototype.hasOwnProperty.call(prevThuTu, a.id)) a.thu_tu = prevThuTu[a.id];
+        });
+        S.detail.tai_khoan = sortTaiKhoanList_(S.detail.tai_khoan);
+        if (S.ma) setCachedDetail(S.ma, S.detail);
+        renderTaiKhoan();
+      }
+      toast((err && err.message) || "Không thể lưu thứ tự tài khoản", "err");
+    });
+  }
+
+  function bindTaiKhoanDragDrop_() {
+    var listEl = $("kh-tk-list");
+    if (!listEl || listEl.dataset.dragBound === "1") return;
+    listEl.dataset.dragBound = "1";
+
+    var draggingCard = null;
+    var sourceGrid = null;
+    var startOrder = null;
+    var overCard = null;
+
+    function clearOver_() {
+      if (overCard) { overCard.classList.remove("is-drag-over"); overCard = null; }
+    }
+    function getGridOrder_(grid) {
+      return Array.prototype.slice.call(grid.querySelectorAll(".kh-tk-card[data-id]")).map(function (c) {
+        return c.getAttribute("data-id");
+      });
+    }
+    function moveCardRelative_(grid, dragEl, targetEl, clientX, clientY) {
+      if (!grid || !dragEl || !targetEl || dragEl === targetEl || targetEl.parentElement !== grid) return;
+      var rect = targetEl.getBoundingClientRect();
+      var dragRect = dragEl.getBoundingClientRect();
+      var sameRow = Math.abs(rect.top - dragRect.top) < rect.height * 0.5;
+      var insertAfter = sameRow ? (clientX > rect.left + rect.width / 2) : (clientY > rect.top + rect.height / 2);
+      if (insertAfter) {
+        if (targetEl.nextElementSibling !== dragEl) grid.insertBefore(dragEl, targetEl.nextElementSibling);
+      } else {
+        if (targetEl.previousElementSibling !== dragEl) grid.insertBefore(dragEl, targetEl);
+      }
+    }
+
+    // Desktop HTML5 Drag & Drop (chỉ kích hoạt khi kéo từ .kh-tk-drag-handle)
+    listEl.addEventListener("mousedown", function (e) {
+      if (!isManagerUser_()) return;
+      var handle = e.target.closest(".kh-tk-drag-handle");
+      if (!handle) return;
+      var card = handle.closest(".kh-tk-card");
+      if (card) card.setAttribute("draggable", "true");
+    });
+    listEl.addEventListener("mouseup", function () {
+      listEl.querySelectorAll('.kh-tk-card[draggable="true"]').forEach(function (c) {
+        if (c !== draggingCard) c.removeAttribute("draggable");
+      });
+    });
+    listEl.addEventListener("dragstart", function (e) {
+      if (!isManagerUser_()) { e.preventDefault(); return; }
+      var card = e.target.closest(".kh-tk-card");
+      if (!card || card.getAttribute("draggable") !== "true") { e.preventDefault(); return; }
+      sourceGrid = card.closest(".kh-tk-grid");
+      if (!sourceGrid) { e.preventDefault(); return; }
+      draggingCard = card;
+      startOrder = getGridOrder_(sourceGrid);
+      card.classList.add("is-dragging");
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "move";
+        try { e.dataTransfer.setData("text/plain", card.getAttribute("data-id") || ""); } catch (_) {}
+      }
+    });
+    listEl.addEventListener("dragover", function (e) {
+      if (!draggingCard || !sourceGrid) return;
+      var hoverGrid = e.target.closest(".kh-tk-grid");
+      if (hoverGrid !== sourceGrid) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+      var targetCard = e.target.closest(".kh-tk-card");
+      if (!targetCard || targetCard === draggingCard || targetCard.closest(".kh-tk-grid") !== sourceGrid) return;
+      clearOver_();
+      overCard = targetCard;
+      overCard.classList.add("is-drag-over");
+      moveCardRelative_(sourceGrid, draggingCard, targetCard, e.clientX, e.clientY);
+    });
+    listEl.addEventListener("drop", function (e) {
+      if (!draggingCard || !sourceGrid) return;
+      e.preventDefault();
+      clearOver_();
+    });
+    listEl.addEventListener("dragend", function () {
+      clearOver_();
+      if (draggingCard) {
+        draggingCard.classList.remove("is-dragging");
+        draggingCard.removeAttribute("draggable");
+      }
+      var g = sourceGrid;
+      var prev = startOrder;
+      draggingCard = null;
+      sourceGrid = null;
+      startOrder = null;
+      if (g) saveTaiKhoanGroupOrder_(g, prev);
+    });
+
+    // Mobile / Touch Drag & Drop trên .kh-tk-drag-handle
+    var touchCard = null;
+    var touchGrid = null;
+    var touchStartOrder = null;
+    listEl.addEventListener("touchstart", function (e) {
+      if (!isManagerUser_()) return;
+      var handle = e.target.closest(".kh-tk-drag-handle");
+      if (!handle) return;
+      var card = handle.closest(".kh-tk-card");
+      var grid = card ? card.closest(".kh-tk-grid") : null;
+      if (!card || !grid) return;
+      e.preventDefault();
+      touchCard = card;
+      touchGrid = grid;
+      touchStartOrder = getGridOrder_(grid);
+      touchCard.classList.add("is-dragging");
+    }, { passive: false });
+    listEl.addEventListener("touchmove", function (e) {
+      if (!touchCard || !touchGrid || !e.touches || !e.touches[0]) return;
+      e.preventDefault();
+      var t = e.touches[0];
+      var elUnder = document.elementFromPoint(t.clientX, t.clientY);
+      var targetCard = elUnder ? elUnder.closest(".kh-tk-card") : null;
+      clearOver_();
+      if (targetCard && targetCard !== touchCard && targetCard.closest(".kh-tk-grid") === touchGrid) {
+        overCard = targetCard;
+        overCard.classList.add("is-drag-over");
+        moveCardRelative_(touchGrid, touchCard, targetCard, t.clientX, t.clientY);
+      }
+    }, { passive: false });
+    function finishTouchDrag_() {
+      clearOver_();
+      if (!touchCard) return;
+      touchCard.classList.remove("is-dragging");
+      var g = touchGrid;
+      var prev = touchStartOrder;
+      touchCard = null;
+      touchGrid = null;
+      touchStartOrder = null;
+      if (g) saveTaiKhoanGroupOrder_(g, prev);
+    }
+    listEl.addEventListener("touchend", finishTouchDrag_);
+    listEl.addEventListener("touchcancel", finishTouchDrag_);
   }
 
   function renderTaiKhoan() {
     var listEl = $("kh-tk-list");
     if (!listEl) return;
     syncHandoverCopyVisibility_();
-    renderTkMobileFilterUi_();
-    var allAccounts = (S.detail && S.detail.tai_khoan) || [];
+    syncTkStatusBars_();
+    bindTaiKhoanDragDrop_();
+    var allAccounts = sortTaiKhoanList_((S.detail && S.detail.tai_khoan) || []);
     var activeGrouped = getActiveAccountsByGroup_(allAccounts);
     var canCopyHandover = isManagerUser_();
     var copyIconSvg = '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
@@ -5522,6 +6063,8 @@
     var inactiveCount = allAccounts.filter(function (a) { return String(a.trang_thai) === "NGUNG_DUNG"; }).length;
     var ngungDungEl = $("kh-cnt-ngung-dung");
     if (ngungDungEl) ngungDungEl.textContent = "(" + inactiveCount + ")";
+    var ngungDungMEl = $("kh-cnt-ngung-dung-m");
+    if (ngungDungMEl) ngungDungMEl.textContent = "(" + inactiveCount + ")";
 
     var statusFiltered = allAccounts.filter(function (a) {
       var st = String(a.trang_thai || "DANG_DUNG");
@@ -5530,8 +6073,9 @@
       return true;
     });
 
-    var filterBar = $("kh-tk-filter-bar");
-    if (filterBar) {
+    ["kh-tk-filter-bar", "kh-tk-m-tabs"].forEach(function (barId) {
+      var filterBar = $(barId);
+      if (!filterBar) return;
       filterBar.querySelectorAll("[data-tk-filter]").forEach(function (btn) {
         var f = btn.getAttribute("data-tk-filter");
         btn.classList.toggle("active", f === TK_FILTER);
@@ -5539,7 +6083,7 @@
         var baseText = f === "ALL" ? "Tất cả" : (TK_META[f] ? TK_META[f].title : f);
         btn.textContent = baseText + " (" + count + ")";
       });
-    }
+    });
 
     if (TK_FILTER === "ALL") {
       var groups = [
@@ -5566,7 +6110,7 @@
           '</div>';
 
         if (accs.length) {
-          html += '<div class="kh-tk-grid">' + accs.map(renderTaiKhoanCard).join("") + '</div>';
+          html += '<div class="kh-tk-grid" data-tk-grid-nhom="' + g.key + '">' + accs.map(renderTaiKhoanCard).join("") + '</div>';
         } else {
           html += '<div class="kh-tk-sec-empty">Chưa có thông tin ' + esc(g.title.toLowerCase()) + ' nào' + (TK_STATUS_FILTER === "DANG_DUNG" && inactiveCount > 0 ? ' (có tài khoản ngưng dùng)' : '') + '</div>';
         }
@@ -5581,7 +6125,7 @@
             '<div class="kh-tk-sec-title"><span>Dịch vụ khác</span><span class="kh-tk-sec-cnt">' + otherAccs.length + '</span></div>' +
             '<div class="kh-tk-sec-acts">' + copyGrpBtnHtml_("KHAC", "Dịch vụ khác") + '</div>' +
           '</div>' +
-          '<div class="kh-tk-grid">' + otherAccs.map(renderTaiKhoanCard).join("") + '</div>' +
+          '<div class="kh-tk-grid" data-tk-grid-nhom="KHAC">' + otherAccs.map(renderTaiKhoanCard).join("") + '</div>' +
         '</div>';
       }
 
@@ -5614,7 +6158,7 @@
           '<button type="button" class="btn btn-primary btn-sm" data-kh-add-nhom="' + TK_FILTER + '">+ Thêm ' + esc(meta.title) + '</button>' +
         '</div>' +
       '</div>' +
-      '<div class="kh-tk-grid">' + items.map(renderTaiKhoanCard).join("") + '</div>' +
+      '<div class="kh-tk-grid" data-tk-grid-nhom="' + esc(TK_FILTER) + '">' + items.map(renderTaiKhoanCard).join("") + '</div>' +
     '</div>';
   }
 
@@ -6369,6 +6913,11 @@
     FORM.curNhom = "";
     FORM.draft = { nhom_dv: "", trang_thai: "DANG_DUNG" };
     FORM.draftByGroup = {};
+    if (FORM.extra) {
+      delete FORM.extra.nhom_dv;
+      delete FORM.extra.nha_cung_cap;
+      delete FORM.extra.link_dang_nhap;
+    }
 
     var hiddenNhom = body.querySelector('input[name="nhom_dv"]');
     if (hiddenNhom) hiddenNhom.value = "";
@@ -6441,7 +6990,11 @@
       }
       data[f.n] = f.t === "bool" ? el.checked : el.value;
     });
-    Object.keys(FORM.extra || {}).forEach(function (k) { data[k] = FORM.extra[k]; });
+    Object.keys(FORM.extra || {}).forEach(function (k) {
+      if (k === "nhom_dv" || k === "nha_cung_cap" || k === "link_dang_nhap") return;
+      data[k] = FORM.extra[k];
+    });
+    data.nhom_dv_ten = resolveOptionLabel_("NHOM_TAI_KHOAN", data.nhom_dv) || data.nhom_dv;
 
     var saveAddBtn = $("kh-m-save-add");
     var saveBtn = $("kh-m-save");
@@ -6748,12 +7301,18 @@
     if (f.t === "select") {
       var list = f.opt === "VAT" ? VAT_OPTS : (f.opt === "GTGT" ? GTGT_OPTS : ((S.opts && S.opts[f.opt]) || []));
       if (f.opt === "KH" && FORM && FORM.row) list = list.filter(function (x) { return x.ma !== FORM.row.ma_kh; });
-      input = '<select name="' + f.n + '"' + dis + ">" +
-        '<option value="">' + (f.blank ? "— Không có —" : "Chọn…") + "</option>" +
-        list.map(function (o) {
-          var label = f.opt === "KH" ? o.ma + " — " + o.ten : o.ten;
-          return '<option value="' + esc(o.ma) + '"' + (String(val) === String(o.ma) ? " selected" : "") + ">" + esc(label) + "</option>";
-        }).join("") + "</select>";
+      if (f.opt === "NV") {
+        input = '<select name="' + f.n + '"' + dis + ">" +
+          '<option value="">' + (f.blank ? "— Không có —" : "Chọn…") + "</option>" +
+          renderStaffOptionsHtml_(list, val, false) + "</select>";
+      } else {
+        input = '<select name="' + f.n + '"' + dis + ">" +
+          '<option value="">' + (f.blank ? "— Không có —" : "Chọn…") + "</option>" +
+          list.map(function (o) {
+            var label = f.opt === "KH" ? o.ma + " — " + o.ten : o.ten;
+            return '<option value="' + esc(o.ma) + '"' + (String(val) === String(o.ma) ? " selected" : "") + ">" + esc(label) + "</option>";
+          }).join("") + "</select>";
+      }
     } else if (f.t === "file_url") {
       input = '<div class="kh-file-row">' +
         '<input type="text" name="' + f.n + '" value="' + esc(val || "") + '" placeholder="Dán link hoặc chọn tệp tải lên…"' + dis + "/>" +
@@ -7078,7 +7637,10 @@
         return;
       }
     }
-    Object.keys(FORM.extra).forEach(function (k) { data[k] = FORM.extra[k]; });
+    Object.keys(FORM.extra).forEach(function (k) {
+      if (FORM.cfg.table === "DB_TAI_KHOAN_KH" && (k === "nhom_dv" || k === "nha_cung_cap" || k === "link_dang_nhap")) return;
+      data[k] = FORM.extra[k];
+    });
     var key = FORM.row ? (FORM.cfg.table === "DB_KHACH_HANG" ? (FORM.row.id || FORM.row.ma_kh) : FORM.row.id) : "";
 
     // Kiểm tra trùng ngày phía trình duyệt cho DB_LICH_SU_HOAT_DONG
@@ -7591,7 +8153,7 @@
       var opts = ((S.opts && S.opts.LOAI_HINH) || []).map(function (o) { return '<option value="' + esc(o.ma) + '">' + esc(o.ten) + "</option>"; }).join("");
       html = '<div class="kh-field"><span>Loại hình mới <em>*</em></span><select name="bulk_val" required><option value="">-- Chọn loại hình --</option>' + opts + '</select></div>';
     } else if (action === "phan_cong") {
-      var optsNv = ((S.opts && S.opts.NV) || []).map(function (o) { return '<option value="' + esc(o.ma) + '">' + esc(o.ten) + "</option>"; }).join("");
+      var optsNv = renderStaffOptionsHtml_((S.opts && S.opts.NV) || [], "", false);
       var optsVt = ((S.opts && S.opts.VAI_TRO) || []).map(function (o) { return '<option value="' + esc(o.ma) + '">' + esc(o.ten) + "</option>"; }).join("");
       html = '<div class="kh-field"><span>Nhân viên <em>*</em></span><select name="bulk_val" required><option value="">-- Chọn nhân viên --</option>' + optsNv + '</select></div>' +
              '<div class="kh-field"><span>Vai trò <em>*</em></span><select name="bulk_role" required>' + optsVt + '</select></div>';
@@ -8004,6 +8566,28 @@
 
     on("kh-p-lich", "click", childClick);
     on("kh-p-phi", "click", childClick);
+    on("kh-phi-status-bar", "click", function (e) {
+      var b = e.target.closest("[data-phi-status]");
+      if (!b) return;
+      PHI_STATUS_FILTER = b.getAttribute("data-phi-status") || "ALL";
+      renderDetail({ skipTaiKhoan: true });
+    });
+    on("kh-p-phi", "change", function (e) {
+      var kpSel = e.target.closest('select[name="kieu_phi"]');
+      if (!kpSel) return;
+      var rowWrap = kpSel.closest("[data-id]");
+      if (!rowWrap) return;
+      var kp = normKieuPhiClient_(kpSel.value);
+      var amtInp = rowWrap.querySelector('input[name="so_tien"]');
+      var cycSel = rowWrap.querySelector('select[name="loai_phi"]');
+      if (amtInp) {
+        amtInp.placeholder = kp === "CO_DINH" ? "Nhập số tiền (đ)" : (kp === "THEO_BAC" ? "Trống = theo bậc" : "Trống = phát sinh");
+      }
+      if (cycSel && rowWrap.getAttribute("data-id") === "__NEW__") {
+        if (kp === "PHAT_SINH" && cycSel.value === "THANG") cycSel.value = "";
+        else if (kp === "CO_DINH" && !cycSel.value) cycSel.value = "THANG";
+      }
+    });
     on("kh-p-pc", "click", childClick);
     on("kh-p-taikhoan", "click", childClick);
 
@@ -8115,18 +8699,14 @@
 
     on("kh-m-save-add", "click", saveAccountAndAddNext);
 
-    on("kh-tk-status-bar", "click", function (e) {
+    function handleTkStatusClick_(e) {
       var stBtn = e.target.closest("[data-tk-status]");
       if (!stBtn) return;
       TK_STATUS_FILTER = stBtn.getAttribute("data-tk-status") || "DANG_DUNG";
-      var bar = $("kh-tk-status-bar");
-      if (bar) {
-        bar.querySelectorAll("[data-tk-status]").forEach(function (b) {
-          b.classList.toggle("active", b === stBtn);
-        });
-      }
       renderTaiKhoan();
-    });
+    }
+    on("kh-tk-status-bar", "click", handleTkStatusClick_);
+    on("kh-tk-m-status-bar", "click", handleTkStatusClick_);
 
     function closeAllCardMenus() {
       document.querySelectorAll(".kh-card-dropdown").forEach(function (d) { d.style.display = "none"; });
@@ -8342,42 +8922,7 @@
       if ($("kh-btn-export-excel")) $("kh-btn-export-excel").click();
     });
 
-    // Mobile Filter Sheet & Overflow Menu — Tab Tài khoản (chi tiết KH)
-    on("kh-tk-m-filter-btn", "click", openTkFilterSheet_);
-    on("kh-tk-sheet-close", "click", closeTkFilterSheet_);
-    on("kh-tk-sheet-bg", "click", closeTkFilterSheet_);
-    on("kh-tk-sheet-reset", "click", function () {
-      if ($("kh-tk-mf-nhom")) $("kh-tk-mf-nhom").value = "ALL";
-      if ($("kh-tk-mf-status")) $("kh-tk-mf-status").value = "DANG_DUNG";
-    });
-    on("kh-tk-sheet-apply", "click", function () {
-      TK_FILTER = ($("kh-tk-mf-nhom") && $("kh-tk-mf-nhom").value) || "ALL";
-      TK_STATUS_FILTER = ($("kh-tk-mf-status") && $("kh-tk-mf-status").value) || "DANG_DUNG";
-      var stBar = $("kh-tk-status-bar");
-      if (stBar) {
-        stBar.querySelectorAll("[data-tk-status]").forEach(function (b) {
-          b.classList.toggle("active", b.getAttribute("data-tk-status") === TK_STATUS_FILTER);
-        });
-      }
-      closeTkFilterSheet_();
-      renderTaiKhoan();
-    });
-    on("kh-tk-active-chips", "click", function (e) {
-      var btn = e.target.closest("[data-tk-clear]");
-      if (!btn) return;
-      var k = btn.getAttribute("data-tk-clear");
-      if (k === "all" || k === "nhom") TK_FILTER = "ALL";
-      if (k === "all" || k === "status") {
-        TK_STATUS_FILTER = "DANG_DUNG";
-        var stBar = $("kh-tk-status-bar");
-        if (stBar) {
-          stBar.querySelectorAll("[data-tk-status]").forEach(function (b) {
-            b.classList.toggle("active", b.getAttribute("data-tk-status") === TK_STATUS_FILTER);
-          });
-        }
-      }
-      renderTaiKhoan();
-    });
+    // Mobile Overflow Menu — Tab Tài khoản (chi tiết KH)
     on("kh-tk-m-more-btn", "click", function (e) {
       e.stopPropagation();
       var m = $("kh-tk-m-more-menu");
@@ -8550,10 +9095,22 @@
         applyClientFilter();
       }
     },
+    openDetail: openDetail,
+    openCustomer: function (ma) {
+      if (!ma) return;
+      S.pendingOpenMa = ma;
+      if (typeof showPage === "function") showPage("khach-hang");
+    },
     onShow: function () {
       try { bindEventsOnce(); } catch (e) { console.error(e); }
       try { forceCloseAllModals(); } catch (e) {}
       if (typeof switchKhMainTab === "function") switchKhMainTab("list");
+      if (S.pendingOpenMa) {
+        var pMa = S.pendingOpenMa;
+        S.pendingOpenMa = "";
+        openDetail(pMa, false);
+        return;
+      }
       if (!S.ma) backToList();
       try { renderHead(); } catch (e) {}
       try { renderColMenu(); } catch (e) {}

@@ -464,6 +464,79 @@ window.AppUtils = (function () {
     return pairs.some(function (pair) { return can(pair[0], pair[1]); });
   }
 
+  function getInitials(name, fallback) {
+    var s = String(name || "").trim();
+    if (!s) return String(fallback || "NV").slice(0, 2).toUpperCase();
+    var parts = s.split(/\s+/).filter(Boolean);
+    var out = parts.slice(-2).map(function (w) { return w.charAt(0); }).join("").toUpperCase();
+    return out || String(fallback || "NV").slice(0, 2).toUpperCase();
+  }
+
+  function renderAvatar(opts) {
+    opts = opts || {};
+    var url = String(opts.url || "").trim();
+    var name = String(opts.name || "").trim();
+    var size = String(opts.size || "md").trim();
+    var extra = String(opts.extraClass || "").trim();
+    var title = opts.title != null ? String(opts.title) : name;
+    var fb = getInitials(name, opts.fallback || "NV");
+    var cls = "staff-avatar staff-avatar-" + size + (extra ? " " + extra : "");
+    var titleAttr = title ? ' title="' + esc(title) + '"' : "";
+    if (url && /^https?:\/\//i.test(url)) {
+      return '<span class="' + cls + '"' + titleAttr + '>' +
+        '<img src="' + esc(url) + '" alt="' + esc(name || "Avatar") + '" loading="lazy" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'inline-flex\'" />' +
+        '<span class="staff-avatar-fb" style="display:none">' + esc(fb) + '</span>' +
+      '</span>';
+    }
+    return '<span class="' + cls + '"' + titleAttr + '><span class="staff-avatar-fb">' + esc(fb) + '</span></span>';
+  }
+
+  function compressAvatarImage(file, maxSize, quality) {
+    maxSize = Number(maxSize) || 320;
+    quality = Number(quality) || 0.86;
+    return new Promise(function (resolve, reject) {
+      if (!file) { reject(new Error("Chưa chọn tệp ảnh")); return; }
+      if (!/^image\//i.test(file.type || "")) {
+        reject(new Error("Vui lòng chọn tệp hình ảnh (JPG, PNG, WebP)"));
+        return;
+      }
+      if (file.size > 12 * 1024 * 1024) {
+        reject(new Error("Ảnh gốc quá lớn (tối đa 12MB)"));
+        return;
+      }
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error("Không đọc được tệp ảnh")); };
+      reader.onload = function (ev) {
+        var img = new Image();
+        img.onerror = function () { reject(new Error("Tệp ảnh không hợp lệ hoặc bị hỏng")); };
+        img.onload = function () {
+          try {
+            var sw = img.naturalWidth || img.width;
+            var sh = img.naturalHeight || img.height;
+            if (!sw || !sh) { reject(new Error("Kích thước ảnh không hợp lệ")); return; }
+            var side = Math.min(sw, sh);
+            var sx = Math.floor((sw - side) / 2);
+            var sy = Math.floor((sh - side) / 2);
+            var target = Math.min(maxSize, side);
+            var canvas = document.createElement("canvas");
+            canvas.width = target;
+            canvas.height = target;
+            var ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, target, target);
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, target, target);
+            var dataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve({ base64: dataUrl, mimeType: "image/jpeg", size: target });
+          } catch (eC) {
+            reject(new Error("Không xử lý nén ảnh được: " + (eC.message || eC)));
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   return {
     esc: esc,
     normText: normText,
@@ -481,6 +554,9 @@ window.AppUtils = (function () {
     createCommissionController: createCommissionController,
     skeletonRows: skeletonRows,
     skeletonKpis: skeletonKpis,
+    getInitials: getInitials,
+    renderAvatar: renderAvatar,
+    compressAvatarImage: compressAvatarImage,
     setUser: setUser,
     getUser: getUser,
     can: can,
@@ -503,7 +579,7 @@ window.AppQuery = (function () {
 
   var TABLE_DEPS = {
     DB_GIAO_DICH: {
-      prefixes: ["invoices:", "invPay:", "payments:", "debt:", "dashboard:", "customers:pool", "commission:"],
+      prefixes: ["invoices:", "invPay:", "payments:", "debt:", "dashboard:", "customers:pool", "commission:", "me:"],
       storageKeys: ["bp_invoices_pool_v3", "bp_payments_pool_v2"],
       markBp: true
     },
@@ -536,7 +612,7 @@ window.AppQuery = (function () {
       storageKeys: ["kh_pool_cache", "kh_detail_cache_v1"]
     },
     DB_PHAN_CONG: {
-      prefixes: ["customers:", "staff:"],
+      prefixes: ["customers:", "staff:", "me:"],
       storageKeys: ["kh_pool_cache", "kh_detail_cache_v1"]
     },
     DB_TAI_KHOAN_KH: {
@@ -548,11 +624,11 @@ window.AppQuery = (function () {
       storageKeys: ["kh_detail_cache_v1"]
     },
     DB_NHAN_VIEN: {
-      prefixes: ["staff:", "commission:", "customers:"],
+      prefixes: ["staff:", "commission:", "customers:", "me:"],
       storageKeys: ["nv_pool_cache_v1"]
     },
     DB_HOA_HONG: {
-      prefixes: ["commission:", "staff:", "dashboard:"]
+      prefixes: ["commission:", "staff:", "dashboard:", "me:"]
     },
     DB_TAI_KHOAN: {
       prefixes: ["accounts:", "expenses:", "invoices:"]

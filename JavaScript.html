@@ -140,6 +140,8 @@ window.SheetsAPI = (function () {
     apiSaveStaffAuth: ["DB_NHAN_VIEN"],
     apiSetupInitialAdmin: ["DB_NHAN_VIEN"],
     apiChangePassword: ["DB_NHAN_VIEN"],
+    apiUpdateMyProfile: ["DB_NHAN_VIEN"],
+    apiUploadStaffAvatar: ["DB_NHAN_VIEN"],
     apiBatchAddAssignments: ["DB_PHAN_CONG"],
     apiHandoverStaffAssignments: ["DB_PHAN_CONG", "DB_NHAN_VIEN"]
   };
@@ -238,6 +240,9 @@ window.SheetsAPI = (function () {
     login: function (payload) { return run("apiLogin", payload || {}); },
     logout: function () { return run("apiLogout", {}); },
     changePassword: function (payload) { return run("apiChangePassword", payload || {}); },
+    getMyProfile: function (params, opts) { return run("apiGetMyProfile", params || {}, opts); },
+    updateMyProfile: function (payload) { return run("apiUpdateMyProfile", payload || {}); },
+    uploadStaffAvatar: function (payload) { return run("apiUploadStaffAvatar", payload || {}); },
     saveStaffAuth: function (payload) { return run("apiSaveStaffAuth", payload || {}); },
     bootstrap: function () { return run("apiBootstrap", {}); },
     getAuditLogs: function (params) { return run("apiGetAuditLogs", params || {}); },
@@ -366,7 +371,8 @@ var titles = {
   "nhan-vien": "Nhân viên",
   "tai-khoan": "Tài khoản NH",
   "thong-tin-dn": "Thông tin DN",
-  "he-thong": "Hệ thống & Nhật ký"
+  "he-thong": "Hệ thống & Nhật ký",
+  "ho-so-ca-nhan": "Thiết lập tài khoản"
 };
 
 function applyTheme_(mode) {
@@ -450,6 +456,7 @@ function canAccessPage(id) {
   if (id === "nhan-vien") return AppUtils.can("nhan_vien", "view");
   if (id === "thong-tin-dn") return AppUtils.can("thong_tin_dn", "view");
   if (id === "he-thong") return AppUtils.can("he_thong", "view_audit") || AppUtils.can("he_thong", "archive_data");
+  if (id === "ho-so-ca-nhan") return true;
   return true;
 }
 
@@ -575,6 +582,7 @@ async function loadPageData(id) {
     if (id === "tai-khoan") await renderTaiKhoan();
     if (id === "thong-tin-dn") await renderThongTinDn();
     if (id === "he-thong" && window.AC_SYS) await AC_SYS.onShow();
+    if (id === "ho-so-ca-nhan" && window.AC_ME) await AC_ME.onShow();
   } catch (err) {
     console.error(err);
     if (window.UI && UI.toast) {
@@ -2051,13 +2059,26 @@ window.AC_AUTH = (function () {
     if (row) row.style.display = (sel && sel.value) ? "none" : "flex";
   }
 
+  function renderUserAvatarTarget_(el, url, initials, name) {
+    if (!el) return;
+    if (url && /^https?:\/\//i.test(url)) {
+      el.innerHTML =
+        '<img src="' + escapeHtml(url) + '" alt="' + escapeHtml(name) + '" onerror="this.remove();this.parentNode&&(this.parentNode.textContent=this.parentNode.getAttribute(\'data-fb\')||\'NV\')" />';
+      el.setAttribute("data-fb", initials);
+    } else {
+      el.textContent = initials;
+      el.removeAttribute("data-fb");
+    }
+  }
+
   function updateUserUi(user) {
     if (!user) return;
     var name = user.ho_ten || user.username || "Nhân viên";
     var roleText = ROLE_LABELS[user.role_code] || user.chuc_danh || user.role_code || "Nhân viên";
     var initials = name.split(/\s+/).filter(Boolean).slice(-2).map(function (w) { return w.charAt(0); }).join("").toUpperCase() || "NV";
-    if ($("sidebar-user-avatar")) $("sidebar-user-avatar").textContent = initials;
-    if ($("topbar-user-avatar")) $("topbar-user-avatar").textContent = initials;
+    var avatarUrl = String(user.avatar_url || "").trim();
+    renderUserAvatarTarget_($("sidebar-user-avatar"), avatarUrl, initials, name);
+    renderUserAvatarTarget_($("topbar-user-avatar"), avatarUrl, initials, name);
     if ($("sidebar-user-name")) {
       $("sidebar-user-name").textContent = name;
       $("sidebar-user-name").title = name + " (@" + (user.username || "") + ")";
@@ -2065,6 +2086,15 @@ window.AC_AUTH = (function () {
     if ($("sidebar-user-role")) $("sidebar-user-role").textContent = roleText;
     if ($("topbar-menu-name")) $("topbar-menu-name").textContent = name;
     if ($("topbar-menu-sub")) $("topbar-menu-sub").textContent = roleText + (user.username ? " - @" + user.username : "");
+  }
+
+  function patchCurrentUser(partial) {
+    var cur = (window.AppUtils && AppUtils.getUser) ? (AppUtils.getUser() || {}) : (window._CURRENT_USER || {});
+    var next = Object.assign({}, cur, partial || {});
+    if (window.AppUtils && AppUtils.setUser) AppUtils.setUser(next);
+    else window._CURRENT_USER = next;
+    updateUserUi(next);
+    return next;
   }
 
   function applyPermissionsToDom() {
@@ -2115,6 +2145,10 @@ window.AC_AUTH = (function () {
     if (!skipBootstrap) {
       try {
         var boot = await SheetsAPI.bootstrap();
+        if (boot && boot.user) {
+          if (window.AppUtils && AppUtils.setUser) AppUtils.setUser(boot.user);
+          updateUserUi(boot.user);
+        }
         if (boot && boot.company_profile) {
           window._COMPANY_PROFILE = boot.company_profile;
           applySidebarCompanyLogo(boot.company_profile);
@@ -2307,6 +2341,8 @@ window.AC_AUTH = (function () {
     logout: logout,
     onSessionExpired: onSessionExpired,
     applyPermissionsToDom: applyPermissionsToDom,
+    updateUserUi: updateUserUi,
+    patchCurrentUser: patchCurrentUser,
     openChangePasswordModal: openChangePasswordModal,
     closeChangePasswordModal: closeChangePasswordModal,
     submitChangePassword: submitChangePassword
@@ -2577,9 +2613,7 @@ function toggleTopbarUserMenu(evt) {
 
 function openAccountSettingsPage() {
   closeTopbarUserMenu();
-  if (typeof uiToast === "function") {
-    uiToast("Tính năng Thiết lập tài khoản cá nhân đang được phát triển", "info");
-  }
+  showPage("ho-so-ca-nhan");
 }
 
 document.addEventListener("click", function (e) {

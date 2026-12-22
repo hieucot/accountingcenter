@@ -530,26 +530,37 @@
     <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:14px">
       <div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">
         <button type="button" class="btn btn-outline btn-sm" onclick="NV.backToList()">← Quay lại danh sách</button>
-        <div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <h1 id="nv-d-name" style="margin:0;font-size:1.35rem;letter-spacing:-0.01em">—</h1>
-            <code class="mono" id="nv-d-ma" style="font-size:12px;padding:2px 7px;background:var(--secondary);border:1px solid var(--border);border-radius:var(--radius-xs)">—</code>
-            <span id="nv-d-status"></span>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="ac-avatar-box" id="nv-d-avatar-box">
+            <button type="button" class="ac-avatar-trigger" id="nv-d-avatar-trigger" onclick="NV.triggerInfoAvatarUpload()" title="Ảnh đại diện nhân viên" aria-label="Đổi ảnh đại diện nhân viên" disabled>
+              <div id="nv-d-avatar" class="staff-avatar staff-avatar-lg"><span class="staff-avatar-fb">—</span></div>
+              <span class="ac-avatar-cam" id="nv-d-avatar-cam" hidden aria-hidden="true">
+                <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </span>
+            </button>
+            <button type="button" class="ac-avatar-rm" id="nv-d-avatar-rm" onclick="NV.removeInfoAvatar(event)" hidden title="Gỡ ảnh đại diện" aria-label="Gỡ ảnh đại diện">
+              <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+            <input type="file" id="nv-info-avatar-file" accept="image/*" hidden onchange="NV.onInfoAvatarFileSelected(this)" />
           </div>
-          <div id="nv-d-sub" style="font-size:12.5px;color:var(--muted);margin-top:3px">—</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <h1 id="nv-d-name" style="margin:0;font-size:1.35rem;letter-spacing:-0.01em">—</h1>
+              <code class="mono" id="nv-d-ma" style="font-size:12px;padding:2px 7px;background:var(--secondary);border:1px solid var(--border);border-radius:var(--radius-xs)">—</code>
+              <span id="nv-d-status"></span>
+            </div>
+            <div id="nv-d-sub" style="font-size:12.5px;color:var(--muted);margin-top:3px">—</div>
+          </div>
         </div>
       </div>
-      <button type="button" class="btn btn-outline btn-sm" data-perm-module="nhan_vien" data-perm-action="edit" onclick="NV.editCurrent()">Sửa nhân viên</button>
     </div>
 
-    <!-- Info bar -->
-    <div class="card" style="padding:12px 16px;margin-bottom:14px">
-      <div id="nv-d-info-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 16px;font-size:13px"></div>
-    </div>
-
-    <!-- Detail Tabs -->
-    <div class="detail-tabs" style="margin-bottom:12px">
-      <button type="button" class="detail-tab active" data-nv-tab="kh" onclick="NV.switchTab('kh')">
+    <!-- Detail Tabs: Thông tin cá nhân (mặc định) | Khách hàng đảm nhận | Hoa hồng nhân viên -->
+    <div class="detail-tabs" style="margin-bottom:12px" role="tablist" aria-label="Chi tiết nhân viên">
+      <button type="button" class="detail-tab active" data-nv-tab="info" onclick="NV.switchTab('info')">
+        Thông tin cá nhân
+      </button>
+      <button type="button" class="detail-tab" data-nv-tab="kh" onclick="NV.switchTab('kh')">
         Khách hàng đảm nhận <span class="bp-tab-badge" id="nv-tab-kh-cnt">0</span>
       </button>
       <button type="button" class="detail-tab" data-nv-tab="hh" onclick="NV.switchTab('hh')">
@@ -557,8 +568,167 @@
       </button>
     </div>
 
-    <!-- TAB 1: KHÁCH HÀNG ĐẢM NHẬN -->
-    <div class="detail-panel active" id="nv-p-kh">
+    <!-- TAB 1: THÔNG TIN CÁ NHÂN (Mặc định + Inline View / Edit) -->
+    <div class="detail-panel active" id="nv-p-info">
+      <div class="card ac-profile-card">
+        <div class="ac-profile-head">
+          <div>
+            <h2>Thông tin cá nhân</h2>
+            <p id="nv-info-desc">Hồ sơ cá nhân, thông tin nhân sự và tài khoản nhận lương / hoa hồng</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="nv-info-edit-btn" data-perm-module="nhan_vien" data-perm-action="edit" onclick="NV.setInfoEditMode(true)" style="display:inline-flex;align-items:center;gap:6px">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            <span>Chỉnh sửa</span>
+          </button>
+        </div>
+
+        <!-- VIEW MODE -->
+        <div id="nv-info-view" class="ac-profile-body">
+          <div class="ac-section-block">
+            <div class="ac-section-head">
+              <div class="ac-section-title">Thông tin liên hệ</div>
+            </div>
+            <div class="ac-info-grid" id="nv-info-view-personal"></div>
+          </div>
+          <div class="ac-section-block">
+            <div class="ac-section-head">
+              <div class="ac-section-title">Thông tin nhân sự</div>
+            </div>
+            <div class="ac-info-grid" id="nv-info-view-hr"></div>
+          </div>
+          <div class="ac-section-block">
+            <div class="ac-section-head">
+              <div>
+                <div class="ac-section-title">Tài khoản ngân hàng nhận lương / hoa hồng</div>
+                <div class="ac-section-desc">Sử dụng mã VietQR để chuyển khoản nhanh</div>
+              </div>
+            </div>
+            <div id="nv-info-view-bank"></div>
+          </div>
+        </div>
+
+        <!-- INLINE EDIT MODE -->
+        <form id="nv-info-form" hidden onsubmit="NV.saveInfoInline(event)">
+          <input type="hidden" id="nv-info-id" value="">
+          <input type="hidden" id="nv-info-avatar-url" value="">
+          <input type="hidden" id="nv-info-bank-code" value="">
+          <input type="hidden" id="nv-info-bank-short" value="">
+          <input type="hidden" id="nv-info-bank-bin" value="">
+          <input type="hidden" id="nv-info-bank-logo" value="">
+          <div class="ac-profile-body">
+            <div class="ac-section-block">
+              <div class="ac-section-head">
+                <div class="ac-section-title">Thông tin liên hệ</div>
+                <span class="ac-section-desc" style="margin-top:0">Nhấn vào khung ảnh đại diện ở trên để đổi hoặc gỡ ảnh</span>
+              </div>
+              <div class="ac-form-grid">
+                <div class="field">
+                  <label for="nv-info-ten">Họ và tên <em>*</em></label>
+                  <input type="text" id="nv-info-ten" required placeholder="Nguyễn Văn A" />
+                </div>
+                <div class="field">
+                  <label for="nv-info-sdt">Số điện thoại</label>
+                  <input type="text" id="nv-info-sdt" class="mono" placeholder="09xxxx" />
+                </div>
+                <div class="field">
+                  <label for="nv-info-email">Email</label>
+                  <input type="email" id="nv-info-email" placeholder="nhanvien@congty.vn" />
+                </div>
+                <div class="field">
+                  <label for="nv-info-ngaysinh">Ngày sinh</label>
+                  <input type="date" id="nv-info-ngaysinh" />
+                </div>
+                <div class="field ac-form-span-2">
+                  <label for="nv-info-diachi">Địa chỉ</label>
+                  <input type="text" id="nv-info-diachi" placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố" />
+                </div>
+              </div>
+            </div>
+
+            <div class="ac-section-block">
+              <div class="ac-section-head">
+                <div class="ac-section-title">Thông tin nhân sự</div>
+              </div>
+              <div class="ac-form-grid">
+                <div class="field">
+                  <label for="nv-info-ma">Mã nhân viên <em>*</em></label>
+                  <input type="text" id="nv-info-ma" required class="mono" placeholder="NV01" style="text-transform:uppercase" />
+                </div>
+                <div class="field">
+                  <label for="nv-info-chucdanh">Chức danh</label>
+                  <input type="text" id="nv-info-chucdanh" placeholder="Kế toán viên / Trưởng nhóm…" />
+                </div>
+                <div class="field">
+                  <label for="nv-info-lam">Ngày vào làm</label>
+                  <input type="date" id="nv-info-lam" onchange="NV.updateInfoStatusPreview()" />
+                </div>
+                <div class="field">
+                  <label for="nv-info-nghi">Ngày nghỉ việc</label>
+                  <input type="date" id="nv-info-nghi" onchange="NV.updateInfoStatusPreview()" />
+                </div>
+                <div class="field ac-form-span-2">
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--muted-bg);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12.5px">
+                    <span style="color:var(--muted-foreground)">Trạng thái tính theo ngày làm &amp; nghỉ:</span>
+                    <span id="nv-info-status-preview"><span class="pill pill-ok">Đang làm</span></span>
+                  </div>
+                </div>
+                <div class="field ac-form-span-2">
+                  <label for="nv-info-ghichu">Ghi chú</label>
+                  <input type="text" id="nv-info-ghichu" placeholder="Ghi chú thêm…" />
+                </div>
+              </div>
+            </div>
+
+            <div class="ac-section-block">
+              <div class="ac-section-head">
+                <div class="ac-section-title">Tài khoản ngân hàng nhận lương / hoa hồng</div>
+              </div>
+              <div class="field">
+                <label>Ngân hàng</label>
+                <div class="ac-bank-picker" id="nv-info-bank-picker">
+                  <div class="ac-bank-selected" id="nv-info-bank-selected" onclick="NV.toggleInfoBankDropdown()">
+                    <span style="color:var(--muted-foreground);font-size:13px">— Nhấp để chọn ngân hàng —</span>
+                  </div>
+                  <div class="ac-bank-dropdown" id="nv-info-bank-dropdown" hidden>
+                    <div class="ac-bank-search-wrap">
+                      <input type="search" id="nv-info-bank-search" placeholder="Tìm tên viết tắt hoặc tên ngân hàng…" oninput="NV.filterInfoBankList(this.value)" autocomplete="off" />
+                    </div>
+                    <div class="ac-bank-list" id="nv-info-bank-list"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="ac-form-grid">
+                <div class="field">
+                  <label for="nv-info-sotk">Số tài khoản</label>
+                  <input type="text" id="nv-info-sotk" class="mono" placeholder="0987654321" oninput="NV.updateInfoQrPreview()" />
+                </div>
+                <div class="field">
+                  <label for="nv-info-chutk">Chủ tài khoản</label>
+                  <input type="text" id="nv-info-chutk" placeholder="NGUYEN VAN A" style="text-transform:uppercase" oninput="NV.updateInfoQrPreview()" />
+                </div>
+              </div>
+              <div id="nv-info-qr-wrap" class="ac-qr-box" hidden>
+                <div class="ac-qr-paper">
+                  <img id="nv-info-qr-img" src="" alt="Xem trước mã VietQR" />
+                </div>
+                <div style="flex:1;min-width:160px;display:flex;flex-direction:column;gap:4px">
+                  <div style="font-size:12.5px;font-weight:600;color:var(--foreground)" id="nv-info-qr-title">VietQR</div>
+                  <div class="mono" style="font-size:13px;font-weight:600;color:var(--foreground)" id="nv-info-qr-acc">—</div>
+                  <div style="font-size:12px;color:var(--muted-foreground)" id="nv-info-qr-holder">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ac-profile-foot">
+            <button type="button" class="btn btn-outline btn-sm" onclick="NV.setInfoEditMode(false)">Hủy</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="nv-info-save-btn">Lưu thay đổi</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 2: KHÁCH HÀNG ĐẢM NHẬN -->
+    <div class="detail-panel" id="nv-p-kh" hidden>
       <!-- Banner cảnh báo bàn giao khi NV đã nghỉ việc mà vẫn còn KH đảm nhận -->
       <div id="nv-handover-alert" class="nv-ho-alert" hidden role="alert">
         <div class="nv-ho-alert-left">
@@ -568,37 +738,49 @@
         <button type="button" class="btn btn-primary btn-sm" data-perm-module="nhan_vien" data-perm-action="edit" onclick="NV.openHandoverModal()">Bàn giao ngay</button>
       </div>
 
-      <div class="card" style="padding:10px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:240px">
-            <input type="search" id="nv-kh-search" class="nv-input" style="flex:1;min-width:190px;max-width:280px" placeholder="Tìm mã KH, tên KH, MST, ghi chú…" oninput="NV.onKhSearch(this.value)" />
-            <div class="nv-seg" id="nv-kh-status-seg" role="group" aria-label="Lọc trạng thái phân công">
-              <button type="button" class="nv-seg-btn active" data-kh-status="active" onclick="NV.setKhStatusFilter('active')">Đang đảm nhận</button>
-              <button type="button" class="nv-seg-btn" data-kh-status="ended" onclick="NV.setKhStatusFilter('ended')">Đã kết thúc</button>
-              <button type="button" class="nv-seg-btn" data-kh-status="all" onclick="NV.setKhStatusFilter('all')">Tất cả</button>
-            </div>
-            <select id="nv-kh-role-filter" class="nv-input" style="width:135px" onchange="NV.onKhRoleChange(this.value)" aria-label="Lọc vai trò">
-              <option value="">Tất cả vai trò</option>
-              <option value="CHINH">Chính</option>
-              <option value="PHU">Phụ</option>
-            </select>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <div id="nv-kh-summary" style="font-size:12.5px;color:var(--muted)">—</div>
+      <div class="card ac-m-toolbar">
+        <div class="ac-m-top-row">
+          <input type="search" id="nv-kh-search" class="nv-input ac-m-search" placeholder="Tìm mã KH, tên KH, MST, ghi chú…" oninput="NV.onKhSearch(this.value)" />
+          <div class="ac-m-top-actions">
+            <button type="button" class="btn btn-outline btn-sm ac-m-filter-btn" id="nv-kh-filter-toggle" aria-expanded="false" onclick="NV.toggleKhFilterPanel()">
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+              <span>Bộ lọc</span>
+              <span class="ac-m-filter-badge" id="nv-kh-filter-badge" hidden>0</span>
+            </button>
+            <div id="nv-kh-summary" class="ac-m-desktop-only" style="font-size:12.5px;color:var(--muted)">—</div>
             <button type="button" class="btn btn-outline btn-sm nv-tool-btn" id="nv-kh-btn-export" onclick="NV.exportStaffCustomersExcel()" title="Xuất danh sách khách hàng theo bộ lọc ra Excel" aria-label="Xuất Excel theo bộ lọc">
               <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             </button>
-            <button type="button" class="btn btn-outline btn-sm" id="nv-handover-btn" data-perm-module="nhan_vien" data-perm-action="edit" onclick="NV.openHandoverModal()" hidden>Bàn giao</button>
-            <button type="button" class="btn btn-primary btn-sm" data-perm-module="nhan_vien" data-perm-action="edit" onclick="NV.openPcModal()">+ Thêm phân công</button>
+            <button type="button" class="btn btn-outline btn-sm ac-m-desktop-only" id="nv-handover-btn" data-perm-module="nhan_vien" data-perm-action="edit" onclick="NV.openHandoverModal()" hidden>Bàn giao</button>
+            <button type="button" class="btn btn-primary btn-sm ac-m-export-btn" data-perm-module="nhan_vien" data-perm-action="edit" onclick="NV.openPcModal()" title="Thêm phân công" aria-label="Thêm phân công" style="display:inline-flex;align-items:center;gap:4px">
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              <span class="ac-m-btn-text">Thêm phân công</span>
+            </button>
           </div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;padding-top:8px;border-top:1px solid var(--border)">
-          <span style="color:var(--muted-foreground);font-weight:500">Từ ngày:</span>
-          <input type="date" id="nv-kh-from" class="nv-kh-date" />
-          <span style="color:var(--muted-foreground);font-weight:500">Đến ngày:</span>
-          <input type="date" id="nv-kh-to" class="nv-kh-date" />
+        <div class="ac-m-filter-body is-collapsed-mobile" id="nv-kh-filter-body">
+          <div class="nv-seg" id="nv-kh-status-seg" role="group" aria-label="Lọc trạng thái phân công">
+            <button type="button" class="nv-seg-btn active" data-kh-status="active" onclick="NV.setKhStatusFilter('active')">Đang đảm nhận</button>
+            <button type="button" class="nv-seg-btn" data-kh-status="ended" onclick="NV.setKhStatusFilter('ended')">Đã kết thúc</button>
+            <button type="button" class="nv-seg-btn" data-kh-status="all" onclick="NV.setKhStatusFilter('all')">Tất cả</button>
+          </div>
+          <select id="nv-kh-role-filter" class="nv-input" style="width:135px" onchange="NV.onKhRoleChange(this.value)" aria-label="Lọc vai trò">
+            <option value="">Tất cả vai trò</option>
+            <option value="CHINH">Chính</option>
+            <option value="PHU">Phụ</option>
+          </select>
+          <div class="ac-m-filter-dates">
+            <span class="ac-m-filter-dates-lbl">Từ ngày</span>
+            <input type="date" id="nv-kh-from" class="nv-kh-date" aria-label="Từ ngày" />
+            <span class="ac-m-filter-dates-lbl">Đến ngày</span>
+            <input type="date" id="nv-kh-to" class="nv-kh-date" aria-label="Đến ngày" />
+          </div>
           <button type="button" class="btn btn-outline btn-sm" onclick="NV.reloadDetail()">Lọc ngày</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="NV.clearKhFilter()">Đặt lại</button>
+          <button type="button" class="btn btn-outline btn-sm ac-m-desktop-only" onclick="NV.clearKhFilter()">Đặt lại</button>
+          <div class="ac-m-filter-foot">
+            <button type="button" class="btn btn-outline btn-sm" onclick="NV.clearKhFilter()">Đặt lại</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="NV.toggleKhFilterPanel(false)">Đóng</button>
+          </div>
         </div>
       </div>
 
@@ -626,10 +808,27 @@
       </div>
     </div>
 
-    <!-- TAB 2: HOA HỒNG NHÂN VIÊN -->
+    <!-- TAB 3: HOA HỒNG NHÂN VIÊN -->
     <div class="detail-panel" id="nv-p-hh" hidden>
-      <div class="card nv-hh-toolbar">
-        <div class="nv-hh-filters">
+      <div class="card ac-m-toolbar">
+        <div class="ac-m-top-row">
+          <input type="search" id="nv-hh-search" class="nv-input ac-m-search" placeholder="Tìm khách hàng, số HĐ, nội dung…" oninput="NV.onHhSearch()" />
+          <div class="ac-m-top-actions">
+            <button type="button" class="btn btn-outline btn-sm ac-m-filter-btn" id="nv-hh-filter-toggle" aria-expanded="false" onclick="NV.toggleHhFilterPanel()">
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+              <span>Bộ lọc</span>
+              <span class="ac-m-filter-badge" id="nv-hh-filter-badge" hidden>0</span>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm ac-m-export-btn" id="nv-hh-add-btn" onclick="NV.openHhModal()" title="Thêm hoa hồng" aria-label="Thêm hoa hồng" style="display:inline-flex;align-items:center;gap:4px">
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              <span class="ac-m-btn-text">Thêm hoa hồng</span>
+            </button>
+            <button type="button" class="btn btn-outline btn-sm ac-m-btn-icon-only ac-m-desktop-only" onclick="NV.reloadDetail()" title="Làm mới dữ liệu hoa hồng" aria-label="Làm mới dữ liệu hoa hồng">
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="ac-m-filter-body is-collapsed-mobile" id="nv-hh-filter-body">
           <div class="nv-seg" id="nv-hh-presets">
             <button type="button" class="nv-seg-btn active" data-hh-preset="month" onclick="NV.setHhPreset('month')">Tháng này</button>
             <button type="button" class="nv-seg-btn" data-hh-preset="prev_month" onclick="NV.setHhPreset('prev_month')">Tháng trước</button>
@@ -638,22 +837,20 @@
             <button type="button" class="nv-seg-btn" data-hh-preset="custom" onclick="NV.setHhPreset('custom')">Tùy chọn</button>
           </div>
           <input type="month" id="nv-hh-month" class="nv-input mono" onchange="NV.onHhMonthChange()" title="Chọn tháng tính hoa hồng" />
-          <div id="nv-hh-custom-range" style="display:none;align-items:center;gap:6px;font-size:12.5px">
-            <input type="date" id="nv-hh-from" class="nv-input" />
-            <span style="color:var(--muted)">→</span>
-            <input type="date" id="nv-hh-to" class="nv-input" />
+          <div id="nv-hh-custom-range" class="ac-m-filter-dates" style="display:none">
+            <input type="date" id="nv-hh-from" class="nv-input" aria-label="Từ ngày" />
+            <input type="date" id="nv-hh-to" class="nv-input" aria-label="Đến ngày" />
             <button type="button" class="btn btn-primary btn-sm" onclick="NV.reloadDetail()">Lọc</button>
           </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <select id="nv-hh-status-filter" class="nv-input" onchange="NV.renderHhTable()" style="width:155px">
+          <select id="nv-hh-status-filter" class="nv-input" onchange="NV.renderHhTable()" style="width:155px" aria-label="Lọc trạng thái hoa hồng">
             <option value="">Tất cả trạng thái</option>
             <option value="CHO_CHI_TRA">Chờ chi trả</option>
             <option value="DA_CHI_TRA">Đã chi trả</option>
           </select>
-          <input type="search" id="nv-hh-search" class="nv-input" placeholder="Tìm khách hàng, số HĐ, nội dung…" oninput="NV.onHhSearch()" style="min-width:210px" />
-          <button type="button" class="btn btn-primary btn-sm" id="nv-hh-add-btn" onclick="NV.openHhModal()">+ Thêm hoa hồng</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="NV.reloadDetail()" title="Làm mới dữ liệu hoa hồng">↻</button>
+          <div class="ac-m-filter-foot">
+            <button type="button" class="btn btn-outline btn-sm" onclick="NV.clearHhFilter()">Đặt lại</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="NV.toggleHhFilterPanel(false)">Đóng</button>
+          </div>
         </div>
       </div>
 
@@ -711,7 +908,7 @@
 
   <!-- MODAL THÊM / SỬA NHÂN VIÊN -->
   <div id="nv-modal-bg" class="ui-dialog-bg" hidden onclick="NV.closeModal()"></div>
-  <div id="nv-modal" class="ui-dialog" hidden role="dialog" aria-modal="true">
+  <div id="nv-modal" class="ui-dialog" hidden role="dialog" aria-modal="true" style="width:min(620px,calc(100vw - 24px));max-width:620px;max-height:90vh">
     <div class="ui-dialog-head">
       <h3 id="nv-modal-title">Thêm nhân viên</h3>
       <button type="button" class="ui-dialog-close" onclick="NV.closeModal()" title="Đóng" aria-label="Đóng">
@@ -720,6 +917,23 @@
     </div>
     <form id="nv-form" onsubmit="NV.save(event)" class="ui-dialog-body">
       <input type="hidden" id="nv-f-id" value="">
+      <input type="hidden" id="nv-f-avatar-url" value="">
+      <input type="hidden" id="nv-bank-code" value="">
+      <input type="hidden" id="nv-bank-short" value="">
+      <input type="hidden" id="nv-bank-bin" value="">
+      <input type="hidden" id="nv-bank-logo" value="">
+      <div style="display:flex;align-items:center;gap:14px;padding:10px 12px;background:var(--muted-bg);border:1px solid var(--border);border-radius:var(--radius-md)">
+        <div id="nv-f-avatar-preview" class="staff-avatar staff-avatar-lg"><span class="staff-avatar-fb">NV</span></div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:12.5px;font-weight:600;color:var(--foreground)">Ảnh đại diện</div>
+          <div style="font-size:11.5px;color:var(--muted-foreground);margin-top:2px">Tự động cắt vuông &amp; nén nhẹ trước khi lưu lên Google Drive.</div>
+          <div style="display:flex;gap:6px;margin-top:8px">
+            <button type="button" class="btn btn-outline btn-xs" id="nv-avatar-upload-btn" onclick="NV.triggerAvatarUpload()">Tải ảnh</button>
+            <button type="button" class="btn btn-outline btn-xs" id="nv-avatar-remove-btn" onclick="NV.removeAvatar()" hidden>Gỡ ảnh</button>
+            <input type="file" id="nv-f-avatar-file" accept="image/*" hidden onchange="NV.onAvatarFileSelected(this)" />
+          </div>
+        </div>
+      </div>
       <div class="field-row" style="gap:12px">
         <div class="field" style="flex:0 0 140px">
           <label>Mã nhân viên <em>*</em></label>
@@ -740,9 +954,46 @@
           <input type="text" id="nv-f-sdt" placeholder="09xxxx" />
         </div>
       </div>
+      <div class="field-row" style="gap:12px">
+        <div class="field" style="flex:1">
+          <label>Email</label>
+          <input type="email" id="nv-f-email" placeholder="nhanvien@congty.vn" />
+        </div>
+        <div class="field" style="flex:1">
+          <label>Ngày sinh</label>
+          <input type="date" id="nv-f-ngaysinh" />
+        </div>
+      </div>
       <div class="field">
-        <label>Email</label>
-        <input type="email" id="nv-f-email" placeholder="nhanvien@congty.vn" />
+        <label>Địa chỉ</label>
+        <input type="text" id="nv-f-diachi" placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố" />
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:10px">
+        <div style="font-size:12.5px;font-weight:600;color:var(--foreground)">Tài khoản ngân hàng nhận lương / hoa hồng</div>
+        <div class="field">
+          <label>Ngân hàng</label>
+          <div class="ac-bank-picker" id="nv-bank-picker">
+            <div class="ac-bank-selected" id="nv-bank-selected" onclick="NV.toggleBankDropdown()">
+              <span style="color:var(--muted-foreground);font-size:13px">— Nhấp để chọn ngân hàng —</span>
+            </div>
+            <div class="ac-bank-dropdown" id="nv-bank-dropdown" hidden>
+              <div class="ac-bank-search-wrap">
+                <input type="search" id="nv-bank-search" placeholder="Tìm tên viết tắt hoặc tên ngân hàng…" oninput="NV.filterBankList(this.value)" autocomplete="off" />
+              </div>
+              <div class="ac-bank-list" id="nv-bank-list"></div>
+            </div>
+          </div>
+        </div>
+        <div class="field-row" style="gap:12px">
+          <div class="field" style="flex:1">
+            <label>Số tài khoản</label>
+            <input type="text" id="nv-f-sotk" class="mono" placeholder="0987654321" />
+          </div>
+          <div class="field" style="flex:1">
+            <label>Chủ tài khoản</label>
+            <input type="text" id="nv-f-chutk" placeholder="NGUYEN VAN A" style="text-transform:uppercase" />
+          </div>
+        </div>
       </div>
       <div class="field-row" style="gap:12px">
         <div class="field" style="flex:1">
@@ -767,6 +1018,31 @@
         <button type="submit" class="btn btn-primary btn-sm" id="nv-save-btn">Lưu nhân viên</button>
       </div>
     </form>
+  </div>
+
+  <!-- MODAL XEM MÃ VIETQR CHUYỂN KHOẢN NHÂN VIÊN -->
+  <div id="nv-qr-modal-bg" class="ui-dialog-bg" hidden onclick="NV.closeQrModal()" style="z-index:1400"></div>
+  <div id="nv-qr-modal" class="ui-dialog ui-dialog-sm" hidden role="dialog" aria-modal="true" style="z-index:1401">
+    <div class="ui-dialog-head">
+      <h3 id="nv-qr-modal-title">Mã VietQR chuyển khoản</h3>
+      <button type="button" class="ui-dialog-close" onclick="NV.closeQrModal()" title="Đóng" aria-label="Đóng">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="ui-dialog-body" style="align-items:center;text-align:center;gap:12px">
+      <div class="ac-qr-paper" style="padding:10px">
+        <img id="nv-qr-modal-img" src="" alt="VietQR nhân viên" style="width:210px;height:210px" />
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <div id="nv-qr-modal-bank" style="font-size:13px;font-weight:600;color:var(--foreground)">—</div>
+        <div id="nv-qr-modal-acc" class="mono" style="font-size:15px;font-weight:700;color:var(--foreground)">—</div>
+        <div id="nv-qr-modal-holder" style="font-size:12.5px;color:var(--muted-foreground)">—</div>
+      </div>
+      <div style="display:flex;gap:8px;width:100%;justify-content:center;padding-top:6px;border-top:1px solid var(--border)">
+        <button type="button" class="btn btn-outline btn-sm" onclick="NV.copyQrAcc()">Sao chép STK</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="NV.closeQrModal()">Đóng</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL CẤU HÌNH TÀI KHOẢN & MA TRẬN PHÂN QUYỀN -->
@@ -1028,7 +1304,8 @@ window.NV = (function () {
     filtered: [],
     currentKey: "",
     currentStaff: null,
-    activeTab: "kh",
+    activeTab: "info",
+    infoEditing: false,
     detailLoaded: false,
     khList: [],
     khPage: 1,
@@ -1592,9 +1869,12 @@ window.NV = (function () {
           '</div>' +
         '</div>';
       }
+      var avSmall = window.AppUtils
+        ? AppUtils.renderAvatar({ url: n.avatar_url, name: n.ho_ten || n.ma_nv, size: "sm" })
+        : '';
       return '<tr style="cursor:pointer" onclick="NV.openDetail(\'' + esc(key) + '\')">' +
         '<td><span class="mono" style="font-weight:600;">' + esc(n.ma_nv) + '</span></td>' +
-        '<td><span style="font-weight:600;">' + esc(n.ho_ten) + '</span></td>' +
+        '<td><div style="display:flex;align-items:center;gap:8px;min-width:0">' + avSmall + '<span style="font-weight:600;">' + esc(n.ho_ten) + '</span></div></td>' +
         '<td>' + esc(n.chuc_danh || "—") + '</td>' +
         '<td>' + esc(contact) + '</td>' +
         '<td>' + accHtml + '</td>' +
@@ -1612,11 +1892,17 @@ window.NV = (function () {
         var key = n.id || n.ma_nv;
         var contact = [n.sdt, n.email].filter(Boolean).join(" - ") || "—";
         var accTxt = n.username ? ('@' + esc(n.username) + ' - ' + esc(n.role_code || "CUSTOM")) : 'Chưa cấp TK';
+        var avMed = window.AppUtils
+          ? AppUtils.renderAvatar({ url: n.avatar_url, name: n.ho_ten || n.ma_nv, size: "md" })
+          : '';
         return '<div class="sc-m-card" onclick="NV.openDetail(\'' + esc(key) + '\')" style="cursor:pointer">' +
           '<div class="sc-m-head">' +
-            '<div style="min-width:0;flex:1">' +
-              '<div class="sc-m-title">' + esc(n.ho_ten) + '</div>' +
-              '<div class="sc-m-sub">' + esc(n.ma_nv) + (n.chuc_danh ? ' - ' + esc(n.chuc_danh) : '') + '</div>' +
+            '<div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">' +
+              avMed +
+              '<div style="min-width:0;flex:1">' +
+                '<div class="sc-m-title">' + esc(n.ho_ten) + '</div>' +
+                '<div class="sc-m-sub">' + esc(n.ma_nv) + (n.chuc_danh ? ' - ' + esc(n.chuc_danh) : '') + '</div>' +
+              '</div>' +
             '</div>' +
             statusBadge(n.trang_thai) +
           '</div>' +
@@ -1673,6 +1959,197 @@ window.NV = (function () {
     applyFilter();
   }
 
+  /* ===== AVATAR, NGÂN HÀNG & VIETQR TRONG NHÂN VIÊN ===== */
+  var _nvBanks = null;
+
+  async function ensureNvBanks() {
+    if (_nvBanks && _nvBanks.length) return _nvBanks;
+    if (typeof loadVietQrBanks === "function") {
+      try {
+        var b1 = await loadVietQrBanks();
+        if (Array.isArray(b1) && b1.length) { _nvBanks = b1; return _nvBanks; }
+      } catch (e1) {}
+    }
+    try {
+      var res = await SheetsAPI.getVietQrBanks();
+      _nvBanks = (res && res.banks) || [];
+    } catch (e2) {
+      _nvBanks = [];
+    }
+    return _nvBanks;
+  }
+
+  function renderModalAvatarPreview() {
+    var wrap = $("nv-f-avatar-preview");
+    var url = ($("nv-f-avatar-url") || {}).value || "";
+    var name = ($("nv-f-ten") || {}).value || ($("nv-f-ma") || {}).value || "NV";
+    if (wrap && window.AppUtils) {
+      wrap.outerHTML = AppUtils.renderAvatar({ url: url, name: name, size: "lg" })
+        .replace('<span class="staff-avatar', '<div id="nv-f-avatar-preview" class="staff-avatar')
+        .replace(/<\/span>$/, "</div>");
+    }
+    var rm = $("nv-avatar-remove-btn");
+    if (rm) rm.hidden = !url;
+  }
+
+  function triggerAvatarUpload() {
+    var inp = $("nv-f-avatar-file");
+    if (inp) { inp.value = ""; inp.click(); }
+  }
+
+  async function onAvatarFileSelected(input) {
+    var file = input && input.files && input.files[0];
+    if (!file || !window.AppUtils) return;
+    var btn = $("nv-avatar-upload-btn");
+    if (btn) { btn.disabled = true; btn.textContent = "Đang tải…"; }
+    try {
+      var compressed = await AppUtils.compressAvatarImage(file, 320, 0.86);
+      var staffId = ($("nv-f-id") || {}).value || ($("nv-f-ma") || {}).value || "NV";
+      var res = await SheetsAPI.uploadStaffAvatar({
+        staff_id: staffId,
+        base64: compressed.base64,
+        mimeType: compressed.mimeType,
+        save_to_profile: false
+      });
+      if ($("nv-f-avatar-url")) $("nv-f-avatar-url").value = res.url || "";
+      renderModalAvatarPreview();
+      uiToast("Đã tải ảnh đại diện (nhấn Lưu nhân viên để hoàn tất)", "ok");
+    } catch (err) {
+      uiToast("Lỗi tải ảnh đại diện: " + (err.message || err), "err");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Tải ảnh"; }
+    }
+  }
+
+  function removeAvatar() {
+    if ($("nv-f-avatar-url")) $("nv-f-avatar-url").value = "";
+    renderModalAvatarPreview();
+  }
+
+  function resetBankSelection() {
+    if ($("nv-bank-code")) $("nv-bank-code").value = "";
+    if ($("nv-bank-short")) $("nv-bank-short").value = "";
+    if ($("nv-bank-bin")) $("nv-bank-bin").value = "";
+    if ($("nv-bank-logo")) $("nv-bank-logo").value = "";
+    var sel = $("nv-bank-selected");
+    if (sel) sel.innerHTML = '<span style="color:var(--muted-foreground);font-size:13px">— Nhấp để chọn ngân hàng —</span>';
+  }
+
+  function clearBankSelection(evt) {
+    if (evt) evt.stopPropagation();
+    resetBankSelection();
+  }
+
+  function setBankSelection(bank) {
+    if (!bank || !bank.code) { resetBankSelection(); return; }
+    if ($("nv-bank-code")) $("nv-bank-code").value = bank.code || "";
+    if ($("nv-bank-short")) $("nv-bank-short").value = bank.shortName || bank.code || "";
+    if ($("nv-bank-bin")) $("nv-bank-bin").value = bank.bin || "";
+    if ($("nv-bank-logo")) $("nv-bank-logo").value = bank.logo || "";
+    var sel = $("nv-bank-selected");
+    if (sel) {
+      var logo = bank.logo ? '<img src="' + esc(bank.logo) + '" class="ac-bank-logo" alt="" />' : '';
+      sel.innerHTML = '<div style="display:flex;align-items:center;gap:8px;width:100%;min-width:0">' +
+        logo +
+        '<div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden">' +
+          '<span style="font-weight:600;font-size:13px;white-space:nowrap">' + esc(bank.shortName || bank.code) + '</span>' +
+          '<span class="mono" style="font-size:11.5px;color:var(--muted-foreground)">(' + esc(bank.code) + ')</span>' +
+        '</div>' +
+        '<button type="button" class="btn btn-outline btn-xs" onclick="NV.clearBankSelection(event)" style="flex-shrink:0">Bỏ chọn</button>' +
+      '</div>';
+    }
+    var dd = $("nv-bank-dropdown");
+    if (dd) dd.hidden = true;
+  }
+
+  function toggleBankDropdown() {
+    var dd = $("nv-bank-dropdown");
+    if (!dd) return;
+    dd.hidden = !dd.hidden;
+    if (!dd.hidden) {
+      var sr = $("nv-bank-search");
+      if (sr) { sr.value = ""; sr.focus(); }
+      ensureNvBanks().then(function (banks) { renderNvBankList(banks, ""); });
+    }
+  }
+
+  function renderNvBankList(banks, q) {
+    var list = $("nv-bank-list");
+    if (!list) return;
+    var arr = Array.isArray(banks) ? banks : [];
+    var kw = String(q || "").toLowerCase().trim();
+    var filtered = kw ? arr.filter(function (b) {
+      return (String(b.shortName || "") + " " + String(b.code || "") + " " + String(b.name || "")).toLowerCase().indexOf(kw) >= 0;
+    }) : arr;
+    if (!filtered.length) {
+      list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted-foreground);font-size:12.5px">Không tìm thấy ngân hàng phù hợp</div>';
+      return;
+    }
+    list.innerHTML = filtered.map(function (b) {
+      var logo = b.logo ? '<img src="' + esc(b.logo) + '" class="ac-bank-logo" loading="lazy" alt="" />' : '<div class="ac-bank-logo"></div>';
+      return '<div class="ac-bank-opt" onclick="NV.pickBankByCode(\'' + esc(b.code) + '\')">' +
+        logo +
+        '<div style="flex:1;min-width:0">' +
+          '<div style="font-size:12.5px;font-weight:600;color:var(--foreground)">' + esc(b.shortName || b.code) + ' <span class="mono" style="font-weight:400;font-size:11.5px;color:var(--muted-foreground)">(' + esc(b.code) + ')</span></div>' +
+          '<div style="font-size:11px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(b.name || "") + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function filterBankList(q) {
+    renderNvBankList(_nvBanks || [], q);
+  }
+
+  function pickBankByCode(code) {
+    var found = (_nvBanks || []).filter(function (b) { return b.code === code; })[0];
+    if (found) setBankSelection(found);
+  }
+
+  function openQrModal() {
+    var st = S.currentStaff;
+    if (!st || !st.bank_code || !st.so_tk_nh) {
+      uiToast("Nhân viên chưa cập nhật tài khoản ngân hàng", "warn");
+      return;
+    }
+    var url = "https://vietqr.app/img?acc=" + encodeURIComponent(String(st.so_tk_nh).replace(/\s+/g, "")) +
+      "&bank=" + encodeURIComponent(st.bank_code) +
+      "&amount=0&des=&fullacc=true" +
+      "&holder=" + encodeURIComponent(st.chu_tk_nh || st.ho_ten || "") +
+      "&template=qronly&showinfo=false";
+    if ($("nv-qr-modal-title")) $("nv-qr-modal-title").textContent = "VietQR - " + (st.ho_ten || st.ma_nv);
+    if ($("nv-qr-modal-img")) $("nv-qr-modal-img").src = url;
+    if ($("nv-qr-modal-bank")) $("nv-qr-modal-bank").textContent = (st.bank_short_name || st.bank_code) + " (" + st.bank_code + ")";
+    if ($("nv-qr-modal-acc")) $("nv-qr-modal-acc").textContent = st.so_tk_nh;
+    if ($("nv-qr-modal-holder")) $("nv-qr-modal-holder").textContent = st.chu_tk_nh || "—";
+    if ($("nv-qr-modal-bg")) $("nv-qr-modal-bg").hidden = false;
+    if ($("nv-qr-modal")) $("nv-qr-modal").hidden = false;
+  }
+
+  function closeQrModal() {
+    if ($("nv-qr-modal-bg")) $("nv-qr-modal-bg").hidden = true;
+    if ($("nv-qr-modal")) $("nv-qr-modal").hidden = true;
+  }
+
+  function copyQrAcc() {
+    var acc = (S.currentStaff && S.currentStaff.so_tk_nh) ? String(S.currentStaff.so_tk_nh) : "";
+    if (!acc) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(acc).then(function () { uiToast("Đã sao chép STK: " + acc, "ok"); }).catch(function () { uiToast("STK: " + acc, "info"); });
+    } else {
+      uiToast("STK: " + acc, "info");
+    }
+  }
+
+  document.addEventListener("click", function (evt) {
+    var picker = $("nv-bank-picker");
+    var dd = $("nv-bank-dropdown");
+    if (picker && dd && !picker.contains(evt.target)) dd.hidden = true;
+    var ipicker = $("nv-info-bank-picker");
+    var idd = $("nv-info-bank-dropdown");
+    if (ipicker && idd && !ipicker.contains(evt.target)) idd.hidden = true;
+  });
+
   /* ===== MODAL THÊM / SỬA NHÂN VIÊN ===== */
   function openModal(editData) {
     if ($("nv-modal-bg")) $("nv-modal-bg").hidden = false;
@@ -1684,10 +2161,27 @@ window.NV = (function () {
     $("nv-f-chucdanh").value = editData ? (editData.chuc_danh || "") : "";
     $("nv-f-sdt").value = editData ? (editData.sdt || "") : "";
     $("nv-f-email").value = editData ? (editData.email || "") : "";
+    if ($("nv-f-ngaysinh")) $("nv-f-ngaysinh").value = editData ? (editData.ngay_sinh || "") : "";
+    if ($("nv-f-diachi")) $("nv-f-diachi").value = editData ? (editData.dia_chi || "") : "";
+    if ($("nv-f-avatar-url")) $("nv-f-avatar-url").value = editData ? (editData.avatar_url || "") : "";
+    if ($("nv-f-sotk")) $("nv-f-sotk").value = editData ? (editData.so_tk_nh || "") : "";
+    if ($("nv-f-chutk")) $("nv-f-chutk").value = editData ? (editData.chu_tk_nh || "") : "";
+    if (editData && editData.bank_code) {
+      setBankSelection({
+        code: editData.bank_code,
+        shortName: editData.bank_short_name || editData.bank_code,
+        bin: editData.bank_bin || "",
+        logo: editData.bank_logo || ""
+      });
+    } else {
+      resetBankSelection();
+    }
     $("nv-f-lam").value = editData ? (editData.ngay_vao_lam || "") : isoToday();
     $("nv-f-nghi").value = editData ? (editData.ngay_nghi || "") : "";
     $("nv-f-ghichu").value = editData ? (editData.ghi_chu || "") : "";
+    renderModalAvatarPreview();
     updateModalStatusPreview();
+    ensureNvBanks().then(function (banks) { renderNvBankList(banks, ""); });
   }
 
   function closeModal() {
@@ -1703,8 +2197,7 @@ window.NV = (function () {
   }
 
   function editByKey(key) {
-    var item = S.allItems.filter(function (x) { return String(x.id) === String(key) || String(x.ma_nv) === String(key); })[0];
-    if (item) openModal(item);
+    openDetail(key, "info", true);
   }
 
   async function save(evt) {
@@ -1722,9 +2215,18 @@ window.NV = (function () {
       data: {
         ma_nv: $("nv-f-ma").value.trim().toUpperCase(),
         ho_ten: $("nv-f-ten").value.trim(),
+        avatar_url: (($("nv-f-avatar-url") || {}).value || "").trim(),
         chuc_danh: $("nv-f-chucdanh").value.trim(),
         sdt: $("nv-f-sdt").value.trim(),
         email: $("nv-f-email").value.trim(),
+        ngay_sinh: (($("nv-f-ngaysinh") || {}).value || "").trim(),
+        dia_chi: (($("nv-f-diachi") || {}).value || "").trim(),
+        bank_code: (($("nv-bank-code") || {}).value || "").trim(),
+        bank_short_name: (($("nv-bank-short") || {}).value || "").trim(),
+        bank_bin: (($("nv-bank-bin") || {}).value || "").trim(),
+        bank_logo: (($("nv-bank-logo") || {}).value || "").trim(),
+        so_tk_nh: (($("nv-f-sotk") || {}).value || "").replace(/\s+/g, "").trim(),
+        chu_tk_nh: (($("nv-f-chutk") || {}).value || "").trim().toUpperCase(),
         ngay_vao_lam: lam,
         ngay_nghi: nghi,
         trang_thai: computeClientStatus(lam, nghi),
@@ -1765,6 +2267,9 @@ window.NV = (function () {
     S.selfMutating = true;
     try {
       var saved = await SheetsAPI.saveRecord(payload);
+      if (saved && saved.self_user && window.AC_AUTH && typeof AC_AUTH.patchCurrentUser === "function") {
+        AC_AUTH.patchCurrentUser(saved.self_user);
+      }
       if (!key && saved && saved.key && optItem) {
         optItem.id = saved.key;
         renderTable();
@@ -1845,29 +2350,457 @@ window.NV = (function () {
     var customEl = $("nv-hh-custom-range");
     if (monthEl) monthEl.hidden = (S.hhPreset !== "month" && S.hhPreset !== "prev_month");
     if (customEl) customEl.style.display = (S.hhPreset === "custom") ? "flex" : "none";
+    updateHhFilterBadge_();
+  }
+
+  /* ===== TAB THÔNG TIN CÁ NHÂN (VIEW / INLINE EDIT) ===== */
+  function canEditStaff_() {
+    return !window.AppUtils || AppUtils.can("nhan_vien", "edit");
+  }
+
+  function syncAvatarInteractiveUi_() {
+    var st = S.currentStaff || {};
+    var trig = $("nv-d-avatar-trigger");
+    var cam = $("nv-d-avatar-cam");
+    var rm = $("nv-d-avatar-rm");
+    var canEdit = S.infoEditing && canEditStaff_();
+    var curUrl = S.infoEditing ? (($("nv-info-avatar-url") || {}).value || "") : (st.avatar_url || "");
+    if (trig) {
+      trig.disabled = !canEdit;
+      trig.title = canEdit ? "Nhấn để đổi ảnh đại diện" : (st.ho_ten || "Ảnh đại diện nhân viên");
+    }
+    if (cam) cam.hidden = !canEdit;
+    if (rm) rm.hidden = !(canEdit && !!curUrl);
+  }
+
+  function renderInfoBankPickerSelected_(bank) {
+    var sel = $("nv-info-bank-selected");
+    if (!sel) return;
+    if (!bank || !bank.code) {
+      sel.innerHTML = '<span style="color:var(--muted-foreground);font-size:13px">— Nhấp để chọn ngân hàng —</span>';
+      return;
+    }
+    var logo = bank.logo ? '<img src="' + esc(bank.logo) + '" class="ac-bank-logo" alt="" />' : '';
+    sel.innerHTML = '<div style="display:flex;align-items:center;gap:8px;width:100%;min-width:0">' +
+      logo +
+      '<div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden">' +
+        '<span style="font-weight:600;font-size:13px;white-space:nowrap">' + esc(bank.shortName || bank.code) + '</span>' +
+        '<span class="mono" style="font-size:11.5px;color:var(--muted-foreground)">(' + esc(bank.code) + ')</span>' +
+      '</div>' +
+      '<button type="button" class="btn btn-outline btn-xs" onclick="NV.clearInfoBankSelection(event)" style="flex-shrink:0">Bỏ chọn</button>' +
+    '</div>';
+  }
+
+  function resetInfoBankSelection() {
+    if ($("nv-info-bank-code")) $("nv-info-bank-code").value = "";
+    if ($("nv-info-bank-short")) $("nv-info-bank-short").value = "";
+    if ($("nv-info-bank-bin")) $("nv-info-bank-bin").value = "";
+    if ($("nv-info-bank-logo")) $("nv-info-bank-logo").value = "";
+    renderInfoBankPickerSelected_(null);
+    updateInfoQrPreview();
+  }
+
+  function clearInfoBankSelection(evt) {
+    if (evt) evt.stopPropagation();
+    resetInfoBankSelection();
+  }
+
+  function setInfoBankSelection(bank) {
+    if (!bank || !bank.code) { resetInfoBankSelection(); return; }
+    if ($("nv-info-bank-code")) $("nv-info-bank-code").value = bank.code || "";
+    if ($("nv-info-bank-short")) $("nv-info-bank-short").value = bank.shortName || bank.code || "";
+    if ($("nv-info-bank-bin")) $("nv-info-bank-bin").value = bank.bin || "";
+    if ($("nv-info-bank-logo")) $("nv-info-bank-logo").value = bank.logo || "";
+    renderInfoBankPickerSelected_(bank);
+    var dd = $("nv-info-bank-dropdown");
+    if (dd) dd.hidden = true;
+    updateInfoQrPreview();
+  }
+
+  function toggleInfoBankDropdown() {
+    var dd = $("nv-info-bank-dropdown");
+    if (!dd) return;
+    dd.hidden = !dd.hidden;
+    if (!dd.hidden) {
+      var sr = $("nv-info-bank-search");
+      if (sr) { sr.value = ""; sr.focus(); }
+      ensureNvBanks().then(function (banks) { renderInfoBankList(banks, ""); });
+    }
+  }
+
+  function renderInfoBankList(banks, q) {
+    var list = $("nv-info-bank-list");
+    if (!list) return;
+    var arr = Array.isArray(banks) ? banks : [];
+    var kw = String(q || "").toLowerCase().trim();
+    var filtered = kw ? arr.filter(function (b) {
+      return (String(b.shortName || "") + " " + String(b.code || "") + " " + String(b.name || "")).toLowerCase().indexOf(kw) >= 0;
+    }) : arr;
+    if (!filtered.length) {
+      list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted-foreground);font-size:12.5px">Không tìm thấy ngân hàng phù hợp</div>';
+      return;
+    }
+    list.innerHTML = filtered.map(function (b) {
+      var logo = b.logo ? '<img src="' + esc(b.logo) + '" class="ac-bank-logo" loading="lazy" alt="" />' : '<div class="ac-bank-logo"></div>';
+      return '<div class="ac-bank-opt" onclick="NV.pickInfoBankByCode(\'' + esc(b.code) + '\')">' +
+        logo +
+        '<div style="flex:1;min-width:0">' +
+          '<div style="font-size:12.5px;font-weight:600;color:var(--foreground)">' + esc(b.shortName || b.code) + ' <span class="mono" style="font-weight:400;font-size:11.5px;color:var(--muted-foreground)">(' + esc(b.code) + ')</span></div>' +
+          '<div style="font-size:11px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(b.name || "") + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function filterInfoBankList(q) {
+    renderInfoBankList(_nvBanks || [], q);
+  }
+
+  function pickInfoBankByCode(code) {
+    var found = (_nvBanks || []).filter(function (b) { return b.code === code; })[0];
+    if (found) setInfoBankSelection(found);
+  }
+
+  function updateInfoQrPreview() {
+    var bankCode = ($("nv-info-bank-code") || {}).value || "";
+    var bankShort = ($("nv-info-bank-short") || {}).value || bankCode;
+    var soTk = (($("nv-info-sotk") || {}).value || "").replace(/\s+/g, "").trim();
+    var chuTk = (($("nv-info-chutk") || {}).value || "").trim().toUpperCase();
+    var wrap = $("nv-info-qr-wrap");
+    var img = $("nv-info-qr-img");
+    if (!wrap || !img) return;
+    if (bankCode && soTk) {
+      img.src = "https://vietqr.app/img?acc=" + encodeURIComponent(soTk) +
+        "&bank=" + encodeURIComponent(bankCode) +
+        "&amount=0&des=&fullacc=true" +
+        "&holder=" + encodeURIComponent(chuTk) +
+        "&template=qronly&showinfo=false";
+      if ($("nv-info-qr-title")) $("nv-info-qr-title").textContent = "VietQR - " + bankShort;
+      if ($("nv-info-qr-acc")) $("nv-info-qr-acc").textContent = soTk;
+      if ($("nv-info-qr-holder")) $("nv-info-qr-holder").textContent = chuTk || "—";
+      wrap.hidden = false;
+    } else {
+      wrap.hidden = true;
+    }
+  }
+
+  function updateInfoStatusPreview() {
+    var lam = ($("nv-info-lam") || {}).value || "";
+    var nghi = ($("nv-info-nghi") || {}).value || "";
+    var st = computeClientStatus(lam, nghi);
+    if ($("nv-info-status-preview")) $("nv-info-status-preview").innerHTML = statusBadge(st);
+  }
+
+  function fillInfoForm_(st) {
+    st = st || S.currentStaff || {};
+    if ($("nv-info-id")) $("nv-info-id").value = st.id || st.ma_nv || S.currentKey || "";
+    if ($("nv-info-avatar-url")) $("nv-info-avatar-url").value = st.avatar_url || "";
+    if ($("nv-info-ma")) $("nv-info-ma").value = st.ma_nv || "";
+    if ($("nv-info-ten")) $("nv-info-ten").value = st.ho_ten || "";
+    if ($("nv-info-chucdanh")) $("nv-info-chucdanh").value = st.chuc_danh || "";
+    if ($("nv-info-sdt")) $("nv-info-sdt").value = st.sdt || "";
+    if ($("nv-info-email")) $("nv-info-email").value = st.email || "";
+    if ($("nv-info-ngaysinh")) $("nv-info-ngaysinh").value = st.ngay_sinh || "";
+    if ($("nv-info-diachi")) $("nv-info-diachi").value = st.dia_chi || "";
+    if ($("nv-info-lam")) $("nv-info-lam").value = st.ngay_vao_lam || "";
+    if ($("nv-info-nghi")) $("nv-info-nghi").value = st.ngay_nghi || "";
+    if ($("nv-info-ghichu")) $("nv-info-ghichu").value = st.ghi_chu || "";
+    if ($("nv-info-sotk")) $("nv-info-sotk").value = st.so_tk_nh || "";
+    if ($("nv-info-chutk")) $("nv-info-chutk").value = st.chu_tk_nh || "";
+    if (st.bank_code) {
+      setInfoBankSelection({
+        code: st.bank_code,
+        shortName: st.bank_short_name || st.bank_code,
+        bin: st.bank_bin || "",
+        logo: st.bank_logo || ""
+      });
+    } else {
+      resetInfoBankSelection();
+    }
+    updateInfoStatusPreview();
+    updateInfoQrPreview();
+    syncAvatarInteractiveUi_();
+  }
+
+  function setInfoEditMode(editing) {
+    if (editing && !canEditStaff_()) {
+      uiToast("Bạn không có quyền chỉnh sửa nhân viên", "warn");
+      return;
+    }
+    S.infoEditing = !!editing;
+    var viewEl = $("nv-info-view");
+    var formEl = $("nv-info-form");
+    var editBtn = $("nv-info-edit-btn");
+    var descEl = $("nv-info-desc");
+    if (viewEl) viewEl.hidden = S.infoEditing;
+    if (formEl) formEl.hidden = !S.infoEditing;
+    if (editBtn) editBtn.style.display = (S.infoEditing || !canEditStaff_()) ? "none" : "inline-flex";
+    if (descEl) {
+      descEl.textContent = S.infoEditing
+        ? "Chỉnh sửa trực tiếp thông tin cá nhân, nhân sự và tài khoản nhận lương / hoa hồng"
+        : "Hồ sơ cá nhân, thông tin nhân sự và tài khoản nhận lương / hoa hồng";
+    }
+    if (S.infoEditing) {
+      fillInfoForm_(S.currentStaff);
+      ensureNvBanks().then(function (banks) { renderInfoBankList(banks, ""); });
+    } else {
+      renderStaffDetailHeader(S.currentStaff);
+    }
+    syncAvatarInteractiveUi_();
+  }
+
+  function triggerInfoAvatarUpload() {
+    if (!S.infoEditing || !canEditStaff_()) return;
+    var inp = $("nv-info-avatar-file");
+    if (inp) { inp.value = ""; inp.click(); }
+  }
+
+  async function onInfoAvatarFileSelected(input) {
+    var file = input && input.files && input.files[0];
+    if (!file || !window.AppUtils) return;
+    var trig = $("nv-d-avatar-trigger");
+    if (trig) trig.disabled = true;
+    try {
+      var compressed = await AppUtils.compressAvatarImage(file, 320, 0.86);
+      var staffId = ($("nv-info-id") || {}).value || S.currentKey || "NV";
+      var res = await SheetsAPI.uploadStaffAvatar({
+        staff_id: staffId,
+        base64: compressed.base64,
+        mimeType: compressed.mimeType,
+        save_to_profile: true
+      });
+      var newUrl = res.url || "";
+      if ($("nv-info-avatar-url")) $("nv-info-avatar-url").value = newUrl;
+      if (S.currentStaff) S.currentStaff.avatar_url = newUrl;
+      var idx = S.allItems.findIndex(function (x) { return String(x.id) === String(staffId) || String(x.ma_nv) === String(staffId); });
+      if (idx >= 0) S.allItems[idx].avatar_url = newUrl;
+      if (res && res.user && window.AC_AUTH && typeof AC_AUTH.patchCurrentUser === "function") {
+        AC_AUTH.patchCurrentUser(res.user);
+      }
+      renderStaffDetailHeader(S.currentStaff);
+      applyFilter();
+      uiToast("Đã cập nhật ảnh đại diện!", "ok");
+    } catch (err) {
+      uiToast("Lỗi cập nhật ảnh đại diện: " + (err.message || err), "err");
+    } finally {
+      syncAvatarInteractiveUi_();
+    }
+  }
+
+  function removeInfoAvatar(evt) {
+    if (evt) evt.stopPropagation();
+    if (!S.infoEditing || !canEditStaff_()) return;
+    if ($("nv-info-avatar-url")) $("nv-info-avatar-url").value = "";
+    var avEl = $("nv-d-avatar");
+    var st = S.currentStaff || {};
+    if (avEl && window.AppUtils) {
+      avEl.outerHTML = AppUtils.renderAvatar({ url: "", name: st.ho_ten || st.ma_nv, size: "lg" })
+        .replace('<span class="staff-avatar', '<div id="nv-d-avatar" class="staff-avatar')
+        .replace(/<\/span>$/, "</div>");
+    }
+    syncAvatarInteractiveUi_();
+    uiToast("Đã gỡ ảnh đại diện (nhấn Lưu thay đổi để hoàn tất)", "info");
+  }
+
+  async function saveInfoInline(evt) {
+    evt.preventDefault();
+    var key = (($("nv-info-id") || {}).value || S.currentKey || "").trim();
+    var lam = (($("nv-info-lam") || {}).value || "").trim();
+    var nghi = (($("nv-info-nghi") || {}).value || "").trim();
+    if (lam && nghi && nghi < lam) {
+      uiToast("Ngày nghỉ việc phải sau hoặc bằng ngày vào làm", "warn");
+      return;
+    }
+    var payload = {
+      table: "DB_NHAN_VIEN",
+      key: key,
+      data: {
+        ma_nv: (($("nv-info-ma") || {}).value || "").trim().toUpperCase(),
+        ho_ten: (($("nv-info-ten") || {}).value || "").trim(),
+        avatar_url: (($("nv-info-avatar-url") || {}).value || "").trim(),
+        chuc_danh: (($("nv-info-chucdanh") || {}).value || "").trim(),
+        sdt: (($("nv-info-sdt") || {}).value || "").trim(),
+        email: (($("nv-info-email") || {}).value || "").trim(),
+        ngay_sinh: (($("nv-info-ngaysinh") || {}).value || "").trim(),
+        dia_chi: (($("nv-info-diachi") || {}).value || "").trim(),
+        bank_code: (($("nv-info-bank-code") || {}).value || "").trim(),
+        bank_short_name: (($("nv-info-bank-short") || {}).value || "").trim(),
+        bank_bin: (($("nv-info-bank-bin") || {}).value || "").trim(),
+        bank_logo: (($("nv-info-bank-logo") || {}).value || "").trim(),
+        so_tk_nh: (($("nv-info-sotk") || {}).value || "").replace(/\s+/g, "").trim(),
+        chu_tk_nh: (($("nv-info-chutk") || {}).value || "").trim().toUpperCase(),
+        ngay_vao_lam: lam,
+        ngay_nghi: nghi,
+        trang_thai: computeClientStatus(lam, nghi),
+        ghi_chu: (($("nv-info-ghichu") || {}).value || "").trim()
+      }
+    };
+    var btn = $("nv-info-save-btn");
+    if (btn) { btn.disabled = true; btn.textContent = "Đang lưu…"; }
+
+    var snapItems = cloneList_(S.allItems);
+    var snapCurrent = S.currentStaff ? Object.assign({}, S.currentStaff) : null;
+    var prevNghi = snapCurrent ? String(snapCurrent.ngay_nghi || "") : "";
+    var prevKhCnt = S.khList.filter(function (c) { return c.dang_dam_nhan && !c.bo_theo_doi; }).length;
+    if (!prevKhCnt && snapCurrent) prevKhCnt = Number(snapCurrent.tong_khach_hang || 0);
+
+    var foundIdx = S.allItems.findIndex(function (x) { return String(x.id) === String(key) || String(x.ma_nv) === String(key); });
+    if (foundIdx >= 0) S.allItems[foundIdx] = Object.assign({}, S.allItems[foundIdx], payload.data);
+    S.currentStaff = Object.assign({}, S.currentStaff || {}, payload.data);
+    updateKpis(computeCounts_(S.allItems));
+    applyFilter();
+    renderStaffDetailHeader(S.currentStaff);
+
+    S.selfMutating = true;
+    try {
+      var saved = await SheetsAPI.saveRecord(payload);
+      if (saved && saved.self_user && window.AC_AUTH && typeof AC_AUTH.patchCurrentUser === "function") {
+        AC_AUTH.patchCurrentUser(saved.self_user);
+      }
+      syncPoolCache_(S.allItems);
+      setInfoEditMode(false);
+      uiToast("Đã cập nhật thông tin nhân viên!", "ok");
+      await loadDetail().catch(function () {});
+      if (key && nghi && nghi !== prevNghi && prevKhCnt > 0) {
+        var askHandover = (window.UI && UI.confirm)
+          ? await UI.confirm(
+              "Bàn giao khách hàng?",
+              payload.data.ho_ten + " hiện còn " + prevKhCnt + " khách hàng đang đảm nhận. Bạn có muốn mở màn hình bàn giao ngay theo ngày nghỉ " + fmtDateVN(nghi) + " không?",
+              { okText: "Bàn giao ngay", cancelText: "Để sau" }
+            )
+          : false;
+        if (askHandover) openHandoverByStaffKey(key, nghi);
+      }
+    } catch (err) {
+      S.allItems = snapItems;
+      S.currentStaff = snapCurrent;
+      updateKpis(computeCounts_(S.allItems));
+      applyFilter();
+      renderStaffDetailHeader(S.currentStaff);
+      uiToast("Lỗi lưu nhân viên: " + err.message, "err");
+    } finally {
+      S.selfMutating = false;
+      if (btn) { btn.disabled = false; btn.textContent = "Lưu thay đổi"; }
+    }
+  }
+
+  /* ===== MOBILE FILTER PANEL TOGGLES & BADGES ===== */
+  function updateKhFilterBadge_() {
+    var cnt = 0;
+    if (S.khStatus && S.khStatus !== "active") cnt++;
+    if (S.khRole) cnt++;
+    if (($("nv-kh-from") || {}).value) cnt++;
+    if (($("nv-kh-to") || {}).value) cnt++;
+    var b = $("nv-kh-filter-badge");
+    if (b) {
+      b.hidden = cnt === 0;
+      b.textContent = String(cnt);
+    }
+  }
+
+  function toggleKhFilterPanel(forceOpen) {
+    var body = $("nv-kh-filter-body");
+    var btn = $("nv-kh-filter-toggle");
+    if (!body) return;
+    var collapsed = (typeof forceOpen === "boolean")
+      ? (body.classList.toggle("is-collapsed-mobile", !forceOpen), !forceOpen)
+      : body.classList.toggle("is-collapsed-mobile");
+    if (btn) btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+  }
+
+  function updateHhFilterBadge_() {
+    var cnt = 0;
+    if (S.hhPreset && S.hhPreset !== "month") cnt++;
+    if (($("nv-hh-status-filter") || {}).value) cnt++;
+    var mVal = ($("nv-hh-month") || {}).value || "";
+    if (S.hhPreset === "month" && mVal && mVal !== currentMonthKey()) cnt++;
+    var b = $("nv-hh-filter-badge");
+    if (b) {
+      b.hidden = cnt === 0;
+      b.textContent = String(cnt);
+    }
+  }
+
+  function toggleHhFilterPanel(forceOpen) {
+    var body = $("nv-hh-filter-body");
+    var btn = $("nv-hh-filter-toggle");
+    if (!body) return;
+    var collapsed = (typeof forceOpen === "boolean")
+      ? (body.classList.toggle("is-collapsed-mobile", !forceOpen), !forceOpen)
+      : body.classList.toggle("is-collapsed-mobile");
+    if (btn) btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+  }
+
+  function clearHhFilter() {
+    if ($("nv-hh-search")) $("nv-hh-search").value = "";
+    if ($("nv-hh-status-filter")) $("nv-hh-status-filter").value = "";
+    S.hhQuery = "";
+    setHhPreset("month");
   }
 
   function renderStaffDetailHeader(st) {
     if (!st) return;
+    var avUrl = S.infoEditing ? (($("nv-info-avatar-url") || {}).value || "") : (st.avatar_url || "");
+    var avEl = $("nv-d-avatar");
+    if (avEl && window.AppUtils) {
+      avEl.outerHTML = AppUtils.renderAvatar({ url: avUrl, name: st.ho_ten || st.ma_nv, size: "lg" })
+        .replace('<span class="staff-avatar', '<div id="nv-d-avatar" class="staff-avatar')
+        .replace(/<\/span>$/, "</div>");
+    }
+    syncAvatarInteractiveUi_();
     if ($("nv-d-name")) $("nv-d-name").textContent = st.ho_ten || "—";
     if ($("nv-d-ma")) $("nv-d-ma").textContent = st.ma_nv || st.id || "—";
     if ($("nv-d-status")) $("nv-d-status").innerHTML = statusBadge(st.trang_thai);
     if ($("nv-d-sub")) $("nv-d-sub").textContent = st.chuc_danh || "Nhân viên";
-    if ($("nv-d-info-grid")) {
-      $("nv-d-info-grid").innerHTML =
-        '<div><span style="color:var(--muted);display:block;font-size:11.5px">Số điện thoại</span><strong>' + esc(st.sdt || "—") + '</strong></div>' +
-        '<div><span style="color:var(--muted);display:block;font-size:11.5px">Email</span><strong>' + esc(st.email || "—") + '</strong></div>' +
-        '<div><span style="color:var(--muted);display:block;font-size:11.5px">Ngày vào làm</span><strong class="mono">' + fmtDateVN(st.ngay_vao_lam) + '</strong></div>' +
-        '<div><span style="color:var(--muted);display:block;font-size:11.5px">Ngày nghỉ việc</span><strong class="mono">' + fmtDateVN(st.ngay_nghi) + '</strong></div>' +
-        '<div><span style="color:var(--muted);display:block;font-size:11.5px">Ghi chú</span><strong>' + esc(st.ghi_chu || "—") + '</strong></div>';
+
+    var personalEl = $("nv-info-view-personal");
+    if (personalEl) {
+      personalEl.innerHTML =
+        '<div><div class="ac-info-lbl">Họ và tên</div><div class="ac-info-val">' + esc(st.ho_ten || "—") + '</div></div>' +
+        '<div><div class="ac-info-lbl">Số điện thoại</div><div class="ac-info-val mono">' + esc(st.sdt || "—") + '</div></div>' +
+        '<div><div class="ac-info-lbl">Email</div><div class="ac-info-val">' + esc(st.email || "—") + '</div></div>' +
+        '<div><div class="ac-info-lbl">Ngày sinh</div><div class="ac-info-val mono">' + fmtDateVN(st.ngay_sinh) + '</div></div>' +
+        '<div class="ac-info-item-span-2"><div class="ac-info-lbl">Địa chỉ</div><div class="ac-info-val">' + esc(st.dia_chi || "—") + '</div></div>';
+    }
+    var hrEl = $("nv-info-view-hr");
+    if (hrEl) {
+      hrEl.innerHTML =
+        '<div><div class="ac-info-lbl">Mã nhân viên</div><div class="ac-info-val mono">' + esc(st.ma_nv || st.id || "—") + '</div></div>' +
+        '<div><div class="ac-info-lbl">Chức danh</div><div class="ac-info-val">' + esc(st.chuc_danh || "—") + '</div></div>' +
+        '<div><div class="ac-info-lbl">Trạng thái</div><div class="ac-info-val">' + statusBadge(st.trang_thai) + '</div></div>' +
+        '<div><div class="ac-info-lbl">Ngày vào làm</div><div class="ac-info-val mono">' + fmtDateVN(st.ngay_vao_lam) + '</div></div>' +
+        '<div><div class="ac-info-lbl">Ngày nghỉ việc</div><div class="ac-info-val mono">' + fmtDateVN(st.ngay_nghi) + '</div></div>' +
+        '<div class="ac-info-item-span-all"><div class="ac-info-lbl">Ghi chú</div><div class="ac-info-val">' + esc(st.ghi_chu || "—") + '</div></div>';
+    }
+    var bankEl = $("nv-info-view-bank");
+    if (bankEl) {
+      if (st.bank_code && st.so_tk_nh) {
+        var bLogo = st.bank_logo ? '<img src="' + esc(st.bank_logo) + '" class="ac-bank-logo" alt="" />' : '';
+        bankEl.innerHTML =
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--muted-bg)">' +
+            '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0">' +
+              bLogo +
+              '<div>' +
+                '<div style="font-size:13px;font-weight:600;color:var(--foreground)">' + esc(st.bank_short_name || st.bank_code) + ' <span class="mono" style="font-weight:400;font-size:11.5px;color:var(--muted-foreground)">(' + esc(st.bank_code) + ')</span></div>' +
+                '<div class="mono" style="font-size:13.5px;font-weight:600;color:var(--foreground);margin-top:2px">' + esc(st.so_tk_nh) + '</div>' +
+                (st.chu_tk_nh ? '<div style="font-size:12px;color:var(--muted-foreground)">' + esc(st.chu_tk_nh) + '</div>' : '') +
+              '</div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="NV.openQrModal()">Mã QR</button>' +
+          '</div>';
+      } else {
+        bankEl.innerHTML = '<div style="font-size:13px;color:var(--muted-foreground)">Chưa cập nhật tài khoản ngân hàng.</div>';
+      }
     }
   }
 
   /* ===== DETAIL VIEW ===== */
-  function openDetail(key, initialTab) {
+  function openDetail(key, initialTab, startEdit) {
     var targetStaff = S.allItems.filter(function (x) { return String(x.id) === String(key) || String(x.ma_nv) === String(key); })[0];
     var allowHh = !targetStaff || canSeeStaffCommission(targetStaff);
-    var tab = (initialTab === "hh" && allowHh) ? "hh" : "kh";
+    var tab = "info";
+    if (initialTab === "kh") tab = "kh";
+    else if (initialTab === "hh" && allowHh) tab = "hh";
     var hhTabBtn = document.querySelector('#nv-detail-view [data-nv-tab="hh"]');
     if (hhTabBtn) hhTabBtn.hidden = !allowHh;
     S.currentKey = key;
@@ -1897,6 +2830,7 @@ window.NV = (function () {
     if ($("nv-hh-to")) $("nv-hh-to").value = isoToday();
     if ($("nv-hh-search")) $("nv-hh-search").value = "";
     syncHhPresetUi();
+    setInfoEditMode(!!startEdit && tab === "info");
     switchTab(tab, true);
     loadDetail();
   }
@@ -1904,27 +2838,34 @@ window.NV = (function () {
   function backToList() {
     S.currentKey = "";
     S.currentStaff = null;
+    S.infoEditing = false;
     loadList(false);
   }
 
   function editCurrent() {
-    if (S.currentStaff) openModal(S.currentStaff);
+    switchTab("info", true);
+    setInfoEditMode(true);
   }
 
   function switchTab(tab, skipReload) {
-    S.activeTab = tab;
+    S.activeTab = (tab === "kh" || tab === "hh") ? tab : "info";
     document.querySelectorAll("#nv-detail-view [data-nv-tab]").forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-nv-tab") === tab);
+      b.classList.toggle("active", b.getAttribute("data-nv-tab") === S.activeTab);
     });
+    var pInfo = $("nv-p-info");
     var pKh = $("nv-p-kh");
     var pHh = $("nv-p-hh");
+    if (pInfo) {
+      pInfo.hidden = S.activeTab !== "info";
+      pInfo.classList.toggle("active", S.activeTab === "info");
+    }
     if (pKh) {
-      pKh.hidden = tab !== "kh";
-      pKh.classList.toggle("active", tab === "kh");
+      pKh.hidden = S.activeTab !== "kh";
+      pKh.classList.toggle("active", S.activeTab === "kh");
     }
     if (pHh) {
-      pHh.hidden = tab !== "hh";
-      pHh.classList.toggle("active", tab === "hh");
+      pHh.hidden = S.activeTab !== "hh";
+      pHh.classList.toggle("active", S.activeTab === "hh");
     }
     if (!skipReload && !S.detailLoaded) loadDetail();
   }
@@ -1934,6 +2875,7 @@ window.NV = (function () {
     btns.forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-kh-status") === S.khStatus);
     });
+    updateKhFilterBadge_();
   }
 
   function setKhStatusFilter(st) {
@@ -1946,6 +2888,7 @@ window.NV = (function () {
   function onKhRoleChange(val) {
     S.khRole = String(val || "").trim().toUpperCase();
     S.khPage = 1;
+    updateKhFilterBadge_();
     renderKhTable();
   }
 
@@ -2040,6 +2983,7 @@ window.NV = (function () {
       S.activeStaffOpts = res.active_staff_options || [];
       S.vaiTroOpts = res.vai_tro_options || [];
       renderStaffDetailHeader(st);
+      if (S.infoEditing) fillInfoForm_(st);
 
       // Tab 1: Khách hàng đảm nhận (có phân trang 20 / 50)
       S.khList = res.customers || [];
@@ -2053,7 +2997,7 @@ window.NV = (function () {
       var allowHh = !res.commission_restricted && canSeeStaffCommission(st);
       var hhTabBtn = document.querySelector('#nv-detail-view [data-nv-tab="hh"]');
       if (hhTabBtn) hhTabBtn.hidden = !allowHh;
-      if (!allowHh && S.activeTab === "hh") switchTab("kh", true);
+      if (!allowHh && S.activeTab === "hh") switchTab("info", true);
       S.hhList = allowHh ? (res.commissions || []) : [];
       renderHhTable();
     } catch (err) {
@@ -2067,6 +3011,7 @@ window.NV = (function () {
   }
 
   function renderHhTable() {
+    updateHhFilterBadge_();
     var tbody = $("nv-hh-body");
     if (!tbody) return;
     var addBtn = $("nv-hh-add-btn");
@@ -3353,6 +4298,30 @@ window.NV = (function () {
     onAuthRoleChange: onAuthRoleChange,
     onMatrixCheckChange: onMatrixCheckChange,
     saveAuth: saveAuth,
+    triggerAvatarUpload: triggerAvatarUpload,
+    onAvatarFileSelected: onAvatarFileSelected,
+    removeAvatar: removeAvatar,
+    toggleBankDropdown: toggleBankDropdown,
+    filterBankList: filterBankList,
+    pickBankByCode: pickBankByCode,
+    clearBankSelection: clearBankSelection,
+    openQrModal: openQrModal,
+    closeQrModal: closeQrModal,
+    copyQrAcc: copyQrAcc,
+    setInfoEditMode: setInfoEditMode,
+    updateInfoStatusPreview: updateInfoStatusPreview,
+    triggerInfoAvatarUpload: triggerInfoAvatarUpload,
+    onInfoAvatarFileSelected: onInfoAvatarFileSelected,
+    removeInfoAvatar: removeInfoAvatar,
+    toggleInfoBankDropdown: toggleInfoBankDropdown,
+    filterInfoBankList: filterInfoBankList,
+    pickInfoBankByCode: pickInfoBankByCode,
+    clearInfoBankSelection: clearInfoBankSelection,
+    updateInfoQrPreview: updateInfoQrPreview,
+    saveInfoInline: saveInfoInline,
+    toggleKhFilterPanel: toggleKhFilterPanel,
+    toggleHhFilterPanel: toggleHhFilterPanel,
+    clearHhFilter: clearHhFilter,
     applyPermissions: applyPermissions
   };
 })();
