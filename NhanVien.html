@@ -1062,17 +1062,14 @@
     </div>
     <form id="nv-auth-form" onsubmit="NV.saveAuth(event)" class="ui-dialog-body">
       <input type="hidden" id="nv-auth-id" value="">
-      <div class="field-row" style="gap:12px">
-        <div class="field" style="flex:1">
-          <label>Tên đăng nhập <em>*</em></label>
-          <input type="text" id="nv-auth-user" required placeholder="vd: ketoan01" class="mono" style="text-transform:lowercase" />
-        </div>
-        <div class="field" style="flex:1">
-          <label id="nv-auth-pass-lbl">Mật khẩu <em>*</em></label>
-          <input type="password" id="nv-auth-pass" placeholder="Để trống nếu giữ MK cũ" />
-        </div>
-      </div>
       <div class="field-row" style="gap:12px;align-items:flex-end">
+        <div class="field" style="flex:1.4">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <label style="margin:0">Email đăng nhập <em>*</em></label>
+            <span id="nv-auth-status-badge" class="pill pill-mute" style="font-size:11px;padding:1px 8px">Chưa cấp quyền</span>
+          </div>
+          <input type="email" id="nv-auth-email" required placeholder="nhanvien@congty.vn" />
+        </div>
         <div class="field" style="flex:1">
           <label>Nhóm vai trò mẫu</label>
           <select id="nv-auth-role" onchange="NV.onAuthRoleChange()">
@@ -1082,10 +1079,34 @@
             <option value="CUSTOM">Tùy chỉnh theo ma trận</option>
           </select>
         </div>
-        <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--muted-bg);cursor:pointer;user-select:none">
+      </div>
+      <div id="nv-auth-pending-box" hidden style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--pill-warn-border);border-radius:var(--radius-md);background:var(--pill-warn-bg);color:var(--pill-warn-ink);font-size:12.5px">
+        <span id="nv-auth-pending-text">Đang chờ nhân viên mở email xác nhận quyền và đặt mật khẩu.</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn btn-outline btn-sm" id="nv-auth-resend-btn" onclick="NV.resendInvite()">Gửi lại mail mời</button>
+          <button type="button" class="btn btn-outline btn-sm" id="nv-auth-copy-pending-btn" onclick="NV.copyAuthLink()" hidden>Sao chép link</button>
+        </div>
+      </div>
+      <div id="nv-auth-active-box" hidden style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--muted-bg);font-size:12.5px">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <span id="nv-auth-accepted-text" style="color:var(--muted-foreground)">Tài khoản đang hoạt động.</span>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--foreground);cursor:pointer;user-select:none">
+            <input type="checkbox" id="nv-auth-notify-change" />
+            <span>Gửi email thông báo cập nhật quyền</span>
+          </label>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="nv-auth-reset-btn" onclick="NV.sendResetLink()">Gửi link đặt lại MK</button>
+      </div>
+      <div id="nv-auth-link-result" hidden style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--pill-ok-border);border-radius:var(--radius-md);background:var(--pill-ok-bg);color:var(--pill-ok-ink);font-size:12.5px">
+        <span id="nv-auth-link-msg">—</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="NV.copyAuthLink()">Sao chép link dự phòng</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:7px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--muted-bg);cursor:pointer;user-select:none">
           <input type="checkbox" id="nv-auth-active" checked />
           <span>Cho phép đăng nhập</span>
         </label>
+        <span id="nv-auth-legacy-hint" hidden style="font-size:11.5px;color:var(--muted-foreground)"></span>
       </div>
 
       <div>
@@ -1093,7 +1114,7 @@
           <span style="font-size:12.5px;font-weight:600;color:var(--text)">Ma trận phân quyền chi tiết theo module</span>
           <span style="font-size:11.5px;color:var(--muted)">Tích chọn từng quyền để tùy chỉnh</span>
         </div>
-        <div class="sc-dt-wrap" style="border:1px solid var(--border);border-radius:var(--radius-md);max-height:360px">
+        <div class="sc-dt-wrap" style="border:1px solid var(--border);border-radius:var(--radius-md);max-height:340px">
           <table class="data sc-dt" id="nv-auth-matrix-table" style="margin:0">
             <thead>
               <tr>
@@ -1107,8 +1128,8 @@
       </div>
 
       <div style="display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--rule);padding-top:12px;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="NV.closeAuthModal()">Hủy</button>
-        <button type="submit" class="btn btn-primary btn-sm" id="nv-auth-save-btn">Lưu tài khoản &amp; quyền</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="NV.closeAuthModal()">Đóng</button>
+        <button type="submit" class="btn btn-primary btn-sm" id="nv-auth-save-btn">Cấp quyền &amp; Gửi mail kích hoạt</button>
       </div>
     </form>
   </div>
@@ -1863,14 +1884,21 @@ window.NV = (function () {
     tbody.innerHTML = pageItems.map(function (n) {
       var contact = [n.sdt, n.email].filter(Boolean).join(" - ") || "—";
       var key = n.id || n.ma_nv;
-      var accHtml = '<span style="font-size:12px;color:var(--muted)">Chưa cấp TK</span>';
-      if (n.username) {
+      var accHtml = '<span class="pill pill-mute" style="font-size:11px;padding:1px 7px">Chưa cấp quyền</span>';
+      var authSt = String(n.auth_status || "").toUpperCase();
+      if (n.has_password || authSt === "ACTIVE" || authSt === "LOCKED" || authSt === "PENDING" || n.username) {
         var rBadge = n.role_code === "ADMIN" ? "background:var(--primary);color:var(--primary-foreground)" : (n.role_code === "KE_TOAN" ? "background:var(--pill-ok-bg);color:var(--pill-ok-ink);border:1px solid var(--pill-ok-border)" : "background:var(--secondary);color:var(--secondary-foreground);border:1px solid var(--border)");
-        accHtml = '<div style="display:flex;flex-direction:column;gap:2px">' +
-          '<span class="mono" style="font-size:12px;font-weight:600">@' + esc(n.username) + '</span>' +
-          '<div style="display:flex;gap:4px;align-items:center">' +
+        var loginLabel = n.email || (n.username ? ("@" + n.username) : "Chưa có email");
+        var stBadgeHtml = authSt === "PENDING"
+          ? '<span class="pill pill-warn" style="font-size:11px;padding:1px 6px">Chờ kích hoạt</span>'
+          : (n.is_active === false || authSt === "LOCKED"
+            ? '<span class="pill pill-err" style="font-size:11px;padding:1px 6px">Đã khóa</span>'
+            : '<span class="pill pill-ok" style="font-size:11px;padding:1px 6px">Hoạt động</span>');
+        accHtml = '<div style="display:flex;flex-direction:column;gap:3px;min-width:0">' +
+          '<span class="mono" style="font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px" title="' + esc(loginLabel) + '">' + esc(loginLabel) + '</span>' +
+          '<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">' +
             '<span class="pill" style="font-size:11px;padding:1px 6px;' + rBadge + '">' + esc(n.role_code || "CUSTOM") + '</span>' +
-            (n.is_active === false ? '<span class="pill pill-warn" style="font-size:11px;padding:1px 6px">Khóa</span>' : '') +
+            stBadgeHtml +
           '</div>' +
         '</div>';
       }
@@ -1896,7 +1924,12 @@ window.NV = (function () {
       mList.innerHTML = pageItems.map(function (n) {
         var key = n.id || n.ma_nv;
         var contact = [n.sdt, n.email].filter(Boolean).join(" - ") || "—";
-        var accTxt = n.username ? ('@' + esc(n.username) + ' - ' + esc(n.role_code || "CUSTOM")) : 'Chưa cấp TK';
+        var authStM = String(n.auth_status || "").toUpperCase();
+        var accTxt = "Chưa cấp quyền";
+        if (n.has_password || authStM === "ACTIVE" || authStM === "LOCKED" || authStM === "PENDING" || n.username) {
+          var stTxtM = authStM === "PENDING" ? "Chờ kích hoạt" : ((n.is_active === false || authStM === "LOCKED") ? "Đã khóa" : "Hoạt động");
+          accTxt = esc((n.email || ("@" + (n.username || ""))) + " - " + (n.role_code || "CUSTOM") + " (" + stTxtM + ")");
+        }
         var avMed = window.AppUtils
           ? AppUtils.renderAvatar({ url: n.avatar_url, name: n.ho_ten || n.ma_nv, size: "md" })
           : '';
@@ -4137,20 +4170,108 @@ window.NV = (function () {
     }).join("");
   }
 
+  var _lastGeneratedAuthUrl = "";
+  var _authModalItem = null;
+
+  function formatAuthExp_(isoStr) {
+    if (!isoStr) return "";
+    var d = new Date(isoStr);
+    if (isNaN(d.getTime())) return "";
+    return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + " " +
+      ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  }
+
+  function syncAuthModalState_(item) {
+    _authModalItem = item || null;
+    var hasPass = !!(item && item.has_password);
+    var authSt = String((item && item.auth_status) || "").toUpperCase();
+    var isPending = !hasPass && authSt === "PENDING";
+    var isLocked = hasPass && (item.is_active === false || authSt === "LOCKED");
+
+    var badge = $("nv-auth-status-badge");
+    if (badge) {
+      if (isPending) {
+        badge.className = "pill pill-warn";
+        badge.textContent = "Chờ kích hoạt";
+      } else if (isLocked) {
+        badge.className = "pill pill-err";
+        badge.textContent = "Đã khóa";
+      } else if (hasPass) {
+        badge.className = "pill pill-ok";
+        badge.textContent = "Đang hoạt động";
+      } else {
+        badge.className = "pill pill-mute";
+        badge.textContent = "Chưa cấp quyền";
+      }
+    }
+
+    var pBox = $("nv-auth-pending-box");
+    if (pBox) {
+      pBox.hidden = !isPending;
+      if (isPending && $("nv-auth-pending-text")) {
+        var expTxt = formatAuthExp_(item.invite_expires_at);
+        $("nv-auth-pending-text").textContent = expTxt
+          ? ("Đang chờ nhân viên mở email kích hoạt (hạn link: " + expTxt + ").")
+          : "Đang chờ nhân viên mở email xác nhận quyền và đặt mật khẩu.";
+      }
+      if ($("nv-auth-copy-pending-btn")) $("nv-auth-copy-pending-btn").hidden = !_lastGeneratedAuthUrl;
+    }
+
+    var aBox = $("nv-auth-active-box");
+    if (aBox) {
+      aBox.hidden = !hasPass;
+      if (hasPass && $("nv-auth-accepted-text")) {
+        var accTxt = item.accepted_at ? formatAuthExp_(item.accepted_at) : "";
+        $("nv-auth-accepted-text").textContent = accTxt
+          ? ("Đã xác nhận quyền lúc " + accTxt + ". Thay đổi quyền sẽ áp dụng ngay.")
+          : "Tài khoản đã kích hoạt. Thay đổi quyền sẽ áp dụng ngay.";
+      }
+    }
+
+    var legacyEl = $("nv-auth-legacy-hint");
+    if (legacyEl) {
+      var uOld = String((item && item.username) || "").trim();
+      var em = String((item && item.email) || "").trim().toLowerCase();
+      if (hasPass && uOld && uOld.toLowerCase() !== em) {
+        legacyEl.hidden = false;
+        legacyEl.textContent = "Tài khoản cũ: @" + uOld + " (vẫn đăng nhập được)";
+      } else {
+        legacyEl.hidden = true;
+      }
+    }
+
+    var saveBtn = $("nv-auth-save-btn");
+    if (saveBtn) {
+      saveBtn.textContent = hasPass ? "Lưu phân quyền" : "Cấp quyền & Gửi mail kích hoạt";
+    }
+  }
+
+  function showAuthLinkResult_(msg, url, isWarn) {
+    _lastGeneratedAuthUrl = url || "";
+    var box = $("nv-auth-link-result");
+    var txt = $("nv-auth-link-msg");
+    if (!box || !txt) return;
+    if (!url) {
+      box.hidden = true;
+      return;
+    }
+    txt.textContent = msg || "Đã tạo liên kết kích hoạt.";
+    box.style.background = isWarn ? "var(--pill-warn-bg)" : "var(--pill-ok-bg)";
+    box.style.borderColor = isWarn ? "var(--pill-warn-border)" : "var(--pill-ok-border)";
+    box.style.color = isWarn ? "var(--pill-warn-ink)" : "var(--pill-ok-ink)";
+    box.hidden = false;
+    if ($("nv-auth-copy-pending-btn")) $("nv-auth-copy-pending-btn").hidden = false;
+  }
+
   function openAuthModal(key) {
     var item = S.allItems.filter(function (x) { return String(x.id) === String(key) || String(x.ma_nv) === String(key); })[0];
     if (!item) return;
+    _lastGeneratedAuthUrl = "";
+    if ($("nv-auth-link-result")) $("nv-auth-link-result").hidden = true;
+    if ($("nv-auth-notify-change")) $("nv-auth-notify-change").checked = false;
     if ($("nv-auth-id")) $("nv-auth-id").value = item.id || item.ma_nv || "";
     if ($("nv-auth-modal-sub")) $("nv-auth-modal-sub").textContent = (item.ma_nv ? item.ma_nv + " — " : "") + (item.ho_ten || "");
-    if ($("nv-auth-user")) $("nv-auth-user").value = item.username || "";
-    if ($("nv-auth-pass")) {
-      $("nv-auth-pass").value = "";
-      $("nv-auth-pass").required = !item.has_password;
-      $("nv-auth-pass").placeholder = item.has_password ? "Để trống nếu giữ mật khẩu cũ" : "Nhập mật khẩu (≥ 4 ký tự)";
-    }
-    if ($("nv-auth-pass-lbl")) {
-      $("nv-auth-pass-lbl").innerHTML = item.has_password ? "Mật khẩu mới (tùy chọn)" : "Mật khẩu <em>*</em>";
-    }
+    if ($("nv-auth-email")) $("nv-auth-email").value = item.email || "";
     var role = item.role_code || "SALE";
     if ($("nv-auth-role")) $("nv-auth-role").value = role;
     if ($("nv-auth-active")) $("nv-auth-active").checked = item.is_active !== false;
@@ -4161,6 +4282,7 @@ window.NV = (function () {
     } else if (window._ROLE_PRESETS && window._ROLE_PRESETS[role]) {
       perms = window._ROLE_PRESETS[role].permissions || {};
     }
+    syncAuthModalState_(item);
     renderAuthMatrix(perms);
     if ($("nv-auth-modal-bg")) $("nv-auth-modal-bg").hidden = false;
     if ($("nv-auth-modal")) $("nv-auth-modal").hidden = false;
@@ -4194,50 +4316,136 @@ window.NV = (function () {
     return out;
   }
 
+  function copyAuthLink() {
+    if (!_lastGeneratedAuthUrl) {
+      uiToast("Chưa có link. Bấm 'Gửi lại mail mời' hoặc 'Gửi link đặt lại MK' để tạo link mới.", "warn");
+      return;
+    }
+    var url = _lastGeneratedAuthUrl;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () {
+        uiToast("Đã sao chép liên kết vào bộ nhớ tạm!", "ok");
+      }).catch(function () {
+        window.prompt("Sao chép liên kết:", url);
+      });
+    } else {
+      window.prompt("Sao chép liên kết:", url);
+    }
+  }
+
+  async function resendInvite() {
+    var id = ($("nv-auth-id") || {}).value || "";
+    if (!id) return;
+    var btn = $("nv-auth-resend-btn");
+    if (btn) { btn.disabled = true; btn.textContent = "Đang gửi…"; }
+    try {
+      var res = await SheetsAPI.resendStaffInvite({ id: id });
+      var foundIdx = S.allItems.findIndex(function (x) { return String(x.id) === String(id) || String(x.ma_nv) === String(id); });
+      if (foundIdx >= 0) {
+        S.allItems[foundIdx] = Object.assign({}, S.allItems[foundIdx], {
+          auth_status: "PENDING",
+          invite_expires_at: (res && res.invite_expires_at) || S.allItems[foundIdx].invite_expires_at
+        });
+        syncAuthModalState_(S.allItems[foundIdx]);
+        syncPoolCache_(S.allItems);
+      }
+      showAuthLinkResult_(
+        (res && res.mail_sent) ? "Đã gửi lại email kích hoạt. Bạn cũng có thể sao chép link dự phòng:" : "Chưa gửi được mail tự động — sao chép link gửi thủ công:",
+        (res && res.invite_url) || "",
+        !(res && res.mail_sent)
+      );
+      uiToast((res && res.message) || "Đã gửi lại email kích hoạt", (res && res.mail_sent) ? "ok" : "warn");
+    } catch (err) {
+      uiToast("Lỗi gửi lại mail mời: " + (err.message || err), "err");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Gửi lại mail mời"; }
+    }
+  }
+
+  async function sendResetLink() {
+    var id = ($("nv-auth-id") || {}).value || "";
+    if (!id) return;
+    var btn = $("nv-auth-reset-btn");
+    if (btn) { btn.disabled = true; btn.textContent = "Đang gửi…"; }
+    try {
+      var res = await SheetsAPI.sendStaffResetLink({ id: id });
+      showAuthLinkResult_(
+        (res && res.mail_sent) ? "Đã gửi link đặt lại MK (hạn 2 giờ). Bạn cũng có thể sao chép link:" : "Chưa gửi được mail tự động — sao chép link đặt lại MK:",
+        (res && res.reset_url) || "",
+        !(res && res.mail_sent)
+      );
+      uiToast((res && res.message) || "Đã tạo link đặt lại mật khẩu", (res && res.mail_sent) ? "ok" : "warn");
+    } catch (err) {
+      uiToast("Lỗi gửi link đặt lại MK: " + (err.message || err), "err");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Gửi link đặt lại MK"; }
+    }
+  }
+
   async function saveAuth(evt) {
     evt.preventDefault();
     var id = ($("nv-auth-id") || {}).value || "";
-    var username = (($("nv-auth-user") || {}).value || "").trim().toLowerCase();
-    var password = ($("nv-auth-pass") || {}).value || "";
+    var email = (($("nv-auth-email") || {}).value || "").trim().toLowerCase();
     var role = ($("nv-auth-role") || {}).value || "SALE";
     var isActive = ($("nv-auth-active") || {}).checked !== false;
+    var notifyChange = !!($("nv-auth-notify-change") || {}).checked;
     var perms = role === "ADMIN" ? ((window._ROLE_PRESETS && window._ROLE_PRESETS.ADMIN.permissions) || {}) : collectMatrixPerms();
+    var hasPassBefore = !!(_authModalItem && _authModalItem.has_password);
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      uiToast("Vui lòng nhập địa chỉ Email hợp lệ", "err");
+      return;
+    }
 
     var btn = $("nv-auth-save-btn");
-    if (btn) { btn.disabled = true; btn.textContent = "Đang lưu…"; }
+    if (btn) { btn.disabled = true; btn.textContent = hasPassBefore ? "Đang lưu…" : "Đang cấp quyền…"; }
 
     var snapItems = cloneList_(S.allItems);
     var snapCurrent = S.currentStaff ? Object.assign({}, S.currentStaff) : null;
-    var authPatch = {
-      username: username,
-      role_code: role,
-      permissions_json: JSON.stringify(perms),
-      is_active: isActive
-    };
-    var foundIdx = S.allItems.findIndex(function (x) { return String(x.id) === String(id) || String(x.ma_nv) === String(id); });
-    if (foundIdx >= 0) {
-      S.allItems[foundIdx] = Object.assign({}, S.allItems[foundIdx], authPatch, {
-        has_password: S.allItems[foundIdx].has_password || !!password
-      });
-    }
-    if (S.currentStaff && (String(S.currentStaff.id) === String(id) || String(S.currentStaff.ma_nv) === String(id))) {
-      S.currentStaff = Object.assign({}, S.currentStaff, authPatch);
-    }
-    applyFilter();
-    closeAuthModal();
-
     S.selfMutating = true;
     try {
-      await SheetsAPI.saveStaffAuth({
+      var res = await SheetsAPI.saveStaffAuth({
         id: id,
-        username: username,
-        password: password,
+        email: email,
         role_code: role,
         permissions: perms,
-        is_active: isActive
+        is_active: isActive,
+        notify_perm_change: notifyChange
       });
+      var authPatch = {
+        email: (res && res.email) || email,
+        role_code: role,
+        permissions_json: JSON.stringify(perms),
+        is_active: isActive,
+        auth_status: (res && res.auth_status) || (hasPassBefore ? (isActive ? "ACTIVE" : "LOCKED") : "PENDING"),
+        has_password: (res && res.has_password !== undefined) ? !!res.has_password : hasPassBefore,
+        invite_expires_at: (res && res.invite_expires_at) || ""
+      };
+      var foundIdx = S.allItems.findIndex(function (x) { return String(x.id) === String(id) || String(x.ma_nv) === String(id); });
+      if (foundIdx >= 0) {
+        S.allItems[foundIdx] = Object.assign({}, S.allItems[foundIdx], authPatch);
+        syncAuthModalState_(S.allItems[foundIdx]);
+      }
+      if (S.currentStaff && (String(S.currentStaff.id) === String(id) || String(S.currentStaff.ma_nv) === String(id))) {
+        S.currentStaff = Object.assign({}, S.currentStaff, authPatch);
+      }
+      if (res && res.self_user && window.AC_AUTH && typeof AC_AUTH.patchCurrentUser === "function") {
+        AC_AUTH.patchCurrentUser(res.self_user);
+      }
+      applyFilter();
       syncPoolCache_(S.allItems);
-      uiToast("Đã lưu tài khoản & phân quyền thành công!", "ok");
+
+      if (res && res.invite_url) {
+        showAuthLinkResult_(
+          res.mail_sent ? "Đã gửi email kích hoạt tới " + email + ". Link dự phòng:" : "Đã lưu quyền nhưng chưa gửi được email — sao chép link gửi thủ công:",
+          res.invite_url,
+          !res.mail_sent
+        );
+        uiToast(res.message || "Đã cấp quyền!", res.mail_sent ? "ok" : "warn");
+      } else {
+        closeAuthModal();
+        uiToast((res && res.message) || "Đã lưu phân quyền thành công!", "ok");
+      }
       loadList(false).catch(function () {});
     } catch (err) {
       S.allItems = snapItems;
@@ -4246,7 +4454,10 @@ window.NV = (function () {
       uiToast("Lỗi lưu phân quyền: " + err.message, "err");
     } finally {
       S.selfMutating = false;
-      if (btn) { btn.disabled = false; btn.textContent = "Lưu tài khoản & quyền"; }
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = (_authModalItem && _authModalItem.has_password) ? "Lưu phân quyền" : "Cấp quyền & Gửi mail kích hoạt";
+      }
     }
   }
 
@@ -4319,6 +4530,9 @@ window.NV = (function () {
     onAuthRoleChange: onAuthRoleChange,
     onMatrixCheckChange: onMatrixCheckChange,
     saveAuth: saveAuth,
+    resendInvite: resendInvite,
+    sendResetLink: sendResetLink,
+    copyAuthLink: copyAuthLink,
     triggerAvatarUpload: triggerAvatarUpload,
     onAvatarFileSelected: onAvatarFileSelected,
     removeAvatar: removeAvatar,

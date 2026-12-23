@@ -584,31 +584,6 @@ svg { display: block; }
   overflow: hidden;
 }
 
-/* Topbar indeterminate progress bar */
-.ac-top-progress {
-  position: relative;
-  width: 100%;
-  height: 2px;
-  background: transparent;
-  overflow: hidden;
-  flex-shrink: 0;
-  z-index: 60;
-}
-.ac-top-progress-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 35%;
-  background: var(--primary);
-  animation: acProgressSweep 1.15s ease-in-out infinite;
-}
-@keyframes acProgressSweep {
-  0% { transform: translateX(-100%); }
-  50% { transform: translateX(120%); }
-  100% { transform: translateX(300%); }
-}
-
 /* Top header — shadcn Sidebar + Breadcrumb Topbar */
 .topbar {
   height: 3.5rem;

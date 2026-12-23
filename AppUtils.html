@@ -1163,38 +1163,6 @@ window.AppQuery = (function () {
   };
 })();
 
-window.AppUI = (function () {
-  var _busyCount = 0;
-
-  function sync_() {
-    var el = document.getElementById("ac-top-progress");
-    if (el) el.hidden = _busyCount <= 0;
-  }
-
-  function setBusy(delta) {
-    var d = Number(delta);
-    if (isNaN(d)) d = 0;
-    _busyCount = Math.max(0, _busyCount + d);
-    sync_();
-    return _busyCount;
-  }
-
-  function resetBusy() {
-    _busyCount = 0;
-    sync_();
-  }
-
-  function isBusy() {
-    return _busyCount > 0;
-  }
-
-  return {
-    setBusy: setBusy,
-    resetBusy: resetBusy,
-    isBusy: isBusy
-  };
-})();
-
 /**
  * Template chuẩn hóa cho các module mới muốn load tức thì như React:
  *   var mod = AppUtils.createListModule({

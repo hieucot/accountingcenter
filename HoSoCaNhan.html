@@ -150,8 +150,9 @@
                 <input type="text" id="me-f-sdt" placeholder="09xxxxxxxx" class="mono" />
               </div>
               <div class="field">
-                <label for="me-f-email">Email</label>
-                <input type="email" id="me-f-email" placeholder="nhanvien@congty.vn" />
+                <label for="me-f-email">Email đăng nhập</label>
+                <input type="email" id="me-f-email" placeholder="nhanvien@congty.vn" readonly disabled style="background:var(--muted-bg);color:var(--muted-foreground);cursor:not-allowed;" />
+                <span style="font-size:11.5px;color:var(--muted-foreground);">Email dùng để đăng nhập. Liên hệ Quản trị viên nếu cần thay đổi.</span>
               </div>
               <div class="field">
                 <label for="me-f-ngaysinh">Ngày sinh</label>
@@ -898,7 +899,7 @@ window.AC_ME = (function () {
     var payload = {
       ho_ten: hoTen,
       sdt: (($("me-f-sdt") || {}).value || "").trim(),
-      email: (($("me-f-email") || {}).value || "").trim(),
+      email: (S.profile && S.profile.email) ? String(S.profile.email).trim() : "",
       ngay_sinh: (($("me-f-ngaysinh") || {}).value || "").trim(),
       dia_chi: (($("me-f-diachi") || {}).value || "").trim(),
       avatar_url: S.avatarUrl || "",

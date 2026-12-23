@@ -58,6 +58,25 @@ function doGet(e) {
     console.error("doGet schema init err:", err);
   }
   var t = HtmlService.createTemplateFromFile("Index");
+  var authLinkAction = "";
+  var authLinkToken = "";
+  if (e && e.parameter) {
+    if (e.parameter.invite) {
+      var invTok = String(e.parameter.invite || "").trim();
+      if (/^[A-Za-z0-9_-]{12,128}$/.test(invTok)) {
+        authLinkAction = "INVITE";
+        authLinkToken = invTok;
+      }
+    } else if (e.parameter.reset) {
+      var rstTok = String(e.parameter.reset || "").trim();
+      if (/^[A-Za-z0-9_-]{12,128}$/.test(rstTok)) {
+        authLinkAction = "RESET";
+        authLinkToken = rstTok;
+      }
+    }
+  }
+  t.authLinkAction = authLinkAction;
+  t.authLinkToken = authLinkToken;
   var htmlOut = t.evaluate()
     .setTitle("ACCOUNTING CENTER")
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
@@ -139,7 +158,7 @@ function ensureSheetColumns_(ss, sheetName, requiredCols) {
 function ensureDatabaseSchema_() {
   try {
     var cache = CacheService.getScriptCache();
-    if (cache && cache.get("schema_ok_v17")) return;
+    if (cache && cache.get("schema_ok_v18")) return;
     var ss = getSs_();
     var dirtyDm = false;
 
@@ -184,6 +203,7 @@ function ensureDatabaseSchema_() {
     ensureSheetColumns_(ss, "DB_NHAN_VIEN", [
       "id", "ngay_vao_lam", "ngay_nghi", "ghi_chu",
       "username", "password_hash", "password_salt", "role_code", "permissions_json", "is_active", "last_login",
+      "auth_status", "invite_token_hash", "invite_purpose", "invite_expires_at", "accepted_at",
       "avatar_url", "ngay_sinh", "dia_chi",
       "bank_code", "bank_short_name", "bank_bin", "bank_logo", "so_tk_nh", "chu_tk_nh"
     ]);
@@ -558,7 +578,7 @@ function ensureDatabaseSchema_() {
       console.error("migrateStaffIdsAndGiaoDichColumns_ err:", eMig);
     }
 
-    try { CacheService.getScriptCache().put("schema_ok_v17", "1", 21600); } catch (eC) {}
+    try { CacheService.getScriptCache().put("schema_ok_v18", "1", 21600); } catch (eC) {}
     return { ok: true, createdSheet: !shTk };
   } catch (err) {
     console.error("ensureDatabaseSchema_ error:", err);
@@ -2228,6 +2248,9 @@ function apiGetStaff(params) {
       itemObj.role_code = String(n.role_code || "");
       itemObj.is_active = !(n.is_active === false || String(n.is_active).toUpperCase() === "FALSE");
       itemObj.has_password = !!String(n.password_hash || "").trim();
+      itemObj.auth_status = computeStaffAuthStatus_(n);
+      itemObj.invite_expires_at = String(n.invite_expires_at || "");
+      itemObj.accepted_at = String(n.accepted_at || "");
       itemObj.last_login = n.last_login ? String(n.last_login) : "";
     }
     if (canViewRbac) {
@@ -6251,9 +6274,16 @@ function apiGetCustomerDetail(params) {
 
   var customers = getSheetObjects_("DB_KHACH_HANG", true);
   var kh = null;
-  for (var i = 0; i < customers.length; i++) {
-    if (idKH && String(customers[i].id) === idKH) { kh = customers[i]; break; }
-    if (maKH && String(customers[i].ma_kh) === maKH) { kh = customers[i]; break; }
+  if (idKH) {
+    for (var i = 0; i < customers.length; i++) {
+      if (String(customers[i].id || "").trim() === idKH) { kh = customers[i]; break; }
+    }
+  }
+  if (!kh && maKH) {
+    var maKHUpper = maKH.toUpperCase();
+    for (var i2 = 0; i2 < customers.length; i2++) {
+      if (String(customers[i2].ma_kh || "").trim().toUpperCase() === maKHUpper) { kh = customers[i2]; break; }
+    }
   }
   if (!kh) return { error: "Không tìm thấy khách hàng " + (idKH || maKH) };
 
@@ -6837,6 +6867,159 @@ function apiToggleAccountStatus(params) {
   });
 }
 
+/** Thêm hàng loạt tài khoản dịch vụ số cho một khách hàng trong 1 lần ghi Sheet. */
+function apiSaveCustomerAccountsBatch(p) {
+  p = p || {};
+  var auth = requirePermission_(p, "khach_hang", "create");
+  if (auth.error) return auth;
+
+  var rawItems = Array.isArray(p.items) ? p.items : [];
+  if (!rawItems.length) return { error: "Chưa có tài khoản nào để lưu" };
+  if (rawItems.length > 50) return { error: "Tối đa 50 tài khoản mỗi lần lưu" };
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { error: "Hệ thống đang bận, vui lòng thử lại" };
+  try {
+    var def = TABLES_.DB_TAI_KHOAN_KH;
+    ensureSheetColumns_(getSs_(), "DB_TAI_KHOAN_KH", ["kh_id", "thu_tu"]);
+    var t = readTable_("DB_TAI_KHOAN_KH");
+
+    var khList = getSheetObjects_("DB_KHACH_HANG", true) || [];
+    var reqKhId = String(p.kh_id || (rawItems[0] && rawItems[0].kh_id) || "").trim();
+    var reqMaKh = String(p.ma_kh || (rawItems[0] && rawItems[0].ma_kh) || "").trim();
+    var reqMaKhUpper = reqMaKh.toUpperCase();
+    var khMatch = null;
+    if (reqKhId) {
+      for (var k1 = 0; k1 < khList.length; k1++) {
+        if (String(khList[k1].id || "").trim() === reqKhId) { khMatch = khList[k1]; break; }
+      }
+    }
+    if (!khMatch && reqMaKhUpper) {
+      for (var k2 = 0; k2 < khList.length; k2++) {
+        if (String(khList[k2].ma_kh || "").trim().toUpperCase() === reqMaKhUpper) { khMatch = khList[k2]; break; }
+      }
+    }
+    if (!khMatch) return { error: "Không tìm thấy khách hàng: " + (reqKhId || reqMaKh) };
+
+    var mapNhomTk = getDanhMucMap_("NHOM_TAI_KHOAN") || {};
+    var normList = [];
+    for (var i = 0; i < rawItems.length; i++) {
+      var src = rawItems[i] || {};
+      var data = {};
+      Object.keys(def.fields).forEach(function (n) {
+        data[n] = normVal_(def.fields[n], src[n]);
+      });
+      data.kh_id = String(khMatch.id || "");
+      data.ma_kh = String(khMatch.ma_kh || "");
+      data.nhom_dv = String(data.nhom_dv || "").trim().toUpperCase();
+      data.trang_thai = data.trang_thai === "NGUNG_DUNG" ? "NGUNG_DUNG" : "DANG_DUNG";
+
+      if (!data.nhom_dv || !mapNhomTk[data.nhom_dv]) {
+        return { error: "Mục #" + (i + 1) + ": Nhóm dịch vụ không hợp lệ (" + (data.nhom_dv || "") + ")" };
+      }
+      if (!data.nha_cung_cap) {
+        return { error: "Mục #" + (i + 1) + " (" + (mapNhomTk[data.nhom_dv] || data.nhom_dv) + "): Vui lòng chọn nhà cung cấp / ngân hàng" };
+      }
+      if (data.nhom_dv !== "CKS" && data.nhom_dv !== "BHXH" && !data.tai_khoan) {
+        return { error: "Mục #" + (i + 1) + " (" + (mapNhomTk[data.nhom_dv] || data.nhom_dv) + "): Vui lòng nhập tài khoản / số tài khoản / MST" };
+      }
+      normList.push(data);
+    }
+
+    var re = new RegExp("^" + def.prefix + "-(\\d+)$");
+    var cKey = colOf_(t, def.key);
+    var maxId = 0;
+    for (var r0 = 0; r0 < t.values.length; r0++) {
+      var m = String(t.values[r0][cKey] || "").match(re);
+      if (m && +m[1] > maxId) maxId = +m[1];
+    }
+
+    var email = getCurrentActor_();
+    var now = new Date();
+    var startRow = t.sh.getLastRow() + 1;
+    var textColsToPreserve = ["tai_khoan", "ma_don_vi_cu", "ma_don_vi_moi", "ma_pin"];
+    var textFmtCols = {};
+    var rowsToWrite = [];
+    var savedItems = [];
+
+    for (var j = 0; j < normList.length; j++) {
+      var item = normList[j];
+      var newId = def.prefix + "-" + ("000" + (maxId + j + 1)).slice(-4);
+      var row = new Array(t.head.length).fill("");
+      Object.keys(def.fields).forEach(function (n) {
+        var val = item[n];
+        setCol_(t, row, n, val === null ? "" : val);
+      });
+      setCol_(t, row, def.key, newId);
+      setCol_(t, row, "tao_luc", now);
+      setCol_(t, row, "tao_boi", email);
+      setCol_(t, row, "sua_luc", now);
+      setCol_(t, row, "sua_boi", email);
+      setCol_(t, row, "da_xoa", false);
+      setCol_(t, row, "theo_doi", true);
+
+      textColsToPreserve.forEach(function (colName) {
+        var cIdx = colOf_(t, colName);
+        if (cIdx >= 0) {
+          var cellVal = String(row[cIdx] == null ? "" : row[cIdx]).trim();
+          if (cellVal.length > 0 && cellVal.charAt(0) === "0") {
+            textFmtCols[cIdx] = true;
+            row[cIdx] = "'" + cellVal;
+          }
+        }
+      });
+
+      rowsToWrite.push(row);
+      savedItems.push({
+        id: newId,
+        kh_id: item.kh_id,
+        ma_kh: item.ma_kh,
+        nhom_dv: item.nhom_dv,
+        nhom_dv_ten: lookupTen_(mapNhomTk, item.nhom_dv) || item.nhom_dv,
+        nha_cung_cap: String(item.nha_cung_cap || ""),
+        ten_tai_khoan: String(item.ten_tai_khoan || ""),
+        tai_khoan: String(item.tai_khoan || ""),
+        mat_khau: String(item.mat_khau || ""),
+        ma_pin: String(item.ma_pin || ""),
+        link_dang_nhap: String(item.link_dang_nhap || ""),
+        co_quan_quan_ly: String(item.co_quan_quan_ly || ""),
+        email: String(item.email || ""),
+        ma_don_vi_cu: String(item.ma_don_vi_cu || ""),
+        ma_don_vi_moi: String(item.ma_don_vi_moi || ""),
+        trang_thai: item.trang_thai,
+        ngay_het_han: item.ngay_het_han ? formatDmyStr_(item.ngay_het_han) : "",
+        noi_luu_tru: String(item.noi_luu_tru || ""),
+        ghi_chu: String(item.ghi_chu || ""),
+        thu_tu: Number(item.thu_tu) || 0
+      });
+    }
+
+    Object.keys(textFmtCols).forEach(function (cIdxStr) {
+      var ci = Number(cIdxStr);
+      try { t.sh.getRange(startRow, ci + 1, rowsToWrite.length, 1).setNumberFormat("@"); } catch (eFmt) {}
+    });
+
+    t.sh.getRange(startRow, 1, rowsToWrite.length, t.head.length).setValues(rowsToWrite);
+    bumpVer_("DB_TAI_KHOAN_KH");
+    writeAuditLog_(
+      "khach_hang",
+      "CREATE_BATCH",
+      String(khMatch.id || khMatch.ma_kh),
+      "Thêm " + savedItems.length + " tài khoản dịch vụ số cho " + khMatch.ma_kh,
+      null,
+      { count: savedItems.length, ma_kh: khMatch.ma_kh, ids: savedItems.map(function (x) { return x.id; }) }
+    );
+
+    return {
+      ok: true,
+      count: savedItems.length,
+      items: savedItems
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 
 /* ===== GHI DỮ LIỆU: thêm, sửa, ẩn (giai đoạn 2) ===== */
 
@@ -7082,7 +7265,8 @@ function overlap_(aTu, aDen, bTu, bDen) {
 }
 
 /** Trả về thông báo lỗi, hoặc "" nếu dữ liệu hợp lệ. */
-function validateRec_(tname, def, data, isNew, key, t) {
+function validateRec_(tname, def, data, isNew, key, t, editRowIdx) {
+  var rowIdxEdit = (editRowIdx === undefined || editRowIdx === null) ? -1 : Number(editRowIdx);
   var names = Object.keys(def.fields);
   for (var i = 0; i < names.length; i++) {
     var n = names[i];
@@ -7129,7 +7313,8 @@ function validateRec_(tname, def, data, isNew, key, t) {
       var rowMK = String(rowR[colMK] || "").trim().toUpperCase();
       if (rowMK === wantMK) {
         var rowID = colID >= 0 ? String(rowR[colID] || "").trim() : "";
-        if (isNew || (rowID && rowID !== String(key).trim())) {
+        var isOtherRow = rowIdxEdit >= 0 ? (rIdx !== rowIdxEdit) : (rowID && rowID !== String(key).trim());
+        if (isNew || isOtherRow) {
           return "Mã khách hàng đã tồn tại: " + data.ma_kh;
         }
       }
@@ -7138,14 +7323,21 @@ function validateRec_(tname, def, data, isNew, key, t) {
   if (tname === "DB_NHAN_VIEN") {
     var colMN = colOf_(t, "ma_nv");
     var colIDN = colOf_(t, "id");
+    var colEmN = colOf_(t, "email");
     var wantMN = String(data.ma_nv || "").trim().toUpperCase();
+    var wantEmN = normEmail_(data.email);
     for (var rIdxN = 0; rIdxN < t.values.length; rIdxN++) {
       var rowRN = t.values[rIdxN];
+      var rowIDN = colIDN >= 0 ? String(rowRN[colIDN] || "").trim() : "";
+      var isOtherRowN = rowIdxEdit >= 0 ? (rIdxN !== rowIdxEdit) : (rowIDN && rowIDN !== String(key).trim());
       var rowMN = String(rowRN[colMN] || "").trim().toUpperCase();
-      if (rowMN === wantMN) {
-        var rowIDN = colIDN >= 0 ? String(rowRN[colIDN] || "").trim() : "";
-        if (isNew || (rowIDN && rowIDN !== String(key).trim())) {
-          return "Mã nhân viên đã tồn tại: " + data.ma_nv;
+      if (rowMN === wantMN && (isNew || isOtherRowN)) {
+        return "Mã nhân viên đã tồn tại: " + data.ma_nv;
+      }
+      if (wantEmN && colEmN >= 0) {
+        var rowEmN = normEmail_(rowRN[colEmN]);
+        if (rowEmN && rowEmN === wantEmN && (isNew || isOtherRowN)) {
+          return "Email '" + wantEmN + "' đã được sử dụng cho nhân viên khác";
         }
       }
     }
@@ -7240,8 +7432,16 @@ function apiSaveRecord(p) {
           var cMK = colOf_(t, "ma_kh");
           if (cMK >= 0) {
             oldMaKh = String(t.values[rowIdx][cMK] || "").trim().toUpperCase();
+            if (!Object.prototype.hasOwnProperty.call(src, "ma_kh")) {
+              data.ma_kh = String(t.values[rowIdx][cMK] || "").trim();
+            }
             newMaKh = String(data.ma_kh || "").trim().toUpperCase();
           }
+          Object.keys(def.fields).forEach(function (fn) {
+            if (fn === def.key || Object.prototype.hasOwnProperty.call(src, fn)) return;
+            var cFn = colOf_(t, fn);
+            if (cFn >= 0) data[fn] = normVal_(def.fields[fn], t.values[rowIdx][cFn]);
+          });
         }
       } else {
         data[def.key] = String(p.key);
@@ -7249,8 +7449,28 @@ function apiSaveRecord(p) {
     }
 
     var keyVal = String(data[def.key] == null ? "" : data[def.key]);
-    var err = validateRec_(p.table, def, data, isNew, keyVal, t);
+    var err = validateRec_(p.table, def, data, isNew, keyVal, t, rowIdx);
     if (err) return { error: err };
+
+    var syncKhIdCha = false;
+    if (p.table === "DB_KHACH_HANG" && Object.prototype.hasOwnProperty.call(src, "ma_kh_cha") && !Object.prototype.hasOwnProperty.call(src, "kh_id_cha")) {
+      var chaCode = String(data.ma_kh_cha || "").trim().toUpperCase();
+      var resolvedChaId = "";
+      if (chaCode) {
+        var cMkCha = colOf_(t, "ma_kh");
+        var cIdCha = colOf_(t, "id");
+        if (cMkCha >= 0 && cIdCha >= 0) {
+          for (var pc = 0; pc < t.values.length; pc++) {
+            if (String(t.values[pc][cMkCha] || "").trim().toUpperCase() === chaCode) {
+              resolvedChaId = String(t.values[pc][cIdCha] || "").trim();
+              break;
+            }
+          }
+        }
+      }
+      data.kh_id_cha = resolvedChaId;
+      syncKhIdCha = true;
+    }
 
     // Tự động liên kết kh_id cho bảng con nếu có ma_kh (hoặc ngược lại)
     if (p.table !== "DB_KHACH_HANG" && (data.ma_kh || data.kh_id)) {
@@ -7272,7 +7492,9 @@ function apiSaveRecord(p) {
     Object.keys(def.fields).forEach(function (n) {
       var f = def.fields[n];
       if (f.createOnly && !isNew) return;
-      if (p.table === "DB_NHAN_VIEN" && !isNew && !Object.prototype.hasOwnProperty.call(src, n)) return;
+      if ((p.table === "DB_NHAN_VIEN" || p.table === "DB_KHACH_HANG") && !isNew && !Object.prototype.hasOwnProperty.call(src, n)) {
+        if (!(p.table === "DB_KHACH_HANG" && n === "kh_id_cha" && syncKhIdCha)) return;
+      }
       var val = data[n];
       setCol_(t, row, n, val === null ? "" : val);
     });
@@ -8682,11 +8904,193 @@ function buildEffectivePermissions_(roleCode, permJsonStr) {
   return clonePermissionsMap_(ROLE_PRESETS_.SALE.permissions);
 }
 
+function normEmail_(v) {
+  return String(v || "").trim().toLowerCase();
+}
+
+function isValidEmail_(v) {
+  var s = normEmail_(v);
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+}
+
+function sha256Hex_(raw) {
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(raw || ""), Utilities.Charset.UTF_8);
+  return bytes.map(function (b) {
+    var v = (b < 0 ? b + 256 : b).toString(16);
+    return v.length === 1 ? "0" + v : v;
+  }).join("");
+}
+
+function generateAuthToken_() {
+  return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, "");
+}
+
+function computeStaffAuthStatus_(n) {
+  if (!n) return "";
+  var act = !(n.is_active === false || String(n.is_active).toUpperCase() === "FALSE");
+  var hasPass = !!String(n.password_hash || "").trim();
+  var stRaw = String(n.auth_status || "").trim().toUpperCase();
+  if (hasPass) return act ? "ACTIVE" : "LOCKED";
+  if (stRaw === "PENDING" || String(n.invite_token_hash || "").trim()) return "PENDING";
+  return "";
+}
+
+function getRoleLabel_(roleCode) {
+  var rc = String(roleCode || "").trim().toUpperCase();
+  if (ROLE_PRESETS_[rc] && ROLE_PRESETS_[rc].label) return ROLE_PRESETS_[rc].label;
+  if (rc === "CUSTOM") return "Tùy chỉnh theo ma trận";
+  return rc || "Nhân viên";
+}
+
+function buildPermissionsSummaryList_(roleCode, permsObj) {
+  var rc = String(roleCode || "").trim().toUpperCase();
+  var eff = buildEffectivePermissions_(rc, permsObj);
+  var out = [];
+  PERMISSION_MODULES_.forEach(function (mod) {
+    var mMap = eff[mod.key] || {};
+    var granted = [];
+    (mod.actions || []).forEach(function (act) {
+      if (rc === "ADMIN" || mMap[act.key] === true) granted.push(act.label);
+    });
+    if (granted.length) {
+      out.push({ module_key: mod.key, module_label: mod.label, actions: granted });
+    }
+  });
+  return out;
+}
+
+function getWebAppBaseUrl_() {
+  try {
+    var u = String(ScriptApp.getService().getUrl() || "").trim();
+    if (/^https?:\/\//i.test(u)) return u.split("?")[0].split("#")[0];
+  } catch (e) {}
+  try {
+    var fallback = String(PropertiesService.getScriptProperties().getProperty("WEBAPP_BASE_URL") || "").trim();
+    if (/^https?:\/\//i.test(fallback)) return fallback.split("?")[0].split("#")[0];
+  } catch (e2) {}
+  return "";
+}
+
+function buildAuthActionUrl_(purpose, rawToken) {
+  var base = getWebAppBaseUrl_();
+  if (!base || !rawToken) return "";
+  var qp = purpose === "RESET" ? "reset" : "invite";
+  return base + "?" + qp + "=" + encodeURIComponent(rawToken);
+}
+
+function getCompanyDisplayName_() {
+  try {
+    var list = getSheetObjects_("DB_THONG_TIN_DN") || [];
+    var def = list.filter(function (x) {
+      return x.mac_dinh === true || String(x.mac_dinh).toUpperCase() === "TRUE";
+    })[0] || list[0];
+    if (def && def.ten_cong_ty) return String(def.ten_cong_ty).trim();
+  } catch (e) {}
+  return "Accounting Center";
+}
+
+function escEmailHtml_(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function buildStaffAuthEmailHtml_(opts) {
+  opts = opts || {};
+  var company = escEmailHtml_(getCompanyDisplayName_());
+  var hoTen = escEmailHtml_(opts.ho_ten || "Anh/Chị");
+  var email = escEmailHtml_(opts.email || "");
+  var roleLabel = escEmailHtml_(getRoleLabel_(opts.role_code));
+  var purpose = String(opts.purpose || "INVITE").toUpperCase();
+  var actionUrl = String(opts.action_url || "");
+  var expiresHours = opts.expires_hours || (purpose === "RESET" ? 2 : 72);
+  var summary = Array.isArray(opts.permissions_summary) ? opts.permissions_summary : [];
+
+  var heading = purpose === "RESET"
+    ? "Yêu cầu đặt lại mật khẩu"
+    : (purpose === "PERM_UPDATE" ? "Cập nhật phân quyền tài khoản" : "Lời mời kích hoạt & xác nhận phân quyền");
+  var intro = purpose === "RESET"
+    ? "Hệ thống vừa nhận được yêu cầu đặt lại mật khẩu cho tài khoản <strong>" + email + "</strong>."
+    : (purpose === "PERM_UPDATE"
+      ? "Quản trị viên vừa cập nhật phạm vi phân quyền cho tài khoản <strong>" + email + "</strong>. Quyền mới đã có hiệu lực ngay."
+      : "Bạn vừa được Quản trị viên cấp quyền truy cập vào hệ thống <strong>" + company + "</strong> với email đăng nhập <strong>" + email + "</strong>.");
+
+  var permRows = summary.map(function (s) {
+    return '<tr>' +
+      '<td style="padding:8px 12px;border-bottom:1px solid #e5e5e5;font-size:13px;font-weight:600;color:#171717;width:36%">' + escEmailHtml_(s.module_label) + '</td>' +
+      '<td style="padding:8px 12px;border-bottom:1px solid #e5e5e5;font-size:13px;color:#404040">' + escEmailHtml_((s.actions || []).join(", ")) + '</td>' +
+    '</tr>';
+  }).join("");
+
+  var permBlock = (purpose === "INVITE" || purpose === "PERM_UPDATE") && summary.length
+    ? '<div style="margin:18px 0;border:1px solid #e5e5e5;border-radius:8px;overflow:hidden">' +
+        '<div style="padding:10px 12px;background:#fafafa;border-bottom:1px solid #e5e5e5;font-size:12px;font-weight:600;color:#525252">VAI TRÒ: <span style="color:#171717">' + roleLabel + '</span></div>' +
+        '<table style="width:100%;border-collapse:collapse">' + permRows + '</table>' +
+      '</div>'
+    : '';
+
+  var ctaLabel = purpose === "RESET" ? "Đặt lại mật khẩu" : "Xác nhận quyền &amp; Kích hoạt tài khoản";
+  var ctaBlock = actionUrl && (purpose === "INVITE" || purpose === "RESET")
+    ? '<div style="margin:22px 0;text-align:center">' +
+        '<a href="' + escEmailHtml_(actionUrl) + '" target="_blank" style="display:inline-block;padding:11px 22px;background:#171717;color:#fafafa;text-decoration:none;border-radius:8px;font-size:14px;font-weight:600">' + ctaLabel + '</a>' +
+      '</div>' +
+      '<div style="font-size:12px;color:#737373;line-height:1.5;word-break:break-all">' +
+        'Liên kết có hiệu lực trong <strong>' + expiresHours + ' giờ</strong>. Nếu nút không mở được, sao chép đường dẫn sau:<br>' +
+        '<a href="' + escEmailHtml_(actionUrl) + '" style="color:#171717">' + escEmailHtml_(actionUrl) + '</a>' +
+      '</div>'
+    : '';
+
+  return '<div style="font-family:Inter,Arial,sans-serif;background:#f5f5f5;padding:24px 12px;color:#171717">' +
+    '<div style="max-width:580px;margin:0 auto;background:#ffffff;border:1px solid #e5e5e5;border-radius:10px;overflow:hidden">' +
+      '<div style="padding:18px 22px;border-bottom:1px solid #e5e5e5;background:#fafafa">' +
+        '<div style="font-size:12px;font-weight:600;color:#737373;letter-spacing:0.04em;text-transform:uppercase">' + company + '</div>' +
+        '<div style="font-size:18px;font-weight:700;color:#171717;margin-top:4px">' + heading + '</div>' +
+      '</div>' +
+      '<div style="padding:20px 22px;font-size:14px;line-height:1.6;color:#262626">' +
+        '<p style="margin:0 0 12px">Xin chào <strong>' + hoTen + '</strong>,</p>' +
+        '<p style="margin:0 0 12px">' + intro + '</p>' +
+        permBlock +
+        ctaBlock +
+        (purpose === "INVITE" ? '<p style="margin:14px 0 0;font-size:12.5px;color:#525252">Khi mở liên kết, bạn sẽ xem lại bảng quyền, tích xác nhận chấp nhận và tự đặt mật khẩu đăng nhập riêng.</p>' : '') +
+        (purpose === "RESET" ? '<p style="margin:14px 0 0;font-size:12.5px;color:#525252">Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này.</p>' : '') +
+      '</div>' +
+      '<div style="padding:12px 22px;border-top:1px solid #e5e5e5;background:#fafafa;font-size:11.5px;color:#737373">' +
+        'Email tự động từ Accounting Center.' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function sendStaffAuthEmail_(opts) {
+  var to = normEmail_(opts && opts.email);
+  if (!isValidEmail_(to)) return { sent: false, error: "Địa chỉ email không hợp lệ" };
+  var purpose = String(opts.purpose || "INVITE").toUpperCase();
+  var company = getCompanyDisplayName_();
+  var subject = purpose === "RESET"
+    ? "[" + company + "] Đặt lại mật khẩu đăng nhập"
+    : (purpose === "PERM_UPDATE"
+      ? "[" + company + "] Cập nhật phân quyền tài khoản"
+      : "[" + company + "] Kích hoạt tài khoản & xác nhận phân quyền");
+  try {
+    MailApp.sendEmail({
+      to: to,
+      subject: subject,
+      htmlBody: buildStaffAuthEmailHtml_(opts)
+    });
+    return { sent: true, error: "" };
+  } catch (eMail) {
+    console.warn("sendStaffAuthEmail_ error:", eMail);
+    return { sent: false, error: String(eMail && eMail.message ? eMail.message : eMail) };
+  }
+}
+
 function hasAnyConfiguredAccount_() {
   var staff = getSheetObjects_("DB_NHAN_VIEN") || [];
   for (var i = 0; i < staff.length; i++) {
     var n = staff[i];
-    if (String(n.username || "").trim() && String(n.password_hash || "").trim()) {
+    if ((String(n.email || "").trim() || String(n.username || "").trim()) && String(n.password_hash || "").trim()) {
       var act = n.is_active;
       if (act === false || String(act).toUpperCase() === "FALSE") continue;
       return true;
@@ -8922,17 +9326,18 @@ function apiSetupInitialAdmin(params) {
     if (hasAnyConfiguredAccount_()) {
       return { error: "Hệ thống đã có tài khoản quản trị. Vui lòng đăng nhập." };
     }
-    var username = String(params.username || "").trim().toLowerCase();
+    var email = normEmail_(params.email || params.username);
+    var username = email;
     var password = String(params.password || "");
     var staffId = String(params.staff_id || "").trim();
     var hoTen = String(params.ho_ten || "").trim();
     var maNv = String(params.ma_nv || "").trim().toUpperCase();
 
-    if (!username || !/^[a-z0-9._-]{3,32}$/.test(username)) {
-      return { error: "Tên đăng nhập phải từ 3–32 ký tự (chữ thường, số, ., _, -)" };
+    if (!isValidEmail_(email)) {
+      return { error: "Vui lòng nhập địa chỉ Email hợp lệ cho Quản trị viên" };
     }
-    if (!password || password.length < 4) {
-      return { error: "Mật khẩu phải có ít nhất 4 ký tự" };
+    if (!password || password.length < 6) {
+      return { error: "Mật khẩu phải có ít nhất 6 ký tự" };
     }
 
     var t = readTable_("DB_NHAN_VIEN");
@@ -8952,15 +9357,21 @@ function apiSetupInitialAdmin(params) {
       row = t.values[rowIdx].slice();
       var cId = colOf_(t, "id");
       if (cId >= 0 && !row[cId]) setCol_(t, row, "id", nextId_(t, TABLES_.DB_NHAN_VIEN));
+      setCol_(t, row, "email", email);
       setCol_(t, row, "username", username);
       setCol_(t, row, "password_hash", hash);
       setCol_(t, row, "password_salt", salt);
       setCol_(t, row, "role_code", "ADMIN");
       setCol_(t, row, "permissions_json", JSON.stringify(perms));
       setCol_(t, row, "is_active", true);
+      setCol_(t, row, "auth_status", "ACTIVE");
+      setCol_(t, row, "accepted_at", now);
+      setCol_(t, row, "invite_token_hash", "");
+      setCol_(t, row, "invite_purpose", "");
+      setCol_(t, row, "invite_expires_at", "");
       setCol_(t, row, "last_login", now);
       setCol_(t, row, "sua_luc", now);
-      setCol_(t, row, "sua_boi", username);
+      setCol_(t, row, "sua_boi", email);
       t.sh.getRange(rowIdx + 2, 1, 1, t.head.length).setValues([row]);
     } else {
       if (!hoTen) hoTen = "Quản trị viên";
@@ -8970,6 +9381,7 @@ function apiSetupInitialAdmin(params) {
       setCol_(t, row, "id", newId);
       setCol_(t, row, "ma_nv", maNv);
       setCol_(t, row, "ho_ten", hoTen);
+      setCol_(t, row, "email", email);
       setCol_(t, row, "chuc_danh", "Quản trị viên");
       setCol_(t, row, "trang_thai", "DANG_LAM");
       setCol_(t, row, "username", username);
@@ -8978,11 +9390,13 @@ function apiSetupInitialAdmin(params) {
       setCol_(t, row, "role_code", "ADMIN");
       setCol_(t, row, "permissions_json", JSON.stringify(perms));
       setCol_(t, row, "is_active", true);
+      setCol_(t, row, "auth_status", "ACTIVE");
+      setCol_(t, row, "accepted_at", now);
       setCol_(t, row, "last_login", now);
       setCol_(t, row, "tao_luc", now);
-      setCol_(t, row, "tao_boi", username);
+      setCol_(t, row, "tao_boi", email);
       setCol_(t, row, "sua_luc", now);
-      setCol_(t, row, "sua_boi", username);
+      setCol_(t, row, "sua_boi", email);
       setCol_(t, row, "da_xoa", false);
       t.sh.appendRow(row);
     }
@@ -9019,20 +9433,31 @@ function apiSetupInitialAdmin(params) {
 function apiLogin(params) {
   params = params || {};
   ensureDatabaseSchema_();
-  var username = String(params.username || "").trim().toLowerCase();
+  var identifier = String(params.email || params.username || "").trim().toLowerCase();
   var password = String(params.password || "");
-  if (!username || !password) return { error: "Vui lòng nhập tên đăng nhập và mật khẩu" };
+  if (!identifier || !password) return { error: "Vui lòng nhập email (hoặc tên đăng nhập cũ) và mật khẩu" };
 
   var staff = getSheetObjects_("DB_NHAN_VIEN") || [];
   var matched = null;
   for (var i = 0; i < staff.length; i++) {
-    if (String(staff[i].username || "").trim().toLowerCase() === username) {
+    if (normEmail_(staff[i].email) === identifier) {
       matched = staff[i];
       break;
     }
   }
+  if (!matched) {
+    for (var i2 = 0; i2 < staff.length; i2++) {
+      if (String(staff[i2].username || "").trim().toLowerCase() === identifier) {
+        matched = staff[i2];
+        break;
+      }
+    }
+  }
+  if (matched && !matched.password_hash && computeStaffAuthStatus_(matched) === "PENDING") {
+    return { error: "Tài khoản đang chờ kích hoạt. Vui lòng kiểm tra email để xác nhận quyền và đặt mật khẩu." };
+  }
   if (!matched || !matched.password_hash) {
-    return { error: "Tên đăng nhập hoặc mật khẩu không đúng" };
+    return { error: "Email hoặc mật khẩu không đúng" };
   }
   if (matched.is_active === false || String(matched.is_active).toUpperCase() === "FALSE") {
     return { error: "Tài khoản này đang bị khóa. Vui lòng liên hệ Quản trị viên." };
@@ -9044,20 +9469,22 @@ function apiLogin(params) {
 
   var actualHash = hashPassword_(password, String(matched.password_salt || ""));
   if (actualHash !== String(matched.password_hash || "")) {
-    return { error: "Tên đăng nhập hoặc mật khẩu không đúng" };
+    return { error: "Email hoặc mật khẩu không đúng" };
   }
 
   var roleCode = String(matched.role_code || "SALE").trim().toUpperCase();
   var perms = buildEffectivePermissions_(roleCode, matched.permissions_json);
   var token = Utilities.getUuid();
+  var resolvedEmail = normEmail_(matched.email);
+  var resolvedUser = String(matched.username || resolvedEmail || identifier).trim().toLowerCase();
   var userObj = {
     user_id: String(matched.id || ""),
     ma_nv: String(matched.ma_nv || ""),
-    ho_ten: String(matched.ho_ten || username),
-    email: String(matched.email || ""),
+    ho_ten: String(matched.ho_ten || resolvedEmail || resolvedUser),
+    email: resolvedEmail,
     chuc_danh: String(matched.chuc_danh || "Nhân viên"),
     avatar_url: String(matched.avatar_url || "").trim(),
-    username: username,
+    username: resolvedUser,
     role_code: roleCode,
     permissions: perms
   };
@@ -9094,7 +9521,7 @@ function apiLogin(params) {
     }
   } catch (eLoginTs) {}
 
-  writeAuditLog_("he_thong", "LOGIN", userObj.user_id, "Đăng nhập hệ thống: " + username, null, { role_code: roleCode });
+  writeAuditLog_("he_thong", "LOGIN", userObj.user_id, "Đăng nhập hệ thống: " + (userObj.email || userObj.username), null, { role_code: roleCode });
 
   return {
     ok: true,
@@ -9161,18 +9588,16 @@ function apiSaveStaffAuth(p) {
   var auth = requirePermission_(p, "nhan_vien", "manage_rbac");
   if (auth.error) return auth;
 
+  ensureDatabaseSchema_();
   var staffId = String(p.id || "").trim();
-  var username = String(p.username || "").trim().toLowerCase();
-  var newPass = p.password != null ? String(p.password) : "";
+  var email = normEmail_(p.email);
   var roleCode = String(p.role_code || "SALE").trim().toUpperCase();
   var isActive = p.is_active !== false && String(p.is_active).toUpperCase() !== "FALSE";
+  var notifyPermChange = p.notify_perm_change === true || p.notify_perm_change === "true";
 
   if (!staffId) return { error: "Thiếu ID nhân viên" };
-  if (!username || !/^[a-z0-9._-]{3,32}$/.test(username)) {
-    return { error: "Tên đăng nhập phải từ 3–32 ký tự (chữ thường, số, ., _, -)" };
-  }
-  if (newPass && newPass.length < 4) {
-    return { error: "Mật khẩu phải có ít nhất 4 ký tự" };
+  if (!isValidEmail_(email)) {
+    return { error: "Vui lòng nhập địa chỉ Email hợp lệ để cấp quyền & gửi mail kích hoạt" };
   }
 
   var lock = LockService.getScriptLock();
@@ -9183,32 +9608,38 @@ function apiSaveStaffAuth(p) {
     if (idx < 0) idx = findRowIdx_(t, "ma_nv", staffId);
     if (idx < 0) return { error: "Không tìm thấy nhân viên " + staffId };
 
-    // Kiểm tra trùng username
-    var cUser = colOf_(t, "username");
+    // Kiểm tra trùng email với nhân viên khác (không tính bản ghi đã xóa)
+    var cEmail = colOf_(t, "email");
     var cId = colOf_(t, "id");
+    var cDx = colOf_(t, "da_xoa");
     for (var i = 0; i < t.values.length; i++) {
       if (i === idx) continue;
-      var otherU = cUser >= 0 ? String(t.values[i][cUser] || "").trim().toLowerCase() : "";
-      if (otherU && otherU === username) {
-        return { error: "Tên đăng nhập '" + username + "' đã được dùng cho nhân viên khác" };
+      var dxChk = cDx >= 0 ? t.values[i][cDx] : false;
+      if (dxChk === true || String(dxChk).toUpperCase() === "TRUE") continue;
+      var otherEm = cEmail >= 0 ? normEmail_(t.values[i][cEmail]) : "";
+      if (otherEm && otherEm === email) {
+        return { error: "Email '" + email + "' đã được dùng cho nhân viên khác" };
       }
     }
 
     var row = t.values[idx].slice();
     var cHash = colOf_(t, "password_hash");
+    var cUser = colOf_(t, "username");
+    var cHoTen = colOf_(t, "ho_ten");
+    var cMaNv = colOf_(t, "ma_nv");
+    var cRole = colOf_(t, "role_code");
+    var cAct = colOf_(t, "is_active");
     var hasPass = cHash >= 0 && !!String(row[cHash] || "").trim();
-    if (!hasPass && !newPass) {
-      return { error: "Vui lòng nhập mật khẩu cho tài khoản mới" };
-    }
+    var oldEmail = cEmail >= 0 ? normEmail_(row[cEmail]) : "";
+    var oldUser = cUser >= 0 ? String(row[cUser] || "").trim().toLowerCase() : "";
+    var actualId = cId >= 0 ? String(row[cId] || "").trim() : staffId;
+    var hoTen = cHoTen >= 0 ? String(row[cHoTen] || "").trim() : "";
+    var maNv = cMaNv >= 0 ? String(row[cMaNv] || "").trim() : "";
+    var oldRole = cRole >= 0 ? String(row[cRole] || "").toUpperCase() : "";
 
     // Không cho tự khóa hoặc tự hạ quyền Admin cuối cùng
-    var actualId = cId >= 0 ? String(row[cId] || "").trim() : staffId;
-    var oldRole = String(row[colOf_(t, "role_code")] || "");
     if (oldRole === "ADMIN" && (roleCode !== "ADMIN" || !isActive)) {
       var adminCount = 0;
-      var cRole = colOf_(t, "role_code");
-      var cAct = colOf_(t, "is_active");
-      var cDx = colOf_(t, "da_xoa");
       for (var j = 0; j < t.values.length; j++) {
         var dx = cDx >= 0 ? t.values[j][cDx] : false;
         if (dx === true || String(dx).toUpperCase() === "TRUE") continue;
@@ -9223,24 +9654,439 @@ function apiSaveStaffAuth(p) {
     }
 
     var resolvedPerms = buildEffectivePermissions_(roleCode, p.permissions || p.permissions_json);
-    setCol_(t, row, "username", username);
+    var permSummary = buildPermissionsSummaryList_(roleCode, resolvedPerms);
+    var actor = auth.user.email || auth.user.username || "admin";
+    var now = new Date();
+
+    setCol_(t, row, "email", email);
+    if (!oldUser || oldUser === oldEmail) {
+      setCol_(t, row, "username", email);
+    }
     setCol_(t, row, "role_code", roleCode);
     setCol_(t, row, "permissions_json", JSON.stringify(resolvedPerms));
     setCol_(t, row, "is_active", isActive);
-    if (newPass) {
-      var salt = generateSalt_();
-      setCol_(t, row, "password_salt", salt);
-      setCol_(t, row, "password_hash", hashPassword_(newPass, salt));
+    setCol_(t, row, "sua_luc", now);
+    setCol_(t, row, "sua_boi", actor);
+
+    var mailSent = false;
+    var mailError = "";
+    var inviteUrl = "";
+    var inviteExpiresAt = "";
+    var nextAuthStatus = hasPass ? (isActive ? "ACTIVE" : "LOCKED") : "PENDING";
+
+    if (!hasPass) {
+      var rawToken = generateAuthToken_();
+      var expDate = new Date(now.getTime() + 72 * 3600 * 1000);
+      inviteExpiresAt = expDate.toISOString();
+      inviteUrl = buildAuthActionUrl_("INVITE", rawToken);
+      setCol_(t, row, "auth_status", "PENDING");
+      setCol_(t, row, "invite_token_hash", sha256Hex_(rawToken));
+      setCol_(t, row, "invite_purpose", "INVITE");
+      setCol_(t, row, "invite_expires_at", inviteExpiresAt);
+      nextAuthStatus = "PENDING";
+    } else {
+      setCol_(t, row, "auth_status", "ACTIVE");
     }
-    setCol_(t, row, "sua_luc", new Date());
-    setCol_(t, row, "sua_boi", auth.user.username);
 
     t.sh.getRange(idx + 2, 1, 1, t.head.length).setValues([row]);
     bumpVer_("DB_NHAN_VIEN");
 
-    writeAuditLog_("nhan_vien", "UPDATE_RBAC", actualId, "Cập nhật tài khoản & phân quyền cho " + username + " (" + roleCode + ")", { role_code: oldRole }, { username: username, role_code: roleCode, is_active: isActive });
+    var selfUpdatedUser = null;
+    if (auth.user && String(auth.user.user_id || "") === actualId) {
+      var updUser = Object.assign({}, auth.user, {
+        email: email,
+        username: (!oldUser || oldUser === oldEmail) ? email : oldUser,
+        role_code: roleCode,
+        permissions: resolvedPerms
+      });
+      persistSessionUser_(p._session_token || auth.user.token || "", updUser);
+      selfUpdatedUser = updUser;
+    }
 
-    return { ok: true, message: "Đã lưu tài khoản & phân quyền thành công" };
+    if (!hasPass) {
+      var mailRes = sendStaffAuthEmail_({
+        purpose: "INVITE",
+        email: email,
+        ho_ten: hoTen || maNv,
+        role_code: roleCode,
+        permissions_summary: permSummary,
+        action_url: inviteUrl,
+        expires_hours: 72
+      });
+      mailSent = mailRes.sent;
+      mailError = mailRes.error;
+    } else if (notifyPermChange) {
+      var permRes = sendStaffAuthEmail_({
+        purpose: "PERM_UPDATE",
+        email: email,
+        ho_ten: hoTen || maNv,
+        role_code: roleCode,
+        permissions_summary: permSummary
+      });
+      mailSent = permRes.sent;
+      mailError = permRes.error;
+    }
+
+    writeAuditLog_(
+      "nhan_vien",
+      hasPass ? "UPDATE_RBAC" : "INVITE_RBAC",
+      actualId,
+      (hasPass ? "Cập nhật phân quyền cho " : "Cấp quyền & mời kích hoạt ") + email + " (" + roleCode + ")",
+      { role_code: oldRole, email: oldEmail },
+      { email: email, role_code: roleCode, is_active: isActive, auth_status: nextAuthStatus, mail_sent: mailSent }
+    );
+
+    return {
+      ok: true,
+      email: email,
+      auth_status: nextAuthStatus,
+      has_password: hasPass,
+      mail_sent: mailSent,
+      mail_error: mailError,
+      invite_url: inviteUrl,
+      invite_expires_at: inviteExpiresAt,
+      self_user: selfUpdatedUser,
+      message: !hasPass
+        ? (mailSent ? ("Đã cấp quyền & gửi email kích hoạt tới " + email) : ("Đã lưu phân quyền (gửi email chưa thành công, bạn có thể sao chép link kích hoạt)"))
+        : (notifyPermChange && mailSent ? "Đã lưu phân quyền & gửi email thông báo" : "Đã lưu phân quyền thành công")
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function apiResendStaffInvite(p) {
+  p = p || {};
+  var auth = requirePermission_(p, "nhan_vien", "manage_rbac");
+  if (auth.error) return auth;
+  ensureDatabaseSchema_();
+  var staffId = String(p.id || "").trim();
+  if (!staffId) return { error: "Thiếu ID nhân viên" };
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { error: "Hệ thống đang bận, vui lòng thử lại" };
+  try {
+    var t = readTable_("DB_NHAN_VIEN");
+    var idx = findRowIdx_(t, "id", staffId);
+    if (idx < 0) idx = findRowIdx_(t, "ma_nv", staffId);
+    if (idx < 0) return { error: "Không tìm thấy nhân viên" };
+
+    var row = t.values[idx].slice();
+    var email = normEmail_(row[colOf_(t, "email")]);
+    if (!isValidEmail_(email)) return { error: "Nhân viên chưa có email hợp lệ" };
+    if (colOf_(t, "password_hash") >= 0 && String(row[colOf_(t, "password_hash")] || "").trim()) {
+      return { error: "Tài khoản này đã kích hoạt rồi. Hãy dùng 'Gửi link đặt lại MK' nếu nhân viên quên mật khẩu." };
+    }
+
+    var actualId = String(row[colOf_(t, "id")] || staffId);
+    var hoTen = String(row[colOf_(t, "ho_ten")] || "");
+    var maNv = String(row[colOf_(t, "ma_nv")] || "");
+    var roleCode = String(row[colOf_(t, "role_code")] || "SALE").trim().toUpperCase();
+    var perms = buildEffectivePermissions_(roleCode, row[colOf_(t, "permissions_json")]);
+    var permSummary = buildPermissionsSummaryList_(roleCode, perms);
+
+    var rawToken = generateAuthToken_();
+    var now = new Date();
+    var expDate = new Date(now.getTime() + 72 * 3600 * 1000);
+    var inviteUrl = buildAuthActionUrl_("INVITE", rawToken);
+    setCol_(t, row, "auth_status", "PENDING");
+    setCol_(t, row, "invite_token_hash", sha256Hex_(rawToken));
+    setCol_(t, row, "invite_purpose", "INVITE");
+    setCol_(t, row, "invite_expires_at", expDate.toISOString());
+    setCol_(t, row, "sua_luc", now);
+    setCol_(t, row, "sua_boi", auth.user.email || auth.user.username || "admin");
+    t.sh.getRange(idx + 2, 1, 1, t.head.length).setValues([row]);
+    bumpVer_("DB_NHAN_VIEN");
+
+    var mailRes = sendStaffAuthEmail_({
+      purpose: "INVITE",
+      email: email,
+      ho_ten: hoTen || maNv,
+      role_code: roleCode,
+      permissions_summary: permSummary,
+      action_url: inviteUrl,
+      expires_hours: 72
+    });
+    writeAuditLog_("nhan_vien", "RESEND_INVITE", actualId, "Gửi lại email kích hoạt tới " + email, null, { email: email, mail_sent: mailRes.sent });
+
+    return {
+      ok: true,
+      email: email,
+      mail_sent: mailRes.sent,
+      mail_error: mailRes.error,
+      invite_url: inviteUrl,
+      invite_expires_at: expDate.toISOString(),
+      message: mailRes.sent ? ("Đã gửi lại email kích hoạt tới " + email) : "Đã tạo link kích hoạt mới (gửi mail chưa thành công, hãy sao chép link)"
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function issuePasswordResetForRow_(t, idx, actorName) {
+  var row = t.values[idx].slice();
+  var email = normEmail_(row[colOf_(t, "email")]);
+  if (!isValidEmail_(email)) return { error: "Tài khoản chưa có email hợp lệ" };
+  var act = row[colOf_(t, "is_active")];
+  if (act === false || String(act).toUpperCase() === "FALSE") {
+    return { error: "Tài khoản này đang bị khóa" };
+  }
+  var rawToken = generateAuthToken_();
+  var now = new Date();
+  var expDate = new Date(now.getTime() + 2 * 3600 * 1000);
+  var resetUrl = buildAuthActionUrl_("RESET", rawToken);
+  setCol_(t, row, "invite_token_hash", sha256Hex_(rawToken));
+  setCol_(t, row, "invite_purpose", "RESET");
+  setCol_(t, row, "invite_expires_at", expDate.toISOString());
+  setCol_(t, row, "sua_luc", now);
+  setCol_(t, row, "sua_boi", actorName || "system");
+  t.sh.getRange(idx + 2, 1, 1, t.head.length).setValues([row]);
+  bumpVer_("DB_NHAN_VIEN");
+
+  var mailRes = sendStaffAuthEmail_({
+    purpose: "RESET",
+    email: email,
+    ho_ten: String(row[colOf_(t, "ho_ten")] || row[colOf_(t, "ma_nv")] || ""),
+    role_code: String(row[colOf_(t, "role_code")] || "SALE"),
+    action_url: resetUrl,
+    expires_hours: 2
+  });
+  return {
+    ok: true,
+    id: String(row[colOf_(t, "id")] || ""),
+    email: email,
+    mail_sent: mailRes.sent,
+    mail_error: mailRes.error,
+    reset_url: resetUrl,
+    invite_expires_at: expDate.toISOString()
+  };
+}
+
+function apiSendStaffResetLink(p) {
+  p = p || {};
+  var auth = requirePermission_(p, "nhan_vien", "manage_rbac");
+  if (auth.error) return auth;
+  ensureDatabaseSchema_();
+  var staffId = String(p.id || "").trim();
+  if (!staffId) return { error: "Thiếu ID nhân viên" };
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { error: "Hệ thống đang bận, vui lòng thử lại" };
+  try {
+    var t = readTable_("DB_NHAN_VIEN");
+    var idx = findRowIdx_(t, "id", staffId);
+    if (idx < 0) idx = findRowIdx_(t, "ma_nv", staffId);
+    if (idx < 0) return { error: "Không tìm thấy nhân viên" };
+
+    var res = issuePasswordResetForRow_(t, idx, auth.user.email || auth.user.username || "admin");
+    if (res.error) return res;
+    writeAuditLog_("nhan_vien", "SEND_RESET_LINK", res.id, "Gửi link đặt lại mật khẩu tới " + res.email, null, { email: res.email, mail_sent: res.mail_sent });
+    res.message = res.mail_sent
+      ? ("Đã gửi link đặt lại mật khẩu tới " + res.email)
+      : "Đã tạo link đặt lại mật khẩu (gửi mail chưa thành công, hãy sao chép link)";
+    return res;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function apiRequestPasswordReset(p) {
+  p = p || {};
+  ensureDatabaseSchema_();
+  var email = normEmail_(p.email);
+  if (!isValidEmail_(email)) return { error: "Vui lòng nhập địa chỉ Email hợp lệ" };
+
+  var rateKey = "pwreset_rl|" + sha256Hex_(email).slice(0, 16);
+  var cache = getScriptCache_();
+  try {
+    if (cache && cache.get(rateKey)) {
+      return { ok: true, message: "Nếu email tồn tại trong hệ thống, liên kết đặt lại mật khẩu đã được gửi. Vui lòng thử lại sau 60 giây." };
+    }
+    if (cache) cache.put(rateKey, "1", 60);
+  } catch (eRl) {}
+
+  var neutralMsg = "Nếu email tồn tại và đang hoạt động, hệ thống đã gửi liên kết đặt lại mật khẩu (hiệu lực 2 giờ).";
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return { ok: true, message: neutralMsg };
+  try {
+    var t = readTable_("DB_NHAN_VIEN");
+    var cEmail = colOf_(t, "email");
+    var cDx = colOf_(t, "da_xoa");
+    var cHash = colOf_(t, "password_hash");
+    var idx = -1;
+    for (var i = 0; i < t.values.length; i++) {
+      var dx = cDx >= 0 ? t.values[i][cDx] : false;
+      if (dx === true || String(dx).toUpperCase() === "TRUE") continue;
+      if (cEmail >= 0 && normEmail_(t.values[i][cEmail]) === email) {
+        idx = i;
+        break;
+      }
+    }
+    if (idx < 0) return { ok: true, message: neutralMsg };
+    if (cHash >= 0 && !String(t.values[idx][cHash] || "").trim()) {
+      return { ok: true, message: neutralMsg };
+    }
+    var res = issuePasswordResetForRow_(t, idx, "self_reset");
+    if (res && res.ok) {
+      writeAuditLog_("he_thong", "REQUEST_RESET", res.id, "Tự yêu cầu đặt lại mật khẩu: " + email, null, { email: email, mail_sent: res.mail_sent });
+    }
+    return { ok: true, message: neutralMsg };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function apiVerifyAuthToken(p) {
+  p = p || {};
+  ensureDatabaseSchema_();
+  var rawToken = String(p.token || "").trim();
+  if (!/^[A-Za-z0-9_-]{12,128}$/.test(rawToken)) {
+    return { error: "Liên kết kích hoạt không hợp lệ." };
+  }
+  var wantHash = sha256Hex_(rawToken);
+  var staff = getSheetObjects_("DB_NHAN_VIEN") || [];
+  var matched = null;
+  for (var i = 0; i < staff.length; i++) {
+    if (String(staff[i].invite_token_hash || "").trim() === wantHash) {
+      matched = staff[i];
+      break;
+    }
+  }
+  if (!matched) {
+    return { error: "Liên kết không hợp lệ hoặc đã được sử dụng. Vui lòng liên hệ Quản trị viên để nhận liên kết mới." };
+  }
+  if (matched.is_active === false || String(matched.is_active).toUpperCase() === "FALSE") {
+    return { error: "Tài khoản này đang bị khóa. Vui lòng liên hệ Quản trị viên." };
+  }
+  var expStr = String(matched.invite_expires_at || "").trim();
+  var expMs = expStr ? new Date(expStr).getTime() : 0;
+  if (!expMs || isNaN(expMs) || expMs < Date.now()) {
+    return { error: "Liên kết đã hết hạn. Vui lòng yêu cầu Quản trị viên gửi lại liên kết mới." };
+  }
+
+  var roleCode = String(matched.role_code || "SALE").trim().toUpperCase();
+  var purpose = String(matched.invite_purpose || "INVITE").trim().toUpperCase() === "RESET" ? "RESET" : "INVITE";
+  var perms = buildEffectivePermissions_(roleCode, matched.permissions_json);
+  return {
+    ok: true,
+    purpose: purpose,
+    ho_ten: String(matched.ho_ten || ""),
+    ma_nv: String(matched.ma_nv || ""),
+    email: normEmail_(matched.email),
+    role_code: roleCode,
+    role_label: getRoleLabel_(roleCode),
+    permissions_summary: buildPermissionsSummaryList_(roleCode, perms),
+    expires_at: expStr
+  };
+}
+
+function apiCompleteAuthToken(p) {
+  p = p || {};
+  ensureDatabaseSchema_();
+  var rawToken = String(p.token || "").trim();
+  var password = String(p.password || "");
+  var accepted = p.accepted_permissions === true || p.accepted_permissions === "true";
+
+  if (!/^[A-Za-z0-9_-]{12,128}$/.test(rawToken)) {
+    return { error: "Liên kết kích hoạt không hợp lệ." };
+  }
+  if (!password || password.length < 6) {
+    return { error: "Mật khẩu phải có ít nhất 6 ký tự." };
+  }
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { error: "Hệ thống đang bận, vui lòng thử lại." };
+  try {
+    var wantHash = sha256Hex_(rawToken);
+    var t = readTable_("DB_NHAN_VIEN");
+    var cTok = colOf_(t, "invite_token_hash");
+    var cDx = colOf_(t, "da_xoa");
+    var idx = -1;
+    for (var i = 0; i < t.values.length; i++) {
+      var dx = cDx >= 0 ? t.values[i][cDx] : false;
+      if (dx === true || String(dx).toUpperCase() === "TRUE") continue;
+      if (cTok >= 0 && String(t.values[i][cTok] || "").trim() === wantHash) {
+        idx = i;
+        break;
+      }
+    }
+    if (idx < 0) {
+      return { error: "Liên kết không hợp lệ hoặc đã được sử dụng." };
+    }
+
+    var row = t.values[idx].slice();
+    var actV = row[colOf_(t, "is_active")];
+    if (actV === false || String(actV).toUpperCase() === "FALSE") {
+      return { error: "Tài khoản này đang bị khóa. Vui lòng liên hệ Quản trị viên." };
+    }
+    var expStr = String(row[colOf_(t, "invite_expires_at")] || "").trim();
+    var expMs = expStr ? new Date(expStr).getTime() : 0;
+    if (!expMs || isNaN(expMs) || expMs < Date.now()) {
+      return { error: "Liên kết đã hết hạn. Vui lòng yêu cầu Quản trị viên gửi lại liên kết mới." };
+    }
+
+    var purpose = String(row[colOf_(t, "invite_purpose")] || "INVITE").trim().toUpperCase() === "RESET" ? "RESET" : "INVITE";
+    if (purpose === "INVITE" && !accepted) {
+      return { error: "Vui lòng tích xác nhận chấp nhận vai trò và phạm vi phân quyền trước khi kích hoạt." };
+    }
+
+    var now = new Date();
+    var email = normEmail_(row[colOf_(t, "email")]);
+    var roleCode = String(row[colOf_(t, "role_code")] || "SALE").trim().toUpperCase();
+    var perms = buildEffectivePermissions_(roleCode, row[colOf_(t, "permissions_json")]);
+    var salt = generateSalt_();
+    var hash = hashPassword_(password, salt);
+
+    setCol_(t, row, "password_salt", salt);
+    setCol_(t, row, "password_hash", hash);
+    if (!String(row[colOf_(t, "username")] || "").trim() && email) {
+      setCol_(t, row, "username", email);
+    }
+    setCol_(t, row, "auth_status", "ACTIVE");
+    if (purpose === "INVITE" || !String(row[colOf_(t, "accepted_at")] || "").trim()) {
+      setCol_(t, row, "accepted_at", now);
+    }
+    setCol_(t, row, "invite_token_hash", "");
+    setCol_(t, row, "invite_purpose", "");
+    setCol_(t, row, "invite_expires_at", "");
+    setCol_(t, row, "last_login", now);
+    setCol_(t, row, "sua_luc", now);
+    setCol_(t, row, "sua_boi", email || "system");
+    t.sh.getRange(idx + 2, 1, 1, t.head.length).setValues([row]);
+    bumpVer_("DB_NHAN_VIEN");
+
+    var token = Utilities.getUuid();
+    var userObj = {
+      user_id: String(row[colOf_(t, "id")] || ""),
+      ma_nv: String(row[colOf_(t, "ma_nv")] || ""),
+      ho_ten: String(row[colOf_(t, "ho_ten")] || email),
+      email: email,
+      chuc_danh: String(row[colOf_(t, "chuc_danh")] || "Nhân viên"),
+      avatar_url: colOf_(t, "avatar_url") >= 0 ? String(row[colOf_(t, "avatar_url")] || "").trim() : "",
+      username: String(row[colOf_(t, "username")] || email).trim().toLowerCase(),
+      role_code: roleCode,
+      permissions: perms
+    };
+    getScriptCache_().put("sess|" + token, JSON.stringify(userObj), 21600);
+    _REQ_SESSION_USER_ = userObj;
+
+    writeAuditLog_(
+      "nhan_vien",
+      purpose === "RESET" ? "RESET_PASSWORD" : "ACTIVATE_ACCOUNT",
+      userObj.user_id,
+      (purpose === "RESET" ? "Đặt lại mật khẩu qua email: " : "Xác nhận quyền & kích hoạt tài khoản: ") + email,
+      null,
+      { email: email, role_code: roleCode, accepted_at: now.toISOString() }
+    );
+
+    return {
+      ok: true,
+      token: token,
+      user: userObj,
+      permissions_def: PERMISSION_MODULES_,
+      role_presets: ROLE_PRESETS_,
+      message: purpose === "RESET" ? "Đã đặt lại mật khẩu thành công!" : "Đã xác nhận quyền & kích hoạt tài khoản!"
+    };
   } finally {
     lock.releaseLock();
   }
@@ -9673,9 +10519,10 @@ function apiUpdateMyProfile(params) {
     };
 
     var nsDate = ngaySinh ? parseIso_(ngaySinh) : "";
+    var existingEmail = String(row[colOf_(t, "email")] || "").trim();
+    email = existingEmail; // Khóa không cho nhân viên tự đổi Email đăng nhập ở Hồ sơ cá nhân
     setCol_(t, row, "ho_ten", hoTen);
     setCol_(t, row, "sdt", sdt);
-    setCol_(t, row, "email", email);
     setCol_(t, row, "ngay_sinh", nsDate && !isNaN(nsDate.getTime()) ? nsDate : "");
     setCol_(t, row, "dia_chi", diaChi);
     setCol_(t, row, "avatar_url", avatarUrl);

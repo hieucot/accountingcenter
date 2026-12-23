@@ -138,12 +138,16 @@ window.SheetsAPI = (function () {
     apiSaveCompanyProfile: ["DB_THONG_TIN_DN"],
     apiSetDefaultCompanyProfile: ["DB_THONG_TIN_DN"],
     apiSaveStaffAuth: ["DB_NHAN_VIEN"],
+    apiResendStaffInvite: ["DB_NHAN_VIEN"],
+    apiSendStaffResetLink: ["DB_NHAN_VIEN"],
+    apiCompleteAuthToken: ["DB_NHAN_VIEN"],
     apiSetupInitialAdmin: ["DB_NHAN_VIEN"],
     apiChangePassword: ["DB_NHAN_VIEN"],
     apiUpdateMyProfile: ["DB_NHAN_VIEN"],
     apiUploadStaffAvatar: ["DB_NHAN_VIEN"],
     apiBatchAddAssignments: ["DB_PHAN_CONG"],
     apiHandoverStaffAssignments: ["DB_PHAN_CONG", "DB_NHAN_VIEN"],
+    apiSaveCustomerAccountsBatch: ["DB_TAI_KHOAN_KH"],
     apiUpdateNotificationState: ["DB_THONG_BAO_STATE"],
     apiSaveNotificationSettings: ["DB_THONG_BAO_STATE"]
   };
@@ -166,18 +170,7 @@ window.SheetsAPI = (function () {
   }
 
   function run(serverFn, args, opts) {
-    var silent = !!(opts && opts.silent);
-    var busyOn = false;
-    if (!silent && window.AppUI && typeof AppUI.setBusy === "function") {
-      AppUI.setBusy(1);
-      busyOn = true;
-    }
-    function releaseBusy() {
-      if (busyOn) {
-        busyOn = false;
-        if (window.AppUI && typeof AppUI.setBusy === "function") AppUI.setBusy(-1);
-      }
-    }
+    function releaseBusy() {}
 
     return new Promise(function (resolve, reject) {
       if (typeof google === "undefined" || !google.script || !google.script.run) {
@@ -252,6 +245,11 @@ window.SheetsAPI = (function () {
     saveNotificationSettings: function (payload) { return run("apiSaveNotificationSettings", payload || {}); },
     sendTestNotificationDigest: function (payload) { return run("apiSendTestNotificationDigest", payload || {}); },
     saveStaffAuth: function (payload) { return run("apiSaveStaffAuth", payload || {}); },
+    resendStaffInvite: function (payload) { return run("apiResendStaffInvite", payload || {}); },
+    sendStaffResetLink: function (payload) { return run("apiSendStaffResetLink", payload || {}); },
+    requestPasswordReset: function (payload) { return run("apiRequestPasswordReset", payload || {}); },
+    verifyAuthToken: function (payload) { return run("apiVerifyAuthToken", payload || {}); },
+    completeAuthToken: function (payload) { return run("apiCompleteAuthToken", payload || {}); },
     bootstrap: function () { return run("apiBootstrap", {}); },
     getAuditLogs: function (params) { return run("apiGetAuditLogs", params || {}); },
     getArchiveSummary: function () { return run("apiGetArchiveSummary", {}); },
@@ -2049,10 +2047,14 @@ window.AC_AUTH = (function () {
     if (ov) ov.style.display = "flex";
     if ($("ac-auth-loading")) $("ac-auth-loading").hidden = (mode !== "loading");
     if ($("ac-login-form")) $("ac-login-form").hidden = (mode !== "login");
+    if ($("ac-forgot-form")) $("ac-forgot-form").hidden = (mode !== "forgot");
+    if ($("ac-activate-form")) $("ac-activate-form").hidden = (mode !== "activate");
     if ($("ac-setup-form")) $("ac-setup-form").hidden = (mode !== "setup");
     var sub = $("ac-auth-subtitle");
     if (sub) {
       if (mode === "setup") sub.textContent = "Thiết lập tài khoản Quản trị viên đầu tiên";
+      else if (mode === "forgot") sub.textContent = "Khôi phục mật khẩu qua email";
+      else if (mode === "activate") sub.textContent = (_activeAuthPurpose === "RESET" ? "Đặt lại mật khẩu đăng nhập" : "Xác nhận phân quyền & kích hoạt tài khoản");
       else if (mode === "login") sub.textContent = "Đăng nhập để tiếp tục làm việc";
       else sub.textContent = "Kiểm tra phiên đăng nhập…";
     }
@@ -2073,7 +2075,13 @@ window.AC_AUTH = (function () {
     if (mode === "login" && $("ac-login-user")) {
       setTimeout(function () { $("ac-login-user").focus(); }, 60);
     }
+    if (mode === "forgot" && $("ac-forgot-email")) {
+      if ($("ac-forgot-ok")) $("ac-forgot-ok").hidden = true;
+      setTimeout(function () { $("ac-forgot-email").focus(); }, 60);
+    }
   }
+  var _activeAuthToken = "";
+  var _activeAuthPurpose = "INVITE";
 
   function hideOverlay() {
     var ov = $("ac-auth-overlay");
@@ -2100,19 +2108,20 @@ window.AC_AUTH = (function () {
 
   function updateUserUi(user) {
     if (!user) return;
-    var name = user.ho_ten || user.username || "Nhân viên";
+    var name = user.ho_ten || user.email || user.username || "Nhân viên";
     var roleText = ROLE_LABELS[user.role_code] || user.chuc_danh || user.role_code || "Nhân viên";
+    var handle = user.email || (user.username ? ("@" + user.username) : "");
     var initials = name.split(/\s+/).filter(Boolean).slice(-2).map(function (w) { return w.charAt(0); }).join("").toUpperCase() || "NV";
     var avatarUrl = String(user.avatar_url || "").trim();
     renderUserAvatarTarget_($("sidebar-user-avatar"), avatarUrl, initials, name);
     renderUserAvatarTarget_($("topbar-user-avatar"), avatarUrl, initials, name);
     if ($("sidebar-user-name")) {
       $("sidebar-user-name").textContent = name;
-      $("sidebar-user-name").title = name + " (@" + (user.username || "") + ")";
+      $("sidebar-user-name").title = name + (handle ? (" (" + handle + ")") : "");
     }
     if ($("sidebar-user-role")) $("sidebar-user-role").textContent = roleText;
     if ($("topbar-menu-name")) $("topbar-menu-name").textContent = name;
-    if ($("topbar-menu-sub")) $("topbar-menu-sub").textContent = roleText + (user.username ? " - @" + user.username : "");
+    if ($("topbar-menu-sub")) $("topbar-menu-sub").textContent = roleText + (handle ? (" - " + handle) : "");
   }
 
   function patchCurrentUser(partial) {
@@ -2245,9 +2254,85 @@ window.AC_AUTH = (function () {
     }, 1500);
   }
 
+  function clearAuthLinkFromUrl_() {
+    window._AUTH_LINK = { action: "", token: "" };
+    _activeAuthToken = "";
+    try {
+      if (window.history && typeof window.history.replaceState === "function") {
+        var cleanUrl = window.location.href.split("?")[0].split("#")[0];
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+    } catch (e) {}
+  }
+
+  function showForgotForm() {
+    showAuthErr("");
+    if ($("ac-forgot-ok")) $("ac-forgot-ok").hidden = true;
+    if ($("ac-forgot-email") && $("ac-login-user") && $("ac-login-user").value.indexOf("@") > 0) {
+      $("ac-forgot-email").value = $("ac-login-user").value.trim();
+    }
+    showOverlay("forgot");
+  }
+
+  function showLoginForm() {
+    showAuthErr("");
+    clearAuthLinkFromUrl_();
+    showOverlay("login");
+  }
+
+  function renderActivateScreen_(info) {
+    _activeAuthPurpose = (info && info.purpose === "RESET") ? "RESET" : "INVITE";
+    if ($("ac-act-name")) $("ac-act-name").textContent = (info && info.ho_ten) || (info && info.ma_nv) || "Nhân viên";
+    if ($("ac-act-role")) $("ac-act-role").textContent = (info && info.role_label) || (info && info.role_code) || "Nhân viên";
+    if ($("ac-act-email")) $("ac-act-email").textContent = (info && info.email) || "";
+    if ($("ac-act-pass")) $("ac-act-pass").value = "";
+    if ($("ac-act-pass2")) $("ac-act-pass2").value = "";
+    var isInvite = _activeAuthPurpose === "INVITE";
+    if ($("ac-act-accept")) {
+      $("ac-act-accept").checked = false;
+      $("ac-act-accept").required = isInvite;
+    }
+    if ($("ac-act-accept-wrap")) $("ac-act-accept-wrap").hidden = !isInvite;
+    var permsWrap = $("ac-act-perms-wrap");
+    var permsList = $("ac-act-perms-list");
+    var summary = (info && Array.isArray(info.permissions_summary)) ? info.permissions_summary : [];
+    if (permsWrap && permsList) {
+      if (isInvite && summary.length) {
+        permsWrap.hidden = false;
+        permsList.innerHTML = summary.map(function (s) {
+          return '<div style="font-size:12px;line-height:1.45;border-bottom:1px solid var(--border);padding-bottom:5px;">' +
+            '<div style="font-weight:600;color:var(--foreground);">' + escapeHtml(s.module_label) + '</div>' +
+            '<div style="color:var(--muted-foreground);">' + escapeHtml((s.actions || []).join(", ")) + '</div>' +
+          '</div>';
+        }).join("");
+      } else {
+        permsWrap.hidden = true;
+        permsList.innerHTML = "";
+      }
+    }
+    if ($("ac-act-btn")) {
+      $("ac-act-btn").textContent = isInvite ? "Xác nhận quyền & Kích hoạt" : "Đặt lại mật khẩu & Đăng nhập";
+    }
+    showOverlay("activate");
+  }
+
   async function init() {
     showOverlay("loading");
     showAuthErr("");
+    var link = window._AUTH_LINK || {};
+    if (link && link.token) {
+      _activeAuthToken = String(link.token).trim();
+      try {
+        var vRes = await SheetsAPI.verifyAuthToken({ token: _activeAuthToken });
+        renderActivateScreen_(vRes);
+        return;
+      } catch (errV) {
+        clearAuthLinkFromUrl_();
+        showOverlay("login");
+        showAuthErr((errV && errV.message) || "Liên kết kích hoạt không hợp lệ hoặc đã hết hạn.");
+        return;
+      }
+    }
     try {
       var res = await SheetsAPI.getSession();
       if (res && res.needs_setup) {
@@ -2264,16 +2349,76 @@ window.AC_AUTH = (function () {
     }
   }
 
+  async function submitForgotPassword(e) {
+    if (e) e.preventDefault();
+    showAuthErr("");
+    var okEl = $("ac-forgot-ok");
+    if (okEl) okEl.hidden = true;
+    var email = (($("ac-forgot-email") || {}).value || "").trim().toLowerCase();
+    var btn = $("ac-forgot-btn");
+    if (btn) { btn.disabled = true; btn.textContent = "Đang gửi…"; }
+    try {
+      var res = await SheetsAPI.requestPasswordReset({ email: email });
+      if (okEl) {
+        okEl.textContent = (res && res.message) || "Nếu email tồn tại trong hệ thống, liên kết đặt lại mật khẩu đã được gửi.";
+        okEl.hidden = false;
+      }
+    } catch (err) {
+      showAuthErr((err && err.message) || "Không thể gửi yêu cầu đặt lại mật khẩu");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Gửi liên kết đặt lại mật khẩu"; }
+    }
+  }
+
+  async function submitActivateAccount(e) {
+    if (e) e.preventDefault();
+    showAuthErr("");
+    var p1 = ($("ac-act-pass") || {}).value || "";
+    var p2 = ($("ac-act-pass2") || {}).value || "";
+    if (p1.length < 6) {
+      showAuthErr("Mật khẩu phải có ít nhất 6 ký tự");
+      return;
+    }
+    if (p1 !== p2) {
+      showAuthErr("Mật khẩu xác nhận không khớp");
+      return;
+    }
+    var accepted = _activeAuthPurpose !== "INVITE" || !!($("ac-act-accept") || {}).checked;
+    if (_activeAuthPurpose === "INVITE" && !accepted) {
+      showAuthErr("Vui lòng tích xác nhận chấp nhận vai trò và phạm vi phân quyền trước khi kích hoạt.");
+      return;
+    }
+    var btn = $("ac-act-btn");
+    if (btn) { btn.disabled = true; btn.textContent = "Đang xử lý…"; }
+    try {
+      var res = await SheetsAPI.completeAuthToken({
+        token: _activeAuthToken,
+        password: p1,
+        accepted_permissions: accepted
+      });
+      clearAuthLinkFromUrl_();
+      await onAuthenticated(res, false, false);
+      uiToast((res && res.message) || "Đã kích hoạt tài khoản thành công!", "ok");
+    } catch (err) {
+      showAuthErr((err && err.message) || "Không thể kích hoạt tài khoản");
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = _activeAuthPurpose === "RESET" ? "Đặt lại mật khẩu & Đăng nhập" : "Xác nhận quyền & Kích hoạt";
+      }
+    }
+  }
+
   async function submitLogin(e) {
     if (e) e.preventDefault();
     showAuthErr("");
-    var username = ($("ac-login-user") || {}).value || "";
+    var identifier = ($("ac-login-user") || {}).value || "";
     var password = ($("ac-login-pass") || {}).value || "";
     var remember = !!($("ac-login-remember") || {}).checked;
     var btn = $("ac-login-btn");
     if (btn) { btn.disabled = true; btn.textContent = "Đang đăng nhập…"; }
     try {
-      var res = await SheetsAPI.login({ username: username.trim(), password: password, remember: remember });
+      var res = await SheetsAPI.login({ email: identifier.trim(), username: identifier.trim(), password: password, remember: remember });
       if ($("ac-login-pass")) $("ac-login-pass").value = "";
       await onAuthenticated(res, false, remember);
     } catch (err) {
@@ -2288,6 +2433,10 @@ window.AC_AUTH = (function () {
     showAuthErr("");
     var p1 = ($("ac-setup-pass") || {}).value || "";
     var p2 = ($("ac-setup-pass2") || {}).value || "";
+    if (p1.length < 6) {
+      showAuthErr("Mật khẩu phải có ít nhất 6 ký tự");
+      return;
+    }
     if (p1 !== p2) {
       showAuthErr("Mật khẩu xác nhận không khớp");
       return;
@@ -2295,11 +2444,13 @@ window.AC_AUTH = (function () {
     var btn = $("ac-setup-btn");
     if (btn) { btn.disabled = true; btn.textContent = "Đang khởi tạo…"; }
     try {
+      var emailAdmin = (($("ac-setup-user") || {}).value || "").trim().toLowerCase();
       var res = await SheetsAPI.setupInitialAdmin({
         staff_id: ($("ac-setup-staff") || {}).value || "",
         ma_nv: ($("ac-setup-manv") || {}).value || "ADMIN",
         ho_ten: ($("ac-setup-hoten") || {}).value || "Quản trị viên",
-        username: (($("ac-setup-user") || {}).value || "").trim(),
+        email: emailAdmin,
+        username: emailAdmin,
         password: p1
       });
       await onAuthenticated(res, false);
@@ -2374,6 +2525,10 @@ window.AC_AUTH = (function () {
     init: init,
     submitLogin: submitLogin,
     submitSetupAdmin: submitSetupAdmin,
+    showForgotForm: showForgotForm,
+    showLoginForm: showLoginForm,
+    submitForgotPassword: submitForgotPassword,
+    submitActivateAccount: submitActivateAccount,
     onSetupStaffSelect: onSetupStaffSelect,
     logout: logout,
     onSessionExpired: onSessionExpired,
