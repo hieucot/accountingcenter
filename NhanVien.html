@@ -4173,9 +4173,14 @@ window.NV = (function () {
   var _lastGeneratedAuthUrl = "";
   var _authModalItem = null;
 
-  function formatAuthExp_(isoStr) {
-    if (!isoStr) return "";
-    var d = new Date(isoStr);
+  function formatAuthExp_(raw) {
+    if (!raw) return "";
+    var s = String(raw).trim();
+    var d;
+    var mTs = s.match(/^TS:(\d{10,16})$/i);
+    if (mTs) d = new Date(Number(mTs[1]));
+    else if (/^\d{12,16}$/.test(s)) d = new Date(Number(s));
+    else d = new Date(s);
     if (isNaN(d.getTime())) return "";
     return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + " " +
       ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
@@ -4185,8 +4190,9 @@ window.NV = (function () {
     _authModalItem = item || null;
     var hasPass = !!(item && item.has_password);
     var authSt = String((item && item.auth_status) || "").toUpperCase();
-    var isPending = !hasPass && authSt === "PENDING";
-    var isLocked = hasPass && (item.is_active === false || authSt === "LOCKED");
+    var isActivated = hasPass || authSt === "ACTIVE" || authSt === "LOCKED";
+    var isPending = !isActivated && authSt === "PENDING";
+    var isLocked = isActivated && (item.is_active === false || authSt === "LOCKED");
 
     var badge = $("nv-auth-status-badge");
     if (badge) {
@@ -4196,7 +4202,7 @@ window.NV = (function () {
       } else if (isLocked) {
         badge.className = "pill pill-err";
         badge.textContent = "Đã khóa";
-      } else if (hasPass) {
+      } else if (isActivated) {
         badge.className = "pill pill-ok";
         badge.textContent = "Đang hoạt động";
       } else {
@@ -4211,16 +4217,16 @@ window.NV = (function () {
       if (isPending && $("nv-auth-pending-text")) {
         var expTxt = formatAuthExp_(item.invite_expires_at);
         $("nv-auth-pending-text").textContent = expTxt
-          ? ("Đang chờ nhân viên mở email kích hoạt (hạn link: " + expTxt + ").")
-          : "Đang chờ nhân viên mở email xác nhận quyền và đặt mật khẩu.";
+          ? ("Đang chờ nhân viên mở email kích hoạt hoặc đăng nhập Google (hạn link: " + expTxt + ").")
+          : "Đang chờ nhân viên mở email kích hoạt hoặc đăng nhập Google để xác nhận quyền.";
       }
       if ($("nv-auth-copy-pending-btn")) $("nv-auth-copy-pending-btn").hidden = !_lastGeneratedAuthUrl;
     }
 
     var aBox = $("nv-auth-active-box");
     if (aBox) {
-      aBox.hidden = !hasPass;
-      if (hasPass && $("nv-auth-accepted-text")) {
+      aBox.hidden = !isActivated;
+      if (isActivated && $("nv-auth-accepted-text")) {
         var accTxt = item.accepted_at ? formatAuthExp_(item.accepted_at) : "";
         $("nv-auth-accepted-text").textContent = accTxt
           ? ("Đã xác nhận quyền lúc " + accTxt + ". Thay đổi quyền sẽ áp dụng ngay.")
@@ -4232,7 +4238,7 @@ window.NV = (function () {
     if (legacyEl) {
       var uOld = String((item && item.username) || "").trim();
       var em = String((item && item.email) || "").trim().toLowerCase();
-      if (hasPass && uOld && uOld.toLowerCase() !== em) {
+      if (isActivated && uOld && uOld.toLowerCase() !== em) {
         legacyEl.hidden = false;
         legacyEl.textContent = "Tài khoản cũ: @" + uOld + " (vẫn đăng nhập được)";
       } else {
@@ -4242,7 +4248,7 @@ window.NV = (function () {
 
     var saveBtn = $("nv-auth-save-btn");
     if (saveBtn) {
-      saveBtn.textContent = hasPass ? "Lưu phân quyền" : "Cấp quyền & Gửi mail kích hoạt";
+      saveBtn.textContent = isActivated ? "Lưu phân quyền" : "Cấp quyền & Gửi mail kích hoạt";
     }
   }
 

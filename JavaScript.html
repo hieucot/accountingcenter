@@ -141,6 +141,7 @@ window.SheetsAPI = (function () {
     apiResendStaffInvite: ["DB_NHAN_VIEN"],
     apiSendStaffResetLink: ["DB_NHAN_VIEN"],
     apiCompleteAuthToken: ["DB_NHAN_VIEN"],
+    apiCompleteGoogleAccept: ["DB_NHAN_VIEN"],
     apiSetupInitialAdmin: ["DB_NHAN_VIEN"],
     apiChangePassword: ["DB_NHAN_VIEN"],
     apiUpdateMyProfile: ["DB_NHAN_VIEN"],
@@ -179,16 +180,23 @@ window.SheetsAPI = (function () {
         return;
       }
       try {
+        var sentTok = getToken();
         var runner = google.script.run
           .withSuccessHandler(function (res) {
             try {
               if (res && res.auth_required && serverFn !== "apiGetSession" && serverFn !== "apiLogin" && serverFn !== "apiSetupInitialAdmin") {
-                if (window.AC_AUTH && typeof AC_AUTH.onSessionExpired === "function") {
+                console.warn("AC_AUTH session expired on:", serverFn, res.error);
+                var curTok = getToken();
+                if (sentTok === curTok && window.AC_AUTH && typeof AC_AUTH.onSessionExpired === "function") {
                   AC_AUTH.onSessionExpired(res.error);
                 }
               }
               if (res && res.error) {
-                reject(new Error(res.error));
+                var apiErr = new Error(res.error);
+                if (res.error_code) apiErr.error_code = String(res.error_code);
+                if (res.attempted_email) apiErr.attempted_email = String(res.attempted_email);
+                if (res.auth_required) apiErr.auth_required = true;
+                reject(apiErr);
                 return;
               }
               var mutTables = resolveMutationTables_(serverFn, args);
@@ -207,7 +215,7 @@ window.SheetsAPI = (function () {
               releaseBusy();
             }
           });
-        var tok = getToken();
+        var tok = sentTok;
         if (args === undefined) {
           if (serverFn === "apiPing" || serverFn === "apiVietQrBanks" || serverFn === "apiGetVietQrBanks") {
             runner[serverFn]();
@@ -250,6 +258,11 @@ window.SheetsAPI = (function () {
     requestPasswordReset: function (payload) { return run("apiRequestPasswordReset", payload || {}); },
     verifyAuthToken: function (payload) { return run("apiVerifyAuthToken", payload || {}); },
     completeAuthToken: function (payload) { return run("apiCompleteAuthToken", payload || {}); },
+    getGoogleLoginUrl: function (payload) { return run("apiGetGoogleLoginUrl", payload || {}); },
+    consumeGoogleAuth: function (payload) { return run("apiConsumeGoogleAuth", payload || {}); },
+    completeGoogleAccept: function (payload) { return run("apiCompleteGoogleAccept", payload || {}); },
+    getGoogleAuthConfig: function () { return run("apiGetGoogleAuthConfig", {}); },
+    saveGoogleAuthConfig: function (payload) { return run("apiSaveGoogleAuthConfig", payload || {}); },
     bootstrap: function () { return run("apiBootstrap", {}); },
     getAuditLogs: function (params) { return run("apiGetAuditLogs", params || {}); },
     getArchiveSummary: function () { return run("apiGetArchiveSummary", {}); },
@@ -386,16 +399,33 @@ function applyTheme_(mode) {
   var isDark = mode === "dark";
   document.documentElement.classList.toggle("dark", isDark);
   try { localStorage.setItem("ac_theme", isDark ? "dark" : "light"); } catch (e) {}
-  var btn = document.getElementById("btn-theme-toggle");
-  if (btn) {
-    btn.title = isDark ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối";
-    btn.setAttribute("aria-label", btn.title);
-  }
+  var lbl = isDark ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối";
+  ["btn-theme-toggle", "btn-mobile-theme-toggle"].forEach(function (btnId) {
+    var btn = document.getElementById(btnId);
+    if (btn) {
+      btn.title = lbl;
+      btn.setAttribute("aria-label", lbl);
+    }
+  });
 }
 
 function toggleTheme() {
   var isDark = document.documentElement.classList.contains("dark");
   applyTheme_(isDark ? "light" : "dark");
+}
+
+function togglePasswordVisibility(inputId, btn) {
+  var inp = document.getElementById(inputId);
+  if (!inp) return;
+  var showing = inp.type === "text";
+  inp.type = showing ? "password" : "text";
+  if (btn) {
+    btn.classList.toggle("is-visible", !showing);
+    var lbl = showing ? "Hiển thị mật khẩu" : "Ẩn mật khẩu";
+    btn.title = lbl;
+    btn.setAttribute("aria-label", lbl);
+    btn.setAttribute("aria-pressed", showing ? "false" : "true");
+  }
 }
 
 var tableState = {
@@ -461,8 +491,8 @@ function canAccessPage(id) {
   if (id === "khach-hang") return AppUtils.can("khach_hang", "view");
   if (id === "tai-khoan") return AppUtils.can("tai_khoan", "view");
   if (id === "nhan-vien") return AppUtils.can("nhan_vien", "view");
-  if (id === "thong-tin-dn") return AppUtils.can("thong_tin_dn", "view");
-  if (id === "he-thong") return AppUtils.can("he_thong", "view_audit") || AppUtils.can("he_thong", "archive_data");
+  if (id === "thong-tin-dn") return String((AppUtils.getUser() || {}).role_code || "").toUpperCase() === "ADMIN";
+  if (id === "he-thong") return String((AppUtils.getUser() || {}).role_code || "").toUpperCase() === "ADMIN";
   if (id === "ho-so-ca-nhan") return true;
   if (id === "thong-bao") return true;
   return true;
@@ -512,7 +542,7 @@ function showPage(id) {
 var _lastVerSyncAt = 0;
 function syncServerVersionsThrottled_() {
   if (!window.AppQuery || !window.SheetsAPI || typeof SheetsAPI.getDbVersions !== "function") return;
-  if (!window.AppUtils || !AppUtils.getUser()) return;
+  if (!window.AppUtils || !AppUtils.getUser() || !window._SESSION_TOKEN) return;
   var now = Date.now();
   if (now - _lastVerSyncAt < 15000) return;
   _lastVerSyncAt = now;
@@ -529,8 +559,7 @@ if (!window._acVisibilitySyncBound) {
 }
 
 async function showSystemSub(tab) {
-  if (tab === "audit" && window.AppUtils && !AppUtils.can("he_thong", "view_audit")) return;
-  if (tab === "archive" && window.AppUtils && !AppUtils.can("he_thong", "archive_data")) return;
+  if (window.AppUtils && String((AppUtils.getUser() || {}).role_code || "").toUpperCase() !== "ADMIN") return;
   if (window.AC_SYS && typeof AC_SYS.setPendingTab === "function") {
     AC_SYS.setPendingTab(tab);
   }
@@ -1991,17 +2020,29 @@ function applySidebarCompanyLogo(cp) {
   var logoBox = document.getElementById("sidebar-logo");
   var nameEl = document.getElementById("sidebar-brand-name");
   var subEl = document.getElementById("sidebar-brand-sub");
+  var authLogo = document.getElementById("ac-auth-logo");
+  var authBrand = document.getElementById("ac-auth-brand-name");
+  var defaultSvg = '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>';
+  var hasLogo = !!(cp && cp.logo_url && /^https?:\/\//i.test(String(cp.logo_url).trim()));
+  var logoUrlSafe = hasLogo ? String(cp.logo_url).trim() : "";
   if (logoBox) {
-    if (cp && cp.logo_url) {
-      logoBox.innerHTML = '<img src="' + escapeHtml(cp.logo_url) + '" alt="Logo" onerror="this.style.display=\'none\'">';
-    } else {
-      logoBox.innerHTML = '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>';
-    }
+    logoBox.innerHTML = hasLogo
+      ? '<img src="' + escapeHtml(logoUrlSafe) + '" alt="Logo" onerror="this.style.display=\'none\'">'
+      : defaultSvg;
+  }
+  if (authLogo) {
+    authLogo.classList.toggle("has-logo", hasLogo);
+    authLogo.innerHTML = hasLogo
+      ? '<img src="' + escapeHtml(logoUrlSafe) + '" alt="Logo" onerror="this.remove();var b=document.getElementById(\'ac-auth-logo\');if(b){b.classList.remove(\'has-logo\');}">'
+      : defaultSvg;
   }
   if (nameEl) {
     var brandName = (cp && cp.ten_cong_ty) ? cp.ten_cong_ty : "Accounting Center";
     nameEl.textContent = brandName;
     nameEl.title = brandName;
+  }
+  if (authBrand && cp && cp.ten_cong_ty) {
+    authBrand.textContent = cp.ten_cong_ty;
   }
   if (subEl) {
     var slogan = (cp && cp.slogan) ? cp.slogan : "";
@@ -2035,11 +2076,51 @@ window.AC_AUTH = (function () {
     } catch (e) {}
   }
 
-  function showAuthErr(msg) {
+  var DENIED_BADGE_MAP = {
+    NOT_FOUND: "Chưa được cấp quyền",
+    NO_RBAC: "Chưa được phân quyền",
+    LOCKED: "Tài khoản bị khóa",
+    RESIGNED: "Đã nghỉ việc",
+    EMAIL_UNVERIFIED: "Email chưa xác minh",
+    CANCELLED: "Đã hủy đăng nhập",
+    OAUTH_ERROR: "Lỗi xác thực Google"
+  };
+
+  function isDeniedError_(info) {
+    if (!info) return false;
+    var code = String(info.error_code || "").toUpperCase();
+    return !!(info.attempted_email || DENIED_BADGE_MAP[code]);
+  }
+
+  function showAuthErr(msg, title) {
     var el = $("ac-auth-err");
     if (!el) return;
-    el.textContent = msg || "";
+    var msgEl = $("ac-auth-err-msg");
+    var titleEl = $("ac-auth-err-title");
+    if (titleEl) titleEl.textContent = title || "Đăng nhập không thành công";
+    if (msgEl) msgEl.textContent = msg || "";
+    else el.textContent = msg || "";
     el.hidden = !msg;
+  }
+
+  function showDeniedScreen_(info) {
+    info = info || {};
+    var code = String(info.error_code || "").toUpperCase();
+    var badgeEl = $("ac-denied-badge");
+    var emailWrap = $("ac-denied-email-wrap");
+    var emailEl = $("ac-denied-email");
+    var msgEl = $("ac-denied-msg");
+    if (badgeEl) badgeEl.textContent = DENIED_BADGE_MAP[code] || "Không có quyền truy cập";
+    var attempted = String(info.attempted_email || "").trim();
+    if (emailWrap && emailEl) {
+      emailEl.textContent = attempted;
+      emailWrap.hidden = !attempted;
+    }
+    if (msgEl) {
+      msgEl.textContent = info.message || info.error || "Tài khoản này chưa được cấp quyền truy cập Accounting Center. Vui lòng liên hệ Quản trị viên để được phân quyền.";
+    }
+    showAuthErr("");
+    showOverlay("denied");
   }
 
   function showOverlay(mode, staffCandidates) {
@@ -2047,6 +2128,7 @@ window.AC_AUTH = (function () {
     if (ov) ov.style.display = "flex";
     if ($("ac-auth-loading")) $("ac-auth-loading").hidden = (mode !== "loading");
     if ($("ac-login-form")) $("ac-login-form").hidden = (mode !== "login");
+    if ($("ac-auth-denied")) $("ac-auth-denied").hidden = (mode !== "denied");
     if ($("ac-forgot-form")) $("ac-forgot-form").hidden = (mode !== "forgot");
     if ($("ac-activate-form")) $("ac-activate-form").hidden = (mode !== "activate");
     if ($("ac-setup-form")) $("ac-setup-form").hidden = (mode !== "setup");
@@ -2054,7 +2136,12 @@ window.AC_AUTH = (function () {
     if (sub) {
       if (mode === "setup") sub.textContent = "Thiết lập tài khoản Quản trị viên đầu tiên";
       else if (mode === "forgot") sub.textContent = "Khôi phục mật khẩu qua email";
-      else if (mode === "activate") sub.textContent = (_activeAuthPurpose === "RESET" ? "Đặt lại mật khẩu đăng nhập" : "Xác nhận phân quyền & kích hoạt tài khoản");
+      else if (mode === "denied") sub.textContent = "Tài khoản chưa đủ điều kiện truy cập";
+      else if (mode === "activate") {
+        if (_activeAuthPurpose === "RESET") sub.textContent = "Đặt lại mật khẩu đăng nhập";
+        else if (_activeAuthPurpose === "GOOGLE_ACCEPT") sub.textContent = "Xác nhận phân quyền để đăng nhập Google";
+        else sub.textContent = "Xác nhận phân quyền & kích hoạt tài khoản";
+      }
       else if (mode === "login") sub.textContent = "Đăng nhập để tiếp tục làm việc";
       else sub.textContent = "Kiểm tra phiên đăng nhập…";
     }
@@ -2149,7 +2236,8 @@ window.AC_AUTH = (function () {
     });
     var sysGroup = document.getElementById("nav-sys-group");
     if (sysGroup) {
-      sysGroup.style.display = "";
+      var isAdminUser = String(((AppUtils.getUser && AppUtils.getUser()) || {}).role_code || "").toUpperCase() === "ADMIN";
+      sysGroup.style.display = isAdminUser ? "" : "none";
     }
     if (window.BP && typeof BP.applyPermissions === "function") BP.applyPermissions();
     if (window.NV && typeof NV.applyPermissions === "function") NV.applyPermissions();
@@ -2193,14 +2281,21 @@ window.AC_AUTH = (function () {
         if (boot && boot.options) window._APP_OPTIONS = boot.options;
         if (boot && boot.permissions_def) window._PERMISSIONS_DEF = boot.permissions_def;
         if (boot && boot.role_presets) window._ROLE_PRESETS = boot.role_presets;
-        if (boot && boot.versions && window.AppQuery) AppQuery.applyServerVersions(boot.versions);
-      } catch (eBoot) {}
+        if (boot && boot.versions && window.AppQuery) {
+          AppQuery.applyServerVersions(boot.versions);
+          _lastVerSyncAt = Date.now();
+        }
+      } catch (eBoot) {
+        if (!window._SESSION_TOKEN || (window.AppUtils && !AppUtils.getUser())) return false;
+      }
     }
+    if (!window._SESSION_TOKEN || (window.AppUtils && !AppUtils.getUser())) return false;
     navigateFirstAllowedPage();
     if (window.AC_NOTIF && typeof AC_NOTIF.initAfterAuth === "function") {
       setTimeout(function () { AC_NOTIF.initAfterAuth(); }, 180);
     }
     scheduleIdlePrefetch_();
+    return true;
   }
 
   var _prefetchDone = false;
@@ -2256,6 +2351,7 @@ window.AC_AUTH = (function () {
 
   function clearAuthLinkFromUrl_() {
     window._AUTH_LINK = { action: "", token: "" };
+    window._GOOGLE_AUTH_CODE = "";
     _activeAuthToken = "";
     try {
       if (window.history && typeof window.history.replaceState === "function") {
@@ -2281,37 +2377,63 @@ window.AC_AUTH = (function () {
   }
 
   function renderActivateScreen_(info) {
-    _activeAuthPurpose = (info && info.purpose === "RESET") ? "RESET" : "INVITE";
+    var pRaw = String((info && info.purpose) || "INVITE").toUpperCase();
+    _activeAuthPurpose = (pRaw === "RESET" || pRaw === "GOOGLE_ACCEPT") ? pRaw : "INVITE";
     if ($("ac-act-name")) $("ac-act-name").textContent = (info && info.ho_ten) || (info && info.ma_nv) || "Nhân viên";
     if ($("ac-act-role")) $("ac-act-role").textContent = (info && info.role_label) || (info && info.role_code) || "Nhân viên";
     if ($("ac-act-email")) $("ac-act-email").textContent = (info && info.email) || "";
     if ($("ac-act-pass")) $("ac-act-pass").value = "";
     if ($("ac-act-pass2")) $("ac-act-pass2").value = "";
-    var isInvite = _activeAuthPurpose === "INVITE";
+    var isGoogleAccept = _activeAuthPurpose === "GOOGLE_ACCEPT";
+    var needsAccept = _activeAuthPurpose === "INVITE" || isGoogleAccept;
+    if ($("ac-act-pass-row")) $("ac-act-pass-row").style.display = isGoogleAccept ? "none" : "flex";
+    if ($("ac-act-pass")) $("ac-act-pass").required = !isGoogleAccept;
+    if ($("ac-act-pass2")) $("ac-act-pass2").required = !isGoogleAccept;
+    if ($("ac-act-google-note")) $("ac-act-google-note").hidden = !isGoogleAccept;
     if ($("ac-act-accept")) {
       $("ac-act-accept").checked = false;
-      $("ac-act-accept").required = isInvite;
+      $("ac-act-accept").required = needsAccept;
     }
-    if ($("ac-act-accept-wrap")) $("ac-act-accept-wrap").hidden = !isInvite;
+    if ($("ac-act-accept-wrap")) $("ac-act-accept-wrap").hidden = !needsAccept;
     var permsWrap = $("ac-act-perms-wrap");
     var permsList = $("ac-act-perms-list");
     var summary = (info && Array.isArray(info.permissions_summary)) ? info.permissions_summary : [];
     if (permsWrap && permsList) {
-      if (isInvite && summary.length) {
+      if (needsAccept && summary.length) {
+        var viewMods = [];
+        var editMods = [];
+        summary.forEach(function (s) {
+          var lbl = s.module_label || "";
+          if (!lbl) return;
+          var acts = Array.isArray(s.actions) ? s.actions : [];
+          viewMods.push(lbl);
+          var hasEdit = acts.some(function (a) {
+            var k = String(a || "").toLowerCase();
+            return k !== "xem" && k !== "xuất excel";
+          });
+          if (hasEdit) editMods.push(lbl);
+        });
         permsWrap.hidden = false;
-        permsList.innerHTML = summary.map(function (s) {
-          return '<div style="font-size:12px;line-height:1.45;border-bottom:1px solid var(--border);padding-bottom:5px;">' +
-            '<div style="font-weight:600;color:var(--foreground);">' + escapeHtml(s.module_label) + '</div>' +
-            '<div style="color:var(--muted-foreground);">' + escapeHtml((s.actions || []).join(", ")) + '</div>' +
-          '</div>';
-        }).join("");
+        permsList.innerHTML =
+          '<div style="font-size:12.5px;line-height:1.5;">' +
+            '<div style="font-weight:600;color:var(--foreground);margin-bottom:2px;">Mục được xem</div>' +
+            '<div style="color:var(--muted-foreground);">' + escapeHtml(viewMods.join(", ") || "—") + '</div>' +
+          '</div>' +
+          (editMods.length
+            ? '<div style="font-size:12.5px;line-height:1.5;padding-top:6px;border-top:1px solid var(--border);">' +
+                '<div style="font-weight:600;color:var(--foreground);margin-bottom:2px;">Mục được chỉnh sửa</div>' +
+                '<div style="color:var(--muted-foreground);">' + escapeHtml(editMods.join(", ")) + '</div>' +
+              '</div>'
+            : '');
       } else {
         permsWrap.hidden = true;
         permsList.innerHTML = "";
       }
     }
     if ($("ac-act-btn")) {
-      $("ac-act-btn").textContent = isInvite ? "Xác nhận quyền & Kích hoạt" : "Đặt lại mật khẩu & Đăng nhập";
+      $("ac-act-btn").textContent = isGoogleAccept
+        ? "Xác nhận quyền & Vào hệ thống"
+        : (_activeAuthPurpose === "RESET" ? "Đặt lại mật khẩu & Đăng nhập" : "Xác nhận quyền & Kích hoạt");
     }
     showOverlay("activate");
   }
@@ -2319,6 +2441,37 @@ window.AC_AUTH = (function () {
   async function init() {
     showOverlay("loading");
     showAuthErr("");
+    var gCode = String(window._GOOGLE_AUTH_CODE || "").trim();
+    if (gCode) {
+      window._GOOGLE_AUTH_CODE = "";
+      try {
+        var gRes = await SheetsAPI.consumeGoogleAuth({ code: gCode });
+        clearAuthLinkFromUrl_();
+        if (gRes && gRes.needs_accept && gRes.google_accept_token) {
+          _activeAuthToken = String(gRes.google_accept_token).trim();
+          renderActivateScreen_(Object.assign({}, gRes, { purpose: "GOOGLE_ACCEPT" }));
+          return;
+        }
+        if (gRes && gRes.ok && gRes.token && gRes.user) {
+          var gOk = await onAuthenticated(gRes, false, !!gRes.remember);
+          if (gOk) uiToast("Đăng nhập bằng Google thành công!", "ok");
+          return;
+        }
+        showDeniedScreen_(gRes);
+        return;
+      } catch (errG) {
+        clearAuthLinkFromUrl_();
+        if (isDeniedError_(errG)) {
+          showDeniedScreen_(errG);
+        } else {
+          showDeniedScreen_({
+            error_code: "OAUTH_ERROR",
+            message: (errG && errG.message) || "Đăng nhập bằng Google thất bại. Vui lòng thử lại."
+          });
+        }
+        return;
+      }
+    }
     var link = window._AUTH_LINK || {};
     if (link && link.token) {
       _activeAuthToken = String(link.token).trim();
@@ -2373,6 +2526,33 @@ window.AC_AUTH = (function () {
   async function submitActivateAccount(e) {
     if (e) e.preventDefault();
     showAuthErr("");
+    var isGoogleAccept = _activeAuthPurpose === "GOOGLE_ACCEPT";
+    var accepted = _activeAuthPurpose === "RESET" || !!($("ac-act-accept") || {}).checked;
+    if ((_activeAuthPurpose === "INVITE" || isGoogleAccept) && !accepted) {
+      showAuthErr("Vui lòng tích xác nhận chấp nhận vai trò và phạm vi phân quyền trước khi kích hoạt.");
+      return;
+    }
+    var btn = $("ac-act-btn");
+    if (isGoogleAccept) {
+      if (btn) { btn.disabled = true; btn.textContent = "Đang xác nhận…"; }
+      try {
+        var gRes = await SheetsAPI.completeGoogleAccept({
+          token: _activeAuthToken,
+          accepted_permissions: true
+        });
+        clearAuthLinkFromUrl_();
+        var gOkAcc = await onAuthenticated(gRes, false, !!gRes.remember);
+        if (gOkAcc) uiToast((gRes && gRes.message) || "Đã xác nhận phân quyền & đăng nhập bằng Google!", "ok");
+      } catch (errG) {
+        showAuthErr((errG && errG.message) || "Không thể xác nhận phân quyền");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Xác nhận quyền & Vào hệ thống";
+        }
+      }
+      return;
+    }
     var p1 = ($("ac-act-pass") || {}).value || "";
     var p2 = ($("ac-act-pass2") || {}).value || "";
     if (p1.length < 6) {
@@ -2383,12 +2563,6 @@ window.AC_AUTH = (function () {
       showAuthErr("Mật khẩu xác nhận không khớp");
       return;
     }
-    var accepted = _activeAuthPurpose !== "INVITE" || !!($("ac-act-accept") || {}).checked;
-    if (_activeAuthPurpose === "INVITE" && !accepted) {
-      showAuthErr("Vui lòng tích xác nhận chấp nhận vai trò và phạm vi phân quyền trước khi kích hoạt.");
-      return;
-    }
-    var btn = $("ac-act-btn");
     if (btn) { btn.disabled = true; btn.textContent = "Đang xử lý…"; }
     try {
       var res = await SheetsAPI.completeAuthToken({
@@ -2397,14 +2571,75 @@ window.AC_AUTH = (function () {
         accepted_permissions: accepted
       });
       clearAuthLinkFromUrl_();
-      await onAuthenticated(res, false, false);
-      uiToast((res && res.message) || "Đã kích hoạt tài khoản thành công!", "ok");
+      var actOk = await onAuthenticated(res, false, false);
+      if (actOk) uiToast((res && res.message) || "Đã kích hoạt tài khoản thành công!", "ok");
     } catch (err) {
       showAuthErr((err && err.message) || "Không thể kích hoạt tài khoản");
     } finally {
       if (btn) {
         btn.disabled = false;
         btn.textContent = _activeAuthPurpose === "RESET" ? "Đặt lại mật khẩu & Đăng nhập" : "Xác nhận quyền & Kích hoạt";
+      }
+    }
+  }
+
+  function navigateTopUrl_(url) {
+    try {
+      var a = document.createElement("a");
+      a.href = url;
+      a.target = "_top";
+      a.rel = "noopener noreferrer";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 500);
+    } catch (e) {
+      window.open(url, "_top");
+    }
+  }
+
+  async function loginWithGoogle(triggerBtn) {
+    showAuthErr("");
+    var remember = !!($("ac-login-remember") || {}).checked;
+    var btn = triggerBtn || $("ac-google-login-btn");
+    var origHtml = btn ? btn.innerHTML : "";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Đang kết nối Google…";
+    }
+    try {
+      var res = await SheetsAPI.getGoogleLoginUrl({ remember: remember });
+      if (res && res.mode === "oauth" && res.auth_url) {
+        navigateTopUrl_(res.auth_url);
+        return;
+      }
+      if (res && res.needs_accept && res.google_accept_token) {
+        _activeAuthToken = String(res.google_accept_token).trim();
+        renderActivateScreen_(Object.assign({}, res, { purpose: "GOOGLE_ACCEPT" }));
+        return;
+      }
+      if (res && res.ok && res.token && res.user) {
+        var wsOk = await onAuthenticated(res, false, remember);
+        if (wsOk) uiToast("Đăng nhập bằng Google thành công!", "ok");
+        return;
+      }
+      if (isDeniedError_(res)) {
+        showDeniedScreen_(res);
+      } else {
+        showOverlay("login");
+        showAuthErr((res && res.error) || "Không thể đăng nhập bằng Google.");
+      }
+    } catch (err) {
+      if (isDeniedError_(err)) {
+        showDeniedScreen_(err);
+      } else {
+        showOverlay("login");
+        showAuthErr((err && err.message) || "Không thể đăng nhập bằng tài khoản Google.");
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        if (origHtml) btn.innerHTML = origHtml;
       }
     }
   }
@@ -2524,6 +2759,7 @@ window.AC_AUTH = (function () {
   return {
     init: init,
     submitLogin: submitLogin,
+    loginWithGoogle: loginWithGoogle,
     submitSetupAdmin: submitSetupAdmin,
     showForgotForm: showForgotForm,
     showLoginForm: showLoginForm,

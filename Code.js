@@ -6,6 +6,7 @@
 var APP_VERSION = "1.0.0";
 var APP_BUILD_DATE = "2026-12-23";
 var SPREADSHEET_ID = "1c1vsa12i7doVj6dpihAUITcDePYttDXhJrUkVJy19MY";
+var DEFAULT_WEBAPP_EXEC_URL_ = "https://script.google.com/macros/s/AKfycbzwqpNmcWTKT6MDMhwNaM1XqbM771JUoo_YKd6fgFbDC3oNjxxZZf_a_pjwoGKCG2aiNQ/exec";
 var TZ_ = "Asia/Ho_Chi_Minh";
 
 function doGet(e) {
@@ -62,8 +63,11 @@ function doGet(e) {
   var t = HtmlService.createTemplateFromFile("Index");
   var authLinkAction = "";
   var authLinkToken = "";
+  var googleAuthCode = "";
   if (e && e.parameter) {
-    if (e.parameter.invite) {
+    if (e.parameter.state && String(e.parameter.state).indexOf("gauth_") === 0) {
+      googleAuthCode = handleGoogleOAuthCallback_(e);
+    } else if (e.parameter.invite) {
       var invTok = String(e.parameter.invite || "").trim();
       if (/^[A-Za-z0-9_-]{12,128}$/.test(invTok)) {
         authLinkAction = "INVITE";
@@ -77,22 +81,34 @@ function doGet(e) {
       }
     }
   }
-  t.authLinkAction = authLinkAction;
-  t.authLinkToken = authLinkToken;
-  t.appVersion = APP_VERSION;
-  t.appBuildDate = APP_BUILD_DATE;
-  var htmlOut = t.evaluate()
-    .setTitle("ACCOUNTING CENTER")
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
-    .addMetaTag("viewport", "width=device-width, initial-scale=1.0");
+  var companyLogoUrl = "";
+  var companyName = "Accounting Center";
   try {
     var dnList = getSheetObjects_("DB_THONG_TIN_DN") || [];
     var dnDef = dnList.filter(function (x) {
       return x.mac_dinh === true || String(x.mac_dinh).toUpperCase() === "TRUE";
     })[0] || dnList[0];
-    var favUrl = dnDef ? String(dnDef.logo_url || "").trim() : "";
-    if (/^https?:\/\//i.test(favUrl)) {
-      htmlOut.setFaviconUrl(favUrl);
+    if (dnDef) {
+      var rawLogo = String(dnDef.logo_url || "").trim();
+      if (/^https?:\/\//i.test(rawLogo)) companyLogoUrl = rawLogo;
+      var rawName = String(dnDef.ten_cong_ty || "").trim();
+      if (rawName) companyName = rawName;
+    }
+  } catch (dnErr) {}
+  t.authLinkAction = authLinkAction;
+  t.authLinkToken = authLinkToken;
+  t.googleAuthCode = googleAuthCode;
+  t.appVersion = APP_VERSION;
+  t.appBuildDate = APP_BUILD_DATE;
+  t.companyLogoUrl = companyLogoUrl;
+  t.companyName = companyName;
+  var htmlOut = t.evaluate()
+    .setTitle("ACCOUNTING CENTER")
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+    .addMetaTag("viewport", "width=device-width, initial-scale=1.0");
+  try {
+    if (companyLogoUrl) {
+      htmlOut.setFaviconUrl(companyLogoUrl);
     }
   } catch (favErr) {}
   return htmlOut;
@@ -8812,9 +8828,7 @@ var PERMISSION_MODULES_ = [
   { key: "nhan_vien", label: "Nhân viên & Phân quyền", actions: [
     { key: "view", label: "Xem" }, { key: "create", label: "Thêm" },
     { key: "edit", label: "Sửa" }, { key: "delete", label: "Xóa" }, { key: "manage_rbac", label: "Phân quyền" }
-  ]},
-  { key: "thong_tin_dn", label: "Thông tin Doanh nghiệp", actions: [{ key: "view", label: "Xem" }, { key: "edit", label: "Cấu hình" }] },
-  { key: "he_thong", label: "Hệ thống (Audit & Archive)", actions: [{ key: "view_audit", label: "Xem Audit Log" }, { key: "archive_data", label: "Lưu trữ theo năm" }] }
+  ]}
 ];
 
 var ROLE_PRESETS_ = {
@@ -8828,9 +8842,7 @@ var ROLE_PRESETS_ = {
       chi_phi: { view: true, create: true, edit: true, delete: true, export: true },
       khach_hang: { view: true, create: true, edit: true, delete: true, export: true },
       tai_khoan: { view: true, create: true, edit: true, delete: true },
-      nhan_vien: { view: true, create: true, edit: true, delete: true, manage_rbac: true },
-      thong_tin_dn: { view: true, edit: true },
-      he_thong: { view_audit: true, archive_data: true }
+      nhan_vien: { view: true, create: true, edit: true, delete: true, manage_rbac: true }
     }
   },
   KE_TOAN: {
@@ -8843,9 +8855,7 @@ var ROLE_PRESETS_ = {
       chi_phi: { view: true, create: true, edit: true, delete: false, export: true },
       khach_hang: { view: true, create: true, edit: true, delete: false, export: true },
       tai_khoan: { view: true, create: false, edit: false, delete: false },
-      nhan_vien: { view: true, create: false, edit: false, delete: false, manage_rbac: false },
-      thong_tin_dn: { view: true, edit: false },
-      he_thong: { view_audit: false, archive_data: false }
+      nhan_vien: { view: true, create: false, edit: false, delete: false, manage_rbac: false }
     }
   },
   SALE: {
@@ -8858,9 +8868,7 @@ var ROLE_PRESETS_ = {
       chi_phi: { view: false, create: false, edit: false, delete: false, export: false },
       khach_hang: { view: true, create: true, edit: true, delete: false, export: false },
       tai_khoan: { view: false, create: false, edit: false, delete: false },
-      nhan_vien: { view: false, create: false, edit: false, delete: false, manage_rbac: false },
-      thong_tin_dn: { view: false, edit: false },
-      he_thong: { view_audit: false, archive_data: false }
+      nhan_vien: { view: false, create: false, edit: false, delete: false, manage_rbac: false }
     }
   }
 };
@@ -8929,12 +8937,40 @@ function generateAuthToken_() {
   return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, "");
 }
 
+function formatAuthExpiry_(dateObj) {
+  var ms = (dateObj instanceof Date) ? dateObj.getTime() : Number(dateObj || 0);
+  if (!ms || isNaN(ms)) return "";
+  return "TS:" + String(Math.floor(ms));
+}
+
+function parseAuthExpiryMs_(val) {
+  if (val === null || val === undefined || val === "") return 0;
+  if (val instanceof Date) {
+    var dt = val.getTime();
+    return isNaN(dt) ? 0 : dt;
+  }
+  if (typeof val === "number") {
+    return isFinite(val) && val > 1e11 ? val : 0;
+  }
+  var s = String(val).trim();
+  if (!s) return 0;
+  var mTs = s.match(/^TS:(\d{10,16})$/i);
+  if (mTs) return Number(mTs[1]);
+  if (/^\d{12,16}$/.test(s)) return Number(s);
+  var mDmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (mDmy) {
+    return new Date(Number(mDmy[3]), Number(mDmy[2]) - 1, Number(mDmy[1]), 23, 59, 59, 999).getTime();
+  }
+  var parsed = new Date(s).getTime();
+  return isNaN(parsed) ? 0 : parsed;
+}
+
 function computeStaffAuthStatus_(n) {
   if (!n) return "";
   var act = !(n.is_active === false || String(n.is_active).toUpperCase() === "FALSE");
   var hasPass = !!String(n.password_hash || "").trim();
   var stRaw = String(n.auth_status || "").trim().toUpperCase();
-  if (hasPass) return act ? "ACTIVE" : "LOCKED";
+  if (hasPass || stRaw === "ACTIVE") return act ? "ACTIVE" : "LOCKED";
   if (stRaw === "PENDING" || String(n.invite_token_hash || "").trim()) return "PENDING";
   return "";
 }
@@ -8964,15 +9000,20 @@ function buildPermissionsSummaryList_(roleCode, permsObj) {
 }
 
 function getWebAppBaseUrl_() {
+  var propUrl = "";
+  try {
+    var rawProp = String(PropertiesService.getScriptProperties().getProperty("WEBAPP_BASE_URL") || "").trim();
+    if (/^https?:\/\//i.test(rawProp)) propUrl = rawProp.split("?")[0].split("#")[0];
+  } catch (e2) {}
+  if (propUrl) return propUrl;
   try {
     var u = String(ScriptApp.getService().getUrl() || "").trim();
-    if (/^https?:\/\//i.test(u)) return u.split("?")[0].split("#")[0];
+    if (/^https?:\/\//i.test(u)) {
+      var clean = u.split("?")[0].split("#")[0];
+      if (!/\/dev$/i.test(clean)) return clean;
+    }
   } catch (e) {}
-  try {
-    var fallback = String(PropertiesService.getScriptProperties().getProperty("WEBAPP_BASE_URL") || "").trim();
-    if (/^https?:\/\//i.test(fallback)) return fallback.split("?")[0].split("#")[0];
-  } catch (e2) {}
-  return "";
+  return DEFAULT_WEBAPP_EXEC_URL_;
 }
 
 function buildAuthActionUrl_(purpose, rawToken) {
@@ -9094,7 +9135,9 @@ function hasAnyConfiguredAccount_() {
   var staff = getSheetObjects_("DB_NHAN_VIEN") || [];
   for (var i = 0; i < staff.length; i++) {
     var n = staff[i];
-    if ((String(n.email || "").trim() || String(n.username || "").trim()) && String(n.password_hash || "").trim()) {
+    var hasIdentity = !!(String(n.email || "").trim() || String(n.username || "").trim());
+    var isActivated = !!String(n.password_hash || "").trim() || String(n.auth_status || "").trim().toUpperCase() === "ACTIVE";
+    if (hasIdentity && isActivated) {
       var act = n.is_active;
       if (act === false || String(act).toUpperCase() === "FALSE") continue;
       return true;
@@ -9105,9 +9148,20 @@ function hasAnyConfiguredAccount_() {
 
 function hasPerm_(user, moduleKey, actionKey) {
   if (!user) return false;
-  if (String(user.role_code || "").toUpperCase() === "ADMIN") return true;
+  var isAdmin = String(user.role_code || "").toUpperCase() === "ADMIN";
+  if (isAdmin) return true;
+  if (moduleKey === "he_thong" || moduleKey === "thong_tin_dn") return false;
   var p = user.permissions || {};
   return !!(p[moduleKey] && p[moduleKey][actionKey] === true);
+}
+
+function requireAdmin_(params) {
+  var auth = requireAuth_(params);
+  if (auth.error) return auth;
+  if (String(auth.user.role_code || "").toUpperCase() !== "ADMIN") {
+    return { error: "Chức năng này chỉ dành cho Quản trị viên (Admin).", forbidden: true };
+  }
+  return auth;
 }
 
 function cleanExpiredPersistentSessions_() {
@@ -9116,7 +9170,8 @@ function cleanExpiredPersistentSessions_() {
     var all = props.getProperties();
     var now = Date.now();
     for (var k in all) {
-      if (Object.prototype.hasOwnProperty.call(all, k) && k.indexOf("psess|") === 0) {
+      if (!Object.prototype.hasOwnProperty.call(all, k)) continue;
+      if (k.indexOf("psess|") === 0) {
         try {
           var item = JSON.parse(all[k]);
           if (!item || !item.exp || Number(item.exp) <= now) {
@@ -9125,20 +9180,201 @@ function cleanExpiredPersistentSessions_() {
         } catch (eParse) {
           props.deleteProperty(k);
         }
+      } else if (k.indexOf("rev|") === 0) {
+        var revExp = Number(all[k] || 0);
+        if (!revExp || revExp <= now) {
+          props.deleteProperty(k);
+        }
       }
     }
   } catch (e) {}
+}
+
+function sessionKey_(token) {
+  var s = String(token || "").trim();
+  if (!s) return "";
+  return s.length <= 48 ? s : sha256Hex_(s).slice(0, 32);
+}
+
+function getSessionSigningSecret_() {
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var sec = String(props.getProperty("AC_SESSION_SECRET") || "").trim();
+    if (sec && sec.length >= 32) return sec;
+    var gen = generateAuthToken_();
+    try { props.setProperty("AC_SESSION_SECRET", gen); } catch (eSet) {}
+    var check = String(props.getProperty("AC_SESSION_SECRET") || "").trim();
+    if (check && check.length >= 32) return check;
+  } catch (e) {}
+  var sid = "";
+  try { sid = String(ScriptApp.getScriptId() || ""); } catch (eSid) {}
+  return sha256Hex_("AC_SESS_FALLBACK_V1|" + SPREADSHEET_ID + "|" + sid);
+}
+
+function hmacSha256Hex_(msg, secret) {
+  var bytes = Utilities.computeHmacSha256Signature(String(msg || ""), String(secret || ""), Utilities.Charset.UTF_8);
+  return bytes.map(function (b) {
+    var v = (b < 0 ? b + 256 : b).toString(16);
+    return v.length === 1 ? "0" + v : v;
+  }).join("");
+}
+
+function signSessionToken_(cleanUser, remember) {
+  var jti = Utilities.getUuid().replace(/-/g, "").slice(0, 20);
+  var ttlMs = remember ? (30 * 24 * 3600 * 1000) : (24 * 3600 * 1000);
+  var payloadObj = {
+    j: jti,
+    u: String(cleanUser.user_id || cleanUser.ma_nv || "").trim(),
+    e: normEmail_(cleanUser.email || ""),
+    x: Date.now() + ttlMs
+  };
+  try {
+    var b64 = Utilities.base64EncodeWebSafe(JSON.stringify(payloadObj), Utilities.Charset.UTF_8).replace(/=+$/, "");
+    var sig = hmacSha256Hex_(b64, getSessionSigningSecret_());
+    return { token: "ac1." + b64 + "." + sig, jti: jti, exp: payloadObj.x };
+  } catch (eSign) {
+    return { token: Utilities.getUuid(), jti: jti, exp: payloadObj.x };
+  }
+}
+
+function parseSignedSessionPayload_(token) {
+  var s = String(token || "").trim();
+  var m = s.match(/^ac1\.([A-Za-z0-9_-]+)\.([0-9a-f]{64})$/);
+  if (!m) return null;
+  var b64 = m[1];
+  var sig = m[2];
+  var expected = hmacSha256Hex_(b64, getSessionSigningSecret_());
+  if (sig !== expected) return null;
+  try {
+    var padLen = (4 - (b64.length % 4)) % 4;
+    var padded = b64 + (padLen === 1 ? "=" : (padLen === 2 ? "==" : (padLen === 3 ? "===" : "")));
+    var bytes = Utilities.base64DecodeWebSafe(padded);
+    var jsonStr = Utilities.newBlob(bytes).getDataAsString("UTF-8");
+    var obj = JSON.parse(jsonStr);
+    var exp = Number((obj && (obj.x || obj.exp)) || 0);
+    if (!obj || !exp || exp <= Date.now()) return null;
+    return {
+      jti: String(obj.j || obj.jti || ""),
+      uid: String(obj.u || obj.uid || "").trim(),
+      em: normEmail_(obj.e || obj.em || ""),
+      un: String(obj.un || "").trim().toLowerCase(),
+      exp: exp
+    };
+  } catch (eDec) {
+    return null;
+  }
+}
+
+function verifySignedSessionUser_(token) {
+  var payload = parseSignedSessionPayload_(token);
+  if (!payload) return null;
+  try {
+    if (payload.jti && getScriptCache_().get("rev|" + payload.jti)) return null;
+  } catch (eRev) {}
+  try {
+    if (payload.jti && PropertiesService.getScriptProperties().getProperty("rev|" + payload.jti)) return null;
+  } catch (eRevP) {}
+
+  try {
+    var staffList = getSheetObjects_("DB_NHAN_VIEN") || [];
+    var matched = null;
+    var wantUid = payload.uid;
+    var wantEm = payload.em;
+    var wantUn = payload.un;
+    for (var i = 0; i < staffList.length; i++) {
+      var n = staffList[i];
+      if (wantUid && (String(n.id || "").trim() === wantUid || String(n.ma_nv || "").trim() === wantUid)) {
+        matched = n;
+        break;
+      }
+    }
+    if (!matched && wantEm) {
+      for (var j = 0; j < staffList.length; j++) {
+        if (normEmail_(staffList[j].email) === wantEm) {
+          matched = staffList[j];
+          break;
+        }
+      }
+    }
+    if (!matched && wantUn) {
+      for (var k = 0; k < staffList.length; k++) {
+        if (String(staffList[k].username || "").trim().toLowerCase() === wantUn) {
+          matched = staffList[k];
+          break;
+        }
+      }
+    }
+    if (!matched) return null;
+    if (matched.is_active === false || String(matched.is_active).toUpperCase() === "FALSE") return null;
+    var todayIso = Utilities.formatDate(new Date(), TZ_, "yyyy-MM-dd");
+    if (computeStaffStatus_(matched, todayIso) === "NGHI_VIEC") return null;
+    var hasPass = !!String(matched.password_hash || "").trim();
+    var stRaw = String(matched.auth_status || "").trim().toUpperCase();
+    if (!hasPass && stRaw !== "ACTIVE") return null;
+
+    var roleCode = String(matched.role_code || "SALE").trim().toUpperCase();
+    var email = normEmail_(matched.email);
+    var userObj = {
+      user_id: String(matched.id || matched.ma_nv || email || matched.username || ""),
+      ma_nv: String(matched.ma_nv || ""),
+      ho_ten: String(matched.ho_ten || email || matched.username || "Nhân viên"),
+      email: email,
+      chuc_danh: String(matched.chuc_danh || "Nhân viên"),
+      avatar_url: String(matched.avatar_url || "").trim(),
+      username: String(matched.username || email || "").trim().toLowerCase(),
+      role_code: roleCode,
+      permissions: buildEffectivePermissions_(roleCode, matched.permissions_json)
+    };
+    var sk = sessionKey_(token);
+    if (sk) {
+      try { getScriptCache_().put("sess|" + sk, JSON.stringify(userObj), 21600); } catch (ePut) {}
+    }
+    userObj.token = token;
+    _REQ_SESSION_USER_ = userObj;
+    return userObj;
+  } catch (eLookup) {
+    console.warn("verifySignedSessionUser_ err:", eLookup);
+    return null;
+  }
+}
+
+function createSessionToken_(userObj, remember) {
+  var clean = Object.assign({}, userObj || {});
+  delete clean.token;
+  if (!clean.user_id) {
+    clean.user_id = String(clean.ma_nv || clean.email || clean.username || "").trim();
+  }
+  var signed = signSessionToken_(clean, !!remember);
+  var token = signed.token;
+  var sk = sessionKey_(token);
+  try {
+    getScriptCache_().put("sess|" + sk, JSON.stringify(clean), 21600);
+  } catch (eC) {}
+  try {
+    cleanExpiredPersistentSessions_();
+    PropertiesService.getScriptProperties().setProperty(
+      "psess|" + sk,
+      JSON.stringify({ user: clean, exp: signed.exp })
+    );
+  } catch (ePropSave) {}
+  _REQ_SESSION_USER_ = Object.assign({}, clean, { token: token });
+  return { token: token, user: clean };
 }
 
 function getSessionUser_(params) {
   var token = params && params._session_token ? String(params._session_token).trim() : "";
   if (!token) return _REQ_SESSION_USER_ || null;
   if (_REQ_SESSION_USER_ && _REQ_SESSION_USER_.token === token) return _REQ_SESSION_USER_;
+  var sk = sessionKey_(token);
+  var hasIdentity = function (u) {
+    return !!(u && (u.user_id || u.ma_nv || u.email || u.username));
+  };
   try {
-    var raw = getScriptCache_().get("sess|" + token);
+    var raw = getScriptCache_().get("sess|" + sk);
     if (raw) {
       var parsed = JSON.parse(raw);
-      if (parsed && parsed.user_id) {
+      if (hasIdentity(parsed)) {
+        if (!parsed.user_id) parsed.user_id = String(parsed.ma_nv || parsed.email || parsed.username || "");
         parsed.token = token;
         _REQ_SESSION_USER_ = parsed;
         return parsed;
@@ -9147,20 +9383,21 @@ function getSessionUser_(params) {
   } catch (e) {}
   try {
     var props = PropertiesService.getScriptProperties();
-    var pRaw = props.getProperty("psess|" + token);
+    var pRaw = props.getProperty("psess|" + sk);
     if (pRaw) {
       var pObj = JSON.parse(pRaw);
-      if (pObj && pObj.user && pObj.user.user_id && Number(pObj.exp) > Date.now()) {
-        getScriptCache_().put("sess|" + token, JSON.stringify(pObj.user), 21600);
+      if (pObj && hasIdentity(pObj.user) && Number(pObj.exp) > Date.now()) {
+        if (!pObj.user.user_id) pObj.user.user_id = String(pObj.user.ma_nv || pObj.user.email || pObj.user.username || "");
+        try { getScriptCache_().put("sess|" + sk, JSON.stringify(pObj.user), 21600); } catch (ePut) {}
         pObj.user.token = token;
         _REQ_SESSION_USER_ = pObj.user;
         return pObj.user;
       } else {
-        props.deleteProperty("psess|" + token);
+        props.deleteProperty("psess|" + sk);
       }
     }
   } catch (eProp) {}
-  return null;
+  return verifySignedSessionUser_(token);
 }
 
 function requireAuth_(params) {
@@ -9247,17 +9484,18 @@ function persistSessionUser_(token, userObj) {
   if (!token || !userObj) return;
   var clean = Object.assign({}, userObj);
   delete clean.token;
+  var sk = sessionKey_(token);
   try {
-    getScriptCache_().put("sess|" + token, JSON.stringify(clean), 21600);
+    getScriptCache_().put("sess|" + sk, JSON.stringify(clean), 21600);
   } catch (eC) {}
   try {
     var props = PropertiesService.getScriptProperties();
-    var pRaw = props.getProperty("psess|" + token);
+    var pRaw = props.getProperty("psess|" + sk);
     if (pRaw) {
       var pObj = JSON.parse(pRaw);
       if (pObj && Number(pObj.exp) > Date.now()) {
         pObj.user = clean;
-        props.setProperty("psess|" + token, JSON.stringify(pObj));
+        props.setProperty("psess|" + sk, JSON.stringify(pObj));
       }
     }
   } catch (eP) {}
@@ -9269,10 +9507,29 @@ function refreshSessionUserFromSheet_(user, token) {
   try {
     var staffList = getSheetObjects_("DB_NHAN_VIEN") || [];
     var matched = null;
+    var wantId = String(user.user_id || "").trim();
+    var wantMa = String(user.ma_nv || "").trim();
+    var wantEm = normEmail_(user.email || "");
     for (var i = 0; i < staffList.length; i++) {
-      if (String(staffList[i].id || "").trim() === String(user.user_id || "").trim()) {
+      if (wantId && String(staffList[i].id || "").trim() === wantId) {
         matched = staffList[i];
         break;
+      }
+    }
+    if (!matched && wantMa) {
+      for (var j = 0; j < staffList.length; j++) {
+        if (String(staffList[j].ma_nv || "").trim() === wantMa) {
+          matched = staffList[j];
+          break;
+        }
+      }
+    }
+    if (!matched && wantEm) {
+      for (var k = 0; k < staffList.length; k++) {
+        if (normEmail_(staffList[k].email) === wantEm) {
+          matched = staffList[k];
+          break;
+        }
       }
     }
     if (!matched) return user;
@@ -9406,9 +9663,8 @@ function apiSetupInitialAdmin(params) {
     }
     bumpVer_("DB_NHAN_VIEN");
 
-    var token = Utilities.getUuid();
     var userObj = {
-      user_id: String(row[colOf_(t, "id")] || ""),
+      user_id: String(row[colOf_(t, "id")] || row[colOf_(t, "ma_nv")] || email || username || ""),
       ma_nv: String(row[colOf_(t, "ma_nv")] || ""),
       ho_ten: String(row[colOf_(t, "ho_ten")] || hoTen),
       email: String(row[colOf_(t, "email")] || ""),
@@ -9418,8 +9674,9 @@ function apiSetupInitialAdmin(params) {
       role_code: "ADMIN",
       permissions: perms
     };
-    getScriptCache_().put("sess|" + token, JSON.stringify(userObj), 21600);
-    _REQ_SESSION_USER_ = userObj;
+    var sessSetup = createSessionToken_(userObj, true);
+    var token = sessSetup.token;
+    userObj = sessSetup.user;
     writeAuditLog_("he_thong", "SETUP_ADMIN", userObj.user_id, "Khởi tạo tài khoản Admin đầu tiên: " + username, null, { username: username, role_code: "ADMIN" });
 
     return {
@@ -9457,8 +9714,14 @@ function apiLogin(params) {
       }
     }
   }
-  if (matched && !matched.password_hash && computeStaffAuthStatus_(matched) === "PENDING") {
-    return { error: "Tài khoản đang chờ kích hoạt. Vui lòng kiểm tra email để xác nhận quyền và đặt mật khẩu." };
+  if (matched && !matched.password_hash) {
+    var mStatus = computeStaffAuthStatus_(matched);
+    if (mStatus === "ACTIVE") {
+      return { error: "Tài khoản này đang đăng nhập bằng Google và chưa đặt mật khẩu. Hãy bấm 'Đăng nhập bằng tài khoản Google' hoặc dùng 'Quên mật khẩu?' để tạo mật khẩu." };
+    }
+    if (mStatus === "PENDING") {
+      return { error: "Tài khoản đang chờ kích hoạt. Vui lòng mở liên kết trong email hoặc bấm 'Đăng nhập bằng tài khoản Google' để xác nhận quyền." };
+    }
   }
   if (!matched || !matched.password_hash) {
     return { error: "Email hoặc mật khẩu không đúng" };
@@ -9478,11 +9741,10 @@ function apiLogin(params) {
 
   var roleCode = String(matched.role_code || "SALE").trim().toUpperCase();
   var perms = buildEffectivePermissions_(roleCode, matched.permissions_json);
-  var token = Utilities.getUuid();
   var resolvedEmail = normEmail_(matched.email);
   var resolvedUser = String(matched.username || resolvedEmail || identifier).trim().toLowerCase();
   var userObj = {
-    user_id: String(matched.id || ""),
+    user_id: String(matched.id || matched.ma_nv || resolvedEmail || resolvedUser || ""),
     ma_nv: String(matched.ma_nv || ""),
     ho_ten: String(matched.ho_ten || resolvedEmail || resolvedUser),
     email: resolvedEmail,
@@ -9494,17 +9756,9 @@ function apiLogin(params) {
   };
 
   var remember = params.remember === true || params.remember === "true";
-  getScriptCache_().put("sess|" + token, JSON.stringify(userObj), 21600);
-  if (remember) {
-    try {
-      cleanExpiredPersistentSessions_();
-      PropertiesService.getScriptProperties().setProperty(
-        "psess|" + token,
-        JSON.stringify({ user: userObj, exp: Date.now() + 30 * 24 * 3600 * 1000 })
-      );
-    } catch (ePropSave) {}
-  }
-  _REQ_SESSION_USER_ = userObj;
+  var sessLogin = createSessionToken_(userObj, remember);
+  var token = sessLogin.token;
+  userObj = sessLogin.user;
 
   // Cập nhật last_login (không khóa dài nếu đang bận)
   try {
@@ -9543,8 +9797,14 @@ function apiLogout(params) {
     try {
       var u = getSessionUser_(params);
       if (u) writeAuditLog_("he_thong", "LOGOUT", u.user_id, "Đăng xuất: " + u.username, null, null);
-      getScriptCache_().remove("sess|" + token);
-      try { PropertiesService.getScriptProperties().deleteProperty("psess|" + token); } catch (ePropDel) {}
+      var skLogout = sessionKey_(token);
+      getScriptCache_().remove("sess|" + skLogout);
+      try { PropertiesService.getScriptProperties().deleteProperty("psess|" + skLogout); } catch (ePropDel) {}
+      var signedP = parseSignedSessionPayload_(token);
+      if (signedP && signedP.jti) {
+        try { getScriptCache_().put("rev|" + signedP.jti, "1", 21600); } catch (eRevC) {}
+        try { PropertiesService.getScriptProperties().setProperty("rev|" + signedP.jti, String(signedP.exp || Date.now())); } catch (eRevP) {}
+      }
     } catch (e) {}
   }
   _REQ_SESSION_USER_ = null;
@@ -9633,7 +9893,10 @@ function apiSaveStaffAuth(p) {
     var cMaNv = colOf_(t, "ma_nv");
     var cRole = colOf_(t, "role_code");
     var cAct = colOf_(t, "is_active");
+    var cAuthSt = colOf_(t, "auth_status");
     var hasPass = cHash >= 0 && !!String(row[cHash] || "").trim();
+    var oldAuthSt = cAuthSt >= 0 ? String(row[cAuthSt] || "").trim().toUpperCase() : "";
+    var isActivated = hasPass || oldAuthSt === "ACTIVE";
     var oldEmail = cEmail >= 0 ? normEmail_(row[cEmail]) : "";
     var oldUser = cUser >= 0 ? String(row[cUser] || "").trim().toLowerCase() : "";
     var actualId = cId >= 0 ? String(row[cId] || "").trim() : staffId;
@@ -9676,9 +9939,9 @@ function apiSaveStaffAuth(p) {
     var mailError = "";
     var inviteUrl = "";
     var inviteExpiresAt = "";
-    var nextAuthStatus = hasPass ? (isActive ? "ACTIVE" : "LOCKED") : "PENDING";
+    var nextAuthStatus = isActivated ? (isActive ? "ACTIVE" : "LOCKED") : "PENDING";
 
-    if (!hasPass) {
+    if (!isActivated) {
       var rawToken = generateAuthToken_();
       var expDate = new Date(now.getTime() + 72 * 3600 * 1000);
       inviteExpiresAt = expDate.toISOString();
@@ -9686,7 +9949,7 @@ function apiSaveStaffAuth(p) {
       setCol_(t, row, "auth_status", "PENDING");
       setCol_(t, row, "invite_token_hash", sha256Hex_(rawToken));
       setCol_(t, row, "invite_purpose", "INVITE");
-      setCol_(t, row, "invite_expires_at", inviteExpiresAt);
+      setCol_(t, row, "invite_expires_at", formatAuthExpiry_(expDate));
       nextAuthStatus = "PENDING";
     } else {
       setCol_(t, row, "auth_status", "ACTIVE");
@@ -9707,7 +9970,7 @@ function apiSaveStaffAuth(p) {
       selfUpdatedUser = updUser;
     }
 
-    if (!hasPass) {
+    if (!isActivated) {
       var mailRes = sendStaffAuthEmail_({
         purpose: "INVITE",
         email: email,
@@ -9733,9 +9996,9 @@ function apiSaveStaffAuth(p) {
 
     writeAuditLog_(
       "nhan_vien",
-      hasPass ? "UPDATE_RBAC" : "INVITE_RBAC",
+      isActivated ? "UPDATE_RBAC" : "INVITE_RBAC",
       actualId,
-      (hasPass ? "Cập nhật phân quyền cho " : "Cấp quyền & mời kích hoạt ") + email + " (" + roleCode + ")",
+      (isActivated ? "Cập nhật phân quyền cho " : "Cấp quyền & mời kích hoạt ") + email + " (" + roleCode + ")",
       { role_code: oldRole, email: oldEmail },
       { email: email, role_code: roleCode, is_active: isActive, auth_status: nextAuthStatus, mail_sent: mailSent }
     );
@@ -9744,13 +10007,13 @@ function apiSaveStaffAuth(p) {
       ok: true,
       email: email,
       auth_status: nextAuthStatus,
-      has_password: hasPass,
+      has_password: isActivated,
       mail_sent: mailSent,
       mail_error: mailError,
       invite_url: inviteUrl,
       invite_expires_at: inviteExpiresAt,
       self_user: selfUpdatedUser,
-      message: !hasPass
+      message: !isActivated
         ? (mailSent ? ("Đã cấp quyền & gửi email kích hoạt tới " + email) : ("Đã lưu phân quyền (gửi email chưa thành công, bạn có thể sao chép link kích hoạt)"))
         : (notifyPermChange && mailSent ? "Đã lưu phân quyền & gửi email thông báo" : "Đã lưu phân quyền thành công")
     };
@@ -9778,7 +10041,9 @@ function apiResendStaffInvite(p) {
     var row = t.values[idx].slice();
     var email = normEmail_(row[colOf_(t, "email")]);
     if (!isValidEmail_(email)) return { error: "Nhân viên chưa có email hợp lệ" };
-    if (colOf_(t, "password_hash") >= 0 && String(row[colOf_(t, "password_hash")] || "").trim()) {
+    var cHashR = colOf_(t, "password_hash");
+    var cStR = colOf_(t, "auth_status");
+    if ((cHashR >= 0 && String(row[cHashR] || "").trim()) || (cStR >= 0 && String(row[cStR] || "").trim().toUpperCase() === "ACTIVE")) {
       return { error: "Tài khoản này đã kích hoạt rồi. Hãy dùng 'Gửi link đặt lại MK' nếu nhân viên quên mật khẩu." };
     }
 
@@ -9796,7 +10061,7 @@ function apiResendStaffInvite(p) {
     setCol_(t, row, "auth_status", "PENDING");
     setCol_(t, row, "invite_token_hash", sha256Hex_(rawToken));
     setCol_(t, row, "invite_purpose", "INVITE");
-    setCol_(t, row, "invite_expires_at", expDate.toISOString());
+    setCol_(t, row, "invite_expires_at", formatAuthExpiry_(expDate));
     setCol_(t, row, "sua_luc", now);
     setCol_(t, row, "sua_boi", auth.user.email || auth.user.username || "admin");
     t.sh.getRange(idx + 2, 1, 1, t.head.length).setValues([row]);
@@ -9841,7 +10106,7 @@ function issuePasswordResetForRow_(t, idx, actorName) {
   var resetUrl = buildAuthActionUrl_("RESET", rawToken);
   setCol_(t, row, "invite_token_hash", sha256Hex_(rawToken));
   setCol_(t, row, "invite_purpose", "RESET");
-  setCol_(t, row, "invite_expires_at", expDate.toISOString());
+  setCol_(t, row, "invite_expires_at", formatAuthExpiry_(expDate));
   setCol_(t, row, "sua_luc", now);
   setCol_(t, row, "sua_boi", actorName || "system");
   t.sh.getRange(idx + 2, 1, 1, t.head.length).setValues([row]);
@@ -9917,6 +10182,7 @@ function apiRequestPasswordReset(p) {
     var cEmail = colOf_(t, "email");
     var cDx = colOf_(t, "da_xoa");
     var cHash = colOf_(t, "password_hash");
+    var cSt = colOf_(t, "auth_status");
     var idx = -1;
     for (var i = 0; i < t.values.length; i++) {
       var dx = cDx >= 0 ? t.values[i][cDx] : false;
@@ -9927,7 +10193,9 @@ function apiRequestPasswordReset(p) {
       }
     }
     if (idx < 0) return { ok: true, message: neutralMsg };
-    if (cHash >= 0 && !String(t.values[idx][cHash] || "").trim()) {
+    var hasPassReset = cHash >= 0 && !!String(t.values[idx][cHash] || "").trim();
+    var isActReset = cSt >= 0 && String(t.values[idx][cSt] || "").trim().toUpperCase() === "ACTIVE";
+    if (!hasPassReset && !isActReset) {
       return { ok: true, message: neutralMsg };
     }
     var res = issuePasswordResetForRow_(t, idx, "self_reset");
@@ -9948,39 +10216,45 @@ function apiVerifyAuthToken(p) {
     return { error: "Liên kết kích hoạt không hợp lệ." };
   }
   var wantHash = sha256Hex_(rawToken);
-  var staff = getSheetObjects_("DB_NHAN_VIEN") || [];
-  var matched = null;
-  for (var i = 0; i < staff.length; i++) {
-    if (String(staff[i].invite_token_hash || "").trim() === wantHash) {
-      matched = staff[i];
+  var t = readTable_("DB_NHAN_VIEN");
+  var cTok = colOf_(t, "invite_token_hash");
+  var cDx = colOf_(t, "da_xoa");
+  var row = null;
+  for (var i = 0; i < t.values.length; i++) {
+    var dx = cDx >= 0 ? t.values[i][cDx] : false;
+    if (dx === true || String(dx).toUpperCase() === "TRUE") continue;
+    if (cTok >= 0 && String(t.values[i][cTok] || "").trim() === wantHash) {
+      row = t.values[i];
       break;
     }
   }
-  if (!matched) {
+  if (!row) {
     return { error: "Liên kết không hợp lệ hoặc đã được sử dụng. Vui lòng liên hệ Quản trị viên để nhận liên kết mới." };
   }
-  if (matched.is_active === false || String(matched.is_active).toUpperCase() === "FALSE") {
+  var actV = colOf_(t, "is_active") >= 0 ? row[colOf_(t, "is_active")] : true;
+  if (actV === false || String(actV).toUpperCase() === "FALSE") {
     return { error: "Tài khoản này đang bị khóa. Vui lòng liên hệ Quản trị viên." };
   }
-  var expStr = String(matched.invite_expires_at || "").trim();
-  var expMs = expStr ? new Date(expStr).getTime() : 0;
+  var rawExp = colOf_(t, "invite_expires_at") >= 0 ? row[colOf_(t, "invite_expires_at")] : "";
+  var expMs = parseAuthExpiryMs_(rawExp);
   if (!expMs || isNaN(expMs) || expMs < Date.now()) {
     return { error: "Liên kết đã hết hạn. Vui lòng yêu cầu Quản trị viên gửi lại liên kết mới." };
   }
 
-  var roleCode = String(matched.role_code || "SALE").trim().toUpperCase();
-  var purpose = String(matched.invite_purpose || "INVITE").trim().toUpperCase() === "RESET" ? "RESET" : "INVITE";
-  var perms = buildEffectivePermissions_(roleCode, matched.permissions_json);
+  var roleCode = String((colOf_(t, "role_code") >= 0 ? row[colOf_(t, "role_code")] : "") || "SALE").trim().toUpperCase();
+  var purpose = String((colOf_(t, "invite_purpose") >= 0 ? row[colOf_(t, "invite_purpose")] : "") || "INVITE").trim().toUpperCase() === "RESET" ? "RESET" : "INVITE";
+  var permsJson = colOf_(t, "permissions_json") >= 0 ? row[colOf_(t, "permissions_json")] : "";
+  var perms = buildEffectivePermissions_(roleCode, permsJson);
   return {
     ok: true,
     purpose: purpose,
-    ho_ten: String(matched.ho_ten || ""),
-    ma_nv: String(matched.ma_nv || ""),
-    email: normEmail_(matched.email),
+    ho_ten: String((colOf_(t, "ho_ten") >= 0 ? row[colOf_(t, "ho_ten")] : "") || ""),
+    ma_nv: String((colOf_(t, "ma_nv") >= 0 ? row[colOf_(t, "ma_nv")] : "") || ""),
+    email: normEmail_(colOf_(t, "email") >= 0 ? row[colOf_(t, "email")] : ""),
     role_code: roleCode,
     role_label: getRoleLabel_(roleCode),
     permissions_summary: buildPermissionsSummaryList_(roleCode, perms),
-    expires_at: expStr
+    expires_at: new Date(expMs).toISOString()
   };
 }
 
@@ -10023,8 +10297,8 @@ function apiCompleteAuthToken(p) {
     if (actV === false || String(actV).toUpperCase() === "FALSE") {
       return { error: "Tài khoản này đang bị khóa. Vui lòng liên hệ Quản trị viên." };
     }
-    var expStr = String(row[colOf_(t, "invite_expires_at")] || "").trim();
-    var expMs = expStr ? new Date(expStr).getTime() : 0;
+    var rawExp = colOf_(t, "invite_expires_at") >= 0 ? row[colOf_(t, "invite_expires_at")] : "";
+    var expMs = parseAuthExpiryMs_(rawExp);
     if (!expMs || isNaN(expMs) || expMs < Date.now()) {
       return { error: "Liên kết đã hết hạn. Vui lòng yêu cầu Quản trị viên gửi lại liên kết mới." };
     }
@@ -10059,9 +10333,8 @@ function apiCompleteAuthToken(p) {
     t.sh.getRange(idx + 2, 1, 1, t.head.length).setValues([row]);
     bumpVer_("DB_NHAN_VIEN");
 
-    var token = Utilities.getUuid();
     var userObj = {
-      user_id: String(row[colOf_(t, "id")] || ""),
+      user_id: String(row[colOf_(t, "id")] || row[colOf_(t, "ma_nv")] || email || ""),
       ma_nv: String(row[colOf_(t, "ma_nv")] || ""),
       ho_ten: String(row[colOf_(t, "ho_ten")] || email),
       email: email,
@@ -10071,8 +10344,9 @@ function apiCompleteAuthToken(p) {
       role_code: roleCode,
       permissions: perms
     };
-    getScriptCache_().put("sess|" + token, JSON.stringify(userObj), 21600);
-    _REQ_SESSION_USER_ = userObj;
+    var sessAct = createSessionToken_(userObj, false);
+    var token = sessAct.token;
+    userObj = sessAct.user;
 
     writeAuditLog_(
       "nhan_vien",
@@ -10090,6 +10364,498 @@ function apiCompleteAuthToken(p) {
       permissions_def: PERMISSION_MODULES_,
       role_presets: ROLE_PRESETS_,
       message: purpose === "RESET" ? "Đã đặt lại mật khẩu thành công!" : "Đã xác nhận quyền & kích hoạt tài khoản!"
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ===== ĐĂNG NHẬP BẰNG TÀI KHOẢN GOOGLE (OAUTH 2.0 + WORKSPACE, CHẶN CHẶT THEO PHÂN QUYỀN) ===== */
+
+function getGoogleOAuthCreds_() {
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var clientId = String(props.getProperty("GOOGLE_OAUTH_CLIENT_ID") || "").trim();
+    var clientSecret = String(props.getProperty("GOOGLE_OAUTH_CLIENT_SECRET") || "").trim();
+    return {
+      client_id: clientId,
+      client_secret: clientSecret,
+      configured: !!(clientId && clientSecret)
+    };
+  } catch (e) {
+    return { client_id: "", client_secret: "", configured: false };
+  }
+}
+
+function getActiveGoogleEmailSafe_() {
+  try {
+    var em = normEmail_(Session.getActiveUser().getEmail());
+    return isValidEmail_(em) ? em : "";
+  } catch (e) {
+    return "";
+  }
+}
+
+function apiGetGoogleAuthConfig(p) {
+  try {
+    p = p || {};
+    var auth = requireAdmin_(p);
+    if (auth.error) return auth;
+    var creds = getGoogleOAuthCreds_();
+    var wsEmail = getActiveGoogleEmailSafe_();
+    var baseUrl = getWebAppBaseUrl_();
+    var customBase = "";
+    try {
+      customBase = String(PropertiesService.getScriptProperties().getProperty("WEBAPP_BASE_URL") || "").trim();
+    } catch (e) {}
+    return {
+      ok: true,
+      configured: creds.configured,
+      client_id: creds.client_id,
+      has_secret: !!creds.client_secret,
+      redirect_uri: baseUrl,
+      custom_base_url: customBase,
+      workspace_available: !!wsEmail,
+      workspace_email: wsEmail
+    };
+  } catch (err) {
+    console.error("apiGetGoogleAuthConfig err:", err);
+    return { error: "Không tải được cấu hình Google: " + String(err && err.message ? err.message : err) };
+  }
+}
+
+function apiSaveGoogleAuthConfig(p) {
+  try {
+    p = p || {};
+    var auth = requireAdmin_(p);
+    if (auth.error) return auth;
+    var props = PropertiesService.getScriptProperties();
+    if (p.clear === true || p.clear === "true") {
+      props.deleteProperty("GOOGLE_OAUTH_CLIENT_ID");
+      props.deleteProperty("GOOGLE_OAUTH_CLIENT_SECRET");
+      writeAuditLog_("he_thong", "CLEAR_GOOGLE_OAUTH", "GOOGLE_OAUTH", "Đã xóa cấu hình Google OAuth", null, null);
+      return { ok: true, configured: false, message: "Đã xóa cấu hình đăng nhập Google OAuth" };
+    }
+    var clientId = String(p.client_id || "").trim();
+    var clientSecret = String(p.client_secret || "").trim();
+    var customBase = String(p.webapp_base_url || "").trim();
+    if (!clientId) return { error: "Vui lòng nhập Google OAuth Client ID" };
+    if (customBase && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test(customBase)) {
+      return { error: "Web App Base URL phải có dạng https://script.google.com/macros/s/.../exec" };
+    }
+    var existingSecret = String(props.getProperty("GOOGLE_OAUTH_CLIENT_SECRET") || "").trim();
+    if (!clientSecret && !existingSecret) {
+      return { error: "Vui lòng nhập Google OAuth Client Secret" };
+    }
+    props.setProperty("GOOGLE_OAUTH_CLIENT_ID", clientId);
+    if (clientSecret) props.setProperty("GOOGLE_OAUTH_CLIENT_SECRET", clientSecret);
+    if (customBase) props.setProperty("WEBAPP_BASE_URL", customBase.split("?")[0].split("#")[0]);
+    else if (p.webapp_base_url !== undefined) props.deleteProperty("WEBAPP_BASE_URL");
+    writeAuditLog_("he_thong", "UPDATE_GOOGLE_OAUTH", "GOOGLE_OAUTH", "Cập nhật cấu hình đăng nhập Google OAuth", null, { client_id: clientId, has_secret: true });
+    return {
+      ok: true,
+      configured: true,
+      redirect_uri: getWebAppBaseUrl_(),
+      message: "Đã lưu cấu hình đăng nhập bằng tài khoản Google!"
+    };
+  } catch (err) {
+    console.error("apiSaveGoogleAuthConfig err:", err);
+    return { error: "Không lưu được cấu hình Google: " + String(err && err.message ? err.message : err) };
+  }
+}
+
+function buildStaffObjFromRow_(t, row) {
+  var obj = {};
+  for (var c = 0; c < t.head.length; c++) {
+    obj[normKey_(t.head[c])] = row[c];
+  }
+  return obj;
+}
+
+function authenticateVerifiedGoogleEmail_(verifiedEmail, remember) {
+  ensureDatabaseSchema_();
+  var email = normEmail_(verifiedEmail);
+  if (!isValidEmail_(email)) {
+    return {
+      error_code: "OAUTH_ERROR",
+      error: "Không xác thực được địa chỉ email Google."
+    };
+  }
+  var t = readTable_("DB_NHAN_VIEN");
+  var cEmail = colOf_(t, "email");
+  var cDx = colOf_(t, "da_xoa");
+  var idx = -1;
+  for (var i = 0; i < t.values.length; i++) {
+    var dx = cDx >= 0 ? t.values[i][cDx] : false;
+    if (dx === true || String(dx).toUpperCase() === "TRUE") continue;
+    if (cEmail >= 0 && normEmail_(t.values[i][cEmail]) === email) {
+      idx = i;
+      break;
+    }
+  }
+  if (idx < 0) {
+    return {
+      error_code: "NOT_FOUND",
+      attempted_email: email,
+      error: "Email " + email + " chưa được cấp quyền truy cập Accounting Center. Vui lòng liên hệ Quản trị viên."
+    };
+  }
+
+  var row = t.values[idx].slice();
+  var staffObj = buildStaffObjFromRow_(t, row);
+  var roleCodeRaw = String(staffObj.role_code || "").trim().toUpperCase();
+  var hasPass = !!String(staffObj.password_hash || "").trim();
+  var authStatusRaw = String(staffObj.auth_status || "").trim().toUpperCase();
+  var hasInvite = !!String(staffObj.invite_token_hash || "").trim();
+
+  // Chỉ cho phép email đã được phân quyền (có role_code / đã kích hoạt / đang chờ kích hoạt)
+  if (!roleCodeRaw && !hasPass && authStatusRaw !== "ACTIVE" && authStatusRaw !== "PENDING" && !hasInvite) {
+    return {
+      error_code: "NO_RBAC",
+      attempted_email: email,
+      error: "Email " + email + " chưa được phân quyền trong hệ thống. Vui lòng liên hệ Quản trị viên."
+    };
+  }
+  if (staffObj.is_active === false || String(staffObj.is_active).toUpperCase() === "FALSE") {
+    return {
+      error_code: "LOCKED",
+      attempted_email: email,
+      error: "Tài khoản " + email + " đang bị khóa. Vui lòng liên hệ Quản trị viên."
+    };
+  }
+  var todayIso = Utilities.formatDate(new Date(), TZ_, "yyyy-MM-dd");
+  if (computeStaffStatus_(staffObj, todayIso) === "NGHI_VIEC") {
+    return {
+      error_code: "RESIGNED",
+      attempted_email: email,
+      error: "Nhân viên sử dụng email " + email + " đã nghỉ việc nên không thể đăng nhập."
+    };
+  }
+
+  var roleCode = roleCodeRaw || "SALE";
+  var perms = buildEffectivePermissions_(roleCode, staffObj.permissions_json);
+  var isActivated = hasPass || authStatusRaw === "ACTIVE";
+
+  // Nếu nhân viên đang ở trạng thái PENDING (được phân quyền nhưng chưa xác nhận quyền), yêu cầu xác nhận quyền trước khi vào
+  if (!isActivated) {
+    var gAccToken = generateAuthToken_().slice(0, 40);
+    getScriptCache_().put(
+      "gacc|" + gAccToken,
+      JSON.stringify({
+        staff_id: String(staffObj.id || ""),
+        ma_nv: String(staffObj.ma_nv || ""),
+        email: email,
+        remember: !!remember
+      }),
+      600
+    );
+    return {
+      ok: true,
+      needs_accept: true,
+      purpose: "GOOGLE_ACCEPT",
+      google_accept_token: gAccToken,
+      ho_ten: String(staffObj.ho_ten || ""),
+      ma_nv: String(staffObj.ma_nv || ""),
+      email: email,
+      role_code: roleCode,
+      role_label: getRoleLabel_(roleCode),
+      permissions_summary: buildPermissionsSummaryList_(roleCode, perms),
+      remember: !!remember
+    };
+  }
+
+  var resolvedUser = String(staffObj.username || email).trim().toLowerCase();
+  var userObj = {
+    user_id: String(staffObj.id || staffObj.ma_nv || email || resolvedUser || ""),
+    ma_nv: String(staffObj.ma_nv || ""),
+    ho_ten: String(staffObj.ho_ten || email),
+    email: email,
+    chuc_danh: String(staffObj.chuc_danh || "Nhân viên"),
+    avatar_url: String(staffObj.avatar_url || "").trim(),
+    username: resolvedUser,
+    role_code: roleCode,
+    permissions: perms
+  };
+
+  var sessGoogle = createSessionToken_(userObj, !!remember);
+  var token = sessGoogle.token;
+  userObj = sessGoogle.user;
+
+  try {
+    var lock = LockService.getScriptLock();
+    if (lock.tryLock(5000)) {
+      try {
+        var t2 = readTable_("DB_NHAN_VIEN");
+        var idx2 = findRowIdx_(t2, "id", staffObj.id);
+        if (idx2 < 0) idx2 = idx;
+        if (idx2 >= 0 && idx2 < t2.values.length) {
+          var row2 = t2.values[idx2].slice();
+          setCol_(t2, row2, "last_login", new Date());
+          t2.sh.getRange(idx2 + 2, 1, 1, t2.head.length).setValues([row2]);
+          bumpVer_("DB_NHAN_VIEN");
+        }
+      } finally {
+        lock.releaseLock();
+      }
+    }
+  } catch (eLoginTs) {}
+
+  writeAuditLog_("he_thong", "LOGIN_GOOGLE", userObj.user_id, "Đăng nhập bằng Google: " + email, null, { role_code: roleCode });
+
+  return {
+    ok: true,
+    token: token,
+    remember: !!remember,
+    user: userObj,
+    permissions_def: PERMISSION_MODULES_,
+    role_presets: ROLE_PRESETS_
+  };
+}
+
+function apiGetGoogleLoginUrl(p) {
+  p = p || {};
+  ensureDatabaseSchema_();
+  if (!hasAnyConfiguredAccount_()) {
+    return { error: "Hệ thống chưa khởi tạo tài khoản Quản trị viên đầu tiên." };
+  }
+  var remember = p.remember === true || p.remember === "true";
+  var creds = getGoogleOAuthCreds_();
+  if (creds.configured) {
+    var redirectUri = getWebAppBaseUrl_();
+    if (!redirectUri) {
+      return { error: "Không xác định được URL Web App (/exec) để cấu hình chuyển hướng Google OAuth." };
+    }
+    var state = "gauth_" + generateAuthToken_().slice(0, 32);
+    getScriptCache_().put("gauth_st|" + state, JSON.stringify({ remember: remember, ts: Date.now() }), 600);
+    var authUrl = "https://accounts.google.com/o/oauth2/v2/auth" +
+      "?client_id=" + encodeURIComponent(creds.client_id) +
+      "&redirect_uri=" + encodeURIComponent(redirectUri) +
+      "&response_type=code" +
+      "&scope=" + encodeURIComponent("openid email profile") +
+      "&state=" + encodeURIComponent(state) +
+      "&prompt=select_account";
+    return { ok: true, mode: "oauth", auth_url: authUrl };
+  }
+  var wsEmail = getActiveGoogleEmailSafe_();
+  if (wsEmail) {
+    var wsRes = authenticateVerifiedGoogleEmail_(wsEmail, remember);
+    if (wsRes.error) return wsRes;
+    wsRes.mode = "workspace";
+    return wsRes;
+  }
+  return { error: "Chưa cấu hình Google OAuth Client ID. Quản trị viên hãy đăng nhập và vào Hệ thống -> Đăng nhập Google để thiết lập (chỉ 1 lần)." };
+}
+
+function stashGoogleAuthHandoff_(payload) {
+  var handoff = generateAuthToken_().slice(0, 32);
+  try {
+    getScriptCache_().put("gauth_res|" + handoff, JSON.stringify(payload || {}), 180);
+  } catch (e) {}
+  return handoff;
+}
+
+function handleGoogleOAuthCallback_(e) {
+  try {
+    var params = (e && e.parameter) || {};
+    var state = String(params.state || "").trim();
+    var cache = getScriptCache_();
+    var stateRaw = state ? cache.get("gauth_st|" + state) : null;
+    if (state) {
+      try { cache.remove("gauth_st|" + state); } catch (eRm) {}
+    }
+    if (!stateRaw) {
+      return stashGoogleAuthHandoff_({ error: "Phiên xác thực Google không hợp lệ hoặc đã hết hạn. Vui lòng thử đăng nhập lại." });
+    }
+    var stateObj = {};
+    try { stateObj = JSON.parse(stateRaw) || {}; } catch (eJs) {}
+
+    if (params.error) {
+      var isCancelled = String(params.error) === "access_denied";
+      var errMsg = isCancelled
+        ? "Bạn đã hủy đăng nhập bằng tài khoản Google."
+        : ("Google từ chối đăng nhập (" + String(params.error) + ").");
+      return stashGoogleAuthHandoff_({
+        error_code: isCancelled ? "CANCELLED" : "OAUTH_ERROR",
+        error: errMsg
+      });
+    }
+    var code = String(params.code || "").trim();
+    if (!code) {
+      return stashGoogleAuthHandoff_({ error_code: "OAUTH_ERROR", error: "Thiếu mã xác thực từ Google. Vui lòng thử lại." });
+    }
+    var creds = getGoogleOAuthCreds_();
+    if (!creds.configured) {
+      return stashGoogleAuthHandoff_({ error_code: "OAUTH_ERROR", error: "Hệ thống chưa cấu hình Google OAuth Client ID/Secret." });
+    }
+    var redirectUri = getWebAppBaseUrl_();
+    var tokResp = UrlFetchApp.fetch("https://oauth2.googleapis.com/token", {
+      method: "post",
+      contentType: "application/x-www-form-urlencoded",
+      payload: {
+        code: code,
+        client_id: creds.client_id,
+        client_secret: creds.client_secret,
+        redirect_uri: redirectUri,
+        grant_type: "authorization_code"
+      },
+      muteHttpExceptions: true
+    });
+    var tokCode = tokResp.getResponseCode();
+    var tokJson = {};
+    try { tokJson = JSON.parse(tokResp.getContentText() || "{}"); } catch (eT) {}
+    if (tokCode < 200 || tokCode >= 300 || !tokJson.access_token) {
+      var tokErr = tokJson.error_description || tokJson.error || ("HTTP " + tokCode);
+      return stashGoogleAuthHandoff_({ error_code: "OAUTH_ERROR", error: "Không đổi được mã xác thực Google (" + tokErr + "). Kiểm tra lại Client Secret & Redirect URI." });
+    }
+
+    var uiResp = UrlFetchApp.fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+      method: "get",
+      headers: { Authorization: "Bearer " + tokJson.access_token },
+      muteHttpExceptions: true
+    });
+    var uiCode = uiResp.getResponseCode();
+    var uiJson = {};
+    try { uiJson = JSON.parse(uiResp.getContentText() || "{}"); } catch (eU) {}
+    if (uiCode < 200 || uiCode >= 300 || !uiJson.email) {
+      return stashGoogleAuthHandoff_({ error_code: "OAUTH_ERROR", error: "Không lấy được thông tin email từ Google." });
+    }
+    if (uiJson.email_verified === false || String(uiJson.email_verified).toLowerCase() === "false") {
+      return stashGoogleAuthHandoff_({
+        error_code: "EMAIL_UNVERIFIED",
+        attempted_email: normEmail_(uiJson.email),
+        error: "Email Google của bạn chưa được xác minh."
+      });
+    }
+
+    var authRes = authenticateVerifiedGoogleEmail_(uiJson.email, !!stateObj.remember);
+    return stashGoogleAuthHandoff_(authRes);
+  } catch (err) {
+    console.error("handleGoogleOAuthCallback_ err:", err);
+    return stashGoogleAuthHandoff_({ error: "Lỗi xử lý đăng nhập Google: " + String(err && err.message ? err.message : err) });
+  }
+}
+
+function apiConsumeGoogleAuth(p) {
+  p = p || {};
+  var code = String(p.code || "").trim();
+  if (!/^[A-Za-z0-9_-]{12,128}$/.test(code)) {
+    return { error: "Mã xác thực Google không hợp lệ." };
+  }
+  var cache = getScriptCache_();
+  var raw = cache.get("gauth_res|" + code);
+  try { cache.remove("gauth_res|" + code); } catch (e) {}
+  if (!raw) {
+    return { error: "Phiên đăng nhập Google đã hết hạn. Vui lòng thử lại." };
+  }
+  try {
+    var parsed = JSON.parse(raw);
+    if (parsed && parsed.ok && parsed.token && parsed.user) {
+      persistSessionUser_(parsed.token, parsed.user);
+    }
+    return parsed;
+  } catch (eP) {
+    return { error: "Không đọc được kết quả đăng nhập Google." };
+  }
+}
+
+function apiCompleteGoogleAccept(p) {
+  p = p || {};
+  ensureDatabaseSchema_();
+  var rawToken = String(p.token || "").trim();
+  var accepted = p.accepted_permissions === true || p.accepted_permissions === "true";
+  if (!/^[A-Za-z0-9_-]{12,128}$/.test(rawToken)) {
+    return { error: "Phiên xác nhận quyền không hợp lệ hoặc đã hết hạn." };
+  }
+  if (!accepted) {
+    return { error: "Vui lòng tích xác nhận chấp nhận vai trò và phạm vi phân quyền trước khi vào hệ thống." };
+  }
+  var cache = getScriptCache_();
+  var accRaw = cache.get("gacc|" + rawToken);
+  if (!accRaw) {
+    return { error: "Phiên xác nhận quyền đã hết hạn. Vui lòng bấm 'Đăng nhập bằng tài khoản Google' lại." };
+  }
+  var accObj = {};
+  try { accObj = JSON.parse(accRaw) || {}; } catch (eJs) {}
+  var email = normEmail_(accObj.email);
+  if (!isValidEmail_(email)) {
+    return { error: "Không xác định được email xác nhận." };
+  }
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { error: "Hệ thống đang bận, vui lòng thử lại." };
+  try {
+    var t = readTable_("DB_NHAN_VIEN");
+    var cEmail = colOf_(t, "email");
+    var cDx = colOf_(t, "da_xoa");
+    var idx = -1;
+    for (var i = 0; i < t.values.length; i++) {
+      var dx = cDx >= 0 ? t.values[i][cDx] : false;
+      if (dx === true || String(dx).toUpperCase() === "TRUE") continue;
+      if (cEmail >= 0 && normEmail_(t.values[i][cEmail]) === email) {
+        idx = i;
+        break;
+      }
+    }
+    if (idx < 0) return { error: "Không tìm thấy tài khoản nhân viên." };
+
+    var row = t.values[idx].slice();
+    var actV = row[colOf_(t, "is_active")];
+    if (actV === false || String(actV).toUpperCase() === "FALSE") {
+      return { error: "Tài khoản này đang bị khóa. Vui lòng liên hệ Quản trị viên." };
+    }
+    var staffObj = buildStaffObjFromRow_(t, row);
+    var todayIso = Utilities.formatDate(new Date(), TZ_, "yyyy-MM-dd");
+    if (computeStaffStatus_(staffObj, todayIso) === "NGHI_VIEC") {
+      return { error: "Nhân viên này đã nghỉ việc nên không thể đăng nhập." };
+    }
+
+    var now = new Date();
+    var roleCode = String(row[colOf_(t, "role_code")] || "SALE").trim().toUpperCase();
+    var perms = buildEffectivePermissions_(roleCode, row[colOf_(t, "permissions_json")]);
+    if (!String(row[colOf_(t, "username")] || "").trim()) {
+      setCol_(t, row, "username", email);
+    }
+    setCol_(t, row, "auth_status", "ACTIVE");
+    if (!String(row[colOf_(t, "accepted_at")] || "").trim()) {
+      setCol_(t, row, "accepted_at", now);
+    }
+    setCol_(t, row, "invite_token_hash", "");
+    setCol_(t, row, "invite_purpose", "");
+    setCol_(t, row, "invite_expires_at", "");
+    setCol_(t, row, "last_login", now);
+    setCol_(t, row, "sua_luc", now);
+    setCol_(t, row, "sua_boi", email);
+    t.sh.getRange(idx + 2, 1, 1, t.head.length).setValues([row]);
+    bumpVer_("DB_NHAN_VIEN");
+
+    try { cache.remove("gacc|" + rawToken); } catch (eRm) {}
+
+    var userObj = {
+      user_id: String(row[colOf_(t, "id")] || row[colOf_(t, "ma_nv")] || email || ""),
+      ma_nv: String(row[colOf_(t, "ma_nv")] || ""),
+      ho_ten: String(row[colOf_(t, "ho_ten")] || email),
+      email: email,
+      chuc_danh: String(row[colOf_(t, "chuc_danh")] || "Nhân viên"),
+      avatar_url: colOf_(t, "avatar_url") >= 0 ? String(row[colOf_(t, "avatar_url")] || "").trim() : "",
+      username: String(row[colOf_(t, "username")] || email).trim().toLowerCase(),
+      role_code: roleCode,
+      permissions: perms
+    };
+    var remember = !!accObj.remember;
+    var sessGAcc = createSessionToken_(userObj, remember);
+    var token = sessGAcc.token;
+    userObj = sessGAcc.user;
+
+    writeAuditLog_("nhan_vien", "ACTIVATE_GOOGLE", userObj.user_id, "Xác nhận quyền & kích hoạt bằng Google: " + email, null, { email: email, role_code: roleCode, accepted_at: now.toISOString() });
+
+    return {
+      ok: true,
+      token: token,
+      remember: remember,
+      user: userObj,
+      permissions_def: PERMISSION_MODULES_,
+      role_presets: ROLE_PRESETS_,
+      message: "Đã xác nhận phân quyền & đăng nhập bằng Google!"
     };
   } finally {
     lock.releaseLock();

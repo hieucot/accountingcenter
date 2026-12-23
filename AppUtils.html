@@ -533,7 +533,9 @@ window.AppUtils = (function () {
   function can(moduleKey, actionKey) {
     var u = window._CURRENT_USER;
     if (!u) return false;
-    if (String(u.role_code || "").toUpperCase() === "ADMIN") return true;
+    var isAdmin = String(u.role_code || "").toUpperCase() === "ADMIN";
+    if (isAdmin) return true;
+    if (moduleKey === "he_thong" || moduleKey === "thong_tin_dn") return false;
     var p = u.permissions || {};
     return !!(p[moduleKey] && p[moduleKey][actionKey] === true);
   }

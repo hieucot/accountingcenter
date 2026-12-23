@@ -21,10 +21,16 @@
       <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" d="M4 7h12M4 12h12M4 17h12"/></svg>
     </button>
     <span class="title" id="mobile-title">Dashboard</span>
-    <button type="button" class="icon-btn notif-bell-btn mobile-notif-btn" id="btn-mobile-notif" onclick="AC_NOTIF.togglePopover(event)" title="Thông báo" aria-label="Thông báo" aria-haspopup="dialog" aria-expanded="false" style="margin-left:auto">
-      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-      <span class="notif-badge" id="mobile-notif-badge" hidden>0</span>
-    </button>
+    <div class="mobile-bar-actions">
+      <button type="button" class="icon-btn notif-bell-btn mobile-notif-btn" id="btn-mobile-notif" onclick="AC_NOTIF.togglePopover(event)" title="Thông báo" aria-label="Thông báo" aria-haspopup="dialog" aria-expanded="false">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+        <span class="notif-badge" id="mobile-notif-badge" hidden>0</span>
+      </button>
+      <button type="button" class="icon-btn" id="btn-mobile-theme-toggle" onclick="toggleTheme()" title="Chuyển giao diện Sáng / Tối" aria-label="Chuyển giao diện Sáng / Tối">
+        <svg class="theme-icon-moon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        <svg class="theme-icon-sun" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      </button>
+    </div>
   </div>
 
   <div class="app">
@@ -96,8 +102,19 @@
               <button type="button" class="nav-item nav-sub-item" data-page="he-thong" data-sys-sub="archive" data-perm-module="he_thong" data-perm-action="archive_data" onclick="showSystemSub('archive')">
                 Lưu trữ theo năm
               </button>
+              <button type="button" class="nav-item nav-sub-item" data-page="he-thong" data-sys-sub="google" data-perm-module="he_thong" data-perm-action="view_audit" onclick="showSystemSub('google')">
+                Đăng nhập Google
+              </button>
             </div>
           </div>
+        </div>
+        <div class="nav-group">
+          <div class="nav-group-label">Tiện ích</div>
+          <a class="nav-item nav-item-external" href="https://accountingcenter-tool.vercel.app/" target="_blank" rel="noopener noreferrer" title="Công cụ Accounting Center (mở tab mới)" onclick="var sb=document.getElementById('sidebar');if(sb)sb.classList.remove('open');">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+            <span>Công cụ</span>
+            <svg class="nav-ext-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
+          </a>
         </div>
       </nav>
 
@@ -601,14 +618,18 @@
   </div>
 
   <!-- AUTH OVERLAY (LOGIN & INITIAL ADMIN SETUP - Preset bIkeymG) -->
-  <div id="ac-auth-overlay" style="position:fixed;inset:0;z-index:2000;background:var(--muted-bg);display:flex;align-items:center;justify-content:center;padding:16px;">
-    <div style="width:min(420px,100%);background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:var(--radius);padding:28px 26px;">
+  <div id="ac-auth-overlay" style="position:fixed;inset:0;z-index:2000;background:var(--muted-bg);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;">
+    <div style="width:min(420px,100%);margin:auto;background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:var(--radius);padding:26px 24px;box-sizing:border-box;">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
-        <div style="width:36px;height:36px;border-radius:var(--radius-md);background:var(--primary);color:var(--primary-foreground);display:flex;align-items:center;justify-content:center;">
-          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        <div id="ac-auth-logo" class="auth-brand-logo<?= (typeof companyLogoUrl !== 'undefined' && companyLogoUrl) ? ' has-logo' : '' ?>">
+          <? if (typeof companyLogoUrl !== "undefined" && companyLogoUrl) { ?>
+            <img src="<?= companyLogoUrl ?>" alt="Logo" onerror="this.remove();var b=document.getElementById('ac-auth-logo');if(b){b.classList.remove('has-logo');b.innerHTML='<svg width=&quot;20&quot; height=&quot;20&quot; fill=&quot;none&quot; viewBox=&quot;0 0 24 24&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot;><path stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; d=&quot;M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z&quot;/></svg>';}" />
+          <? } else { ?>
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          <? } ?>
         </div>
-        <div>
-          <div style="font-size:16px;font-weight:700;color:var(--foreground);">Accounting Center</div>
+        <div style="min-width:0;flex:1;">
+          <div id="ac-auth-brand-name" style="font-size:16px;font-weight:700;color:var(--foreground);line-height:1.25;word-break:break-word;"><?= (typeof companyName !== "undefined" && companyName) ? companyName : "Accounting Center" ?></div>
           <div id="ac-auth-subtitle" style="font-size:12.5px;color:var(--muted-foreground);">Kiểm tra phiên đăng nhập…</div>
         </div>
       </div>
@@ -617,26 +638,78 @@
         Đang kết nối máy chủ…
       </div>
 
-      <div id="ac-auth-err" hidden style="margin-bottom:12px;padding:9px 12px;border-radius:var(--radius-md);background:var(--pill-err-bg);border:1px solid color-mix(in oklch, var(--destructive) 30%, transparent);color:var(--pill-err-ink);font-size:12.5px;"></div>
+      <div id="ac-auth-err" class="auth-alert" hidden role="alert">
+        <svg class="auth-alert-ico" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01"/>
+        </svg>
+        <div class="auth-alert-body">
+          <div class="auth-alert-title" id="ac-auth-err-title">Đăng nhập không thành công</div>
+          <div class="auth-alert-msg" id="ac-auth-err-msg"></div>
+        </div>
+      </div>
+
+      <div id="ac-auth-denied" class="auth-denied" hidden role="alert">
+        <div class="auth-denied-icon" aria-hidden="true">
+          <svg width="26" height="26" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.5l7 3v5.5c0 4.6-2.9 8.8-7 10.5-4.1-1.7-7-5.9-7-10.5V5.5l7-3z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 9.5l5 5m0-5l-5 5"/>
+          </svg>
+        </div>
+        <h3 class="auth-denied-title">Đăng nhập không thành công</h3>
+        <span class="pill pill-err" id="ac-denied-badge">Chưa được cấp quyền</span>
+        <div id="ac-denied-email-wrap" class="auth-denied-email-wrap" hidden>
+          <span class="auth-denied-email-lbl">Tài khoản vừa đăng nhập</span>
+          <span id="ac-denied-email" class="mono auth-denied-email"></span>
+        </div>
+        <p id="ac-denied-msg" class="auth-denied-msg"></p>
+        <div class="auth-denied-actions">
+          <button type="button" class="btn btn-primary auth-google-btn" id="ac-denied-google-btn" onclick="AC_AUTH.loginWithGoogle(this)">
+            <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            <span>Chọn tài khoản Google khác</span>
+          </button>
+          <button type="button" class="btn btn-outline" onclick="AC_AUTH.showLoginForm()" style="width:100%;height:38px;">Quay lại đăng nhập bằng Email</button>
+        </div>
+      </div>
 
       <form id="ac-login-form" hidden onsubmit="AC_AUTH.submitLogin(event)" style="display:flex;flex-direction:column;gap:12px;">
         <div class="field">
           <label>Email đăng nhập <em>*</em></label>
-          <input type="text" id="ac-login-user" required autocomplete="username" placeholder="nhanvien@congty.vn" />
-          <span style="font-size:11.5px;color:var(--muted-foreground);">Tài khoản cũ chưa gắn email vẫn có thể dùng tên đăng nhập cũ.</span>
+          <input type="text" id="ac-login-user" required autocomplete="username" placeholder="Nhập Email" />
         </div>
         <div class="field">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <label style="margin:0;">Mật khẩu <em>*</em></label>
             <button type="button" onclick="AC_AUTH.showForgotForm()" style="border:0;background:transparent;padding:0;font-size:12px;font-weight:500;color:var(--muted-foreground);text-decoration:underline;text-underline-offset:2px;cursor:pointer;">Quên mật khẩu?</button>
           </div>
-          <input type="password" id="ac-login-pass" required autocomplete="current-password" placeholder="Nhập mật khẩu…" />
+          <div class="pw-field-wrap">
+            <input type="password" id="ac-login-pass" required autocomplete="current-password" placeholder="Nhập mật khẩu…" />
+            <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('ac-login-pass', this)" title="Hiển thị mật khẩu" aria-label="Hiển thị mật khẩu" aria-pressed="false">
+              <svg class="pw-eye-open" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="pw-eye-off" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+            </button>
+          </div>
         </div>
         <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--foreground);cursor:pointer;user-select:none;">
           <input type="checkbox" id="ac-login-remember" style="width:15px;height:15px;accent-color:var(--primary);cursor:pointer;" />
-          <span>Duy trì đăng nhập (30 ngày)</span>
+          <span>Duy trì đăng nhập</span>
         </label>
         <button type="submit" class="btn btn-primary" id="ac-login-btn" style="width:100%;margin-top:4px;height:38px;">Đăng nhập</button>
+        <div class="auth-or-divider" role="separator"><span>hoặc</span></div>
+        <button type="button" class="btn btn-outline auth-google-btn" id="ac-google-login-btn" onclick="AC_AUTH.loginWithGoogle(this)">
+          <svg width="17" height="17" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>Đăng nhập bằng tài khoản Google</span>
+        </button>
       </form>
 
       <form id="ac-forgot-form" hidden onsubmit="AC_AUTH.submitForgotPassword(event)" style="display:flex;flex-direction:column;gap:12px;">
@@ -646,7 +719,7 @@
         <div id="ac-forgot-ok" hidden style="padding:9px 12px;border-radius:var(--radius-md);background:var(--pill-ok-bg);border:1px solid var(--pill-ok-border);color:var(--pill-ok-ink);font-size:12.5px;line-height:1.5;"></div>
         <div class="field">
           <label>Email đăng nhập <em>*</em></label>
-          <input type="email" id="ac-forgot-email" required autocomplete="email" placeholder="nhanvien@congty.vn" />
+          <input type="email" id="ac-forgot-email" required autocomplete="email" placeholder="Nhập Email" />
         </div>
         <button type="submit" class="btn btn-primary" id="ac-forgot-btn" style="width:100%;margin-top:2px;height:38px;">Gửi liên kết đặt lại mật khẩu</button>
         <button type="button" class="btn btn-outline" onclick="AC_AUTH.showLoginForm()" style="width:100%;height:36px;">Quay lại đăng nhập</button>
@@ -660,24 +733,36 @@
           </div>
           <div id="ac-act-email" class="mono" style="font-size:12px;color:var(--muted-foreground);">—</div>
         </div>
-        <div id="ac-act-perms-wrap" hidden style="border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;">
-          <div style="padding:7px 10px;background:var(--muted-bg);border-bottom:1px solid var(--border);font-size:11.5px;font-weight:600;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:0.03em;">
-            Phạm vi phân quyền được cấp
-          </div>
-          <div id="ac-act-perms-list" style="max-height:175px;overflow-y:auto;padding:6px 10px;display:flex;flex-direction:column;gap:6px;background:var(--card);"></div>
+        <div id="ac-act-perms-wrap" hidden style="border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:8px;">
+          <div id="ac-act-perms-list" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
         <label id="ac-act-accept-wrap" hidden style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--foreground);line-height:1.45;padding:9px 10px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--secondary);cursor:pointer;user-select:none;">
           <input type="checkbox" id="ac-act-accept" style="width:15px;height:15px;margin-top:2px;flex-shrink:0;accent-color:var(--primary);cursor:pointer;" />
-          <span>Tôi đã đọc và xác nhận chấp nhận vai trò, phạm vi phân quyền được cấp ở trên.</span>
+          <span>Tôi xác nhận nhận tài khoản và quyền truy cập được cấp.</span>
         </label>
-        <div class="field-row" style="gap:10px">
-          <div class="field" style="flex:1">
+        <div id="ac-act-google-note" hidden style="padding:8px 10px;border-radius:var(--radius-md);background:var(--pill-ok-bg);border:1px solid var(--pill-ok-border);color:var(--pill-ok-ink);font-size:12px;line-height:1.45;">
+          Đã xác thực tài khoản Google thành công. Bạn chỉ cần xác nhận bên trên để vào hệ thống (không cần tạo mật khẩu).
+        </div>
+        <div id="ac-act-pass-row" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="field" style="min-width:0;">
             <label>Mật khẩu mới <em>*</em></label>
-            <input type="password" id="ac-act-pass" required minlength="6" autocomplete="new-password" placeholder="≥ 6 ký tự" />
+            <div class="pw-field-wrap">
+              <input type="password" id="ac-act-pass" required minlength="6" autocomplete="new-password" placeholder="Nhập mật khẩu (≥ 6 ký tự)" />
+              <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('ac-act-pass', this)" title="Hiển thị mật khẩu" aria-label="Hiển thị mật khẩu" aria-pressed="false">
+                <svg class="pw-eye-open" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="pw-eye-off" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+              </button>
+            </div>
           </div>
-          <div class="field" style="flex:1">
-            <label>Nhập lại MK <em>*</em></label>
-            <input type="password" id="ac-act-pass2" required minlength="6" autocomplete="new-password" placeholder="Xác nhận" />
+          <div class="field" style="min-width:0;">
+            <label>Nhập lại mật khẩu <em>*</em></label>
+            <div class="pw-field-wrap">
+              <input type="password" id="ac-act-pass2" required minlength="6" autocomplete="new-password" placeholder="Nhập lại mật khẩu" />
+              <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('ac-act-pass2', this)" title="Hiển thị mật khẩu" aria-label="Hiển thị mật khẩu" aria-pressed="false">
+                <svg class="pw-eye-open" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="pw-eye-off" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+              </button>
+            </div>
           </div>
         </div>
         <button type="submit" class="btn btn-primary" id="ac-act-btn" style="width:100%;margin-top:2px;height:38px;">Xác nhận quyền &amp; Kích hoạt</button>
@@ -706,16 +791,28 @@
         </div>
         <div class="field">
           <label>Email Quản trị viên (Admin) <em>*</em></label>
-          <input type="email" id="ac-setup-user" required autocomplete="email" placeholder="admin@congty.vn" />
+          <input type="email" id="ac-setup-user" required autocomplete="email" placeholder="Nhập Email" />
         </div>
-        <div class="field-row" style="gap:10px">
-          <div class="field" style="flex:1">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="field" style="min-width:0">
             <label>Mật khẩu <em>*</em></label>
-            <input type="password" id="ac-setup-pass" required minlength="6" placeholder="≥ 6 ký tự" />
+            <div class="pw-field-wrap">
+              <input type="password" id="ac-setup-pass" required minlength="6" placeholder="Nhập mật khẩu (≥ 6 ký tự)" />
+              <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('ac-setup-pass', this)" title="Hiển thị mật khẩu" aria-label="Hiển thị mật khẩu" aria-pressed="false">
+                <svg class="pw-eye-open" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="pw-eye-off" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+              </button>
+            </div>
           </div>
-          <div class="field" style="flex:1">
-            <label>Nhập lại MK <em>*</em></label>
-            <input type="password" id="ac-setup-pass2" required minlength="6" placeholder="Xác nhận" />
+          <div class="field" style="min-width:0">
+            <label>Nhập lại mật khẩu <em>*</em></label>
+            <div class="pw-field-wrap">
+              <input type="password" id="ac-setup-pass2" required minlength="6" placeholder="Nhập lại mật khẩu" />
+              <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('ac-setup-pass2', this)" title="Hiển thị mật khẩu" aria-label="Hiển thị mật khẩu" aria-pressed="false">
+                <svg class="pw-eye-open" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="pw-eye-off" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+              </button>
+            </div>
           </div>
         </div>
         <button type="submit" class="btn btn-primary" id="ac-setup-btn" style="width:100%;margin-top:4px;height:38px;">Khởi tạo Admin &amp; Vào hệ thống</button>
@@ -811,6 +908,7 @@
   <script>
     window._APP_VERSION = <?!= JSON.stringify(typeof appVersion !== "undefined" ? appVersion : "1.0.0") ?>;
     window._APP_BUILD_DATE = <?!= JSON.stringify(typeof appBuildDate !== "undefined" ? appBuildDate : "") ?>;
+    window._GOOGLE_AUTH_CODE = <?!= JSON.stringify(typeof googleAuthCode !== "undefined" ? googleAuthCode : "") ?>;
     window._AUTH_LINK = {
       action: <?!= JSON.stringify(typeof authLinkAction !== "undefined" ? authLinkAction : "") ?>,
       token: <?!= JSON.stringify(typeof authLinkToken !== "undefined" ? authLinkToken : "") ?>

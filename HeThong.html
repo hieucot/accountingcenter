@@ -64,6 +64,7 @@
   <div class="detail-tabs" style="margin-bottom:1rem">
     <button type="button" class="detail-tab active" id="sys-tab-audit" onclick="AC_SYS.switchTab('audit')">Nhật ký thao tác (Audit Log)</button>
     <button type="button" class="detail-tab" id="sys-tab-archive" data-perm-module="he_thong" data-perm-action="archive_data" onclick="AC_SYS.switchTab('archive')">Lưu trữ dữ liệu theo năm</button>
+    <button type="button" class="detail-tab" id="sys-tab-google" data-perm-module="he_thong" data-perm-action="view_audit" onclick="AC_SYS.switchTab('google')">Đăng nhập Google</button>
   </div>
 
   <!-- TAB 1: NHẬT KÝ THAO TÁC -->
@@ -171,6 +172,62 @@
     <!-- Mobile Cards -->
     <div class="sc-mobile-list" id="sys-archive-mobile-list"></div>
   </div>
+
+  <!-- TAB 3: CẤU HÌNH ĐĂNG NHẬP GOOGLE (OAUTH 2.0) -->
+  <div id="sys-pane-google" hidden>
+    <div class="card" style="max-width:720px;display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--border)">
+        <div>
+          <div style="font-size:15px;font-weight:600;color:var(--foreground)">Đăng nhập bằng tài khoản Google (OAuth 2.0)</div>
+          <div style="font-size:13px;color:var(--muted-foreground);margin-top:3px">Chỉ cho phép các email đã được phân quyền trong mục Nhân viên đăng nhập vào hệ thống.</div>
+        </div>
+        <span class="pill pill-mute" id="sys-gauth-status">Đang kiểm tra…</span>
+      </div>
+
+      <div id="sys-gauth-err" class="ui-alert err" hidden role="alert" style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div id="sys-gauth-err-msg" style="flex:1;min-width:200px;word-break:break-word"></div>
+        <button type="button" class="btn btn-outline btn-xs" onclick="AC_SYS.loadGoogleConfig()">Thử lại</button>
+      </div>
+
+      <div class="field">
+        <label>Authorized Redirect URI (dán vào Google Cloud Console)</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <input type="text" id="sys-gauth-redirect" class="mono" readonly style="flex:1;min-width:220px;background:var(--muted-bg)" placeholder="https://script.google.com/macros/s/.../exec" />
+          <button type="button" class="btn btn-outline btn-sm" onclick="AC_SYS.copyGoogleRedirect()" style="height:36px;white-space:nowrap">Sao chép URI</button>
+        </div>
+      </div>
+
+      <form id="sys-gauth-form" onsubmit="AC_SYS.saveGoogleConfig(event)" style="display:flex;flex-direction:column;gap:12px">
+        <div class="field">
+          <label>Google OAuth Client ID <em>*</em></label>
+          <input type="text" id="sys-gauth-client-id" class="mono" placeholder="1234567890-xxxx.apps.googleusercontent.com" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label>Google OAuth Client Secret <em id="sys-gauth-sec-req">*</em></label>
+          <input type="password" id="sys-gauth-client-secret" class="mono" placeholder="GOCSPX-..." autocomplete="new-password" />
+          <span id="sys-gauth-sec-hint" style="font-size:12px;color:var(--muted-foreground)">Secret được lưu bảo mật trong Script Properties của Apps Script, không hiển thị lại trên trình duyệt.</span>
+        </div>
+        <div class="field">
+          <label>Web App Base URL (/exec — tùy chọn, để trống tự nhận diện)</label>
+          <input type="url" id="sys-gauth-base-url" class="mono" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:4px">
+          <button type="button" class="btn btn-outline btn-sm" id="sys-gauth-clear-btn" onclick="AC_SYS.clearGoogleConfig()" hidden style="color:var(--destructive)">Xóa cấu hình OAuth</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="sys-gauth-save-btn" style="margin-left:auto">Lưu cấu hình Google</button>
+        </div>
+      </form>
+
+      <div class="ui-alert" style="margin-top:2px">
+        <div class="ui-alert-title">Hướng dẫn tạo Google OAuth Client ID (1 lần duy nhất)</div>
+        <ol style="margin:6px 0 0 18px;padding:0;display:flex;flex-direction:column;gap:4px;font-size:12.5px;line-height:1.5">
+          <li>Mở <strong>Google Cloud Console</strong> → <em>APIs &amp; Services</em> → <em>Credentials</em> → <em>Create Credentials</em> → <em>OAuth client ID</em>.</li>
+          <li>Chọn Application type: <strong>Web application</strong>.</li>
+          <li>Tại mục <strong>Authorized redirect URIs</strong>, nhấn <em>Add URI</em> và dán đúng đường dẫn <code>Authorized Redirect URI</code> ở trên.</li>
+          <li>Sao chép <strong>Client ID</strong> và <strong>Client secret</strong> dán vào biểu mẫu rồi bấm <strong>Lưu cấu hình Google</strong>.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -183,34 +240,38 @@ window.AC_SYS = (function () {
   function $(id) { return document.getElementById(id); }
 
   function setPendingTab(tab) {
-    _pendingTab = (tab === "archive") ? "archive" : "audit";
+    _pendingTab = (tab === "archive" || tab === "google") ? tab : "audit";
   }
   function getActiveTab() { return _pendingTab || _tab; }
 
   function switchTab(tab) {
-    _tab = tab === "archive" ? "archive" : "audit";
+    _tab = (tab === "archive" || tab === "google") ? tab : "audit";
     _pendingTab = "";
     if ($("sys-tab-audit")) $("sys-tab-audit").classList.toggle("active", _tab === "audit");
     if ($("sys-tab-archive")) $("sys-tab-archive").classList.toggle("active", _tab === "archive");
+    if ($("sys-tab-google")) $("sys-tab-google").classList.toggle("active", _tab === "google");
     if ($("sys-pane-audit")) $("sys-pane-audit").hidden = (_tab !== "audit");
     if ($("sys-pane-archive")) $("sys-pane-archive").hidden = (_tab !== "archive");
+    if ($("sys-pane-google")) $("sys-pane-google").hidden = (_tab !== "google");
     document.querySelectorAll('#nav-sys-sub [data-sys-sub]').forEach(function (b) {
       if (b.getAttribute("data-sys-sub") === _tab) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
     if (_tab === "audit") loadAudit(1);
-    else loadArchiveSummary();
+    else if (_tab === "archive") loadArchiveSummary();
+    else loadGoogleConfig();
   }
 
   async function onShow() {
-    var canAudit = AppUtils.can("he_thong", "view_audit");
-    var canArch = AppUtils.can("he_thong", "archive_data");
-    if ($("sys-tab-audit")) $("sys-tab-audit").style.display = canAudit ? "" : "none";
-    if ($("sys-tab-archive")) $("sys-tab-archive").style.display = canArch ? "" : "none";
+    var isAdmin = window.AppUtils && String((AppUtils.getUser() || {}).role_code || "").toUpperCase() === "ADMIN";
+    if ($("sys-tab-audit")) $("sys-tab-audit").style.display = isAdmin ? "" : "none";
+    if ($("sys-tab-archive")) $("sys-tab-archive").style.display = isAdmin ? "" : "none";
+    if ($("sys-tab-google")) $("sys-tab-google").style.display = isAdmin ? "" : "none";
+    if (!isAdmin) return;
     var target = _pendingTab || _tab;
-    if (target === "archive" && canArch) switchTab("archive");
-    else if (canAudit) switchTab("audit");
-    else if (canArch) switchTab("archive");
+    if (target === "google") switchTab("google");
+    else if (target === "archive") switchTab("archive");
+    else switchTab("audit");
   }
 
   function onAuditSearch() {
@@ -363,7 +424,96 @@ window.AC_SYS = (function () {
     }
   }
 
-  return { onShow: onShow, switchTab: switchTab, setPendingTab: setPendingTab, getActiveTab: getActiveTab, loadAudit: loadAudit, onAuditSearch: onAuditSearch, loadArchiveSummary: loadArchiveSummary, archiveYear: archiveYear };
+  async function loadGoogleConfig() {
+    var st = $("sys-gauth-status");
+    var errBox = $("sys-gauth-err");
+    var errMsg = $("sys-gauth-err-msg");
+    if (st) { st.className = "pill pill-mute"; st.textContent = "Đang tải…"; }
+    if (errBox) errBox.hidden = true;
+    try {
+      if (!window.SheetsAPI || typeof SheetsAPI.getGoogleAuthConfig !== "function") {
+        throw new Error("Phiên bản giao diện chưa đồng bộ apiGetGoogleAuthConfig. Hãy tải lại trang (Ctrl+F5).");
+      }
+      var res = await SheetsAPI.getGoogleAuthConfig();
+      if (!res || typeof res !== "object") {
+        throw new Error("Máy chủ không trả về dữ liệu cấu hình. Kiểm tra lại bản Deploy Web App mới nhất.");
+      }
+      if ($("sys-gauth-redirect")) $("sys-gauth-redirect").value = res.redirect_uri || "";
+      if ($("sys-gauth-client-id")) $("sys-gauth-client-id").value = res.client_id || "";
+      if ($("sys-gauth-client-secret")) {
+        $("sys-gauth-client-secret").value = "";
+        $("sys-gauth-client-secret").placeholder = res.has_secret ? "Đã lưu Client Secret — bỏ trống để giữ nguyên" : "GOCSPX-...";
+      }
+      if ($("sys-gauth-sec-req")) $("sys-gauth-sec-req").style.display = res.has_secret ? "none" : "";
+      if ($("sys-gauth-base-url")) $("sys-gauth-base-url").value = res.custom_base_url || "";
+      if ($("sys-gauth-clear-btn")) $("sys-gauth-clear-btn").hidden = !res.configured;
+      if (st) {
+        if (res.configured) {
+          st.className = "pill pill-ok";
+          st.textContent = "Đã bật Google OAuth";
+        } else if (res.workspace_available) {
+          st.className = "pill pill-ok";
+          st.textContent = "Sẵn sàng (Google Workspace)";
+        } else {
+          st.className = "pill pill-warn";
+          st.textContent = "Chưa cấu hình OAuth";
+        }
+      }
+    } catch (err) {
+      var msg = (err && err.message) ? err.message : String(err || "Không rõ nguyên nhân");
+      console.error("loadGoogleConfig error:", err);
+      if (st) { st.className = "pill pill-err"; st.textContent = "Lỗi tải cấu hình"; }
+      if (errMsg) errMsg.textContent = "Chi tiết lỗi: " + msg;
+      if (errBox) errBox.hidden = false;
+      uiToast("Lỗi tải cấu hình Google: " + msg, "err");
+    }
+  }
+
+  function copyGoogleRedirect() {
+    var val = (($("sys-gauth-redirect") || {}).value || "").trim();
+    if (!val) { uiToast("Chưa xác định được Redirect URI", "warn"); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).then(function () {
+        uiToast("Đã sao chép Authorized Redirect URI!", "ok");
+      }).catch(function () { uiToast("Không thể sao chép tự động, hãy chọn và nhấn Ctrl+C", "warn"); });
+    } else {
+      var el = $("sys-gauth-redirect");
+      if (el) { el.select(); document.execCommand("copy"); uiToast("Đã sao chép Authorized Redirect URI!", "ok"); }
+    }
+  }
+
+  async function saveGoogleConfig(e) {
+    if (e) e.preventDefault();
+    var btn = $("sys-gauth-save-btn");
+    if (btn) { btn.disabled = true; btn.textContent = "Đang lưu…"; }
+    try {
+      var res = await SheetsAPI.saveGoogleAuthConfig({
+        client_id: (($("sys-gauth-client-id") || {}).value || "").trim(),
+        client_secret: (($("sys-gauth-client-secret") || {}).value || "").trim(),
+        webapp_base_url: (($("sys-gauth-base-url") || {}).value || "").trim()
+      });
+      uiToast((res && res.message) || "Đã lưu cấu hình Google!", "ok");
+      await loadGoogleConfig();
+    } catch (err) {
+      uiToast("Lỗi lưu cấu hình: " + err.message, "err");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Lưu cấu hình Google"; }
+    }
+  }
+
+  async function clearGoogleConfig() {
+    var ok = await UI.confirm("Xóa cấu hình Google OAuth", "Xóa Client ID & Client Secret đã lưu? Nhân viên sẽ không dùng được nút đăng nhập Google OAuth cho đến khi cấu hình lại.", { danger: true, okText: "Xóa cấu hình" });
+    if (!ok) return;
+    try {
+      var res = await SheetsAPI.saveGoogleAuthConfig({ clear: true });
+      uiToast((res && res.message) || "Đã xóa cấu hình Google OAuth", "ok");
+      await loadGoogleConfig();
+    } catch (err) {
+      uiToast("Lỗi xóa cấu hình: " + err.message, "err");
+    }
+  }
+
+  return { onShow: onShow, switchTab: switchTab, setPendingTab: setPendingTab, getActiveTab: getActiveTab, loadAudit: loadAudit, onAuditSearch: onAuditSearch, loadArchiveSummary: loadArchiveSummary, archiveYear: archiveYear, loadGoogleConfig: loadGoogleConfig, copyGoogleRedirect: copyGoogleRedirect, saveGoogleConfig: saveGoogleConfig, clearGoogleConfig: clearGoogleConfig };
 })();
 
 (function initSysDataTables_() {

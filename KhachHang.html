@@ -3332,10 +3332,17 @@
         settle(new Error("Hết thời gian chờ (" + Math.round(timeoutMs / 1000) + "s). Thử tải lại."));
       }, timeoutMs);
 
+      var sentTok = window._SESSION_TOKEN || "";
+      if (!sentTok) { try { sentTok = sessionStorage.getItem("ac_session_token_v1") || localStorage.getItem("ac_session_token_v1") || ""; } catch (eT0) {} }
+
       function ok(r) {
         if (settled) return;
         if (r && r.auth_required && window.AC_AUTH && typeof AC_AUTH.onSessionExpired === "function") {
-          AC_AUTH.onSessionExpired(r.error);
+          var curTok = window._SESSION_TOKEN || "";
+          if (!curTok) { try { curTok = sessionStorage.getItem("ac_session_token_v1") || localStorage.getItem("ac_session_token_v1") || ""; } catch (eT1) {} }
+          if (sentTok === curTok) {
+            AC_AUTH.onSessionExpired(r.error);
+          }
         }
         if (r && r.error) {
           settle(new Error(r.error));
@@ -3356,8 +3363,7 @@
           settle(new Error("API không tồn tại: " + fn + " — Deploy lại Code.gs (New version)"));
           return;
         }
-        var tok = window._SESSION_TOKEN || "";
-        if (!tok) { try { tok = sessionStorage.getItem("ac_session_token_v1") || localStorage.getItem("ac_session_token_v1") || ""; } catch (eT) {} }
+        var tok = sentTok;
         if (arg === undefined) {
           runner[fn](tok ? { _session_token: tok } : undefined);
         } else if (arg && typeof arg === "object" && !Array.isArray(arg)) {
@@ -5466,9 +5472,11 @@
   }
 
   loadVietQrBanks();
-  loadDbProviders();
 
   function loadDbProviders() {
+    if (!window._SESSION_TOKEN && !(window.AppUtils && AppUtils.getUser())) {
+      return Promise.resolve(DB_PROVIDERS_CACHE);
+    }
     return call("apiGetProviders", {}).then(function (r) {
       DB_PROVIDERS_CACHE = (r && r.items) || [];
       return DB_PROVIDERS_CACHE;
@@ -9746,6 +9754,7 @@
     onShow: function () {
       try { bindEventsOnce(); } catch (e) { console.error(e); }
       try { forceCloseAllModals(); } catch (e) {}
+      if (!DB_PROVIDERS_CACHE.length) loadDbProviders();
       if (typeof switchKhMainTab === "function") switchKhMainTab("list");
       if (S.pendingOpenMa) {
         var pMa = S.pendingOpenMa;
