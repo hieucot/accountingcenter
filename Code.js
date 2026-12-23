@@ -12705,17 +12705,21 @@ function testAuthAndRbac_() {
 
 var NOTIF_SETTINGS_PROP_KEY_ = "NOTIF_SETTINGS_V1";
 var NOTIF_READ_PROP_PREFIX_ = "NOTIF_READ|";
+var NOTIF_DISMISSED_PROP_PREFIX_ = "NOTIF_DISMISS|";
 var NOTIF_DIGEST_HANDLER_ = "runDailyNotificationDigestTrigger";
+
+var NOTIF_SYSTEM_RETENTION_DAYS_ = 30;
 
 var NOTIF_DEFAULT_SETTINGS_ = {
   account_expiry: { enabled: true, warn_days: 30, urgent_days: 7, max_overdue_days: 90 },
-  tax_monthly: { enabled: true, warn_days: 10, urgent_days: 3, max_overdue_days: 15 },
-  tax_quarterly: { enabled: true, warn_days: 15, urgent_days: 5, max_overdue_days: 20 },
-  tax_annual: { enabled: true, warn_days: 30, urgent_days: 7, max_overdue_days: 30 },
+  tax_monthly: { enabled: true, warn_days: 10, urgent_days: 3, max_overdue_days: 7 },
+  tax_quarterly: { enabled: true, warn_days: 15, urgent_days: 5, max_overdue_days: 7 },
+  tax_annual: { enabled: true, warn_days: 30, urgent_days: 7, max_overdue_days: 15 },
   contract_expiry: { enabled: true, warn_days: 30, urgent_days: 7, max_overdue_days: 90 },
   debt_overdue: { enabled: true, warn_days: 30, urgent_days: 60 },
   pending_payout: { enabled: true, urgent_days: 15 },
-  task_event: { enabled: true, warn_days: 3, urgent_days: 1 },
+  task_event: { enabled: true, warn_days: 3, urgent_days: 1, max_overdue_days: 30, auto_hide_read_days: 14 },
+  system: { retention_days: 30 },
   email_digest: { enabled: false, send_hour: 7, include_upcoming: false, admin_receive_all: true }
 };
 
@@ -12781,9 +12785,7 @@ function notifDateTimeMs_(v) {
 function canViewDebtNotifs_(user) {
   if (!user) return false;
   if (String(user.role_code || "").trim().toUpperCase() === "ADMIN") return true;
-  return hasPerm_(user, "cong_no", "view") ||
-    hasPerm_(user, "thu_no", "view") ||
-    hasPerm_(user, "bieu_phi", "view");
+  return hasPerm_(user, "cong_no", "view") || hasPerm_(user, "thu_no", "view");
 }
 
 function canViewCustomerNotifs_(user) {
@@ -12941,6 +12943,48 @@ function notifSaveReadStore_(userId, store) {
   }
 }
 
+function notifGetDismissedStore_(userId) {
+  var key = NOTIF_DISMISSED_PROP_PREFIX_ + String(userId || "").trim();
+  if (!userId) return { ids: {} };
+  try {
+    var raw = PropertiesService.getScriptProperties().getProperty(key);
+    if (!raw) return { ids: {} };
+    var parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return { ids: {} };
+    return { ids: (parsed.ids && typeof parsed.ids === "object") ? parsed.ids : {} };
+  } catch (e) {
+    return { ids: {} };
+  }
+}
+
+function notifSaveDismissedStore_(userId, store) {
+  var uid = String(userId || "").trim();
+  if (!uid) return { ok: false, error: "Không xác định được tài khoản người dùng" };
+  var key = NOTIF_DISMISSED_PROP_PREFIX_ + uid;
+  var idsObj = (store && store.ids && typeof store.ids === "object") ? store.ids : {};
+  var entries = Object.keys(idsObj).map(function (k) { return [k, Number(idsObj[k]) || 0]; });
+  entries.sort(function (a, b) { return b[1] - a[1]; });
+  if (entries.length > 400) entries = entries.slice(0, 400);
+  var buildJson_ = function (list) {
+    var trimmed = {};
+    list.forEach(function (pair) { trimmed[pair[0]] = pair[1]; });
+    return JSON.stringify({ ids: trimmed });
+  };
+  var json = buildJson_(entries);
+  var MAX_BYTES = 8000;
+  while (notifUtf8ByteLen_(json) > MAX_BYTES && entries.length > 0) {
+    var dropCount = entries.length > 20 ? Math.max(1, Math.ceil(entries.length * 0.15)) : 1;
+    entries = entries.slice(0, Math.max(0, entries.length - dropCount));
+    json = buildJson_(entries);
+  }
+  try {
+    PropertiesService.getScriptProperties().setProperty(key, json);
+    return { ok: true, count: entries.length };
+  } catch (e) {
+    return { ok: false, error: "Không lưu được trạng thái xóa thông báo: " + (e && e.message ? e.message : String(e)) };
+  }
+}
+
 function getNotifStateMap_() {
   var out = {};
   var rows = getSheetObjects_("DB_THONG_BAO_STATE", true) || [];
@@ -12969,7 +13013,6 @@ function getNotifStateMap_() {
 function resolveStateStatus_(stObj, todayIso) {
   if (!stObj) return { state: "ACTIVE", stateObj: null };
   var st = String(stObj.status || "ACTIVE").toUpperCase();
-  if (st === "RESOLVED") return { state: "RESOLVED", stateObj: stObj };
   if (st === "SNOOZED") {
     var rawUntil = String(stObj.snooze_until || "").trim();
     var parsedUntil = rawUntil ? notifParseDate_(rawUntil) : null;
@@ -13189,6 +13232,8 @@ function buildNotifContext_(user, scopeReq, settings) {
     }).sort(function (a, b) { return a.ho_ten.localeCompare(b.ho_ten, "vi"); }),
     stateMap: getNotifStateMap_(),
     readStore: notifGetReadStore_(myUserId),
+    dismissedStore: notifGetDismissedStore_(myUserId),
+    nowMs: Date.now(),
     isKhInScope: isKhInScope_
   };
 }
@@ -13216,7 +13261,7 @@ function collectAccountExpiryNotifs_(ctx) {
     if (!ctx.isKhInScope(kh)) return;
 
     var diff = notifDaysDiff_(expDate, ctx.today);
-    if (diff > warnDays || diff < -maxOverdue) return;
+    if (diff > warnDays || (maxOverdue > 0 && diff < -maxOverdue)) return;
 
     var sev = diff < 0 ? "OVERDUE" : (diff <= urgentDays ? "URGENT" : "UPCOMING");
     var nhomCode = String(r.nhom_dv || "").trim().toUpperCase();
@@ -13234,6 +13279,8 @@ function collectAccountExpiryNotifs_(ctx) {
     subParts.push("Hết hạn " + expDmy);
     if (r.noi_luu_tru) subParts.push("Lưu: " + String(r.noi_luu_tru).trim());
 
+    var tkFilterCode = (nhomCode === "CKS" || nhomCode === "THUE" || nhomCode === "HDDT" || nhomCode === "BHXH" || nhomCode === "NGAN_HANG") ? nhomCode : "ALL";
+    var accSentMs = Math.min(ctx.nowMs || Date.now(), expDate.getTime() - warnDays * 86400000);
     out.push({
       id: stateKey,
       state_key: stateKey,
@@ -13244,6 +13291,7 @@ function collectAccountExpiryNotifs_(ctx) {
       days_left: diff,
       due_date: expIso,
       due_label: expDmy,
+      sent_at_ms: accSentMs,
       title: title,
       subtitle: subParts.join(" | "),
       ma_kh: kh.ma_kh,
@@ -13251,7 +13299,7 @@ function collectAccountExpiryNotifs_(ctx) {
       mst: kh.mst || "",
       ma_nv_list: kh.ma_nv_list || [],
       ten_nv: kh.ten_nv || "",
-      action: { type: "CUSTOMER_TAB", page: "khach-hang", ma_kh: kh.ma_kh, tab: "taikhoan" }
+      action: { type: "CUSTOMER_TAB", page: "khach-hang", ma_kh: kh.ma_kh, tab: "taikhoan", tk_filter: tkFilterCode }
     });
   });
 
@@ -13274,7 +13322,8 @@ function buildTaxWindows_(today, settings) {
       var dueDate = new Date(pYear, pMonth, 20); // tháng sau ngày 20
       dueDate.setHours(0, 0, 0, 0);
       var diff = notifDaysDiff_(dueDate, today);
-      if (diff <= notifNum_(mCfg.warn_days, 10) && diff >= -notifNum_(mCfg.max_overdue_days, 15)) {
+      var maxOdM = notifNum_(mCfg.max_overdue_days, 7);
+      if (diff <= notifNum_(mCfg.warn_days, 10) && (maxOdM <= 0 || diff >= -maxOdM)) {
         var mm = ("0" + pMonth).slice(-2);
         windows.push({
           kind: "MONTHLY",
@@ -13282,6 +13331,7 @@ function buildTaxWindows_(today, settings) {
           title: "Kê khai Thuế Tháng " + mm + "/" + pYear,
           due_date: dueDate,
           diff: diff,
+          warn_days: notifNum_(mCfg.warn_days, 10),
           urgent_days: notifNum_(mCfg.urgent_days, 3)
         });
       }
@@ -13304,13 +13354,15 @@ function buildTaxWindows_(today, settings) {
       else dueDate = new Date(cand.yr + 1, 1, 0);               // 31/01 năm sau
       dueDate.setHours(0, 0, 0, 0);
       var diff = notifDaysDiff_(dueDate, today);
-      if (diff <= notifNum_(qCfg.warn_days, 15) && diff >= -notifNum_(qCfg.max_overdue_days, 20)) {
+      var maxOdQ = notifNum_(qCfg.max_overdue_days, 7);
+      if (diff <= notifNum_(qCfg.warn_days, 15) && (maxOdQ <= 0 || diff >= -maxOdQ)) {
         windows.push({
           kind: "QUARTERLY",
           period_code: "GTGT_Q_" + cand.yr + "_Q" + cand.q,
           title: "Kê khai Thuế Quý " + cand.q + "/" + cand.yr,
           due_date: dueDate,
           diff: diff,
+          warn_days: notifNum_(qCfg.warn_days, 15),
           urgent_days: notifNum_(qCfg.urgent_days, 5)
         });
       }
@@ -13325,7 +13377,8 @@ function buildTaxWindows_(today, settings) {
       var dueDate = new Date(dueYear, 2, 31); // 31/03
       dueDate.setHours(0, 0, 0, 0);
       var diff = notifDaysDiff_(dueDate, today);
-      if (diff <= notifNum_(aCfg.warn_days, 30) && diff >= -notifNum_(aCfg.max_overdue_days, 30)) {
+      var maxOdA = notifNum_(aCfg.max_overdue_days, 15);
+      if (diff <= notifNum_(aCfg.warn_days, 30) && (maxOdA <= 0 || diff >= -maxOdA)) {
         windows.push({
           kind: "ANNUAL",
           fiscal_year: fiscalYear,
@@ -13333,6 +13386,7 @@ function buildTaxWindows_(today, settings) {
           title: "Quyết toán Năm & BCTC " + fiscalYear,
           due_date: dueDate,
           diff: diff,
+          warn_days: notifNum_(aCfg.warn_days, 30),
           urgent_days: notifNum_(aCfg.urgent_days, 7)
         });
       }
@@ -13370,53 +13424,21 @@ function collectTaxDeadlineNotifs_(ctx) {
     });
     if (!list.length) return;
 
-    var doneCount = 0;
-    var latestResolver = null;
     var nvSet = {};
-    var checklist = list.map(function (kh) {
-      var khKey = String(kh.id || kh.ma_kh);
-      var itemStateKey = "TAX|" + w.period_code + "|" + khKey;
-      var stRes = resolveStateStatus_(ctx.stateMap[itemStateKey], ctx.todayIso);
-      var isDone = stRes.state === "RESOLVED";
-      if (isDone) {
-        doneCount++;
-        if (stRes.stateObj && (!latestResolver || (stRes.stateObj.updated_at_ms || 0) > (latestResolver.updated_at_ms || 0))) {
-          latestResolver = stRes.stateObj;
-        }
-      }
+    list.forEach(function (kh) {
       (kh.ma_nv_list || []).forEach(function (mn) { if (mn) nvSet[mn] = true; });
-      return {
-        state_key: itemStateKey,
-        kh_id: kh.id || "",
-        ma_kh: kh.ma_kh,
-        ten_kh: kh.ten_kh,
-        mst: kh.mst || "",
-        ten_nv: kh.ten_nv || "",
-        ma_nv_list: kh.ma_nv_list || [],
-        is_default_quy: (w.kind === "QUARTERLY" && !String(kh.ke_khai_gtgt || "").trim()),
-        resolved: isDone,
-        updated_by_name: (stRes.stateObj && stRes.stateObj.updated_by_name) || "",
-        updated_at: (stRes.stateObj && stRes.stateObj.updated_at) || "",
-        note: (stRes.stateObj && stRes.stateObj.note) || ""
-      };
     });
 
-    checklist.sort(function (a, b) {
-      if (a.resolved !== b.resolved) return a.resolved ? 1 : -1;
-      return String(a.ten_kh || a.ma_kh).localeCompare(String(b.ten_kh || b.ma_kh), "vi");
-    });
-
-    var totalCount = checklist.length;
-    var pendingCount = totalCount - doneCount;
+    var totalCount = list.length;
     var dueIso = notifIsoDate_(w.due_date);
     var dueDmy = notifFmtDmy_(w.due_date);
     var sev = w.diff < 0 ? "OVERDUE" : (w.diff <= w.urgent_days ? "URGENT" : "UPCOMING");
     var groupStateKey = "TAX_GROUP|" + w.period_code;
 
+    var taxSentMs = Math.min(ctx.nowMs || Date.now(), w.due_date.getTime() - notifNum_(w.warn_days, 10) * 86400000);
     out.push({
       id: groupStateKey,
       state_key: groupStateKey,
-      is_tax_group: true,
       period_code: w.period_code,
       tax_kind: w.kind,
       category: "TAX_DEADLINE",
@@ -13425,19 +13447,13 @@ function collectTaxDeadlineNotifs_(ctx) {
       days_left: w.diff,
       due_date: dueIso,
       due_label: dueDmy,
+      sent_at_ms: taxSentMs,
       title: w.title,
-      subtitle: pendingCount > 0
-        ? ("Còn " + pendingCount + "/" + totalCount + " KH chưa nộp - Hạn " + dueDmy)
-        : ("Đã hoàn thành toàn bộ " + totalCount + "/" + totalCount + " KH - Hạn " + dueDmy),
+      subtitle: "Áp dụng cho " + totalCount + " khách hàng đang theo dõi - Hạn nộp " + dueDmy,
       total_count: totalCount,
-      done_count: doneCount,
-      pending_count: pendingCount,
-      checklist: checklist,
       ma_nv_list: Object.keys(nvSet),
       ten_nv: "",
-      _auto_resolved: pendingCount === 0,
-      _auto_resolved_meta: latestResolver,
-      action: { type: "TAX_CHECKLIST", period_code: w.period_code }
+      action: { type: "PAGE", page: "khach-hang" }
     });
   });
 
@@ -13500,7 +13516,7 @@ function collectContractExpiryNotifs_(ctx) {
     )) return;
 
     var diff = notifDaysDiff_(item.den, ctx.today);
-    if (diff > warnDays || diff < -maxOverdue) return;
+    if (diff > warnDays || (maxOverdue > 0 && diff < -maxOverdue)) return;
 
     var sev = diff < 0 ? "OVERDUE" : (diff <= urgentDays ? "URGENT" : "UPCOMING");
     var denIso = notifIsoDate_(item.den);
@@ -13508,6 +13524,7 @@ function collectContractExpiryNotifs_(ctx) {
     var dvTen = lookupTen_(mapDv, item.r.ten_dich_vu) || String(item.r.ten_dich_vu || "Dịch vụ kế toán").trim();
     var stateKey = "CONTRACT_EXP|" + String(item.r.id || item.keyKh) + "|" + denIso;
 
+    var ctrSentMs = Math.min(ctx.nowMs || Date.now(), item.den.getTime() - warnDays * 86400000);
     out.push({
       id: stateKey,
       state_key: stateKey,
@@ -13517,6 +13534,7 @@ function collectContractExpiryNotifs_(ctx) {
       days_left: diff,
       due_date: denIso,
       due_label: denDmy,
+      sent_at_ms: ctrSentMs,
       title: "Hết hạn biểu phí - " + (item.kh.ten_kh || item.kh.ma_kh),
       subtitle: dvTen + " - Kết thúc " + denDmy + (Number(item.r.so_tien) > 0 ? (" - " + notifFmtMoney_(item.r.so_tien)) : ""),
       ma_kh: item.kh.ma_kh,
@@ -13534,11 +13552,12 @@ function collectContractExpiryNotifs_(ctx) {
 function collectOverdueDebtNotifs_(ctx) {
   var cfg = ctx.settings.debt_overdue;
   if (!cfg || !cfg.enabled) return [];
+  if (ctx.scope === "ALL") return [];
   if (!ctx.canViewDebt) return [];
 
   var warnDays = Math.max(1, notifNum_(cfg.warn_days, 30));
   var urgentDays = Math.max(warnDays, notifNum_(cfg.urgent_days, 60));
-  var filterByAssignedKh = ctx.isAdmin && ctx.scope === "MINE";
+  var filterByAssignedKh = false;
 
   var gdRows = getSheetObjects_("DB_GIAO_DICH") || [];
   var matched = matchPaymentsToInvoices_(gdRows);
@@ -13595,6 +13614,7 @@ function collectOverdueDebtNotifs_(ctx) {
     var stateKey = "DEBT|" + keyKh + "|" + oldestInv.id;
     var invDateIso = notifIsoDate_(oldestInv.ngay);
 
+    var debtSentMs = Math.min(ctx.nowMs || Date.now(), oldestInv.ngay.getTime() + warnDays * 86400000);
     out.push({
       id: stateKey,
       state_key: stateKey,
@@ -13604,6 +13624,7 @@ function collectOverdueDebtNotifs_(ctx) {
       days_left: -maxAge,
       due_date: invDateIso,
       due_label: "Quá " + maxAge + " ngày",
+      sent_at_ms: debtSentMs,
       title: "Công nợ quá hạn - " + (kh.ten_kh || kh.ma_kh),
       subtitle: "Còn nợ " + notifFmtMoney_(totalDebt) + " (" + overdueInvs.length + " hóa đơn chưa thu từ " + notifFmtDmy_(oldestInv.ngay) + ")",
       ma_kh: kh.ma_kh,
@@ -13626,79 +13647,7 @@ function collectPendingPayoutNotifs_(ctx) {
   var urgentDays = notifNum_(cfg.urgent_days, 15);
   var out = [];
 
-  // 1. Hoa hồng chờ chi trả (hợp nhất DB_HOA_HONG & DB_GIAO_DICH qua getCommissionRecords_)
-  var allComm = getCommissionRecords_(ctx.khMap) || [];
-  var hhByStaff = {};
-  allComm.forEach(function (c) {
-    var st = String(c.trang_thai || "").trim().toUpperCase();
-    if (st === "DA_CHI_TRA" || st === "HUY" || st === "DA_HUY") return;
-    var amt = Number(c.hoa_hong_nhan) || 0;
-    if (amt <= 0) return;
-
-    var tokens = Array.isArray(c.staffTokens) ? c.staffTokens : [];
-    var d = notifParseDate_(c.ngay);
-    tokens.forEach(function (tok) {
-      var tClean = String(tok || "").trim();
-      if (!tClean) return;
-      var stObj = ctx.staffLookup[tClean] ||
-        ctx.staffLookup[tClean.toUpperCase()] ||
-        (typeof normalizeSearch_ === "function" ? ctx.staffLookup[normalizeSearch_(tClean)] : null) ||
-        null;
-      var maNv = String((stObj && stObj.ma_nv) || tClean).trim();
-      var nvId = String((stObj && stObj.id) || "").trim();
-      var tenNv = String((stObj && stObj.ho_ten) || maNv || "Nhân viên").trim();
-
-      if (ctx.scope !== "ALL") {
-        var matchMa = !!(ctx.myMaNv && maNv.toUpperCase() === ctx.myMaNv.toUpperCase());
-        var matchId = !!(ctx.myUserId && nvId && nvId === ctx.myUserId);
-        if (!matchMa && !matchId) return;
-      }
-
-      var gKey = maNv || tenNv;
-      if (!hhByStaff[gKey]) {
-        hhByStaff[gKey] = { nv_id: nvId, ma_nv: maNv, ten_nv: tenNv, count: 0, total: 0, oldest: null };
-      }
-      hhByStaff[gKey].count += 1;
-      hhByStaff[gKey].total += amt;
-      if (d && (!hhByStaff[gKey].oldest || d.getTime() < hhByStaff[gKey].oldest.getTime())) {
-        hhByStaff[gKey].oldest = d;
-      }
-    });
-  });
-
-  var canViewStaffPage = ctx.isAdmin || hasPerm_(ctx.user, "nhan_vien", "view");
-  Object.keys(hhByStaff).forEach(function (gKey) {
-    var g = hhByStaff[gKey];
-    var age = g.oldest ? notifDaysDiff_(ctx.today, g.oldest) : 0;
-    var sev = age >= urgentDays ? "URGENT" : "UPCOMING";
-    var stateKey = "PAYOUT|HH|" + gKey + "|" + g.count + "_" + Math.round(g.total);
-    var isSelf = !!(
-      (ctx.myMaNv && g.ma_nv && g.ma_nv.toUpperCase() === ctx.myMaNv.toUpperCase()) ||
-      (ctx.myUserId && g.nv_id && g.nv_id === ctx.myUserId)
-    );
-    out.push({
-      id: stateKey,
-      state_key: stateKey,
-      category: "PENDING_PAYOUT",
-      sub_category: "COMMISSION",
-      category_label: "Chờ chi trả",
-      severity: sev,
-      days_left: age > 0 ? -age : 0,
-      due_date: g.oldest ? notifIsoDate_(g.oldest) : ctx.todayIso,
-      due_label: age > 0 ? ("Chờ " + age + " ngày") : "Chờ chi",
-      title: "Hoa hồng chờ chi trả - " + g.ten_nv,
-      subtitle: g.count + " khoản hoa hồng chờ chi - Tổng " + notifFmtMoney_(g.total),
-      ma_kh: "",
-      ten_kh: "",
-      ma_nv_list: g.ma_nv ? [g.ma_nv] : [],
-      ten_nv: g.ten_nv,
-      action: (isSelf && !ctx.isAdmin) || !canViewStaffPage
-        ? { type: "PAGE", page: "ho-so-ca-nhan" }
-        : { type: "PAGE", page: "nhan-vien" }
-    });
-  });
-
-  // 2. Chi phí chờ chi (DB_CHI_PHI) — chỉ Admin hoặc người có quyền xem & sửa Chi phí
+  // Chi phí chờ chi (DB_CHI_PHI) — chỉ Admin hoặc người có quyền xem & sửa Chi phí
   if (ctx.isAdmin || (hasPerm_(ctx.user, "chi_phi", "view") && hasPerm_(ctx.user, "chi_phi", "edit"))) {
     var cpRows = getSheetObjects_("DB_CHI_PHI") || [];
     var myNameNorm = (ctx.user && ctx.user.ho_ten && typeof normalizeSearch_ === "function")
@@ -13750,23 +13699,25 @@ function collectPendingPayoutNotifs_(ctx) {
       var sev = age >= urgentDays ? "URGENT" : "UPCOMING";
       var cpId = String(r.id || "");
       var stateKey = "PAYOUT|CP|" + cpId;
+      var cpSentMs = notifDateTimeMs_(r.tao_luc) || (d ? d.getTime() : (ctx.nowMs || Date.now()));
       out.push({
         id: stateKey,
         state_key: stateKey,
         category: "PENDING_PAYOUT",
         sub_category: "EXPENSE",
-        category_label: "Chờ chi trả",
+        category_label: "Chi phí chờ chi",
         severity: sev,
         days_left: age > 0 ? -age : 0,
         due_date: d ? notifIsoDate_(d) : ctx.todayIso,
         due_label: d ? ("Kỳ " + notifFmtDmy_(d)) : "Chờ chi",
+        sent_at_ms: Math.min(ctx.nowMs || Date.now(), cpSentMs),
         title: "Khoản chi chờ thanh toán - " + String(r.loai_chi_phi || r.nhom_chi_phi || "Chi phí"),
         subtitle: "Số tiền " + notifFmtMoney_(amt) + (r.ghi_chu ? (" - " + String(r.ghi_chu).trim()) : ""),
         ma_kh: "",
         ten_kh: "",
         ma_nv_list: nvList,
         ten_nv: (stObj && stObj.ho_ten) || nguoiChiRaw,
-        action: { type: "PAGE", page: "chi-phi" }
+        action: { type: "PAGE", page: "chi-phi", status: "CHO_CHI" }
       });
     });
   }
@@ -13779,12 +13730,20 @@ function collectEventNotifs_(ctx) {
   if (!cfg || !cfg.enabled) return [];
   var warnDays = notifNum_(cfg.warn_days, 3);
   var urgentDays = notifNum_(cfg.urgent_days, 1);
+  var maxOverdue = notifNum_(cfg.max_overdue_days, 30);
+  var autoHideReadDays = notifNum_(cfg.auto_hide_read_days, 14);
+  var sysRetentionDays = notifNum_(ctx.settings && ctx.settings.system && ctx.settings.system.retention_days, NOTIF_SYSTEM_RETENTION_DAYS_);
+  var readIds = (ctx.readStore && ctx.readStore.ids) || {};
+  var nowMs = ctx.nowMs || Date.now();
+  var nowSec = Math.floor(nowMs / 1000);
   var rows = getSheetObjects_("DB_THONG_BAO") || [];
   var out = [];
 
   rows.forEach(function (r) {
     if (r.da_xoa === true || String(r.da_xoa).toUpperCase() === "TRUE") return;
     if (r.is_closed === true || String(r.is_closed).toUpperCase() === "TRUE") return;
+    var createdMs = notifDateTimeMs_(r.tao_luc) || notifDateTimeMs_(r.sua_luc);
+    if (sysRetentionDays > 0 && createdMs > 0 && (nowMs - createdMs) >= sysRetentionDays * 86400000) return;
 
     var tScope = String(r.target_scope || "USER").trim().toUpperCase();
     var tVal = String(r.target_value || "").trim();
@@ -13799,6 +13758,11 @@ function collectEventNotifs_(ctx) {
     var due = notifParseDate_(r.due_date);
     var diff = due ? notifDaysDiff_(due, ctx.today) : 0;
     if (due && diff > warnDays) return;
+    if (due && maxOverdue > 0 && diff < -maxOverdue) return;
+
+    var stateKey = "EVENT|" + String(r.dedup_key || r.id || "");
+    var readAtSec = Number(readIds[stateKey]) || 0;
+    if (autoHideReadDays > 0 && readAtSec > 0 && (nowSec - readAtSec) >= autoHideReadDays * 86400) return;
 
     var sev = String(r.severity || "").trim().toUpperCase();
     if (due) {
@@ -13811,14 +13775,13 @@ function collectEventNotifs_(ctx) {
     try {
       if (r.action_json) actionObj = JSON.parse(String(r.action_json));
     } catch (eA) {}
-
-    var stateKey = "EVENT|" + String(r.dedup_key || r.id || "");
     var kh = r.ma_kh ? ctx.khByMa[String(r.ma_kh)] : null;
     var nvList = [];
     if (tScope === "STAFF_MA" && tVal) nvList = [tVal];
     else if (tScope === "USER" && ctx.staffById[tVal] && ctx.staffById[tVal].ma_nv) nvList = [ctx.staffById[tVal].ma_nv];
     else if (kh && Array.isArray(kh.ma_nv_list)) nvList = kh.ma_nv_list;
 
+    var evSentMs = notifDateTimeMs_(r.tao_luc) || notifDateTimeMs_(r.sua_luc) || (due ? Math.min(ctx.nowMs || Date.now(), due.getTime() - warnDays * 86400000) : (ctx.nowMs || Date.now()));
     out.push({
       id: stateKey,
       state_key: stateKey,
@@ -13831,6 +13794,7 @@ function collectEventNotifs_(ctx) {
       days_left: due ? diff : 0,
       due_date: due ? notifIsoDate_(due) : "",
       due_label: due ? notifFmtDmy_(due) : "Thông báo mới",
+      sent_at_ms: Math.min(ctx.nowMs || Date.now(), evSentMs),
       title: String(r.title || "Công việc cần xử lý"),
       subtitle: String(r.subtitle || ""),
       ma_kh: String(r.ma_kh || ""),
@@ -13859,6 +13823,24 @@ function buildNotificationsForUser_(user, opts) {
     .concat(collectEventNotifs_(ctx));
 
   var readIds = (ctx.readStore && ctx.readStore.ids) || {};
+  var sysRetentionDays = notifNum_(settings && settings.system && settings.system.retention_days, NOTIF_SYSTEM_RETENTION_DAYS_);
+  if (ctx.scope === "ALL" && sysRetentionDays > 0) {
+    var maxAgeMs = sysRetentionDays * 86400000;
+    var nowMsAll = ctx.nowMs || Date.now();
+    rawItems = rawItems.filter(function (it) {
+      if (!it) return false;
+      if (it.category === "ACCOUNT_EXPIRY" || it.category === "CONTRACT_EXPIRY" || it.category === "TAX_DEADLINE") {
+        // Giữ cảnh báo quá hạn tối đa 30 ngày sau ngày hết hạn/hạn nộp (không cắt theo ngày bắt đầu cảnh báo)
+        return !(typeof it.days_left === "number" && it.days_left < -sysRetentionDays);
+      }
+      var sentMs = Number(it.sent_at_ms) || 0;
+      return !(sentMs > 0 && (nowMsAll - sentMs) >= maxAgeMs);
+    });
+  }
+  var dismissedIds = (ctx.scope === "MINE" && ctx.dismissedStore && ctx.dismissedStore.ids) ? ctx.dismissedStore.ids : {};
+  if (ctx.scope === "MINE") {
+    rawItems = rawItems.filter(function (it) { return !dismissedIds[it.id]; });
+  }
   var summary = {
     total_active: 0,
     unread_count: 0,
@@ -13880,20 +13862,8 @@ function buildNotificationsForUser_(user, opts) {
   };
 
   var items = rawItems.map(function (it) {
-    var stRes;
-    if (it.is_tax_group) {
-      if (it._auto_resolved) {
-        stRes = { state: "RESOLVED", stateObj: it._auto_resolved_meta || null };
-      } else {
-        stRes = resolveStateStatus_(ctx.stateMap[it.state_key], ctx.todayIso);
-      }
-      delete it._auto_resolved;
-      delete it._auto_resolved_meta;
-    } else {
-      stRes = resolveStateStatus_(ctx.stateMap[it.state_key], ctx.todayIso);
-    }
-
-    it.status = stRes.state; // ACTIVE | SNOOZED | RESOLVED
+    var stRes = resolveStateStatus_(ctx.stateMap[it.state_key], ctx.todayIso);
+    it.status = stRes.state; // ACTIVE | SNOOZED
     it.snooze_until = (stRes.stateObj && stRes.stateObj.snooze_until) || "";
     it.resolved_by = (stRes.stateObj && stRes.stateObj.updated_by_name) || "";
     it.resolved_at = (stRes.stateObj && stRes.stateObj.updated_at) || "";
@@ -13913,14 +13883,12 @@ function buildNotificationsForUser_(user, opts) {
       if (summary.by_category[it.category] != null) summary.by_category[it.category]++;
     } else if (it.status === "SNOOZED") {
       summary.snoozed_count++;
-    } else if (it.status === "RESOLVED") {
-      summary.resolved_count++;
     }
     return it;
   });
 
   items.sort(function (a, b) {
-    var stOrder = { ACTIVE: 0, SNOOZED: 1, RESOLVED: 2 };
+    var stOrder = { ACTIVE: 0, SNOOZED: 1 };
     var sa = stOrder[a.status] != null ? stOrder[a.status] : 9;
     var sb = stOrder[b.status] != null ? stOrder[b.status] : 9;
     if (sa !== sb) return sa - sb;
@@ -13991,6 +13959,10 @@ function apiMarkNotificationsRead(params) {
       });
     }
     store.mark_all_at = nowSec;
+  } else if (params.unread === true) {
+    cleanIds.forEach(function (k) {
+      if (store.ids[k]) { delete store.ids[k]; markedCount++; }
+    });
   } else {
     cleanIds.forEach(function (k) {
       store.ids[k] = nowSec;
@@ -14002,7 +13974,33 @@ function apiMarkNotificationsRead(params) {
   if (!saveRes || !saveRes.ok) {
     return { error: (saveRes && saveRes.error) || "Không lưu được trạng thái đã đọc" };
   }
-  return { ok: true, marked: params.mark_all ? (markedCount || "ALL") : markedCount };
+  return { ok: true, marked: params.mark_all ? (markedCount || "ALL") : markedCount, unread: !!params.unread };
+}
+
+function apiDismissNotification(params) {
+  params = params || {};
+  var auth = requireAuth_(params);
+  if (auth.error) return auth;
+  var userId = notifUserId_(auth.user);
+  if (!userId) return { error: "Không xác định được tài khoản người dùng" };
+
+  var rawIds = Array.isArray(params.ids) ? params.ids : (params.id ? [params.id] : []);
+  var cleanIds = [];
+  var seen = {};
+  rawIds.forEach(function (id) {
+    var s = String(id || "").trim();
+    if (s && !seen[s]) { seen[s] = true; cleanIds.push(s); }
+  });
+  if (!cleanIds.length) return { error: "Thiếu mã thông báo cần xóa" };
+
+  var store = notifGetDismissedStore_(userId);
+  var nowSec = Math.floor(Date.now() / 1000);
+  cleanIds.forEach(function (k) { store.ids[k] = nowSec; });
+  var saveRes = notifSaveDismissedStore_(userId, store);
+  if (!saveRes || !saveRes.ok) {
+    return { error: (saveRes && saveRes.error) || "Không lưu được trạng thái xóa thông báo" };
+  }
+  return { ok: true, dismissed: cleanIds.length };
 }
 
 function apiUpdateNotificationState(params) {
@@ -14280,9 +14278,39 @@ function apiSendTestNotificationDigest(params) {
   return { ok: true, sent_to: toEmail, item_count: list.length };
 }
 
+/** Dọn tự động các thông báo hệ thống trong DB_THONG_BAO đã quá hạn lưu trữ (mặc định 30 ngày). */
+function purgeExpiredSystemNotifs_(retentionDays) {
+  var days = notifNum_(retentionDays, NOTIF_SYSTEM_RETENTION_DAYS_);
+  if (days <= 0) return 0;
+  var cutoffMs = Date.now() - days * 86400000;
+  var sh = getSheet_("DB_THONG_BAO");
+  if (!sh) return 0;
+  var lastRow = sh.getLastRow();
+  if (lastRow < 2) return 0;
+  var headers = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function (h) { return String(h || "").trim(); });
+  var colTao = headers.indexOf("tao_luc");
+  var colXoa = headers.indexOf("da_xoa");
+  if (colTao < 0 || colXoa < 0) return 0;
+  var vals = sh.getRange(2, 1, lastRow - 1, headers.length).getValues();
+  var purged = 0;
+  for (var i = 0; i < vals.length; i++) {
+    var isDel = vals[i][colXoa] === true || String(vals[i][colXoa]).toUpperCase() === "TRUE";
+    if (isDel) continue;
+    var ms = notifDateTimeMs_(vals[i][colTao]);
+    if (ms > 0 && ms <= cutoffMs) {
+      sh.getRange(i + 2, colXoa + 1).setValue(true);
+      purged++;
+    }
+  }
+  return purged;
+}
+
 /** Chạy tự động mỗi sáng qua Time-driven Trigger của Google Apps Script. */
 function runDailyNotificationDigestTrigger() {
   var settings = getNotificationSettings_();
+  try {
+    purgeExpiredSystemNotifs_(settings && settings.system && settings.system.retention_days);
+  } catch (ePurge) {}
   if (!settings.email_digest || !settings.email_digest.enabled) return { ok: true, skipped: "disabled" };
 
   var includeUpcoming = !!settings.email_digest.include_upcoming;

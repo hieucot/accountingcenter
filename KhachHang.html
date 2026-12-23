@@ -4617,7 +4617,7 @@
     renderDetail();
   }
 
-  function openDetail(ma, startEdit, initialTab, khId) {
+  function openDetail(ma, startEdit, initialTab, khId, initialTkFilter) {
     var wantId = String(khId || "").trim();
     var wantMaUpper = normMaKh_(ma);
     S.creatingNew = false;
@@ -4627,6 +4627,11 @@
     S.gd = {};
     S.detail = null;
     S.tab = initialTab ? String(initialTab) : (startEdit ? "info" : "taikhoan");
+    if (initialTkFilter) {
+      TK_FILTER = String(initialTkFilter).toUpperCase();
+    } else if (S.tab === "taikhoan") {
+      TK_FILTER = "ALL";
+    }
     $("kh-list").hidden = true;
     $("kh-detail").hidden = false;
     syncCreatingTabsLock();
@@ -9745,10 +9750,19 @@
       }
     },
     openDetail: openDetail,
-    openCustomer: function (ma, initialTab) {
+    openCustomer: function (ma, initialTab, tkFilter) {
       if (!ma) return;
+      var tabStr = initialTab ? String(initialTab) : "";
+      var tkStr = tkFilter ? String(tkFilter).toUpperCase() : "";
+      var pageEl = $("page-khach-hang");
+      if (pageEl && pageEl.classList.contains("active")) {
+        if (typeof switchKhMainTab === "function") switchKhMainTab("list");
+        openDetail(ma, false, tabStr, "", tkStr);
+        return;
+      }
       S.pendingOpenMa = ma;
-      S.pendingOpenTab = initialTab ? String(initialTab) : "";
+      S.pendingOpenTab = tabStr;
+      S.pendingOpenTkFilter = tkStr;
       if (typeof showPage === "function") showPage("khach-hang");
     },
     onShow: function () {
@@ -9759,9 +9773,11 @@
       if (S.pendingOpenMa) {
         var pMa = S.pendingOpenMa;
         var pTab = S.pendingOpenTab || "";
+        var pTk = S.pendingOpenTkFilter || "";
         S.pendingOpenMa = "";
         S.pendingOpenTab = "";
-        openDetail(pMa, false, pTab);
+        S.pendingOpenTkFilter = "";
+        openDetail(pMa, false, pTab, "", pTk);
         return;
       }
       if (!S.ma) backToList();

@@ -9,7 +9,7 @@
     </div>
     <div class="notif-head-actions">
       <div class="seg seg-sm" id="notif-admin-scope" hidden role="tablist" aria-label="Phạm vi xem thông báo">
-        <button type="button" class="active" data-scope="ALL" onclick="AC_NOTIF.setScope('ALL')">Toàn công ty</button>
+        <button type="button" class="active" data-scope="ALL" onclick="AC_NOTIF.setScope('ALL')">Hệ thống</button>
         <button type="button" data-scope="MINE" onclick="AC_NOTIF.setScope('MINE')">Của tôi</button>
       </div>
       <button type="button" class="btn btn-outline btn-sm" id="notif-btn-mark-all" onclick="AC_NOTIF.markAllRead()" title="Đánh dấu tất cả là đã đọc">
@@ -31,7 +31,7 @@
     <button type="button" class="kpi-cell notif-kpi-btn" data-kpi-filter="OVERDUE" aria-pressed="false" onclick="AC_NOTIF.quickKpiFilter('OVERDUE')">
       <span class="kpi-label">Quá hạn</span>
       <div class="kpi-val neg" id="notif-kpi-overdue">0</div>
-      <div class="kpi-delta"><span class="muted">Cần xử lý ngay</span></div>
+      <div class="kpi-delta"><span class="muted">Cần chú ý ngay</span></div>
     </button>
     <button type="button" class="kpi-cell notif-kpi-btn" data-kpi-filter="URGENT" aria-pressed="false" onclick="AC_NOTIF.quickKpiFilter('URGENT')">
       <span class="kpi-label">Khẩn cấp</span>
@@ -43,23 +43,10 @@
       <div class="kpi-val" id="notif-kpi-upcoming">0</div>
       <div class="kpi-delta"><span class="muted">Trong ngưỡng cảnh báo</span></div>
     </button>
-    <button type="button" class="kpi-cell notif-kpi-btn" data-kpi-filter="RESOLVED" aria-pressed="false" onclick="AC_NOTIF.quickKpiFilter('RESOLVED')">
-      <span class="kpi-label">Đã xử lý</span>
-      <div class="kpi-val pos" id="notif-kpi-resolved">0</div>
-      <div class="kpi-delta"><span class="muted" id="notif-kpi-snoozed-sub">Tạm ẩn: 0</span></div>
-    </button>
-  </div>
-
-  <!-- TAB TRẠNG THÁI -->
-  <div class="detail-tabs notif-status-tabs" role="tablist">
-    <button type="button" class="detail-tab active" role="tab" aria-selected="true" data-st="ACTIVE" onclick="AC_NOTIF.setStatusTab('ACTIVE')">
-      Cần xử lý <span class="notif-tab-cnt" id="notif-cnt-active">0</span>
-    </button>
-    <button type="button" class="detail-tab" role="tab" aria-selected="false" data-st="SNOOZED" onclick="AC_NOTIF.setStatusTab('SNOOZED')">
-      Tạm ẩn <span class="notif-tab-cnt" id="notif-cnt-snoozed">0</span>
-    </button>
-    <button type="button" class="detail-tab" role="tab" aria-selected="false" data-st="RESOLVED" onclick="AC_NOTIF.setStatusTab('RESOLVED')">
-      Đã xử lý <span class="notif-tab-cnt" id="notif-cnt-resolved">0</span>
+    <button type="button" class="kpi-cell notif-kpi-btn" data-kpi-filter="UNREAD" aria-pressed="false" onclick="AC_NOTIF.quickKpiFilter('UNREAD')">
+      <span class="kpi-label">Chưa đọc</span>
+      <div class="kpi-val" id="notif-kpi-unread">0</div>
+      <div class="kpi-delta"><span class="muted" id="notif-kpi-snoozed-sub">Đang tạm ẩn: 0</span></div>
     </button>
   </div>
 
@@ -69,13 +56,18 @@
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
       <input type="search" id="notif-q" placeholder="Tìm khách hàng, MST, CKS, nội dung…" oninput="AC_NOTIF.applyFilters()" />
     </div>
+    <select id="notif-view-mode" class="notif-ctrl notif-f-desktop" onchange="AC_NOTIF.applyFilters()" aria-label="Chế độ hiển thị">
+      <option value="ALL">Đang hiển thị</option>
+      <option value="UNREAD">Chưa đọc</option>
+      <option value="SNOOZED">Đang tạm ẩn</option>
+    </select>
     <select id="notif-cat" class="notif-ctrl notif-f-desktop" onchange="AC_NOTIF.applyFilters()" aria-label="Lọc theo phân nhóm">
       <option value="ALL">Tất cả phân nhóm</option>
       <option value="ACCOUNT_EXPIRY">Chữ ký số &amp; Phần mềm</option>
       <option value="TAX_DEADLINE">Kê khai thuế định kỳ</option>
       <option value="CONTRACT_EXPIRY">Hợp đồng &amp; Biểu phí</option>
       <option value="DEBT_OVERDUE">Công nợ quá hạn</option>
-      <option value="PENDING_PAYOUT">Chờ chi trả (Hoa hồng / Chi phí)</option>
+      <option value="PENDING_PAYOUT">Chi phí chờ chi</option>
       <option value="TASK_EVENT">Công việc</option>
     </select>
     <select id="notif-sev" class="notif-ctrl notif-f-desktop" onchange="AC_NOTIF.applyFilters()" aria-label="Lọc theo mức độ">
@@ -102,9 +94,54 @@
   <!-- DẢI CHIP LỌC ĐANG ÁP DỤNG (SHADCN) -->
   <div id="notif-active-chips" class="sc-filter-chips" hidden aria-label="Bộ lọc thông báo đang áp dụng"></div>
 
-  <!-- DANH SÁCH THÔNG BÁO -->
-  <div id="notif-list" class="notif-list">
-    <div class="notif-empty-card">Đang tải thông báo…</div>
+  <!-- THANH THAO TÁC HÀNG LOẠT (BULK ACTION BAR) -->
+  <div id="notif-bulk-bar" class="notif-bulk-bar" hidden role="region" aria-label="Thao tác hàng loạt thông báo">
+    <div class="notif-bulk-left">
+      <span id="notif-bulk-count">Đã chọn <strong>0</strong> mục</span>
+      <button type="button" class="btn btn-outline btn-xs" id="notif-bulk-select-all-btn" hidden onclick="AC_NOTIF.selectAllFiltered()">Chọn tất cả</button>
+      <button type="button" class="btn btn-outline btn-xs" onclick="AC_NOTIF.clearSelection()">Bỏ chọn</button>
+    </div>
+    <div class="notif-bulk-right" id="notif-bulk-actions-active">
+      <button type="button" class="btn btn-outline btn-sm" onclick="AC_NOTIF.bulkMarkRead()">Đánh dấu đã đọc</button>
+      <div class="notif-bulk-snooze-wrap">
+        <select id="notif-bulk-snooze-days" class="notif-bulk-snooze-sel" aria-label="Số ngày tạm ẩn">
+          <option value="3">3 ngày</option>
+          <option value="7" selected>7 ngày</option>
+          <option value="14">14 ngày</option>
+          <option value="30">30 ngày</option>
+        </select>
+        <button type="button" class="notif-bulk-snooze-btn" onclick="AC_NOTIF.bulkUpdateState('SNOOZE')">Tạm ẩn</button>
+      </div>
+    </div>
+    <div class="notif-bulk-right" id="notif-bulk-actions-restore" hidden>
+      <button type="button" class="btn btn-primary btn-sm" onclick="AC_NOTIF.bulkUpdateState('UNRESOLVE')">Hiện lại cảnh báo</button>
+    </div>
+  </div>
+
+  <!-- BẢNG SHADCN DATATABLE & PHÂN TRANG -->
+  <div class="card table-card" id="notif-table-card">
+    <div class="table-wrap sc-dt-wrap sc-table-desktop">
+      <table class="data sc-dt" id="notif-table">
+        <thead>
+          <tr>
+            <th style="width:40px;text-align:center">
+              <input type="checkbox" id="notif-chk-all" class="notif-chk" onchange="AC_NOTIF.toggleSelectPage(this.checked)" aria-label="Chọn tất cả thông báo trên trang" />
+            </th>
+            <th style="width:110px">Mức độ</th>
+            <th style="width:146px">Phân nhóm</th>
+            <th>Nội dung / Khách hàng</th>
+            <th style="width:140px">Phụ trách</th>
+            <th style="width:126px">Hạn / Trạng thái</th>
+            <th style="width:170px;text-align:right">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="notif-table-body">
+          <tr><td colspan="7" style="text-align:center;color:var(--muted-foreground);padding:2rem">Đang tải thông báo…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="notif-mobile-list" class="sc-mobile-list"></div>
+    <div class="pager" id="notif-pager"></div>
   </div>
 
   <!-- MOBILE FILTER BOTTOM SHEET (SHADCN .sc-sheet ĐỒNG BỘ KhachHang.html) -->
@@ -119,6 +156,14 @@
     </div>
     <div class="sc-sheet-body">
       <div class="sc-sheet-field">
+        <label for="notif-mf-view">Chế độ hiển thị</label>
+        <select id="notif-mf-view">
+          <option value="ALL">Đang hiển thị</option>
+          <option value="UNREAD">Chưa đọc</option>
+          <option value="SNOOZED">Đang tạm ẩn</option>
+        </select>
+      </div>
+      <div class="sc-sheet-field">
         <label for="notif-mf-cat">Phân nhóm</label>
         <select id="notif-mf-cat">
           <option value="ALL">Tất cả phân nhóm</option>
@@ -126,7 +171,7 @@
           <option value="TAX_DEADLINE">Kê khai thuế định kỳ</option>
           <option value="CONTRACT_EXPIRY">Hợp đồng &amp; Biểu phí</option>
           <option value="DEBT_OVERDUE">Công nợ quá hạn</option>
-          <option value="PENDING_PAYOUT">Chờ chi trả (Hoa hồng / Chi phí)</option>
+          <option value="PENDING_PAYOUT">Chi phí chờ chi</option>
           <option value="TASK_EVENT">Công việc</option>
         </select>
       </div>
@@ -151,47 +196,6 @@
       <button type="button" class="btn btn-outline" onclick="AC_NOTIF.resetMobileFilterSheet()">Đặt lại</button>
       <button type="button" class="btn btn-primary" onclick="AC_NOTIF.applyMobileFilterSheet()">Áp dụng</button>
     </div>
-  </div>
-</div>
-
-<!-- MODAL CHECKLIST KÊ KHAI THUẾ THEO TỪNG KHÁCH HÀNG -->
-<div id="notif-tax-bg" class="ui-dialog-bg" hidden onclick="AC_NOTIF.closeTaxChecklist()" style="z-index:1550"></div>
-<div id="notif-tax-modal" class="ui-dialog notif-tax-dialog" hidden role="dialog" aria-modal="true" style="z-index:1551">
-  <div class="ui-dialog-head">
-    <div style="min-width:0">
-      <h3 id="notif-tax-title">Checklist kê khai thuế</h3>
-      <div id="notif-tax-sub" style="font-size:12.5px;color:var(--muted-foreground);margin-top:2px"></div>
-    </div>
-    <button type="button" class="ui-dialog-close" onclick="AC_NOTIF.closeTaxChecklist()" aria-label="Đóng">
-      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-    </button>
-  </div>
-  <div class="ui-dialog-body notif-tax-body">
-    <div class="notif-tax-progress-wrap">
-      <div class="notif-progress-track">
-        <div class="notif-progress-fill" id="notif-tax-bar" style="width:0%"></div>
-      </div>
-      <div class="notif-tax-progress-meta">
-        <span id="notif-tax-prog-label">0/0 khách hàng đã nộp</span>
-        <span id="notif-tax-due-label"></span>
-      </div>
-    </div>
-    <div class="notif-tax-toolbar">
-      <div class="table-search" style="flex:1;min-width:180px">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-        <input type="search" id="notif-tax-q" placeholder="Tìm mã KH, tên công ty, MST, NV…" oninput="AC_NOTIF.renderTaxChecklistRows()" />
-      </div>
-      <div class="seg seg-sm" id="notif-tax-seg">
-        <button type="button" class="active" data-tfilter="ALL" onclick="AC_NOTIF.setTaxFilter('ALL')">Tất cả</button>
-        <button type="button" data-tfilter="PENDING" onclick="AC_NOTIF.setTaxFilter('PENDING')">Chưa nộp</button>
-        <button type="button" data-tfilter="DONE" onclick="AC_NOTIF.setTaxFilter('DONE')">Đã nộp</button>
-      </div>
-    </div>
-    <div id="notif-tax-rows" class="notif-tax-rows"></div>
-  </div>
-  <div class="ui-dialog-foot notif-tax-foot">
-    <button type="button" class="btn btn-outline btn-sm" id="notif-tax-bulk-btn" onclick="AC_NOTIF.bulkResolveTaxFiltered()">Xác nhận đã nộp toàn bộ KH chưa nộp đang lọc</button>
-    <button type="button" class="btn btn-primary btn-sm" onclick="AC_NOTIF.closeTaxChecklist()">Đóng</button>
   </div>
 </div>
 
@@ -245,7 +249,7 @@
         </label>
         <label class="notif-cfg-check">
           <input type="checkbox" id="ncfg-email-admin-all" />
-          <span>Tài khoản Admin nhận bản tổng hợp toàn công ty</span>
+          <span>Tài khoản Admin nhận bản tổng hợp hệ thống</span>
         </label>
         <div class="notif-cfg-trigger-note" id="ncfg-trigger-status"></div>
       </div>
@@ -262,7 +266,7 @@ window.AC_NOTIF = (function () {
   var NOTIF_TABLES = [
     "DB_THONG_BAO", "DB_THONG_BAO_STATE", "DB_TAI_KHOAN_KH",
     "DB_KHACH_HANG", "DB_PHI_DV", "DB_GIAO_DICH",
-    "DB_HOA_HONG", "DB_CHI_PHI", "DB_PHAN_CONG"
+    "DB_CHI_PHI", "DB_PHAN_CONG"
   ];
 
   var S = {
@@ -272,15 +276,19 @@ window.AC_NOTIF = (function () {
     inflightScope: "",
     scope: "ALL",
     isAdmin: false,
-    statusTab: "ACTIVE",
+    viewMode: "ALL",
     popTab: "ALL",
+    popLimit: 10,
+    _openPopMenuId: "",
     category: "ALL",
     severity: "ALL",
     staff: "ALL",
     q: "",
+    page: 1,
+    pageSize: 20,
+    selectedIds: Object.create(null),
+    _bulkBusy: false,
     data: null,
-    activeTaxPeriod: "",
-    taxFilter: "ALL",
     routeHandlers: {},
     mutUnsub: null,
     silentTimer: null,
@@ -291,6 +299,7 @@ window.AC_NOTIF = (function () {
     _readSeq: 0,
     _prefetchScopeTimer: null,
     _localReadIds: Object.create(null),
+    _localDismissedIds: Object.create(null),
     _mutatingIds: Object.create(null)
   };
 
@@ -339,7 +348,7 @@ window.AC_NOTIF = (function () {
     { value: "TAX_DEADLINE", label: "Kê khai thuế định kỳ" },
     { value: "CONTRACT_EXPIRY", label: "Hợp đồng & Biểu phí" },
     { value: "DEBT_OVERDUE", label: "Công nợ quá hạn", requireDebtPerm: true },
-    { value: "PENDING_PAYOUT", label: "Chờ chi trả (Hoa hồng / Chi phí)" },
+    { value: "PENDING_PAYOUT", label: "Chi phí chờ chi" },
     { value: "TASK_EVENT", label: "Công việc" }
   ];
 
@@ -348,7 +357,7 @@ window.AC_NOTIF = (function () {
     TAX_DEADLINE:   { label: "Kê khai thuế", short: "Kê khai thuế" },
     CONTRACT_EXPIRY:{ label: "Hợp đồng & Biểu phí", short: "Hợp đồng" },
     DEBT_OVERDUE:   { label: "Công nợ quá hạn", short: "Công nợ" },
-    PENDING_PAYOUT: { label: "Chờ chi trả", short: "Chờ chi trả" },
+    PENDING_PAYOUT: { label: "Chi phí chờ chi", short: "Chi phí chờ chi" },
     TASK_EVENT:     { label: "Công việc", short: "Công việc" }
   };
 
@@ -369,11 +378,49 @@ window.AC_NOTIF = (function () {
     return String(s == null ? "" : s).toLowerCase();
   }
 
+  function fmtRelativeTime_(ms, fallbackDate) {
+    var t = Number(ms || 0);
+    if (!t && fallbackDate) {
+      var s = String(fallbackDate).trim();
+      var m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m) t = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 8, 0, 0).getTime();
+      else { var p = Date.parse(s); if (!isNaN(p)) t = p; }
+    }
+    if (!t || isNaN(t)) return "";
+    var diffSec = Math.floor((Date.now() - t) / 1000);
+    if (diffSec < 60) return "Vừa xong";
+    var diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return diffMin + " phút trước";
+    var diffHour = Math.floor(diffMin / 60);
+    if (diffHour < 24) return diffHour + " giờ trước";
+    var diffDay = Math.floor(diffHour / 24);
+    if (diffDay < 7) return diffDay + " ngày trước";
+    if (diffDay < 30) return Math.floor(diffDay / 7) + " tuần trước";
+    if (diffDay < 365) return Math.floor(diffDay / 30) + " tháng trước";
+    return Math.floor(diffDay / 365) + " năm trước";
+  }
+
+  function fmtFullTimeTitle_(ms) {
+    var t = Number(ms || 0);
+    if (!t || isNaN(t)) return "";
+    var d = new Date(t);
+    var p = function (n) { return n < 10 ? "0" + n : String(n); };
+    return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  function buildRelTimeHtml_(it) {
+    if (!it) return "";
+    var label = fmtRelativeTime_(it.sent_at_ms, it.due_date);
+    if (!label) return "";
+    var title = fmtFullTimeTitle_(it.sent_at_ms);
+    return '<div class="notif-rel-time"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + esc(label) + '</div>';
+  }
+
   function canViewDebt_() {
     if (S.data && typeof S.data.can_view_debt === "boolean") return S.data.can_view_debt;
     if (S.isAdmin) return true;
     if (!window.AppUtils || typeof AppUtils.can !== "function") return false;
-    return AppUtils.can("cong_no", "view") || AppUtils.can("thu_no", "view") || AppUtils.can("bieu_phi", "view");
+    return AppUtils.can("cong_no", "view") || AppUtils.can("thu_no", "view");
   }
 
   function canViewCustomer_() {
@@ -384,7 +431,7 @@ window.AC_NOTIF = (function () {
   }
 
   function syncCategoryFilterOptions_() {
-    var allowDebt = canViewDebt_();
+    var allowDebt = canViewDebt_() && S.scope === "MINE";
     var html = CAT_OPTIONS.filter(function (opt) {
       return !opt.requireDebtPerm || allowDebt;
     }).map(function (opt) {
@@ -424,7 +471,6 @@ window.AC_NOTIF = (function () {
   }
 
   function sevBadgeHtml(it) {
-    if (it.status === "RESOLVED") return '<span class="pill pill-ok">Đã xử lý</span>';
     if (it.status === "SNOOZED") {
       var untilTxt = it.snooze_until && window.AppUtils ? AppUtils.fmtDateVN(it.snooze_until) : (it.snooze_until || "");
       return '<span class="pill pill-mute">Tạm ẩn đến ' + esc(untilTxt) + '</span>';
@@ -505,6 +551,10 @@ window.AC_NOTIF = (function () {
     document.addEventListener("click", function (e) {
       var pop = $("topbar-notif-popover");
       if (!pop || pop.hidden) return;
+      if (S._openPopMenuId && (!e.target || !e.target.closest || !e.target.closest(".notif-pop-more-wrap"))) {
+        S._openPopMenuId = "";
+        renderPopoverList_();
+      }
       var wrap = $("topbar-notif-wrap");
       var mBtn = $("btn-mobile-notif");
       if (pop.contains(e.target) || (wrap && wrap.contains(e.target)) || (mBtn && mBtn.contains(e.target))) return;
@@ -512,9 +562,13 @@ window.AC_NOTIF = (function () {
     });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
+        if (S._openPopMenuId) {
+          S._openPopMenuId = "";
+          renderPopoverList_();
+          return;
+        }
         closePopover();
         if ($("notif-m-filter-sheet") && !$("notif-m-filter-sheet").hidden) closeMobileFilterSheet();
-        if ($("notif-tax-modal") && !$("notif-tax-modal").hidden) closeTaxChecklist();
         if ($("notif-settings-modal") && !$("notif-settings-modal").hidden) closeSettings();
       }
     });
@@ -522,8 +576,9 @@ window.AC_NOTIF = (function () {
       S.mutUnsub = AppQuery.onMutation(function (tables, meta) {
         if (!window.AppUtils || !AppUtils.getUser()) return;
         if (S._selfMutating > 0) return;
-        var hasNotif = meta && Array.isArray(meta.prefixes) && meta.prefixes.indexOf("notif:") >= 0;
-        if (!hasNotif) return;
+        var hasNotifPrefix = meta && Array.isArray(meta.prefixes) && meta.prefixes.indexOf("notif:") >= 0;
+        var hasNotifTable = Array.isArray(tables) && tables.some(function (t) { return NOTIF_TABLES.indexOf(t) >= 0; });
+        if (!hasNotifPrefix && !hasNotifTable) return;
         clearTimeout(S.silentTimer);
         S.silentTimer = setTimeout(function () { refresh(true, true); }, 450);
       });
@@ -540,16 +595,30 @@ window.AC_NOTIF = (function () {
     opts = opts || {};
     var overlaid = false;
     if (Array.isArray(res.items)) {
+      if (S.scope === "MINE" && Object.keys(S._localDismissedIds).length) {
+        var serverIdMap = Object.create(null);
+        res.items.forEach(function (it) { if (it && it.id) serverIdMap[it.id] = true; });
+        Object.keys(S._localDismissedIds).forEach(function (did) {
+          var dEntry = S._localDismissedIds[did];
+          if (!serverIdMap[did] && !opts.fromCache && dEntry && dEntry.confirmed && opts.startedReadSeq >= dEntry.token) {
+            delete S._localDismissedIds[did];
+          }
+        });
+        var beforeLen = res.items.length;
+        res.items = res.items.filter(function (it) { return !(it && it.id && S._localDismissedIds[it.id]); });
+        if (res.items.length !== beforeLen) overlaid = true;
+      }
       res.items.forEach(function (it) {
         if (!it || !it.id) return;
         var localEntry = S._localReadIds[it.id];
         if (localEntry) {
-          if (it.is_read) {
+          var wantRead = localEntry.read !== false;
+          if (!!it.is_read === wantRead) {
             if (!opts.fromCache && localEntry.confirmed && opts.startedReadSeq >= localEntry.token) {
               delete S._localReadIds[it.id];
             }
           } else {
-            it.is_read = true;
+            it.is_read = wantRead;
             overlaid = true;
           }
         }
@@ -689,17 +758,20 @@ window.AC_NOTIF = (function () {
     S.initialized = false;
     S.isAdmin = false;
     S.scope = "ALL";
-    S.statusTab = "ACTIVE";
+    S.viewMode = "ALL";
     S.popTab = "ALL";
+    S.popLimit = 10;
+    S._openPopMenuId = "";
     S.category = "ALL";
     S.severity = "ALL";
     S.staff = "ALL";
     S.q = "";
-    S.activeTaxPeriod = "";
-    S.taxFilter = "ALL";
+    S.page = 1;
+    S.selectedIds = Object.create(null);
     S._selfMutating = 0;
     S._markingAllRead = false;
     S._localReadIds = Object.create(null);
+    S._localDismissedIds = Object.create(null);
     S._mutatingIds = Object.create(null);
     if ($("notif-q")) $("notif-q").value = "";
     document.querySelectorAll("#topbar-notif-popover [data-poptab]").forEach(function (b) {
@@ -707,7 +779,6 @@ window.AC_NOTIF = (function () {
     });
     closePopover();
     closeMobileFilterSheet();
-    closeTaxChecklist();
     closeSettings();
     syncCategoryFilterOptions_();
     syncScopeButtons_();
@@ -756,6 +827,8 @@ window.AC_NOTIF = (function () {
     if (!S.isAdmin) next = "MINE";
     if (S.scope === next && S.data && S.data.scope === next) return;
     S.scope = next;
+    S.popLimit = 10;
+    S._openPopMenuId = "";
     S._scopeSeq++;
     persistScope_(next);
     if (S.scope === "MINE") {
@@ -763,6 +836,7 @@ window.AC_NOTIF = (function () {
       if ($("notif-staff")) $("notif-staff").value = "ALL";
       if ($("notif-mf-staff")) $("notif-mf-staff").value = "ALL";
     }
+    syncCategoryFilterOptions_();
     syncScopeButtons_();
     syncFilterControls_();
 
@@ -783,9 +857,9 @@ window.AC_NOTIF = (function () {
     var activeTotal = summary ? (summary.total_active || 0) : 0;
     var activeUrgent = summary ? ((summary.overdue_count || 0) + (summary.urgent_count || 0)) : 0;
 
-    // 1. Chuông Topbar & Mobile: chỉ đếm unread_count; chỉ bật màu đỏ khi còn mục CHƯA ĐỌC mức OVERDUE/URGENT
+    // 1. Chuông Topbar, Mobile & Sidebar (#nav-notif-badge): đồng bộ đếm unread_count và hiển thị badge đỏ
     var bellTxt = unread > 99 ? "99+" : String(unread);
-    ["topbar-notif-badge", "mobile-notif-badge"].forEach(function (id) {
+    ["topbar-notif-badge", "mobile-notif-badge", "nav-notif-badge"].forEach(function (id) {
       var el = $(id);
       if (!el) return;
       el.hidden = unread <= 0;
@@ -793,15 +867,14 @@ window.AC_NOTIF = (function () {
       el.classList.toggle("is-urgent", unread > 0 && unreadUrgent > 0);
     });
 
-    // 2. Sidebar (#nav-notif-badge) & Tab thứ 4 Tổng quan (#dash-alerts-badge): đếm total_active
+    // 2. Tab thứ 4 Tổng quan (#dash-alerts-badge): đếm total_active
     var activeTxt = activeTotal > 99 ? "99+" : String(activeTotal);
-    ["nav-notif-badge", "dash-alerts-badge"].forEach(function (id) {
-      var el = $(id);
-      if (!el) return;
-      el.hidden = activeTotal <= 0;
-      el.textContent = activeTxt;
-      el.classList.toggle("is-urgent", activeUrgent > 0);
-    });
+    var dashEl = $("dash-alerts-badge");
+    if (dashEl) {
+      dashEl.hidden = activeTotal <= 0;
+      dashEl.textContent = activeTxt;
+      dashEl.classList.toggle("is-urgent", activeUrgent > 0);
+    }
   }
 
   function syncAllViews_() {
@@ -818,9 +891,6 @@ window.AC_NOTIF = (function () {
     var page = $("page-thong-bao");
     if (page && page.classList.contains("active")) {
       renderCenterPage_();
-    }
-    if (S.activeTaxPeriod && $("notif-tax-modal") && !$("notif-tax-modal").hidden) {
-      renderTaxChecklistModal_();
     }
   }
 
@@ -878,42 +948,18 @@ window.AC_NOTIF = (function () {
     }
 
     var taxProgressHtml = "";
-    if (it.is_tax_group) {
-      var pct = it.total_count > 0 ? Math.round((it.done_count / it.total_count) * 100) : 0;
-      taxProgressHtml =
-        '<div class="notif-card-progress">' +
-          '<div class="notif-progress-track"><div class="notif-progress-fill" style="width:' + pct + '%"></div></div>' +
-          '<div class="notif-card-progress-txt">' +
-            '<span>Đã nộp <strong>' + it.done_count + '/' + it.total_count + '</strong> khách hàng</span>' +
-            '<span>' + pct + '%</span>' +
-          '</div>' +
-        '</div>';
-    }
-
     var traceHtml = "";
-    if (it.status === "RESOLVED" && (it.resolved_by || it.resolved_at)) {
-      traceHtml = '<div class="notif-trace">Đã xử lý bởi <strong>' + esc(it.resolved_by || "Hệ thống") + '</strong>' +
-        (it.resolved_at ? (' - ' + esc(it.resolved_at)) : '') +
-        (it.resolved_note ? (' (' + esc(it.resolved_note) + ')') : '') + '</div>';
-    } else if (it.status === "SNOOZED" && it.snooze_until) {
+    if (it.status === "SNOOZED" && it.snooze_until) {
       var snD = window.AppUtils ? AppUtils.fmtDateVN(it.snooze_until) : it.snooze_until;
       traceHtml = '<div class="notif-trace">Tạm ẩn nhắc lại đến <strong>' + esc(snD) + '</strong>' +
         (it.resolved_by ? (' - Bởi ' + esc(it.resolved_by)) : '') + '</div>';
     }
 
-    var actionsHtml = "";
-    if (it.is_tax_group) {
-      actionsHtml += '<button type="button" class="btn btn-primary btn-sm" onclick="AC_NOTIF.handleItemClick(\'' + safeId + '\')">Mở checklist (' + it.pending_count + ' chưa nộp)</button>';
+    var actionsHtml = '<button type="button" class="btn btn-outline btn-sm" onclick="AC_NOTIF.handleItemClick(\'' + safeId + '\')">Xem chi tiết</button>';
+    if (it.status === "ACTIVE") {
+      actionsHtml += '<button type="button" class="btn btn-outline btn-sm" title="Tạm ẩn và nhắc lại sau 7 ngày" onclick="AC_NOTIF.quickSnooze(\'' + safeId + '\', 7, event)">Ẩn 7N</button>';
     } else {
-      actionsHtml += '<button type="button" class="btn btn-outline btn-sm" onclick="AC_NOTIF.handleItemClick(\'' + safeId + '\')">Mở chi tiết</button>';
-      if (it.status === "ACTIVE") {
-        actionsHtml += '<button type="button" class="btn btn-primary btn-sm" onclick="AC_NOTIF.quickResolve(\'' + safeId + '\', event)">Đã xử lý</button>';
-        if (!compactMode) {
-          actionsHtml += '<button type="button" class="btn btn-outline btn-sm" title="Tạm ẩn và nhắc lại sau 7 ngày" onclick="AC_NOTIF.quickSnooze(\'' + safeId + '\', 7, event)">Nhắc sau 7N</button>';
-        }
-      } else {
-        actionsHtml += '<button type="button" class="btn btn-outline btn-sm" onclick="AC_NOTIF.undoState(\'' + safeId + '\', event)">Hoàn tác</button>';
-      }
+      actionsHtml += '<button type="button" class="btn btn-outline btn-sm" onclick="AC_NOTIF.undoState(\'' + safeId + '\', event)">Hiện lại</button>';
     }
 
     return '<article class="notif-item-card' + (!it.is_read && it.status === "ACTIVE" ? ' is-unread' : '') + '">' +
@@ -928,6 +974,7 @@ window.AC_NOTIF = (function () {
           '<h3 class="notif-item-title">' + esc(it.title) + '</h3>' +
           '<div class="notif-item-sub">' + esc(it.subtitle) + '</div>' +
           (metaChips.length ? '<div class="notif-meta-row">' + metaChips.join("") + '</div>' : '') +
+          buildRelTimeHtml_(it) +
           taxProgressHtml +
           traceHtml +
         '</div>' +
@@ -950,13 +997,13 @@ window.AC_NOTIF = (function () {
 
     var scopeToggleHtml = S.isAdmin
       ? '<div class="dash-alerts-scope" id="dash-alerts-scope-wrap" role="group" aria-label="Phạm vi cảnh báo">' +
-          '<button type="button"' + (S.scope === "ALL" ? ' class="active"' : '') + ' data-scope="ALL" onclick="AC_NOTIF.setScope(\'ALL\')">Toàn CT</button>' +
+          '<button type="button"' + (S.scope === "ALL" ? ' class="active"' : '') + ' data-scope="ALL" onclick="AC_NOTIF.setScope(\'ALL\')">Hệ thống</button>' +
           '<button type="button"' + (S.scope === "MINE" ? ' class="active"' : '') + ' data-scope="MINE" onclick="AC_NOTIF.setScope(\'MINE\')">Của tôi</button>' +
         '</div>'
       : '';
 
     var scopeDesc = S.isAdmin
-      ? (S.scope === "MINE" ? "Đang xem cảnh báo thuộc khách hàng & công việc của bạn" : "Đang xem cảnh báo toàn công ty")
+      ? (S.scope === "MINE" ? "Đang xem cảnh báo thuộc khách hàng & công việc của bạn" : "Đang xem cảnh báo hệ thống")
       : "Nhấn vào từng thông báo để mở chi tiết và tự động đánh dấu đã đọc";
 
     var headActionsHtml =
@@ -1022,7 +1069,7 @@ window.AC_NOTIF = (function () {
         title: "Không có cảnh báo nào cần chú ý",
         desc: S.scope === "MINE"
           ? "Chữ ký số, lịch kê khai thuế, hợp đồng và công nợ do bạn phụ trách hiện đều ổn định."
-          : "Chữ ký số, lịch kê khai thuế, hợp đồng và công nợ toàn công ty hiện đều ổn định.",
+          : "Chữ ký số, lịch kê khai thuế và hợp đồng hệ thống hiện đều ổn định.",
         actionHtml: '<button type="button" class="btn btn-outline btn-sm" onclick="AC_NOTIF.openCenter()">Xem lịch sử tại Trung tâm Thông báo</button>'
       });
     } else {
@@ -1062,8 +1109,10 @@ window.AC_NOTIF = (function () {
     if (!pop) return;
     var willOpen = pop.hidden;
     pop.hidden = !willOpen;
+    S._openPopMenuId = "";
     setBellExpanded_(willOpen);
     if (willOpen) {
+      S.popLimit = 10;
       if (!S.data) {
         if ($("notif-pop-list")) $("notif-pop-list").innerHTML = '<div class="notif-pop-empty">Đang tải thông báo…</div>';
         refresh(false, true);
@@ -1076,14 +1125,29 @@ window.AC_NOTIF = (function () {
   function closePopover() {
     var pop = $("topbar-notif-popover");
     if (pop) pop.hidden = true;
+    S._openPopMenuId = "";
     setBellExpanded_(false);
   }
 
   function setPopTab(tab) {
     S.popTab = tab || "ALL";
+    S.popLimit = 10;
+    S._openPopMenuId = "";
     document.querySelectorAll("#topbar-notif-popover [data-poptab]").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-poptab") === S.popTab);
     });
+    renderPopoverList_();
+  }
+
+  function showMorePopover(e) {
+    if (e) e.stopPropagation();
+    S.popLimit = (S.popLimit || 10) + 10;
+    renderPopoverList_();
+  }
+
+  function togglePopMenu(id, e) {
+    if (e) e.stopPropagation();
+    S._openPopMenuId = (S._openPopMenuId === id) ? "" : id;
     renderPopoverList_();
   }
 
@@ -1104,14 +1168,35 @@ window.AC_NOTIF = (function () {
     if (!items.length) {
       var msg = S.popTab === "UNREAD"
         ? "Không có thông báo chưa đọc"
-        : (S.popTab === "URGENT" ? "Không có mục khẩn cấp hoặc quá hạn" : "Không có cảnh báo nào cần xử lý");
+        : (S.popTab === "URGENT" ? "Không có mục khẩn cấp hoặc quá hạn" : "Không có thông báo nào");
       box.innerHTML = '<div class="notif-pop-empty">' + esc(msg) + '</div>';
       return;
     }
 
-    box.innerHTML = items.slice(0, 12).map(function (it) {
+    var limit = S.popLimit || 10;
+    var isPersonal = S.scope === "MINE";
+    var listHtml = items.slice(0, limit).map(function (it) {
       var safeId = esc(it.id).replace(/'/g, "\\'");
-      var pct = it.is_tax_group && it.total_count > 0 ? Math.round((it.done_count / it.total_count) * 100) : 0;
+      var menuOpen = isPersonal && S._openPopMenuId === it.id;
+      var moreHtml = isPersonal
+        ? '<div class="notif-pop-more-wrap" onclick="event.stopPropagation()">' +
+            '<button type="button" class="notif-pop-more-btn" title="Tùy chọn" aria-label="Tùy chọn thông báo" aria-expanded="' + (menuOpen ? 'true' : 'false') + '" onclick="AC_NOTIF.togglePopMenu(\'' + safeId + '\', event)">' +
+              '<svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>' +
+            '</button>' +
+            (menuOpen
+              ? '<div class="notif-pop-menu" role="menu">' +
+                  '<button type="button" class="notif-pop-menu-item" role="menuitem" onclick="AC_NOTIF.toggleItemRead(\'' + safeId + '\', event)">' +
+                    '<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="' + (it.is_read ? 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' : 'M5 13l4 4L19 7') + '"/></svg>' +
+                    '<span>' + (it.is_read ? 'Đánh dấu chưa đọc' : 'Đánh dấu đã đọc') + '</span>' +
+                  '</button>' +
+                  '<button type="button" class="notif-pop-menu-item is-danger" role="menuitem" onclick="AC_NOTIF.dismissItem(\'' + safeId + '\', event)">' +
+                    '<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>' +
+                    '<span>Xóa thông báo này</span>' +
+                  '</button>' +
+                '</div>'
+              : '') +
+          '</div>'
+        : '';
       return '<div class="notif-pop-item' + (!it.is_read ? ' is-unread' : '') + '" onclick="AC_NOTIF.handleItemClick(\'' + safeId + '\')">' +
         '<div class="notif-ico sev-' + esc(String(it.severity || "UPCOMING").toLowerCase()) + '">' + catIconSvg(it.category) + '</div>' +
         '<div class="notif-pop-content">' +
@@ -1121,24 +1206,24 @@ window.AC_NOTIF = (function () {
           '</div>' +
           '<div class="notif-pop-item-title">' + esc(it.title) + '</div>' +
           '<div class="notif-pop-item-sub">' + esc(it.subtitle) + '</div>' +
-          (it.is_tax_group
-            ? '<div class="notif-mini-prog"><div class="notif-progress-track"><div class="notif-progress-fill" style="width:' + pct + '%"></div></div></div>'
-            : '') +
+          buildRelTimeHtml_(it) +
         '</div>' +
-        (!it.is_tax_group
-          ? '<button type="button" class="icon-btn notif-quick-done" title="Đánh dấu đã xử lý" aria-label="Đã xử lý" onclick="AC_NOTIF.quickResolve(\'' + safeId + '\', event)">' +
-              '<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' +
-            '</button>'
-          : '') +
+        moreHtml +
       '</div>';
     }).join("");
+
+    var rem = items.length - limit;
+    var loadMoreHtml = rem > 0
+      ? '<button type="button" class="notif-pop-load-more" onclick="AC_NOTIF.showMorePopover(event)">Xem thêm (còn ' + rem + ' thông báo)</button>'
+      : '';
+    box.innerHTML = listHtml + loadMoreHtml;
   }
 
   /* ---------- TRUNG TÂM THÔNG BÁO (#page-thong-bao) ---------- */
   function openCenter(preset) {
     closePopover();
     if (preset && typeof preset === "object") {
-      if (preset.statusTab) S.statusTab = preset.statusTab;
+      if (preset.viewMode) S.viewMode = preset.viewMode;
       if (preset.category) S.category = preset.category;
       if (preset.severity) S.severity = preset.severity;
       if (typeof preset.q === "string") S.q = preset.q.trim().toLowerCase();
@@ -1154,8 +1239,12 @@ window.AC_NOTIF = (function () {
     syncScopeButtons_();
     syncFilterControls_();
     if (!S.data || (S.data.scope && S.data.scope !== S.scope)) {
-      var listEl = $("notif-list");
-      if (listEl) listEl.innerHTML = '<div class="notif-empty-card">Đang tải danh sách thông báo…</div>';
+      var tbody = $("notif-table-body");
+      if (tbody) {
+        tbody.innerHTML = window.AppUtils && AppUtils.skeletonRows
+          ? AppUtils.skeletonRows(7, 6)
+          : '<tr><td colspan="7" style="text-align:center;color:var(--muted-foreground);padding:2rem">Đang tải danh sách thông báo…</td></tr>';
+      }
       await refresh(false, false);
     } else {
       renderCenterPage_();
@@ -1163,21 +1252,16 @@ window.AC_NOTIF = (function () {
     }
   }
 
-  function setStatusTab(st) {
-    S.statusTab = st || "ACTIVE";
-    syncFilterControls_();
-    renderCenterList_();
-  }
-
   function quickKpiFilter(code) {
-    if (code === "RESOLVED") {
-      S.severity = "ALL";
-      S.statusTab = "RESOLVED";
+    S.page = 1;
+    S.selectedIds = Object.create(null);
+    if (code === "UNREAD") {
+      S.viewMode = (S.viewMode === "UNREAD") ? "ALL" : "UNREAD";
       syncFilterControls_();
       renderCenterList_();
       return;
     }
-    S.statusTab = "ACTIVE";
+    if (S.viewMode === "SNOOZED") S.viewMode = "ALL";
     S.severity = (S.severity === code) ? "ALL" : code;
     syncFilterControls_();
     renderCenterList_();
@@ -1186,6 +1270,7 @@ window.AC_NOTIF = (function () {
   /* ---------- BỘ LỌC SHADCN + MOBILE BOTTOM SHEET + ACTIVE CHIPS ---------- */
   function countActiveFilters_() {
     var cnt = 0;
+    if (S.viewMode !== "ALL") cnt++;
     if (S.category !== "ALL") cnt++;
     if (S.severity !== "ALL") cnt++;
     if (S.isAdmin && S.scope === "ALL" && S.staff !== "ALL") cnt++;
@@ -1196,23 +1281,17 @@ window.AC_NOTIF = (function () {
     if ($("notif-q") && $("notif-q").value.trim().toLowerCase() !== S.q) {
       $("notif-q").value = S.q;
     }
+    if ($("notif-view-mode")) $("notif-view-mode").value = S.viewMode;
     if ($("notif-cat")) $("notif-cat").value = S.category;
     if ($("notif-sev")) $("notif-sev").value = S.severity;
     if ($("notif-staff")) $("notif-staff").value = S.staff;
 
-    // Status tabs active + aria-selected
-    document.querySelectorAll("#page-thong-bao .notif-status-tabs [data-st]").forEach(function (b) {
-      var active = b.getAttribute("data-st") === S.statusTab;
-      b.classList.toggle("active", active);
-      b.setAttribute("aria-selected", active ? "true" : "false");
-    });
-
     // 4 KPI cards .is-active + aria-pressed
     document.querySelectorAll("#page-thong-bao .notif-kpi-btn[data-kpi-filter]").forEach(function (b) {
       var code = b.getAttribute("data-kpi-filter");
-      var isActive = code === "RESOLVED"
-        ? (S.statusTab === "RESOLVED")
-        : (S.statusTab === "ACTIVE" && S.severity === code);
+      var isActive = code === "UNREAD"
+        ? (S.viewMode === "UNREAD")
+        : (S.viewMode !== "SNOOZED" && S.severity === code);
       b.classList.toggle("is-active", isActive);
       b.setAttribute("aria-pressed", isActive ? "true" : "false");
     });
@@ -1238,6 +1317,11 @@ window.AC_NOTIF = (function () {
     var chips = [];
     if (S.q) {
       chips.push({ key: "q", label: 'Tìm: "' + S.q + '"' });
+    }
+    if (S.viewMode === "UNREAD") {
+      chips.push({ key: "view", label: "Chưa đọc" });
+    } else if (S.viewMode === "SNOOZED") {
+      chips.push({ key: "view", label: "Đang tạm ẩn" });
     }
     if (S.category !== "ALL") {
       var catLbl = (CAT_META[S.category] && CAT_META[S.category].label) || S.category;
@@ -1267,6 +1351,8 @@ window.AC_NOTIF = (function () {
     if (key === "q") {
       S.q = "";
       if ($("notif-q")) $("notif-q").value = "";
+    } else if (key === "view") {
+      S.viewMode = "ALL";
     } else if (key === "cat") {
       S.category = "ALL";
     } else if (key === "sev") {
@@ -1274,12 +1360,15 @@ window.AC_NOTIF = (function () {
     } else if (key === "staff") {
       S.staff = "ALL";
     }
+    S.page = 1;
+    S.selectedIds = Object.create(null);
     syncFilterControls_();
     renderCenterList_();
   }
 
   function openMobileFilterSheet() {
     syncCategoryFilterOptions_();
+    if ($("notif-mf-view")) $("notif-mf-view").value = S.viewMode;
     if ($("notif-mf-cat")) $("notif-mf-cat").value = S.category;
     if ($("notif-mf-sev")) $("notif-mf-sev").value = S.severity;
     if ($("notif-mf-staff")) $("notif-mf-staff").value = S.staff;
@@ -1296,6 +1385,7 @@ window.AC_NOTIF = (function () {
   }
 
   function applyMobileFilterSheet() {
+    if ($("notif-mf-view")) S.viewMode = $("notif-mf-view").value || "ALL";
     if ($("notif-mf-cat")) S.category = $("notif-mf-cat").value || "ALL";
     if ($("notif-mf-sev")) S.severity = $("notif-mf-sev").value || "ALL";
     if (S.isAdmin && S.scope === "ALL" && $("notif-mf-staff")) {
@@ -1303,12 +1393,15 @@ window.AC_NOTIF = (function () {
     } else {
       S.staff = "ALL";
     }
+    S.page = 1;
+    S.selectedIds = Object.create(null);
     syncFilterControls_();
     renderCenterList_();
     closeMobileFilterSheet();
   }
 
   function resetMobileFilterSheet() {
+    if ($("notif-mf-view")) $("notif-mf-view").value = "ALL";
     if ($("notif-mf-cat")) $("notif-mf-cat").value = "ALL";
     if ($("notif-mf-sev")) $("notif-mf-sev").value = "ALL";
     if ($("notif-mf-staff")) $("notif-mf-staff").value = "ALL";
@@ -1318,9 +1411,12 @@ window.AC_NOTIF = (function () {
 
   function resetFilters() {
     S.q = "";
+    S.viewMode = "ALL";
     S.category = "ALL";
     S.severity = "ALL";
     S.staff = "ALL";
+    S.page = 1;
+    S.selectedIds = Object.create(null);
     if ($("notif-q")) $("notif-q").value = "";
     syncFilterControls_();
     renderCenterList_();
@@ -1328,9 +1424,13 @@ window.AC_NOTIF = (function () {
 
   function applyFilters() {
     S.q = (($("notif-q") || {}).value || "").trim().toLowerCase();
+    var nextView = ($("notif-view-mode") || {}).value || "ALL";
+    if (nextView !== S.viewMode) S.selectedIds = Object.create(null);
+    S.viewMode = nextView;
     S.category = ($("notif-cat") || {}).value || "ALL";
     S.severity = ($("notif-sev") || {}).value || "ALL";
     S.staff = ($("notif-staff") || {}).value || "ALL";
+    S.page = 1;
     syncFilterControls_();
     renderCenterList_();
   }
@@ -1340,11 +1440,8 @@ window.AC_NOTIF = (function () {
     if ($("notif-kpi-overdue")) $("notif-kpi-overdue").textContent = String(sum.overdue_count || 0);
     if ($("notif-kpi-urgent")) $("notif-kpi-urgent").textContent = String(sum.urgent_count || 0);
     if ($("notif-kpi-upcoming")) $("notif-kpi-upcoming").textContent = String(sum.upcoming_count || 0);
-    if ($("notif-kpi-resolved")) $("notif-kpi-resolved").textContent = String(sum.resolved_count || 0);
-    if ($("notif-kpi-snoozed-sub")) $("notif-kpi-snoozed-sub").textContent = "Tạm ẩn: " + (sum.snoozed_count || 0);
-    if ($("notif-cnt-active")) $("notif-cnt-active").textContent = String(sum.total_active || 0);
-    if ($("notif-cnt-snoozed")) $("notif-cnt-snoozed").textContent = String(sum.snoozed_count || 0);
-    if ($("notif-cnt-resolved")) $("notif-cnt-resolved").textContent = String(sum.resolved_count || 0);
+    if ($("notif-kpi-unread")) $("notif-kpi-unread").textContent = String(sum.unread_count || 0);
+    if ($("notif-kpi-snoozed-sub")) $("notif-kpi-snoozed-sub").textContent = "Đang tạm ẩn: " + (sum.snoozed_count || 0);
 
     syncFilterControls_();
     renderCenterList_();
@@ -1353,7 +1450,12 @@ window.AC_NOTIF = (function () {
   function getFilteredItems_() {
     var all = (S.data && S.data.items) || [];
     return all.filter(function (it) {
-      if (it.status !== S.statusTab) return false;
+      if (S.viewMode === "SNOOZED") {
+        if (it.status !== "SNOOZED") return false;
+      } else {
+        if (it.status !== "ACTIVE") return false;
+        if (S.viewMode === "UNREAD" && it.is_read) return false;
+      }
       if (S.category !== "ALL" && it.category !== S.category) return false;
       if (S.severity !== "ALL" && it.severity !== S.severity) return false;
       if (S.isAdmin && S.scope === "ALL" && S.staff !== "ALL") {
@@ -1377,44 +1479,349 @@ window.AC_NOTIF = (function () {
     });
   }
 
-  function renderCenterList_() {
-    var box = $("notif-list");
-    if (!box) return;
+  function isSelectableItem_(it) {
+    return !!(it && it.state_key);
+  }
+
+  function pruneSelection_(filteredItems) {
+    var validMap = Object.create(null);
+    (filteredItems || []).forEach(function (it) {
+      if (isSelectableItem_(it)) validMap[it.id] = true;
+    });
+    Object.keys(S.selectedIds).forEach(function (id) {
+      if (!validMap[id]) delete S.selectedIds[id];
+    });
+  }
+
+  function getSelectedItems_(filteredItems) {
+    var list = filteredItems || getFilteredItems_();
+    return list.filter(function (it) { return isSelectableItem_(it) && !!S.selectedIds[it.id]; });
+  }
+
+  function syncBulkBar_(filteredItems, pageItems) {
+    var bar = $("notif-bulk-bar");
+    if (!bar) return;
+    var selectableFiltered = (filteredItems || []).filter(isSelectableItem_);
+    var selected = selectableFiltered.filter(function (it) { return !!S.selectedIds[it.id]; });
+    var selCnt = selected.length;
+    bar.hidden = selCnt === 0;
+    if ($("notif-bulk-count")) {
+      $("notif-bulk-count").innerHTML = "Đã chọn <strong>" + selCnt + "</strong> mục";
+    }
+    var selAllBtn = $("notif-bulk-select-all-btn");
+    if (selAllBtn) {
+      var canSelectMore = selectableFiltered.length > selCnt;
+      selAllBtn.hidden = !canSelectMore;
+      selAllBtn.textContent = "Chọn tất cả " + selectableFiltered.length + " mục đang lọc";
+    }
+    if ($("notif-bulk-actions-active")) $("notif-bulk-actions-active").hidden = (S.viewMode === "SNOOZED");
+    if ($("notif-bulk-actions-restore")) $("notif-bulk-actions-restore").hidden = (S.viewMode !== "SNOOZED");
+
+    var chkAll = $("notif-chk-all");
+    if (chkAll) {
+      var selectablePage = (pageItems || []).filter(isSelectableItem_);
+      var pageSelCnt = selectablePage.filter(function (it) { return !!S.selectedIds[it.id]; }).length;
+      chkAll.disabled = selectablePage.length === 0;
+      chkAll.checked = selectablePage.length > 0 && pageSelCnt === selectablePage.length;
+      chkAll.indeterminate = pageSelCnt > 0 && pageSelCnt < selectablePage.length;
+    }
+  }
+
+  function toggleSelect(id, checked) {
+    if (!id) return;
+    if (checked) S.selectedIds[id] = true;
+    else delete S.selectedIds[id];
+    renderCenterList_();
+  }
+
+  function toggleSelectPage(checked) {
     var items = getFilteredItems_();
+    var start = (S.page - 1) * S.pageSize;
+    var pageItems = items.slice(start, start + S.pageSize);
+    pageItems.forEach(function (it) {
+      if (!isSelectableItem_(it)) return;
+      if (checked) S.selectedIds[it.id] = true;
+      else delete S.selectedIds[it.id];
+    });
+    renderCenterList_();
+  }
+
+  function selectAllFiltered() {
+    var items = getFilteredItems_();
+    items.forEach(function (it) {
+      if (isSelectableItem_(it)) S.selectedIds[it.id] = true;
+    });
+    renderCenterList_();
+  }
+
+  function clearSelection() {
+    S.selectedIds = Object.create(null);
+    renderCenterList_();
+  }
+
+  function goPage(p) {
+    var next = parseInt(p, 10) || 1;
+    if (next < 1) next = 1;
+    S.page = next;
+    renderCenterList_();
+    var wrap = $("notif-table-card");
+    if (wrap && typeof wrap.scrollIntoView === "function") {
+      wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  function setPageSize(sz) {
+    var n = parseInt(sz, 10) || 20;
+    S.pageSize = (n === 50) ? 50 : 20;
+    S.page = 1;
+    renderCenterList_();
+  }
+
+  function bulkMarkRead() {
+    var selected = getSelectedItems_();
+    var unreadItems = selected.filter(function (it) { return it.status === "ACTIVE" && !it.is_read; });
+    if (!unreadItems.length) {
+      if (typeof uiToast === "function") uiToast("Các mục đã chọn đều đã được đọc", "ok");
+      clearSelection();
+      return;
+    }
+    var ids = unreadItems.map(function (it) { return it.id; });
+    var reqGen = S._sessionGen;
+    var token = ++S._readSeq;
+    ids.forEach(function (id) {
+      S._localReadIds[id] = { token: token, confirmed: false };
+    });
+    unreadItems.forEach(function (it) { it.is_read = true; });
+    clearSelection();
+    recomputeSummaryFromItems_(S.data);
+    syncCacheWithState_();
+    syncAllViews_();
+
+    SheetsAPI.markNotificationsRead({ ids: ids }, { silent: true })
+      .then(function () {
+        if (reqGen !== S._sessionGen) return;
+        ids.forEach(function (id) {
+          if (S._localReadIds[id] && S._localReadIds[id].token === token) {
+            S._localReadIds[id].confirmed = true;
+          }
+        });
+        if (typeof uiToast === "function") uiToast("Đã đánh dấu đã đọc " + ids.length + " thông báo", "ok");
+      })
+      .catch(function (err) {
+        if (reqGen !== S._sessionGen) return;
+        ids.forEach(function (id) {
+          if (S._localReadIds[id] && S._localReadIds[id].token === token) delete S._localReadIds[id];
+          var cur = findItemById_(id);
+          if (cur) cur.is_read = false;
+        });
+        if (S.data) {
+          recomputeSummaryFromItems_(S.data);
+          syncCacheWithState_();
+          syncAllViews_();
+        }
+        if (typeof uiToast === "function") uiToast("Lỗi đánh dấu đã đọc: " + (err && err.message ? err.message : err), "err");
+      });
+  }
+
+  async function bulkUpdateState(action) {
+    if (S._bulkBusy) return;
+    var selected = getSelectedItems_();
+    if (!selected.length) return;
+    var keys = selected.map(function (it) { return it.state_key; }).filter(Boolean);
+    if (!keys.length) return;
+
+    var days = parseInt(($("notif-bulk-snooze-days") || {}).value, 10) || 7;
+    var payload = { state_keys: keys, action: action };
+    if (action === "SNOOZE") payload.snooze_days = days;
+
+    S._bulkBusy = true;
+    try {
+      await runSelfMutation_(function () {
+        return SheetsAPI.updateNotificationState(payload);
+      });
+      S.selectedIds = Object.create(null);
+      if (typeof uiToast === "function") {
+        if (action === "SNOOZE") uiToast("Đã tạm ẩn " + keys.length + " thông báo trong " + days + " ngày", "ok");
+        else uiToast("Đã hiện lại " + keys.length + " thông báo", "ok");
+      }
+      await refresh(true, true);
+    } catch (err) {
+      if (typeof uiToast === "function") uiToast("Thao tác hàng loạt thất bại: " + (err && err.message ? err.message : err), "err");
+    } finally {
+      S._bulkBusy = false;
+    }
+  }
+
+  function renderNotifPager_(total, totalPages, start) {
+    var el = $("notif-pager");
+    if (!el) return;
+    var from = total === 0 ? 0 : start + 1;
+    var to = Math.min(start + S.pageSize, total);
+    el.innerHTML =
+      '<span class="pager-info">Hiển thị <strong>' + from + '–' + to + '</strong> / ' + total + '</span>' +
+      '<div class="pager-btns" style="display:flex;align-items:center;gap:8px">' +
+        '<select onchange="AC_NOTIF.setPageSize(this.value)" aria-label="Số dòng mỗi trang" style="height:28px;border:1px solid var(--input);border-radius:var(--radius-sm);padding:0 6px;font-size:12px;background:var(--card);color:var(--foreground)">' +
+          '<option value="20" ' + (S.pageSize === 20 ? 'selected' : '') + '>20 / trang</option>' +
+          '<option value="50" ' + (S.pageSize === 50 ? 'selected' : '') + '>50 / trang</option>' +
+        '</select>' +
+        '<button type="button" class="btn btn-outline btn-sm" ' + (S.page <= 1 ? 'disabled' : '') + ' onclick="AC_NOTIF.goPage(' + (S.page - 1) + ')">Trước</button>' +
+        '<span style="padding:0 0.35rem">' + S.page + ' / ' + totalPages + '</span>' +
+        '<button type="button" class="btn btn-outline btn-sm" ' + (S.page >= totalPages ? 'disabled' : '') + ' onclick="AC_NOTIF.goPage(' + (S.page + 1) + ')">Sau</button>' +
+      '</div>';
+  }
+
+  function renderCenterList_() {
+    var tbody = $("notif-table-body");
+    var mList = $("notif-mobile-list");
+    if (!tbody) return;
+    var items = getFilteredItems_();
+    pruneSelection_(items);
+
+    var total = items.length;
+    var totalPages = Math.max(1, Math.ceil(total / S.pageSize));
+    if (S.page > totalPages) S.page = totalPages;
+    if (S.page < 1) S.page = 1;
+    var start = (S.page - 1) * S.pageSize;
+    var pageItems = items.slice(start, start + S.pageSize);
+
+    syncBulkBar_(items, pageItems);
+    renderNotifPager_(total, totalPages, start);
+
     if (!items.length) {
       var hasFilter = countActiveFilters_() > 0 || !!S.q;
-      if (hasFilter) {
-        box.innerHTML = buildEmptyStateHtml_({
+      var emptyHtml = "";
+      if (S.viewMode === "SNOOZED" && !S.q && S.category === "ALL" && S.severity === "ALL" && S.staff === "ALL") {
+        emptyHtml = buildEmptyStateHtml_({
+          icon: "bell",
+          title: "Không có thông báo nào đang tạm ẩn",
+          desc: "Các mục bạn chọn tạm ẩn sẽ xuất hiện tại đây cho đến khi đến hạn nhắc lại.",
+          actionHtml: '<button type="button" class="btn btn-outline btn-sm" onclick="AC_NOTIF.resetFilters()">Quay lại danh sách cảnh báo</button>'
+        });
+      } else if (S.viewMode === "UNREAD" && !S.q && S.category === "ALL" && S.severity === "ALL" && S.staff === "ALL") {
+        emptyHtml = buildEmptyStateHtml_({
+          icon: "check",
+          title: "Bạn đã đọc hết thông báo",
+          desc: "Không còn cảnh báo nào chưa đọc trong phạm vi hiện tại.",
+          actionHtml: '<button type="button" class="btn btn-outline btn-sm" onclick="AC_NOTIF.resetFilters()">Xem tất cả cảnh báo</button>'
+        });
+      } else if (hasFilter) {
+        emptyHtml = buildEmptyStateHtml_({
           icon: "bell",
           title: "Không tìm thấy thông báo phù hợp",
           desc: "Thử điều chỉnh từ khóa tìm kiếm hoặc bỏ bớt tiêu chí lọc hiện tại.",
           actionHtml: '<button type="button" class="btn btn-outline btn-sm" onclick="AC_NOTIF.resetFilters()">Đặt lại bộ lọc</button>'
         });
-      } else if (S.statusTab === "ACTIVE") {
-        box.innerHTML = buildEmptyStateHtml_({
+      } else {
+        emptyHtml = buildEmptyStateHtml_({
           icon: "check",
-          title: "Không có cảnh báo nào cần xử lý",
+          title: "Không có cảnh báo nào",
           desc: "Mọi đầu việc, lịch kê khai thuế, chữ ký số và công nợ trong phạm vi của bạn đều đang ổn định."
         });
-      } else if (S.statusTab === "SNOOZED") {
-        box.innerHTML = buildEmptyStateHtml_({
-          icon: "bell",
-          title: "Không có thông báo nào đang tạm ẩn",
-          desc: "Các mục bạn chọn nhắc lại sau 7 ngày sẽ xuất hiện tại đây cho đến khi đến hạn nhắc lại."
-        });
-      } else {
-        box.innerHTML = buildEmptyStateHtml_({
-          icon: "check",
-          title: "Chưa có thông báo nào đã xử lý",
-          desc: "Khi bạn đánh dấu hoàn thành các cảnh báo hoặc checklist kê khai thuế, lịch sử sẽ lưu tại đây."
-        });
       }
+      tbody.innerHTML = '<tr><td colspan="7" style="padding:0;border:none">' + emptyHtml + '</td></tr>';
+      if (mList) mList.innerHTML = emptyHtml;
       return;
     }
 
-    box.innerHTML = items.map(function (it) {
-      return buildItemCardHtml_(it, false);
+    function formatCenterTitle_(it) {
+      var rawTitle = String((it && it.title) || "").trim();
+      var maKh = String((it && it.ma_kh) || "").trim();
+      var tenKh = String((it && it.ten_kh) || "").trim();
+      var mst = String((it && it.mst) || "").trim();
+      if (!maKh && !tenKh) return rawTitle;
+      var base = rawTitle;
+      if (tenKh && base.slice(-(" - " + tenKh).length) === " - " + tenKh) {
+        base = base.slice(0, -(" - " + tenKh).length).trim();
+      } else if (maKh && base.slice(-(" - " + maKh).length) === " - " + maKh) {
+        base = base.slice(0, -(" - " + maKh).length).trim();
+      }
+      var khPart = (maKh ? (maKh + ". ") : "") + (tenKh || "");
+      var parts = [base || rawTitle];
+      if (khPart.trim()) parts.push(khPart.trim());
+      if (mst) parts.push(mst);
+      return parts.join(" - ");
+    }
+
+    tbody.innerHTML = pageItems.map(function (it) {
+      var safeId = esc(it.id).replace(/'/g, "\\'");
+      var canSel = isSelectableItem_(it);
+      var isSel = canSel && !!S.selectedIds[it.id];
+      var isUnread = (!it.is_read && it.status === "ACTIVE");
+      var rowCls = [isUnread ? "is-unread" : "", isSel ? "is-selected" : ""].filter(Boolean).join(" ");
+      var catLbl = it.category_label || (CAT_META[it.category] && CAT_META[it.category].short) || it.category;
+      var displayTitle = formatCenterTitle_(it);
+
+      var dueCellHtml = '<span class="mono" style="font-size:12px">' + esc(it.due_label || (it.due_date && window.AppUtils ? AppUtils.fmtDateVN(it.due_date) : "—")) + '</span>';
+      if (it.status === "SNOOZED" && it.snooze_until) {
+        var snD = window.AppUtils ? AppUtils.fmtDateVN(it.snooze_until) : it.snooze_until;
+        dueCellHtml = '<div class="mono" style="font-size:12px;font-weight:500">Đến ' + esc(snD) + '</div>' +
+          (it.resolved_by ? '<div style="font-size:11px;color:var(--muted-foreground)">' + esc(it.resolved_by) + '</div>' : '');
+      }
+
+      var staffHtml = it.ten_nv
+        ? '<span>' + esc(it.ten_nv) + '</span>'
+        : (it.ma_kh && S.isAdmin ? '<span style="font-size:12px;color:var(--warning)">Chưa gán NV</span>' : '<span style="color:var(--muted-foreground)">—</span>');
+
+      var actHtml = "";
+      if (it.status === "ACTIVE") {
+        actHtml = '<button type="button" class="btn btn-outline btn-xs" onclick="AC_NOTIF.handleItemClick(\'' + safeId + '\')">Xem</button>' +
+          '<button type="button" class="btn btn-outline btn-xs" title="Tạm ẩn và nhắc lại sau 7 ngày" onclick="AC_NOTIF.quickSnooze(\'' + safeId + '\', 7, event)">Ẩn 7N</button>';
+      } else {
+        actHtml = '<button type="button" class="btn btn-outline btn-xs" onclick="AC_NOTIF.undoState(\'' + safeId + '\', event)">Hiện lại</button>';
+      }
+
+      return '<tr' + (rowCls ? ' class="' + rowCls + '"' : '') + '>' +
+        '<td style="text-align:center">' +
+          '<input type="checkbox" class="notif-chk" ' + (isSel ? 'checked ' : '') + 'onchange="AC_NOTIF.toggleSelect(\'' + safeId + '\', this.checked)" aria-label="Chọn thông báo" />' +
+        '</td>' +
+        '<td>' + sevBadgeHtml(it) + '</td>' +
+        '<td><span class="badge badge-neutral">' + esc(catLbl) + '</span></td>' +
+        '<td>' +
+          '<div class="notif-dt-title-row">' +
+            (isUnread ? '<span class="notif-unread-dot" title="Chưa đọc"></span>' : '') +
+            '<button type="button" class="notif-dt-title-btn" onclick="AC_NOTIF.handleItemClick(\'' + safeId + '\')">' + esc(displayTitle) + '</button>' +
+          '</div>' +
+          (it.subtitle ? '<div class="notif-dt-sub">' + esc(it.subtitle) + '</div>' : '') +
+          buildRelTimeHtml_(it) +
+        '</td>' +
+        '<td>' + staffHtml + '</td>' +
+        '<td>' + dueCellHtml + '</td>' +
+        '<td style="text-align:right"><div class="notif-dt-actions">' + actHtml + '</div></td>' +
+      '</tr>';
     }).join("");
+
+    if (mList) {
+      mList.innerHTML = pageItems.map(function (it) {
+        var safeId = esc(it.id).replace(/'/g, "\\'");
+        var canSel = isSelectableItem_(it);
+        var isSel = canSel && !!S.selectedIds[it.id];
+        var isUnread = (!it.is_read && it.status === "ACTIVE");
+        var catLbl = it.category_label || (CAT_META[it.category] && CAT_META[it.category].short) || it.category;
+        var displayTitle = formatCenterTitle_(it);
+        var actHtml = it.status === "ACTIVE"
+          ? '<button type="button" class="btn btn-outline btn-xs" onclick="AC_NOTIF.handleItemClick(\'' + safeId + '\')">Xem</button>' +
+            '<button type="button" class="btn btn-outline btn-xs" onclick="AC_NOTIF.quickSnooze(\'' + safeId + '\', 7, event)">Ẩn 7N</button>'
+          : '<button type="button" class="btn btn-outline btn-xs" onclick="AC_NOTIF.undoState(\'' + safeId + '\', event)">Hiện lại</button>';
+        return '<div class="sc-m-card"' + (isUnread ? ' style="border-left:3px solid var(--primary)"' : '') + '>' +
+          '<div class="sc-m-head">' +
+            '<div style="display:flex;align-items:flex-start;gap:8px;min-width:0;flex:1">' +
+              '<input type="checkbox" class="notif-chk" style="margin-top:2px" ' + (isSel ? 'checked ' : '') + 'onchange="AC_NOTIF.toggleSelect(\'' + safeId + '\', this.checked)" aria-label="Chọn thông báo" />' +
+              '<div style="min-width:0;flex:1" onclick="AC_NOTIF.handleItemClick(\'' + safeId + '\')" role="button" tabindex="0">' +
+                '<div class="sc-m-title">' + esc(displayTitle) + '</div>' +
+                '<div class="sc-m-sub">' + esc(catLbl) + (it.ten_nv ? (' - ' + esc(it.ten_nv)) : '') + (it.due_label ? (' - ' + esc(it.due_label)) : '') + '</div>' +
+              '</div>' +
+            '</div>' +
+            sevBadgeHtml(it) +
+          '</div>' +
+          (it.subtitle ? '<div style="font-size:12px;color:var(--muted-foreground)">' + esc(it.subtitle) + '</div>' : '') +
+          buildRelTimeHtml_(it) +
+          '<div class="sc-m-foot">' +
+            '<span class="mono" style="font-size:11.5px;color:var(--muted-foreground)">' + esc(it.ma_kh || "") + '</span>' +
+            '<div style="display:flex;gap:6px">' + actHtml + '</div>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
   }
 
   function findItemById_(id) {
@@ -1431,7 +1838,7 @@ window.AC_NOTIF = (function () {
     var itemId = it.id;
     var reqGen = S._sessionGen;
     var token = ++S._readSeq;
-    S._localReadIds[itemId] = { token: token, confirmed: false };
+    S._localReadIds[itemId] = { read: true, token: token, confirmed: false };
     it.is_read = true;
     recomputeSummaryFromItems_(S.data);
     syncCacheWithState_();
@@ -1494,7 +1901,7 @@ window.AC_NOTIF = (function () {
     setMarkAllBtnsDisabled_(true);
 
     unreadIds.forEach(function (id) {
-      S._localReadIds[id] = { token: token, confirmed: false };
+      S._localReadIds[id] = { read: true, token: token, confirmed: false };
     });
     S.data.items.forEach(function (it) {
       if (it.status === "ACTIVE") it.is_read = true;
@@ -1540,16 +1947,99 @@ window.AC_NOTIF = (function () {
       });
   }
 
+  function markOneRead(id, e) {
+    if (e) e.stopPropagation();
+    var it = findItemById_(id);
+    if (!it) return;
+    markSingleReadOptimistic_(it);
+  }
+
+  function toggleItemRead(id, e) {
+    if (e) e.stopPropagation();
+    S._openPopMenuId = "";
+    var it = findItemById_(id);
+    if (!it) return;
+    var prevRead = !!it.is_read;
+    var nextRead = !prevRead;
+    var reqGen = S._sessionGen;
+    var token = ++S._readSeq;
+    S._localReadIds[id] = { read: nextRead, token: token, confirmed: false };
+    it.is_read = nextRead;
+    recomputeSummaryFromItems_(S.data);
+    syncCacheWithState_();
+    syncAllViews_();
+
+    SheetsAPI.markNotificationsRead({ ids: [id], unread: !nextRead }, { silent: true })
+      .then(function () {
+        if (reqGen !== S._sessionGen) return;
+        if (S._localReadIds[id] && S._localReadIds[id].token === token) {
+          S._localReadIds[id].confirmed = true;
+        }
+      })
+      .catch(function (err) {
+        if (reqGen !== S._sessionGen) return;
+        if (S._localReadIds[id] && S._localReadIds[id].token === token) {
+          delete S._localReadIds[id];
+          var cur = findItemById_(id);
+          if (cur) cur.is_read = prevRead;
+          if (S.data) {
+            recomputeSummaryFromItems_(S.data);
+            syncCacheWithState_();
+            syncAllViews_();
+          }
+        }
+        if (typeof uiToast === "function") uiToast("Không thể cập nhật trạng thái đọc: " + (err && err.message ? err.message : err), "err");
+      });
+  }
+
+  function dismissItem(id, e) {
+    if (e) e.stopPropagation();
+    S._openPopMenuId = "";
+    if (S.scope !== "MINE") return;
+    if (!S.data || !Array.isArray(S.data.items)) return;
+    var idx = -1;
+    for (var i = 0; i < S.data.items.length; i++) {
+      if (S.data.items[i] && S.data.items[i].id === id) { idx = i; break; }
+    }
+    if (idx < 0) return;
+    var removed = S.data.items[idx];
+    var reqGen = S._sessionGen;
+    var token = ++S._readSeq;
+    S._localDismissedIds[id] = { token: token, confirmed: false };
+    S.data.items.splice(idx, 1);
+    delete S.selectedIds[id];
+    recomputeSummaryFromItems_(S.data);
+    syncCacheWithState_();
+    syncAllViews_();
+
+    SheetsAPI.dismissNotification({ ids: [id] }, { silent: true })
+      .then(function () {
+        if (reqGen !== S._sessionGen) return;
+        if (S._localDismissedIds[id] && S._localDismissedIds[id].token === token) {
+          S._localDismissedIds[id].confirmed = true;
+        }
+        if (typeof uiToast === "function") uiToast("Đã xóa thông báo", "ok");
+      })
+      .catch(function (err) {
+        if (reqGen !== S._sessionGen) return;
+        if (S._localDismissedIds[id] && S._localDismissedIds[id].token === token) {
+          delete S._localDismissedIds[id];
+          if (S.data && Array.isArray(S.data.items) && !findItemById_(id)) {
+            S.data.items.splice(Math.min(idx, S.data.items.length), 0, removed);
+            recomputeSummaryFromItems_(S.data);
+            syncCacheWithState_();
+            syncAllViews_();
+          }
+        }
+        if (typeof uiToast === "function") uiToast("Không thể xóa thông báo: " + (err && err.message ? err.message : err), "err");
+      });
+  }
+
   function handleItemClick(id) {
     var it = findItemById_(id);
     if (!it) return;
     markSingleReadOptimistic_(it);
     closePopover();
-
-    if (it.is_tax_group) {
-      openTaxChecklist(it.period_code);
-      return;
-    }
 
     var act = it.action || {};
     if (act.entity_type && S.routeHandlers[act.entity_type]) {
@@ -1562,7 +2052,7 @@ window.AC_NOTIF = (function () {
         return;
       }
       if (window.KH && typeof KH.openCustomer === "function") {
-        KH.openCustomer(act.ma_kh, act.tab || "taikhoan");
+        KH.openCustomer(act.ma_kh, act.tab || "taikhoan", act.tk_filter || "");
       } else if (typeof showPage === "function") {
         showPage("khach-hang");
       }
@@ -1570,16 +2060,16 @@ window.AC_NOTIF = (function () {
     }
     if (act.type === "DEBT_CUSTOMER" || it.category === "DEBT_OVERDUE") {
       var canCongNo = S.isAdmin || (window.AppUtils && AppUtils.can("cong_no", "view"));
-      var canBanHang = S.isAdmin || (window.AppUtils && (AppUtils.can("bieu_phi", "view") || AppUtils.can("thu_no", "view")));
+      var canThuNo = S.isAdmin || (window.AppUtils && AppUtils.can("thu_no", "view"));
       if (canCongNo) {
         if (act.ma_kh && window.CN && typeof CN.openCustomer === "function") {
           CN.openCustomer(act.ma_kh);
         }
         if (typeof showPage === "function") showPage("cong-no");
-      } else if (canBanHang) {
+      } else if (canThuNo) {
         if (typeof showPage === "function") showPage("ds-bieu-phi");
       } else if (typeof uiToast === "function") {
-        uiToast("Bạn không có quyền truy cập phân hệ Công nợ hoặc Bán hàng", "warn");
+        uiToast("Bạn không có quyền truy cập phân hệ Công nợ", "warn");
       }
       return;
     }
@@ -1589,6 +2079,15 @@ window.AC_NOTIF = (function () {
         return;
       }
       showPage(act.page);
+      if (act.page === "chi-phi" && act.status) {
+        setTimeout(function () {
+          var sel = $("cp-filter-status");
+          if (sel) {
+            sel.value = act.status;
+            if (window.CP && typeof CP.applyClientFilter === "function") CP.applyClientFilter();
+          }
+        }, 120);
+      }
     }
   }
 
@@ -1603,33 +2102,6 @@ window.AC_NOTIF = (function () {
     }
   }
 
-  async function quickResolve(id, e) {
-    if (e) e.stopPropagation();
-    if (S._mutatingIds[id]) return;
-    var it = findItemById_(id);
-    if (!it) return;
-    S._mutatingIds[id] = true;
-    try {
-      await runSelfMutation_(function () {
-        return SheetsAPI.updateNotificationState({
-          state_key: it.state_key,
-          category: it.category,
-          action: "RESOLVE"
-        });
-      });
-      if (window.UI && UI.toast) {
-        UI.toast("Đã đánh dấu xử lý xong", "ok", {
-          undoText: "Hoàn tác",
-          onUndo: function () { undoState(id); }
-        });
-      }
-      await refresh(true, true);
-    } catch (err) {
-      if (typeof uiToast === "function") uiToast("Không cập nhật được: " + err.message, "err");
-    } finally {
-      delete S._mutatingIds[id];
-    }
-  }
 
   async function quickSnooze(id, days, e) {
     if (e) e.stopPropagation();
@@ -1674,7 +2146,7 @@ window.AC_NOTIF = (function () {
           action: "UNRESOLVE"
         });
       });
-      if (typeof uiToast === "function") uiToast("Đã đưa thông báo trở lại mục Cần xử lý", "ok");
+      if (typeof uiToast === "function") uiToast("Đã hiện lại thông báo", "ok");
       await refresh(true, true);
     } catch (err) {
       if (typeof uiToast === "function") uiToast("Không hoàn tác được: " + err.message, "err");
@@ -1683,242 +2155,16 @@ window.AC_NOTIF = (function () {
     }
   }
 
-  /* ---------- CHECKLIST KÊ KHAI THUẾ THEO TỪNG KHÁCH HÀNG ---------- */
-  function findTaxGroup_(periodCode) {
-    var list = (S.data && S.data.items) || [];
-    for (var i = 0; i < list.length; i++) {
-      if (list[i].is_tax_group && list[i].period_code === periodCode) return list[i];
-    }
-    return null;
-  }
-
-  function openTaxChecklist(periodCode) {
-    var grp = findTaxGroup_(periodCode);
-    if (grp && !grp.is_read) {
-      markSingleReadOptimistic_(grp);
-    }
-    S.activeTaxPeriod = periodCode;
-    S.taxFilter = "ALL";
-    if ($("notif-tax-q")) $("notif-tax-q").value = "";
-    document.querySelectorAll("#notif-tax-seg [data-tfilter]").forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-tfilter") === "ALL");
-    });
-    renderTaxChecklistModal_();
-    if ($("notif-tax-bg")) $("notif-tax-bg").hidden = false;
-    if ($("notif-tax-modal")) $("notif-tax-modal").hidden = false;
-  }
-
-  function closeTaxChecklist() {
-    S.activeTaxPeriod = "";
-    if ($("notif-tax-bg")) $("notif-tax-bg").hidden = true;
-    if ($("notif-tax-modal")) $("notif-tax-modal").hidden = true;
-  }
-
-  function setTaxFilter(f) {
-    S.taxFilter = f || "ALL";
-    document.querySelectorAll("#notif-tax-seg [data-tfilter]").forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-tfilter") === S.taxFilter);
-    });
-    renderTaxChecklistRows();
-  }
-
-  function renderTaxChecklistModal_() {
-    var grp = findTaxGroup_(S.activeTaxPeriod);
-    if (!grp) return;
-    var pct = grp.total_count > 0 ? Math.round((grp.done_count / grp.total_count) * 100) : 0;
-    if ($("notif-tax-title")) $("notif-tax-title").textContent = grp.title || "Checklist kê khai thuế";
-    if ($("notif-tax-sub")) {
-      $("notif-tax-sub").textContent = "Đánh dấu từng khách hàng đã hoàn tất nộp tờ khai kỳ này (đồng bộ tức thì toàn hệ thống)";
-    }
-    if ($("notif-tax-bar")) $("notif-tax-bar").style.width = pct + "%";
-    if ($("notif-tax-prog-label")) {
-      $("notif-tax-prog-label").textContent = "Đã nộp " + grp.done_count + "/" + grp.total_count + " khách hàng (" + pct + "%)";
-    }
-    if ($("notif-tax-due-label")) $("notif-tax-due-label").textContent = "Hạn nộp: " + (grp.due_label || "");
-    renderTaxChecklistRows();
-  }
-
-  function getFilteredTaxChecklistRows_(grp) {
-    var q = normSearch_((($("notif-tax-q") || {}).value || "").trim());
-    return (grp.checklist || []).filter(function (row) {
-      if (S.taxFilter === "PENDING" && row.resolved) return false;
-      if (S.taxFilter === "DONE" && !row.resolved) return false;
-      if (q) {
-        var hay = normSearch_((row.ma_kh || "") + " " + (row.ten_kh || "") + " " + (row.mst || "") + " " + (row.ten_nv || ""));
-        if (hay.indexOf(q) < 0) return false;
-      }
-      return true;
-    });
-  }
-
-  function renderTaxChecklistRows() {
-    var box = $("notif-tax-rows");
-    var grp = findTaxGroup_(S.activeTaxPeriod);
-    if (!box || !grp) return;
-
-    var rows = getFilteredTaxChecklistRows_(grp);
-    var pendingFiltered = rows.filter(function (r) { return !r.resolved; });
-    var bulkBtn = $("notif-tax-bulk-btn");
-    if (bulkBtn) {
-      bulkBtn.hidden = pendingFiltered.length === 0;
-      bulkBtn.textContent = "Xác nhận đã nộp " + pendingFiltered.length + " KH đang lọc";
-    }
-
-    if (!rows.length) {
-      box.innerHTML = '<div class="notif-pop-empty">Không có khách hàng nào khớp bộ lọc</div>';
-      return;
-    }
-
-    var allowOpenCustomer = canViewCustomer_();
-    box.innerHTML = rows.map(function (r) {
-      var safePeriod = esc(grp.period_code).replace(/'/g, "\\'");
-      var safeKey = esc(r.state_key).replace(/'/g, "\\'");
-      var safeMa = esc(r.ma_kh).replace(/'/g, "\\'");
-      return '<div class="notif-tax-row' + (r.resolved ? ' is-done' : '') + '">' +
-        '<label class="notif-tax-check-label">' +
-          '<input type="checkbox" ' + (r.resolved ? 'checked' : '') + ' onchange="AC_NOTIF.toggleTaxCustomer(\'' + safePeriod + '\', \'' + safeKey + '\', this.checked)" />' +
-          '<div class="notif-tax-info">' +
-            '<div class="notif-tax-name-line">' +
-              '<span class="notif-tax-kh-name">' + esc(r.ten_kh || r.ma_kh) + '</span>' +
-              (r.is_default_quy ? '<span class="pill pill-mute" style="font-size:11px;padding:1px 6px">Mặc định Quý</span>' : '') +
-            '</div>' +
-            '<div class="notif-tax-meta">' +
-              '<span class="mono">' + esc(r.ma_kh) + '</span>' +
-              (r.mst ? '<span class="mono">MST ' + esc(r.mst) + '</span>' : '') +
-              (r.ten_nv ? '<span>NV: ' + esc(r.ten_nv) + '</span>' : '') +
-            '</div>' +
-            (r.resolved && (r.updated_by_name || r.updated_at)
-              ? '<div class="notif-tax-done-meta">Đã nộp - ' + esc(r.updated_by_name || "") + (r.updated_at ? (', ' + esc(r.updated_at)) : '') + '</div>'
-              : '') +
-          '</div>' +
-        '</label>' +
-        (allowOpenCustomer
-          ? '<button type="button" class="btn btn-outline btn-xs" title="Mở hồ sơ khách hàng" onclick="AC_NOTIF.openCustomerFromChecklist(\'' + safeMa + '\')">Hồ sơ</button>'
-          : '') +
-      '</div>';
-    }).join("");
-  }
-
-  function openCustomerFromChecklist(maKh) {
-    if (!canViewCustomer_()) {
-      if (typeof uiToast === "function") uiToast("Bạn không có quyền xem hồ sơ khách hàng", "warn");
-      return;
-    }
-    closeTaxChecklist();
-    if (window.KH && typeof KH.openCustomer === "function") {
-      KH.openCustomer(maKh, "info");
-    }
-  }
-
-  async function toggleTaxCustomer(periodCode, stateKey, checked) {
-    if (S._mutatingIds[stateKey]) return;
-    S._mutatingIds[stateKey] = true;
-    var reqGen = S._sessionGen;
-    var grp = findTaxGroup_(periodCode);
-    var targetRow = null;
-    if (grp && Array.isArray(grp.checklist)) {
-      for (var i = 0; i < grp.checklist.length; i++) {
-        if (grp.checklist[i].state_key === stateKey) { targetRow = grp.checklist[i]; break; }
-      }
-    }
-    var prevResolved = targetRow ? !!targetRow.resolved : !checked;
-    var prevBy = targetRow ? (targetRow.updated_by_name || "") : "";
-    var prevAt = targetRow ? (targetRow.updated_at || "") : "";
-    var user = window.AppUtils ? AppUtils.getUser() : null;
-    if (targetRow) {
-      targetRow.resolved = !!checked;
-      targetRow.updated_by_name = checked ? ((user && user.ho_ten) || "Bạn") : "";
-      targetRow.updated_at = checked ? "Vừa xong" : "";
-      recalcTaxGroupCounts_(grp);
-      recomputeSummaryFromItems_(S.data);
-      syncCacheWithState_();
-      renderTaxChecklistModal_();
-      syncAllViews_();
-    }
-    try {
-      var res = await runSelfMutation_(function () {
-        return SheetsAPI.updateNotificationState({
-          state_key: stateKey,
-          category: "TAX_DEADLINE",
-          action: checked ? "RESOLVE" : "UNRESOLVE"
-        });
-      });
-      if (reqGen !== S._sessionGen) return;
-      if (targetRow && res && res.ok) {
-        targetRow.updated_by_name = checked ? (res.updated_by_name || targetRow.updated_by_name) : "";
-        targetRow.updated_at = checked ? (res.updated_at || targetRow.updated_at) : "";
-        renderTaxChecklistModal_();
-      }
-      await refresh(true, true);
-    } catch (err) {
-      if (reqGen === S._sessionGen && targetRow) {
-        targetRow.resolved = prevResolved;
-        targetRow.updated_by_name = prevBy;
-        targetRow.updated_at = prevAt;
-        recalcTaxGroupCounts_(grp);
-        if (S.data) {
-          recomputeSummaryFromItems_(S.data);
-          syncCacheWithState_();
-        }
-        renderTaxChecklistModal_();
-        syncAllViews_();
-      }
-      if (typeof uiToast === "function") uiToast("Không lưu được trạng thái kê khai: " + err.message, "err");
-      if (reqGen === S._sessionGen) await refresh(true, true);
-    } finally {
-      delete S._mutatingIds[stateKey];
-    }
-  }
-
-  function recalcTaxGroupCounts_(grp) {
-    if (!grp || !Array.isArray(grp.checklist)) return;
-    var done = 0;
-    grp.checklist.forEach(function (r) { if (r.resolved) done++; });
-    grp.done_count = done;
-    grp.pending_count = grp.total_count - done;
-    grp.subtitle = grp.pending_count > 0
-      ? ("Còn " + grp.pending_count + "/" + grp.total_count + " KH chưa nộp - Hạn " + (grp.due_label || ""))
-      : ("Đã hoàn thành toàn bộ " + grp.total_count + "/" + grp.total_count + " KH - Hạn " + (grp.due_label || ""));
-    grp.status = grp.pending_count === 0 ? "RESOLVED" : "ACTIVE";
-  }
-
-  async function bulkResolveTaxFiltered() {
-    var grp = findTaxGroup_(S.activeTaxPeriod);
-    if (!grp) return;
-    var pending = getFilteredTaxChecklistRows_(grp).filter(function (r) { return !r.resolved; });
-    if (!pending.length) return;
-    var ok = window.UI && UI.confirm
-      ? await UI.confirm("Xác nhận đã nộp kê khai", "Đánh dấu đã nộp cho " + pending.length + " khách hàng trong " + grp.title + "?", { okText: "Xác nhận" })
-      : true;
-    if (!ok) return;
-
-    var keys = pending.map(function (r) { return r.state_key; });
-    try {
-      await runSelfMutation_(function () {
-        return SheetsAPI.updateNotificationState({
-          state_keys: keys,
-          category: "TAX_DEADLINE",
-          action: "RESOLVE"
-        });
-      });
-      if (typeof uiToast === "function") uiToast("Đã xác nhận nộp kê khai cho " + keys.length + " khách hàng", "ok");
-      await refresh(true, true);
-      renderTaxChecklistModal_();
-    } catch (err) {
-      if (typeof uiToast === "function") uiToast("Lỗi cập nhật hàng loạt: " + err.message, "err");
-    }
-  }
-
   /* ---------- CẤU HÌNH ADMIN & EMAIL ĐẦU NGÀY ---------- */
   var RULE_DEFS = [
-    { key: "account_expiry", label: "Chữ ký số & Phần mềm hết hạn", warnLabel: "Báo trước (ngày)", urgentLabel: "Khẩn cấp (ngày)", hasWarn: true, hasUrgent: true, defWarn: 30, defUrgent: 7 },
-    { key: "tax_monthly", label: "Kê khai Thuế Tháng (hạn ngày 20)", warnLabel: "Báo trước (ngày)", urgentLabel: "Khẩn cấp (ngày)", hasWarn: true, hasUrgent: true, defWarn: 10, defUrgent: 3 },
-    { key: "tax_quarterly", label: "Kê khai Thuế Quý (cuối tháng đầu quý sau)", warnLabel: "Báo trước (ngày)", urgentLabel: "Khẩn cấp (ngày)", hasWarn: true, hasUrgent: true, defWarn: 15, defUrgent: 5 },
-    { key: "tax_annual", label: "Quyết toán Năm & BCTC (hạn 31/03)", warnLabel: "Báo trước (ngày)", urgentLabel: "Khẩn cấp (ngày)", hasWarn: true, hasUrgent: true, defWarn: 30, defUrgent: 7 },
-    { key: "contract_expiry", label: "Hợp đồng & Biểu phí sắp hết hạn", warnLabel: "Báo trước (ngày)", urgentLabel: "Khẩn cấp (ngày)", hasWarn: true, hasUrgent: true, defWarn: 30, defUrgent: 7 },
+    { key: "account_expiry", label: "Chữ ký số & Phần mềm hết hạn", warnLabel: "Báo trước (ngày)", urgentLabel: "Khẩn cấp (ngày)", maxOdLabel: "Tự ẩn quá hạn (N)", hasWarn: true, hasUrgent: true, hasMaxOd: true, defWarn: 30, defUrgent: 7, defMaxOd: 90 },
+    { key: "tax_monthly", label: "Kê khai Thuế Tháng (hạn ngày 20)", warnLabel: "Báo trước (ngày)", urgentLabel: "Khẩn cấp (ngày)", maxOdLabel: "Tự ẩn quá hạn (N)", hasWarn: true, hasUrgent: true, hasMaxOd: true, defWarn: 10, defUrgent: 3, defMaxOd: 7 },
+    { key: "tax_quarterly", label: "Kê khai Thuế Quý (cuối tháng đầu quý sau)", warnLabel: "Báo trước (ngày)", urgentLabel: "Khẩn cấp (ngày)", maxOdLabel: "Tự ẩn quá hạn (N)", hasWarn: true, hasUrgent: true, hasMaxOd: true, defWarn: 15, defUrgent: 5, defMaxOd: 7 },
+    { key: "tax_annual", label: "Quyết toán Năm & BCTC (hạn 31/03)", warnLabel: "Báo trước (ngày)", urgentLabel: "Khẩn cấp (ngày)", maxOdLabel: "Tự ẩn quá hạn (N)", hasWarn: true, hasUrgent: true, hasMaxOd: true, defWarn: 30, defUrgent: 7, defMaxOd: 15 },
+    { key: "contract_expiry", label: "Hợp đồng & Biểu phí sắp hết hạn", warnLabel: "Báo trước (ngày)", urgentLabel: "Khẩn cấp (ngày)", maxOdLabel: "Tự ẩn quá hạn (N)", hasWarn: true, hasUrgent: true, hasMaxOd: true, defWarn: 30, defUrgent: 7, defMaxOd: 90 },
     { key: "debt_overdue", label: "Công nợ hóa đơn quá hạn chưa thu", warnLabel: "Tồn nợ từ (ngày)", urgentLabel: "Quá hạn nặng (ngày)", hasWarn: true, hasUrgent: true, defWarn: 30, defUrgent: 60 },
-    { key: "pending_payout", label: "Hoa hồng & Chi phí chờ chi trả", warnLabel: "", urgentLabel: "Chờ quá (ngày)", hasWarn: false, hasUrgent: true, defWarn: 0, defUrgent: 15 },
-    { key: "task_event", label: "Công việc (Module sắp phát triển)", warnLabel: "Báo trước (ngày)", urgentLabel: "Khẩn cấp (ngày)", hasWarn: true, hasUrgent: true, defWarn: 3, defUrgent: 1 }
+    { key: "pending_payout", label: "Chi phí chờ chi", warnLabel: "", urgentLabel: "Chờ quá (ngày)", hasWarn: false, hasUrgent: true, defWarn: 0, defUrgent: 15 },
+    { key: "task_event", label: "Công việc & Báo cáo hạn kê khai", warnLabel: "Báo trước (ngày)", urgentLabel: "Khẩn cấp (ngày)", maxOdLabel: "Tự ẩn quá hạn (N)", autoHideReadLabel: "Ẩn tin đã đọc (N)", hasWarn: true, hasUrgent: true, hasMaxOd: true, hasAutoHideRead: true, defWarn: 3, defUrgent: 1, defMaxOd: 30, defAutoHideRead: 14 }
   ];
 
   async function openSettings() {
@@ -1948,6 +2194,8 @@ window.AC_NOTIF = (function () {
         var r = cfg[def.key] || {};
         var warnVal = (r.warn_days !== undefined && r.warn_days !== null) ? r.warn_days : def.defWarn;
         var urgVal = (r.urgent_days !== undefined && r.urgent_days !== null) ? r.urgent_days : def.defUrgent;
+        var maxOdVal = (r.max_overdue_days !== undefined && r.max_overdue_days !== null) ? r.max_overdue_days : def.defMaxOd;
+        var autoReadVal = (r.auto_hide_read_days !== undefined && r.auto_hide_read_days !== null) ? r.auto_hide_read_days : def.defAutoHideRead;
         return '<div class="notif-cfg-rule-row">' +
           '<label class="notif-cfg-rule-name">' +
             '<input type="checkbox" id="ncfg-en-' + def.key + '" ' + (r.enabled !== false ? 'checked' : '') + ' />' +
@@ -1959,6 +2207,12 @@ window.AC_NOTIF = (function () {
               : '<span class="notif-cfg-num-empty"></span>') +
             (def.hasUrgent
               ? '<label class="notif-cfg-num"><span>' + esc(def.urgentLabel) + '</span><input type="number" min="0" max="365" id="ncfg-urg-' + def.key + '" value="' + esc(urgVal) + '" /></label>'
+              : '') +
+            (def.hasMaxOd
+              ? '<label class="notif-cfg-num" title="0 = không giới hạn"><span>' + esc(def.maxOdLabel) + '</span><input type="number" min="0" max="365" id="ncfg-maxod-' + def.key + '" value="' + esc(maxOdVal) + '" /></label>'
+              : '') +
+            (def.hasAutoHideRead
+              ? '<label class="notif-cfg-num" title="0 = không tự ẩn"><span>' + esc(def.autoHideReadLabel) + '</span><input type="number" min="0" max="365" id="ncfg-autoread-' + def.key + '" value="' + esc(autoReadVal) + '" /></label>'
               : '') +
           '</div>' +
         '</div>';
@@ -2003,6 +2257,8 @@ window.AC_NOTIF = (function () {
       var obj = { enabled: !!($("ncfg-en-" + def.key) || {}).checked };
       if (def.hasWarn) obj.warn_days = parseInputIntOrDef_($("ncfg-warn-" + def.key), def.defWarn);
       if (def.hasUrgent) obj.urgent_days = parseInputIntOrDef_($("ncfg-urg-" + def.key), def.defUrgent);
+      if (def.hasMaxOd) obj.max_overdue_days = parseInputIntOrDef_($("ncfg-maxod-" + def.key), def.defMaxOd);
+      if (def.hasAutoHideRead) obj.auto_hide_read_days = parseInputIntOrDef_($("ncfg-autoread-" + def.key), def.defAutoHideRead);
       payload[def.key] = obj;
     });
     payload.email_digest = {
@@ -2067,7 +2323,10 @@ window.AC_NOTIF = (function () {
     closePopover: closePopover,
     setScope: setScope,
     setPopTab: setPopTab,
-    setStatusTab: setStatusTab,
+    showMorePopover: showMorePopover,
+    togglePopMenu: togglePopMenu,
+    toggleItemRead: toggleItemRead,
+    dismissItem: dismissItem,
     quickKpiFilter: quickKpiFilter,
     openMobileFilterSheet: openMobileFilterSheet,
     closeMobileFilterSheet: closeMobileFilterSheet,
@@ -2076,18 +2335,19 @@ window.AC_NOTIF = (function () {
     clearFilter: clearFilter,
     applyFilters: applyFilters,
     resetFilters: resetFilters,
+    goPage: goPage,
+    setPageSize: setPageSize,
+    toggleSelect: toggleSelect,
+    toggleSelectPage: toggleSelectPage,
+    selectAllFiltered: selectAllFiltered,
+    clearSelection: clearSelection,
+    bulkMarkRead: bulkMarkRead,
+    bulkUpdateState: bulkUpdateState,
     markAllRead: markAllRead,
+    markOneRead: markOneRead,
     handleItemClick: handleItemClick,
-    quickResolve: quickResolve,
     quickSnooze: quickSnooze,
     undoState: undoState,
-    openTaxChecklist: openTaxChecklist,
-    closeTaxChecklist: closeTaxChecklist,
-    setTaxFilter: setTaxFilter,
-    renderTaxChecklistRows: renderTaxChecklistRows,
-    openCustomerFromChecklist: openCustomerFromChecklist,
-    toggleTaxCustomer: toggleTaxCustomer,
-    bulkResolveTaxFiltered: bulkResolveTaxFiltered,
     openSettings: openSettings,
     closeSettings: closeSettings,
     saveSettings: saveSettings,

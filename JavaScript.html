@@ -248,6 +248,7 @@ window.SheetsAPI = (function () {
     uploadStaffAvatar: function (payload) { return run("apiUploadStaffAvatar", payload || {}); },
     getNotifications: function (params, opts) { return run("apiGetNotifications", params || {}, opts); },
     markNotificationsRead: function (payload, opts) { return run("apiMarkNotificationsRead", payload || {}, opts || { silent: true }); },
+    dismissNotification: function (payload, opts) { return run("apiDismissNotification", payload || {}, opts || { silent: true }); },
     updateNotificationState: function (payload) { return run("apiUpdateNotificationState", payload || {}); },
     getNotificationSettings: function () { return run("apiGetNotificationSettings", {}); },
     saveNotificationSettings: function (payload) { return run("apiSaveNotificationSettings", payload || {}); },
@@ -2263,8 +2264,9 @@ window.AC_AUTH = (function () {
     if (res.permissions_def) window._PERMISSIONS_DEF = res.permissions_def;
     if (res.role_presets) window._ROLE_PRESETS = res.role_presets;
     updateUserUi(res.user);
-    hideOverlay();
     applyPermissionsToDom();
+    navigateFirstAllowedPage();
+    hideOverlay();
 
     if (!skipBootstrap) {
       try {
@@ -2286,11 +2288,15 @@ window.AC_AUTH = (function () {
           _lastVerSyncAt = Date.now();
         }
       } catch (eBoot) {
-        if (!window._SESSION_TOKEN || (window.AppUtils && !AppUtils.getUser())) return false;
+        if (window.AppUtils && !AppUtils.getUser()) return false;
       }
     }
-    if (!window._SESSION_TOKEN || (window.AppUtils && !AppUtils.getUser())) return false;
-    navigateFirstAllowedPage();
+    if (window.AppUtils && !AppUtils.getUser()) return false;
+    var activePage = document.querySelector(".page.active");
+    var activeId = activePage ? String(activePage.id || "").replace(/^page-/, "") : "";
+    if (!activeId || !canAccessPage(activeId)) {
+      navigateFirstAllowedPage();
+    }
     if (window.AC_NOTIF && typeof AC_NOTIF.initAfterAuth === "function") {
       setTimeout(function () { AC_NOTIF.initAfterAuth(); }, 180);
     }
