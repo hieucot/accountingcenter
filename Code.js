@@ -1,8 +1,10 @@
 /*****************************************************
  * ACCOUNTING CENTER — Google Apps Script Web App
- * Version: 2.1.0 (Fee Invoice & VietQR Integration)
+ * Version: 1.0.0
  *****************************************************/
 
+var APP_VERSION = "1.0.0";
+var APP_BUILD_DATE = "2026-12-23";
 var SPREADSHEET_ID = "1c1vsa12i7doVj6dpihAUITcDePYttDXhJrUkVJy19MY";
 var TZ_ = "Asia/Ho_Chi_Minh";
 
@@ -77,6 +79,8 @@ function doGet(e) {
   }
   t.authLinkAction = authLinkAction;
   t.authLinkToken = authLinkToken;
+  t.appVersion = APP_VERSION;
+  t.appBuildDate = APP_BUILD_DATE;
   var htmlOut = t.evaluate()
     .setTitle("ACCOUNTING CENTER")
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
@@ -1459,7 +1463,7 @@ function paginate_(items, params) {
 
 function apiPing() {
   try { ensureDatabaseSchema_(); } catch (e) {}
-  return { ok: true, mode: "live" };
+  return { ok: true, mode: "live", version: APP_VERSION, build_date: APP_BUILD_DATE };
 }
 
 function apiInitDatabaseSchema() {

@@ -105,6 +105,7 @@
         <div class="conn-row">
           <span class="conn-dot" id="conn-dot"></span>
           <span id="conn-label">Đang kiểm tra…</span>
+          <span class="app-version-badge" id="sidebar-app-version" title="Phiên bản <?= appVersion ?> (<?= appBuildDate ?>)">v<?= appVersion ?></span>
         </div>
         <div class="user-card" style="justify-content:space-between;gap:8px">
           <button type="button" class="user-card-trigger" onclick="openAccountSettingsPage()" title="Mở Thiết lập tài khoản cá nhân">
@@ -719,6 +720,10 @@
         </div>
         <button type="submit" class="btn btn-primary" id="ac-setup-btn" style="width:100%;margin-top:4px;height:38px;">Khởi tạo Admin &amp; Vào hệ thống</button>
       </form>
+      <div class="auth-version-foot" title="Phiên bản <?= appVersion ?> (<?= appBuildDate ?>)">
+        <span>Accounting Center</span>
+        <span class="app-version-badge">v<?= appVersion ?></span>
+      </div>
     </div>
   </div>
 
@@ -804,6 +809,8 @@
   </datalist>
 
   <script>
+    window._APP_VERSION = <?!= JSON.stringify(typeof appVersion !== "undefined" ? appVersion : "1.0.0") ?>;
+    window._APP_BUILD_DATE = <?!= JSON.stringify(typeof appBuildDate !== "undefined" ? appBuildDate : "") ?>;
     window._AUTH_LINK = {
       action: <?!= JSON.stringify(typeof authLinkAction !== "undefined" ? authLinkAction : "") ?>,
       token: <?!= JSON.stringify(typeof authLinkToken !== "undefined" ? authLinkToken : "") ?>
