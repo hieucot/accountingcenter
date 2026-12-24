@@ -132,7 +132,7 @@
             <th>Nội dung / Khách hàng</th>
             <th style="width:140px">Phụ trách</th>
             <th style="width:126px">Hạn / Trạng thái</th>
-            <th style="width:170px;text-align:right">Thao tác</th>
+            <th style="width:68px;text-align:right">Thao tác</th>
           </tr>
         </thead>
         <tbody id="notif-table-body">
@@ -412,8 +412,18 @@ window.AC_NOTIF = (function () {
     if (!it) return "";
     var label = fmtRelativeTime_(it.sent_at_ms, it.due_date);
     if (!label) return "";
-    var title = fmtFullTimeTitle_(it.sent_at_ms);
-    return '<div class="notif-rel-time"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + esc(label) + '</div>';
+    var prefix = String(it.time_prefix || "");
+    var displayLabel = prefix
+      ? (label === "Vừa xong" ? "Vừa bắt đầu nhắc" : (prefix + label))
+      : label;
+    var fullTime = fmtFullTimeTitle_(it.sent_at_ms);
+    var title = "";
+    if (fullTime) {
+      if (it.notif_phase === "REMINDER" || prefix) title = "Bắt đầu nhắc lúc " + fullTime;
+      else if (it.notif_phase === "OVERDUE") title = "Phát sinh quá hạn lúc " + fullTime;
+      else title = fullTime;
+    }
+    return '<div class="notif-rel-time"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + esc(displayLabel) + '</div>';
   }
 
   function canViewDebt_() {
@@ -549,12 +559,15 @@ window.AC_NOTIF = (function () {
     if (S._globalBound) return;
     S._globalBound = true;
     document.addEventListener("click", function (e) {
+      var fMenu = $("notif-floating-action-menu");
+      if (fMenu && !fMenu.hidden) {
+        var inMenu = !!(e.target && fMenu.contains(e.target));
+        var inTrigger = !!(S._openMenuBtn && e.target && S._openMenuBtn.contains(e.target));
+        if (!inMenu && !inTrigger) closeActionMenu();
+        if (inMenu) return;
+      }
       var pop = $("topbar-notif-popover");
       if (!pop || pop.hidden) return;
-      if (S._openPopMenuId && (!e.target || !e.target.closest || !e.target.closest(".notif-pop-more-wrap"))) {
-        S._openPopMenuId = "";
-        renderPopoverList_();
-      }
       var wrap = $("topbar-notif-wrap");
       var mBtn = $("btn-mobile-notif");
       if (pop.contains(e.target) || (wrap && wrap.contains(e.target)) || (mBtn && mBtn.contains(e.target))) return;
@@ -562,9 +575,9 @@ window.AC_NOTIF = (function () {
     });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
-        if (S._openPopMenuId) {
-          S._openPopMenuId = "";
-          renderPopoverList_();
+        var fMenu = $("notif-floating-action-menu");
+        if (fMenu && !fMenu.hidden) {
+          closeActionMenu();
           return;
         }
         closePopover();
@@ -572,6 +585,8 @@ window.AC_NOTIF = (function () {
         if ($("notif-settings-modal") && !$("notif-settings-modal").hidden) closeSettings();
       }
     });
+    window.addEventListener("resize", closeActionMenu);
+    window.addEventListener("scroll", closeActionMenu, true);
     if (window.AppQuery && typeof AppQuery.onMutation === "function" && !S.mutUnsub) {
       S.mutUnsub = AppQuery.onMutation(function (tables, meta) {
         if (!window.AppUtils || !AppUtils.getUser()) return;
@@ -878,6 +893,7 @@ window.AC_NOTIF = (function () {
   }
 
   function syncAllViews_() {
+    closeActionMenu();
     var d = S.data || { summary: {}, items: [], staff_options: [] };
     var sum = d.summary || {};
     syncCategoryFilterOptions_();
@@ -955,12 +971,7 @@ window.AC_NOTIF = (function () {
         (it.resolved_by ? (' - Bởi ' + esc(it.resolved_by)) : '') + '</div>';
     }
 
-    var actionsHtml = '<button type="button" class="btn btn-outline btn-sm" onclick="AC_NOTIF.handleItemClick(\'' + safeId + '\')">Xem chi tiết</button>';
-    if (it.status === "ACTIVE") {
-      actionsHtml += '<button type="button" class="btn btn-outline btn-sm" title="Tạm ẩn và nhắc lại sau 7 ngày" onclick="AC_NOTIF.quickSnooze(\'' + safeId + '\', 7, event)">Ẩn 7N</button>';
-    } else {
-      actionsHtml += '<button type="button" class="btn btn-outline btn-sm" onclick="AC_NOTIF.undoState(\'' + safeId + '\', event)">Hiện lại</button>';
-    }
+    var actionsHtml = buildActionMenuBtnHtml_(it);
 
     return '<article class="notif-item-card' + (!it.is_read && it.status === "ACTIVE" ? ' is-unread' : '') + '">' +
       '<div class="notif-item-left" role="button" tabindex="0" onclick="AC_NOTIF.handleItemClick(\'' + safeId + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();AC_NOTIF.handleItemClick(\'' + safeId + '\');}">' +
@@ -1102,6 +1113,12 @@ window.AC_NOTIF = (function () {
     if (btnMob) btnMob.setAttribute("aria-expanded", val);
   }
 
+  function syncPopoverBackdrop_(isOpen) {
+    var bg = $("topbar-notif-backdrop");
+    if (bg) bg.hidden = !isOpen;
+    if (document.body) document.body.classList.toggle("notif-pop-open", !!isOpen);
+  }
+
   function togglePopover(e) {
     if (e) e.stopPropagation();
     if (typeof closeTopbarUserMenu === "function") closeTopbarUserMenu();
@@ -1109,6 +1126,7 @@ window.AC_NOTIF = (function () {
     if (!pop) return;
     var willOpen = pop.hidden;
     pop.hidden = !willOpen;
+    syncPopoverBackdrop_(willOpen);
     S._openPopMenuId = "";
     setBellExpanded_(willOpen);
     if (willOpen) {
@@ -1123,13 +1141,16 @@ window.AC_NOTIF = (function () {
   }
 
   function closePopover() {
+    closeActionMenu();
     var pop = $("topbar-notif-popover");
     if (pop) pop.hidden = true;
+    syncPopoverBackdrop_(false);
     S._openPopMenuId = "";
     setBellExpanded_(false);
   }
 
   function setPopTab(tab) {
+    closeActionMenu();
     S.popTab = tab || "ALL";
     S.popLimit = 10;
     S._openPopMenuId = "";
@@ -1141,14 +1162,266 @@ window.AC_NOTIF = (function () {
 
   function showMorePopover(e) {
     if (e) e.stopPropagation();
+    closeActionMenu();
     S.popLimit = (S.popLimit || 10) + 10;
     renderPopoverList_();
   }
 
-  function togglePopMenu(id, e) {
+  /* ---------- FLOATING ACTION MENU (...) & SAO CHÉP GỬI KHÁCH HÀNG ---------- */
+  function canCopyForCustomer_(it) {
+    if (!it) return false;
+    var cat = String(it.category || "").toUpperCase();
+    return cat === "ACCOUNT_EXPIRY" || cat === "CONTRACT_EXPIRY" || cat === "DEBT_OVERDUE" || cat === "INVOICE";
+  }
+
+  function stripCustomerSuffix_(title, it) {
+    var s = String(title || "").trim();
+    var tenKh = String((it && it.ten_kh) || "").trim();
+    var maKh = String((it && it.ma_kh) || "").trim();
+    if (tenKh && s.slice(-(" - " + tenKh).length) === " - " + tenKh) {
+      s = s.slice(0, -(" - " + tenKh).length).trim();
+    } else if (maKh && s.slice(-(" - " + maKh).length) === " - " + maKh) {
+      s = s.slice(0, -(" - " + maKh).length).trim();
+    }
+    return s;
+  }
+
+  function buildCustomerMessage_(it) {
+    if (!it) return "";
+    var cat = String(it.category || "").toUpperCase();
+    var d = Number(it.days_left);
+    var isOd = it.severity === "OVERDUE" || (!isNaN(d) && d < 0);
+    var dueTxt = String(it.due_label || (it.due_date && window.AppUtils ? AppUtils.fmtDateVN(it.due_date) : "") || "").trim();
+    var statusTxt = isOd
+      ? ("Đã quá hạn " + Math.abs(d || 0) + " ngày")
+      : (d === 0 ? "Hết hạn hôm nay" : ("Còn " + Math.max(0, d || 0) + " ngày"));
+    var khLine = [String(it.ten_kh || it.ma_kh || "").trim(), it.mst ? ("MST: " + String(it.mst).trim()) : ""].filter(Boolean).join(" - ");
+    var lines = [];
+
+    if (cat === "ACCOUNT_EXPIRY") {
+      var isCks = String(it.sub_category || "").toUpperCase() === "CKS";
+      var headLabel = isCks ? "Chữ ký số" : (it.category_label || "Tài khoản dịch vụ");
+      var svcName = stripCustomerSuffix_(it.title, it) || headLabel;
+      var tkPart = "";
+      if (it.subtitle) {
+        String(it.subtitle).split("|").forEach(function (seg) {
+          var t = seg.trim();
+          if (/^TK:/i.test(t) && !tkPart) tkPart = t;
+        });
+      }
+      var contentVal = svcName + (tkPart ? (" (" + tkPart + ")") : "");
+      lines.push("Thông báo " + headLabel + (isOd ? " đã hết hạn" : " sắp hết hạn"));
+      if (khLine) lines.push("- Khách hàng: " + khLine);
+      lines.push("- Nội dung: " + contentVal);
+      lines.push("- Hạn sử dụng: " + (dueTxt || "—") + " (" + statusTxt + ")");
+      lines.push("- Lưu ý: Quý khách vui lòng gia hạn " + (isOd ? "ngay" : "sớm") + " để tránh gián đoạn công việc.");
+      return lines.join("\n");
+    }
+
+    if (cat === "CONTRACT_EXPIRY") {
+      var subRaw = String(it.subtitle || "").trim();
+      var svcParts = subRaw.split(" - ").map(function (p) { return p.trim(); }).filter(function (p) {
+        return p && !/^Kết thúc\b/i.test(p);
+      });
+      var svcVal = svcParts.join(" - ") || "Dịch vụ kế toán";
+      lines.push("Thông báo Hợp đồng dịch vụ" + (isOd ? " đã hết hạn" : " sắp hết hạn"));
+      if (khLine) lines.push("- Khách hàng: " + khLine);
+      lines.push("- Dịch vụ: " + svcVal);
+      lines.push("- Ngày kết thúc: " + (dueTxt || "—") + " (" + statusTxt + ")");
+      lines.push("- Lưu ý: Quý khách vui lòng xác nhận gia hạn kỳ mới để duy trì dịch vụ liên tục.");
+      return lines.join("\n");
+    }
+
+    if (cat === "DEBT_OVERDUE" || cat === "INVOICE") {
+      var daysPast = Math.abs(d || 0);
+      lines.push("Thông báo đối chiếu công nợ quá hạn");
+      if (khLine) lines.push("- Khách hàng: " + khLine);
+      if (it.subtitle) lines.push("- Nội dung: " + String(it.subtitle).trim());
+      if (daysPast > 0) lines.push("- Tình trạng: Quá hạn " + daysPast + " ngày");
+      else if (dueTxt) lines.push("- Tình trạng: " + dueTxt);
+      lines.push("- Lưu ý: Quý khách vui lòng kiểm tra và sắp xếp thanh toán giúp bên em.");
+      return lines.join("\n");
+    }
+
+    return "";
+  }
+
+  function fallbackCopyText_(text) {
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        ta.style.left = "-9999px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        if (typeof ta.setSelectionRange === "function") ta.setSelectionRange(0, ta.value.length);
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) resolve(true);
+        else reject(new Error("Trình duyệt không hỗ trợ sao chép tự động"));
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  function copyTextToClipboard_(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      return navigator.clipboard.writeText(text).catch(function () {
+        return fallbackCopyText_(text);
+      });
+    }
+    return fallbackCopyText_(text);
+  }
+
+  function copyForCustomer(id, e) {
     if (e) e.stopPropagation();
-    S._openPopMenuId = (S._openPopMenuId === id) ? "" : id;
-    renderPopoverList_();
+    closeActionMenu();
+    var it = findItemById_(id);
+    if (!it || !canCopyForCustomer_(it)) return;
+    var text = buildCustomerMessage_(it);
+    if (!text) return;
+    copyTextToClipboard_(text)
+      .then(function () {
+        if (typeof uiToast === "function") uiToast("Đã sao chép thông báo gửi khách hàng", "ok");
+        else if (window.UI && UI.toast) UI.toast("Đã sao chép thông báo gửi khách hàng", "ok");
+      })
+      .catch(function (err) {
+        var msg = "Không thể sao chép: " + (err && err.message ? err.message : err);
+        if (typeof uiToast === "function") uiToast(msg, "err");
+        else if (window.UI && UI.toast) UI.toast(msg, "err");
+      });
+  }
+
+  function buildActionMenuBtnHtml_(it) {
+    var safeId = esc(it.id).replace(/'/g, "\\'");
+    return '<button type="button" class="notif-pop-more-btn" data-notif-menu-btn="1" data-notif-id="' + esc(it.id) + '" title="Thao tác" aria-label="Thao tác thông báo" aria-haspopup="menu" aria-expanded="false" onclick="AC_NOTIF.openActionMenu(\'' + safeId + '\', this, event)">' +
+      '<svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>' +
+    '</button>';
+  }
+
+  function ensureFloatingActionMenu_() {
+    var el = $("notif-floating-action-menu");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "notif-floating-action-menu";
+      el.className = "notif-pop-menu notif-floating-menu";
+      el.setAttribute("role", "menu");
+      el.hidden = true;
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function closeActionMenu() {
+    var el = $("notif-floating-action-menu");
+    if (el) {
+      el.hidden = true;
+      el.innerHTML = "";
+    }
+    if (S._openMenuBtn) {
+      S._openMenuBtn.setAttribute("aria-expanded", "false");
+      S._openMenuBtn = null;
+    }
+    S._openPopMenuId = "";
+  }
+
+  function openActionMenu(id, triggerEl, e) {
+    if (e) e.stopPropagation();
+    var menu = ensureFloatingActionMenu_();
+    if (!menu.hidden && S._openPopMenuId === id && S._openMenuBtn === triggerEl) {
+      closeActionMenu();
+      return;
+    }
+    closeActionMenu();
+    var it = findItemById_(id);
+    if (!it || !triggerEl) return;
+
+    var safeId = esc(it.id).replace(/'/g, "\\'");
+    var rows = [];
+
+    rows.push(
+      '<button type="button" class="notif-pop-menu-item" role="menuitem" onclick="AC_NOTIF.closeActionMenu();AC_NOTIF.handleItemClick(\'' + safeId + '\')">' +
+        '<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>' +
+        '<span>Xem chi tiết</span>' +
+      '</button>'
+    );
+
+    if (canCopyForCustomer_(it)) {
+      rows.push(
+        '<button type="button" class="notif-pop-menu-item" role="menuitem" onclick="AC_NOTIF.copyForCustomer(\'' + safeId + '\', event)">' +
+          '<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>' +
+          '<span>Sao chép gửi khách hàng</span>' +
+        '</button>'
+      );
+    }
+
+    rows.push(
+      '<button type="button" class="notif-pop-menu-item" role="menuitem" onclick="AC_NOTIF.closeActionMenu();AC_NOTIF.toggleItemRead(\'' + safeId + '\', event)">' +
+        '<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="' + (it.is_read ? 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' : 'M5 13l4 4L19 7') + '"/></svg>' +
+        '<span>' + (it.is_read ? 'Đánh dấu chưa đọc' : 'Đánh dấu đã đọc') + '</span>' +
+      '</button>'
+    );
+
+    if (it.status === "ACTIVE") {
+      rows.push(
+        '<button type="button" class="notif-pop-menu-item" role="menuitem" onclick="AC_NOTIF.closeActionMenu();AC_NOTIF.quickSnooze(\'' + safeId + '\', 7, event)">' +
+          '<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>' +
+          '<span>Tạm ẩn 7 ngày</span>' +
+        '</button>'
+      );
+    } else {
+      rows.push(
+        '<button type="button" class="notif-pop-menu-item" role="menuitem" onclick="AC_NOTIF.closeActionMenu();AC_NOTIF.undoState(\'' + safeId + '\', event)">' +
+          '<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2M3 10l4-4m-4 4l4 4"/></svg>' +
+          '<span>Hiện lại thông báo</span>' +
+        '</button>'
+      );
+    }
+
+    if (S.scope === "MINE") {
+      rows.push('<div class="notif-menu-sep" role="separator"></div>');
+      rows.push(
+        '<button type="button" class="notif-pop-menu-item is-danger" role="menuitem" onclick="AC_NOTIF.closeActionMenu();AC_NOTIF.dismissItem(\'' + safeId + '\', event)">' +
+          '<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>' +
+          '<span>Xóa thông báo này</span>' +
+        '</button>'
+      );
+    }
+
+    menu.innerHTML = rows.join("");
+    menu.style.visibility = "hidden";
+    menu.hidden = false;
+
+    var rect = triggerEl.getBoundingClientRect();
+    var mw = menu.offsetWidth || 200;
+    var mh = menu.offsetHeight || 160;
+    var vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 768;
+
+    var left = Math.max(8, Math.min(rect.right - mw, vw - mw - 8));
+    var top = rect.bottom + 4;
+    if (top + mh > vh - 8 && rect.top - 4 - mh >= 8) {
+      top = rect.top - 4 - mh;
+    } else if (top + mh > vh - 8) {
+      top = Math.max(8, vh - mh - 8);
+    }
+
+    menu.style.left = Math.round(left) + "px";
+    menu.style.top = Math.round(top) + "px";
+    menu.style.visibility = "";
+    triggerEl.setAttribute("aria-expanded", "true");
+    S._openMenuBtn = triggerEl;
+    S._openPopMenuId = id;
+  }
+
+  function togglePopMenu(id, e) {
+    openActionMenu(id, e && e.currentTarget, e);
   }
 
   function renderPopoverList_() {
@@ -1174,29 +1447,9 @@ window.AC_NOTIF = (function () {
     }
 
     var limit = S.popLimit || 10;
-    var isPersonal = S.scope === "MINE";
     var listHtml = items.slice(0, limit).map(function (it) {
       var safeId = esc(it.id).replace(/'/g, "\\'");
-      var menuOpen = isPersonal && S._openPopMenuId === it.id;
-      var moreHtml = isPersonal
-        ? '<div class="notif-pop-more-wrap" onclick="event.stopPropagation()">' +
-            '<button type="button" class="notif-pop-more-btn" title="Tùy chọn" aria-label="Tùy chọn thông báo" aria-expanded="' + (menuOpen ? 'true' : 'false') + '" onclick="AC_NOTIF.togglePopMenu(\'' + safeId + '\', event)">' +
-              '<svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>' +
-            '</button>' +
-            (menuOpen
-              ? '<div class="notif-pop-menu" role="menu">' +
-                  '<button type="button" class="notif-pop-menu-item" role="menuitem" onclick="AC_NOTIF.toggleItemRead(\'' + safeId + '\', event)">' +
-                    '<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="' + (it.is_read ? 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' : 'M5 13l4 4L19 7') + '"/></svg>' +
-                    '<span>' + (it.is_read ? 'Đánh dấu chưa đọc' : 'Đánh dấu đã đọc') + '</span>' +
-                  '</button>' +
-                  '<button type="button" class="notif-pop-menu-item is-danger" role="menuitem" onclick="AC_NOTIF.dismissItem(\'' + safeId + '\', event)">' +
-                    '<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>' +
-                    '<span>Xóa thông báo này</span>' +
-                  '</button>' +
-                '</div>'
-              : '') +
-          '</div>'
-        : '';
+      var moreHtml = '<div class="notif-pop-more-wrap" onclick="event.stopPropagation()">' + buildActionMenuBtnHtml_(it) + '</div>';
       return '<div class="notif-pop-item' + (!it.is_read ? ' is-unread' : '') + '" onclick="AC_NOTIF.handleItemClick(\'' + safeId + '\')">' +
         '<div class="notif-ico sev-' + esc(String(it.severity || "UPCOMING").toLowerCase()) + '">' + catIconSvg(it.category) + '</div>' +
         '<div class="notif-pop-content">' +
@@ -1762,13 +2015,7 @@ window.AC_NOTIF = (function () {
         ? '<span>' + esc(it.ten_nv) + '</span>'
         : (it.ma_kh && S.isAdmin ? '<span style="font-size:12px;color:var(--warning)">Chưa gán NV</span>' : '<span style="color:var(--muted-foreground)">—</span>');
 
-      var actHtml = "";
-      if (it.status === "ACTIVE") {
-        actHtml = '<button type="button" class="btn btn-outline btn-xs" onclick="AC_NOTIF.handleItemClick(\'' + safeId + '\')">Xem</button>' +
-          '<button type="button" class="btn btn-outline btn-xs" title="Tạm ẩn và nhắc lại sau 7 ngày" onclick="AC_NOTIF.quickSnooze(\'' + safeId + '\', 7, event)">Ẩn 7N</button>';
-      } else {
-        actHtml = '<button type="button" class="btn btn-outline btn-xs" onclick="AC_NOTIF.undoState(\'' + safeId + '\', event)">Hiện lại</button>';
-      }
+      var actHtml = buildActionMenuBtnHtml_(it);
 
       return '<tr' + (rowCls ? ' class="' + rowCls + '"' : '') + '>' +
         '<td style="text-align:center">' +
@@ -1798,10 +2045,7 @@ window.AC_NOTIF = (function () {
         var isUnread = (!it.is_read && it.status === "ACTIVE");
         var catLbl = it.category_label || (CAT_META[it.category] && CAT_META[it.category].short) || it.category;
         var displayTitle = formatCenterTitle_(it);
-        var actHtml = it.status === "ACTIVE"
-          ? '<button type="button" class="btn btn-outline btn-xs" onclick="AC_NOTIF.handleItemClick(\'' + safeId + '\')">Xem</button>' +
-            '<button type="button" class="btn btn-outline btn-xs" onclick="AC_NOTIF.quickSnooze(\'' + safeId + '\', 7, event)">Ẩn 7N</button>'
-          : '<button type="button" class="btn btn-outline btn-xs" onclick="AC_NOTIF.undoState(\'' + safeId + '\', event)">Hiện lại</button>';
+        var actHtml = buildActionMenuBtnHtml_(it);
         return '<div class="sc-m-card"' + (isUnread ? ' style="border-left:3px solid var(--primary)"' : '') + '>' +
           '<div class="sc-m-head">' +
             '<div style="display:flex;align-items:flex-start;gap:8px;min-width:0;flex:1">' +
@@ -2325,6 +2569,9 @@ window.AC_NOTIF = (function () {
     setPopTab: setPopTab,
     showMorePopover: showMorePopover,
     togglePopMenu: togglePopMenu,
+    openActionMenu: openActionMenu,
+    closeActionMenu: closeActionMenu,
+    copyForCustomer: copyForCustomer,
     toggleItemRead: toggleItemRead,
     dismissItem: dismissItem,
     quickKpiFilter: quickKpiFilter,

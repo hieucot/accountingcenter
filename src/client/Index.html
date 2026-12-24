@@ -855,7 +855,8 @@
 
 
   <!-- POPOVER THÔNG BÁO NHANH (Dùng chung cả Desktop Topbar & Mobile Bar) -->
-  <div id="topbar-notif-popover" class="notif-popover" hidden role="dialog" aria-label="Thông báo nhanh">
+  <div id="topbar-notif-backdrop" class="notif-pop-backdrop" hidden onclick="AC_NOTIF.closePopover()" aria-hidden="true"></div>
+  <div id="topbar-notif-popover" class="notif-popover" hidden role="dialog" aria-modal="true" aria-label="Thông báo nhanh">
     <div class="notif-pop-head">
       <div class="notif-pop-title-row">
         <span class="notif-pop-title">Thông báo</span>
@@ -864,7 +865,12 @@
           <button type="button" data-scope="MINE" onclick="AC_NOTIF.setScope('MINE')">Của tôi</button>
         </div>
       </div>
-      <button type="button" class="notif-link-btn" id="notif-pop-mark-all" onclick="AC_NOTIF.markAllRead()">Đọc tất cả</button>
+      <div class="notif-pop-head-actions">
+        <button type="button" class="notif-link-btn" id="notif-pop-mark-all" onclick="AC_NOTIF.markAllRead()">Đọc tất cả</button>
+        <button type="button" class="notif-pop-close" onclick="AC_NOTIF.closePopover()" title="Đóng thông báo" aria-label="Đóng thông báo">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
     </div>
     <div class="notif-pop-tabs" role="tablist">
       <button type="button" class="active" data-poptab="ALL" onclick="AC_NOTIF.setPopTab('ALL')">Tất cả</button>

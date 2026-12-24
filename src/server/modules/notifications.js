@@ -191,6 +191,25 @@ function notifDaysDiff_(targetDate, baseDate) {
   return Math.round((t - b) / 86400000);
 }
 
+function notifShiftDayStartMs_(baseDate, offsetDays) {
+  var d = notifStartOfDay_(baseDate);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (Number(offsetDays) || 0), 0, 0, 0, 0).getTime();
+}
+
+function notifResolveDeadlineMeta_(baseKey, dueDate, diff, warnDays, nowMs) {
+  var now = nowMs || Date.now();
+  var isOverdue = diff < 0;
+  var stateKey = isOverdue ? (baseKey + "|OVERDUE") : baseKey;
+  var rawSentMs = isOverdue
+    ? notifShiftDayStartMs_(dueDate, 1)
+    : notifShiftDayStartMs_(dueDate, -notifNum_(warnDays, 0));
+  return {
+    state_key: stateKey,
+    notif_phase: isOverdue ? "OVERDUE" : "REMINDER",
+    sent_at_ms: Math.min(now, rawSentMs)
+  };
+}
+
 function notifFmtMoney_(n) {
   var v = Math.round(Number(n) || 0);
   return v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " đ";
@@ -572,7 +591,8 @@ function collectAccountExpiryNotifs_(ctx) {
     var tkName = String(r.ten_tai_khoan || r.tai_khoan || "").trim();
     var expIso = notifIsoDate_(expDate);
     var expDmy = notifFmtDmy_(expDate);
-    var stateKey = "ACC_EXP|" + String(r.id || (kh.ma_kh + "_" + nhomCode)) + "|" + expIso;
+    var baseStateKey = "ACC_EXP|" + String(r.id || (kh.ma_kh + "_" + nhomCode)) + "|" + expIso;
+    var accMeta = notifResolveDeadlineMeta_(baseStateKey, expDate, diff, warnDays, ctx.nowMs);
 
     var leadPrefix = nhomCode === "CKS" ? "Chữ ký số" : nhomTen;
     var title = leadPrefix + (ncc ? (" " + ncc) : "") + " - " + (kh.ten_kh || kh.ma_kh);
@@ -582,10 +602,11 @@ function collectAccountExpiryNotifs_(ctx) {
     if (r.noi_luu_tru) subParts.push("Lưu: " + String(r.noi_luu_tru).trim());
 
     var tkFilterCode = (nhomCode === "CKS" || nhomCode === "THUE" || nhomCode === "HDDT" || nhomCode === "BHXH" || nhomCode === "NGAN_HANG") ? nhomCode : "ALL";
-    var accSentMs = Math.min(ctx.nowMs || Date.now(), expDate.getTime() - warnDays * 86400000);
     out.push({
-      id: stateKey,
-      state_key: stateKey,
+      id: accMeta.state_key,
+      state_key: accMeta.state_key,
+      notif_phase: accMeta.notif_phase,
+      time_prefix: accMeta.notif_phase === "REMINDER" ? "Nhắc từ " : "",
       category: "ACCOUNT_EXPIRY",
       sub_category: nhomCode || "OTHER",
       category_label: nhomCode === "CKS" ? "Chữ ký số" : "Tài khoản & Phần mềm",
@@ -593,7 +614,7 @@ function collectAccountExpiryNotifs_(ctx) {
       days_left: diff,
       due_date: expIso,
       due_label: expDmy,
-      sent_at_ms: accSentMs,
+      sent_at_ms: accMeta.sent_at_ms,
       title: title,
       subtitle: subParts.join(" | "),
       ma_kh: kh.ma_kh,
@@ -735,12 +756,13 @@ function collectTaxDeadlineNotifs_(ctx) {
     var dueIso = notifIsoDate_(w.due_date);
     var dueDmy = notifFmtDmy_(w.due_date);
     var sev = w.diff < 0 ? "OVERDUE" : (w.diff <= w.urgent_days ? "URGENT" : "UPCOMING");
-    var groupStateKey = "TAX_GROUP|" + w.period_code;
-
-    var taxSentMs = Math.min(ctx.nowMs || Date.now(), w.due_date.getTime() - notifNum_(w.warn_days, 10) * 86400000);
+    var baseGroupKey = "TAX_GROUP|" + w.period_code;
+    var taxMeta = notifResolveDeadlineMeta_(baseGroupKey, w.due_date, w.diff, notifNum_(w.warn_days, 10), ctx.nowMs);
     out.push({
-      id: groupStateKey,
-      state_key: groupStateKey,
+      id: taxMeta.state_key,
+      state_key: taxMeta.state_key,
+      notif_phase: taxMeta.notif_phase,
+      time_prefix: taxMeta.notif_phase === "REMINDER" ? "Nhắc từ " : "",
       period_code: w.period_code,
       tax_kind: w.kind,
       category: "TAX_DEADLINE",
@@ -749,7 +771,7 @@ function collectTaxDeadlineNotifs_(ctx) {
       days_left: w.diff,
       due_date: dueIso,
       due_label: dueDmy,
-      sent_at_ms: taxSentMs,
+      sent_at_ms: taxMeta.sent_at_ms,
       title: w.title,
       subtitle: "Áp dụng cho " + totalCount + " khách hàng đang theo dõi - Hạn nộp " + dueDmy,
       total_count: totalCount,
@@ -824,19 +846,20 @@ function collectContractExpiryNotifs_(ctx) {
     var denIso = notifIsoDate_(item.den);
     var denDmy = notifFmtDmy_(item.den);
     var dvTen = lookupTen_(mapDv, item.r.ten_dich_vu) || String(item.r.ten_dich_vu || "Dịch vụ kế toán").trim();
-    var stateKey = "CONTRACT_EXP|" + String(item.r.id || item.keyKh) + "|" + denIso;
-
-    var ctrSentMs = Math.min(ctx.nowMs || Date.now(), item.den.getTime() - warnDays * 86400000);
+    var baseCtrKey = "CONTRACT_EXP|" + String(item.r.id || item.keyKh) + "|" + denIso;
+    var ctrMeta = notifResolveDeadlineMeta_(baseCtrKey, item.den, diff, warnDays, ctx.nowMs);
     out.push({
-      id: stateKey,
-      state_key: stateKey,
+      id: ctrMeta.state_key,
+      state_key: ctrMeta.state_key,
+      notif_phase: ctrMeta.notif_phase,
+      time_prefix: ctrMeta.notif_phase === "REMINDER" ? "Nhắc từ " : "",
       category: "CONTRACT_EXPIRY",
       category_label: "Hợp đồng & Biểu phí",
       severity: sev,
       days_left: diff,
       due_date: denIso,
       due_label: denDmy,
-      sent_at_ms: ctrSentMs,
+      sent_at_ms: ctrMeta.sent_at_ms,
       title: "Hết hạn biểu phí - " + (item.kh.ten_kh || item.kh.ma_kh),
       subtitle: dvTen + " - Kết thúc " + denDmy + (Number(item.r.so_tien) > 0 ? (" - " + notifFmtMoney_(item.r.so_tien)) : ""),
       ma_kh: item.kh.ma_kh,
@@ -912,14 +935,19 @@ function collectOverdueDebtNotifs_(ctx) {
     if (!overdueInvs.length || !oldestInv) return;
 
     var maxAge = notifDaysDiff_(ctx.today, oldestInv.ngay);
-    var sev = maxAge >= urgentDays ? "OVERDUE" : "URGENT";
-    var stateKey = "DEBT|" + keyKh + "|" + oldestInv.id;
+    var isDebtOverdue = maxAge >= urgentDays;
+    var sev = isDebtOverdue ? "OVERDUE" : "URGENT";
+    var baseDebtKey = "DEBT|" + keyKh + "|" + oldestInv.id;
+    var stateKey = isDebtOverdue ? (baseDebtKey + "|OVERDUE") : baseDebtKey;
     var invDateIso = notifIsoDate_(oldestInv.ngay);
 
-    var debtSentMs = Math.min(ctx.nowMs || Date.now(), oldestInv.ngay.getTime() + warnDays * 86400000);
+    var debtAnchorDays = isDebtOverdue ? urgentDays : warnDays;
+    var debtSentMs = Math.min(ctx.nowMs || Date.now(), notifShiftDayStartMs_(oldestInv.ngay, debtAnchorDays));
     out.push({
       id: stateKey,
       state_key: stateKey,
+      notif_phase: isDebtOverdue ? "OVERDUE" : "EVENT",
+      time_prefix: "",
       category: "DEBT_OVERDUE",
       category_label: "Công nợ quá hạn",
       severity: sev,
@@ -1005,6 +1033,8 @@ function collectPendingPayoutNotifs_(ctx) {
       out.push({
         id: stateKey,
         state_key: stateKey,
+        notif_phase: "EVENT",
+        time_prefix: "",
         category: "PENDING_PAYOUT",
         sub_category: "EXPENSE",
         category_label: "Chi phí chờ chi",
@@ -1045,7 +1075,6 @@ function collectEventNotifs_(ctx) {
     if (r.da_xoa === true || String(r.da_xoa).toUpperCase() === "TRUE") return;
     if (r.is_closed === true || String(r.is_closed).toUpperCase() === "TRUE") return;
     var createdMs = notifDateTimeMs_(r.tao_luc) || notifDateTimeMs_(r.sua_luc);
-    if (sysRetentionDays > 0 && createdMs > 0 && (nowMs - createdMs) >= sysRetentionDays * 86400000) return;
 
     var tScope = String(r.target_scope || "USER").trim().toUpperCase();
     var tVal = String(r.target_value || "").trim();
@@ -1062,7 +1091,11 @@ function collectEventNotifs_(ctx) {
     if (due && diff > warnDays) return;
     if (due && maxOverdue > 0 && diff < -maxOverdue) return;
 
-    var stateKey = "EVENT|" + String(r.dedup_key || r.id || "");
+    var isOverdueEvent = !!(due && diff < 0);
+    if (!isOverdueEvent && sysRetentionDays > 0 && createdMs > 0 && (nowMs - createdMs) >= sysRetentionDays * 86400000) return;
+
+    var baseEventKey = "EVENT|" + String(r.dedup_key || r.id || "");
+    var stateKey = isOverdueEvent ? (baseEventKey + "|OVERDUE") : baseEventKey;
     var readAtSec = Number(readIds[stateKey]) || 0;
     if (autoHideReadDays > 0 && readAtSec > 0 && (nowSec - readAtSec) >= autoHideReadDays * 86400) return;
 
@@ -1083,10 +1116,14 @@ function collectEventNotifs_(ctx) {
     else if (tScope === "USER" && ctx.staffById[tVal] && ctx.staffById[tVal].ma_nv) nvList = [ctx.staffById[tVal].ma_nv];
     else if (kh && Array.isArray(kh.ma_nv_list)) nvList = kh.ma_nv_list;
 
-    var evSentMs = notifDateTimeMs_(r.tao_luc) || notifDateTimeMs_(r.sua_luc) || (due ? Math.min(ctx.nowMs || Date.now(), due.getTime() - warnDays * 86400000) : (ctx.nowMs || Date.now()));
+    var evSentMs = isOverdueEvent
+      ? notifShiftDayStartMs_(due, 1)
+      : (createdMs || (due ? notifShiftDayStartMs_(due, -warnDays) : nowMs));
     out.push({
       id: stateKey,
       state_key: stateKey,
+      notif_phase: isOverdueEvent ? "OVERDUE" : "EVENT",
+      time_prefix: "",
       category: "TASK_EVENT",
       source_type: String(r.source_type || "TASK_DUE"),
       entity_type: String(r.entity_type || "TASK"),
@@ -1197,9 +1234,17 @@ function buildNotificationsForUser_(user, opts) {
     var ra = notifSeverityRank_(a.severity);
     var rb = notifSeverityRank_(b.severity);
     if (ra !== rb) return ra - rb;
+    if (a.severity === "OVERDUE" || a.severity === "INFO") {
+      var ta = Number(a.sent_at_ms) || 0;
+      var tb = Number(b.sent_at_ms) || 0;
+      if (ta !== tb) return tb - ta;
+    }
     var da = Number(a.days_left) || 0;
     var db = Number(b.days_left) || 0;
     if (da !== db) return da - db;
+    var ta2 = Number(a.sent_at_ms) || 0;
+    var tb2 = Number(b.sent_at_ms) || 0;
+    if (ta2 !== tb2) return tb2 - ta2;
     return String(a.title || "").localeCompare(String(b.title || ""), "vi");
   });
 
