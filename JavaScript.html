@@ -2012,6 +2012,7 @@ function toggleSidebarCollapse() {
   }
   var collapsed = sb.classList.toggle("collapsed");
   try { localStorage.setItem("ac_sidebar_collapsed", collapsed ? "1" : "0"); } catch (e) {}
+  if (typeof syncSidebarHoverTooltips_ === "function") syncSidebarHoverTooltips_();
 }
 
 function applySidebarCompanyLogo(cp) {
@@ -2026,6 +2027,20 @@ function applySidebarCompanyLogo(cp) {
   var defaultSvg = '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>';
   var hasLogo = !!(cp && cp.logo_url && /^https?:\/\//i.test(String(cp.logo_url).trim()));
   var logoUrlSafe = hasLogo ? String(cp.logo_url).trim() : "";
+  if (hasLogo) {
+    try {
+      var favEl = document.querySelector('link[rel="icon"]');
+      if (!favEl) {
+        favEl = document.createElement("link");
+        favEl.rel = "icon";
+        document.head.appendChild(favEl);
+      }
+      var mFav = logoUrlSafe.match(/[?&]id=([a-zA-Z0-9_-]+)/) || logoUrlSafe.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      favEl.href = (mFav && /(?:drive\.google\.com|googleusercontent\.com)/i.test(logoUrlSafe))
+        ? ("https://lh3.googleusercontent.com/d/" + mFav[1] + "=s64#.png")
+        : logoUrlSafe;
+    } catch (eFav) {}
+  }
   if (logoBox) {
     logoBox.innerHTML = hasLogo
       ? '<img src="' + escapeHtml(logoUrlSafe) + '" alt="Logo" onerror="this.style.display=\'none\'">'
@@ -2783,6 +2798,214 @@ window.AC_AUTH = (function () {
   };
 })();
 
+/* ===== SIDEBAR HOVER CHIP (SHADCN) & COLLAPSED HỆ THỐNG FLYOUT ===== */
+var _sbChipEl = null;
+var _sbFlyoutEl = null;
+var _sbFlyoutTimer = null;
+
+function hideSidebarHoverChip_() {
+  if (_sbChipEl) _sbChipEl.classList.remove("is-open");
+}
+
+function hideSidebarSysFlyout_() {
+  if (_sbFlyoutTimer) { clearTimeout(_sbFlyoutTimer); _sbFlyoutTimer = null; }
+  if (_sbFlyoutEl) _sbFlyoutEl.hidden = true;
+}
+
+function scheduleHideSidebarSysFlyout_() {
+  if (_sbFlyoutTimer) clearTimeout(_sbFlyoutTimer);
+  _sbFlyoutTimer = setTimeout(function () {
+    if (_sbFlyoutEl) _sbFlyoutEl.hidden = true;
+  }, 150);
+}
+
+function syncSidebarHoverTooltips_() {
+  var sb = document.getElementById("sidebar");
+  if (!sb) return;
+  var isCollapsed = sb.classList.contains("collapsed") && window.innerWidth > 900;
+  hideSidebarHoverChip_();
+  hideSidebarSysFlyout_();
+  sb.querySelectorAll(".nav-item, .user-card-trigger").forEach(function (el) {
+    if (!el.getAttribute("data-sb-tip")) {
+      var tip = (el.getAttribute("title") || el.textContent || "").replace(/\s+/g, " ").trim();
+      if (tip) el.setAttribute("data-sb-tip", tip);
+    }
+    if (isCollapsed) {
+      if (el.hasAttribute("title")) {
+        el.setAttribute("data-sb-orig-title", el.getAttribute("title"));
+        el.removeAttribute("title");
+      }
+    } else if (el.hasAttribute("data-sb-orig-title")) {
+      el.setAttribute("title", el.getAttribute("data-sb-orig-title"));
+      el.removeAttribute("data-sb-orig-title");
+    }
+  });
+}
+
+function openSidebarSysFlyout_(anchorEl) {
+  if (!_sbFlyoutEl || !anchorEl) return;
+  var subList = document.getElementById("nav-sys-sub");
+  if (!subList) return;
+  var items = Array.prototype.slice.call(subList.querySelectorAll(".nav-sub-item")).filter(function (b) {
+    return !b.hidden && b.style.display !== "none";
+  });
+  if (!items.length) return;
+  if (_sbFlyoutTimer) { clearTimeout(_sbFlyoutTimer); _sbFlyoutTimer = null; }
+  hideSidebarHoverChip_();
+  _sbFlyoutEl.innerHTML = '<div class="sb-sys-flyout-title">Hệ thống</div>';
+  items.forEach(function (origBtn) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sb-sys-flyout-item" + (origBtn.getAttribute("aria-current") === "page" ? " is-active" : "");
+    var lblEl = origBtn.querySelector(".nav-item-label");
+    var labelTxt = (lblEl ? lblEl.textContent : origBtn.textContent || "").replace(/\s+/g, " ").trim();
+    var badge = origBtn.querySelector(".nav-notif-badge");
+    var badgeHtml = (badge && !badge.hidden && badge.textContent && badge.textContent !== "0")
+      ? '<span class="nav-notif-badge">' + escapeHtml(badge.textContent) + '</span>'
+      : "";
+    btn.innerHTML = '<span>' + escapeHtml(labelTxt) + '</span>' + badgeHtml;
+    btn.addEventListener("click", function () {
+      hideSidebarSysFlyout_();
+      origBtn.click();
+    });
+    _sbFlyoutEl.appendChild(btn);
+  });
+  var rect = anchorEl.getBoundingClientRect();
+  _sbFlyoutEl.hidden = false;
+  var top = Math.max(8, Math.min(rect.top, window.innerHeight - _sbFlyoutEl.offsetHeight - 12));
+  _sbFlyoutEl.style.left = (rect.right + 10) + "px";
+  _sbFlyoutEl.style.top = top + "px";
+}
+
+function initSidebarHoverChip_() {
+  var sb = document.getElementById("sidebar");
+  if (!sb || sb.dataset.hoverChipInit === "1") return;
+  sb.dataset.hoverChipInit = "1";
+
+  _sbChipEl = document.createElement("div");
+  _sbChipEl.id = "sb-hover-chip";
+  _sbChipEl.className = "sb-hover-chip";
+  _sbChipEl.setAttribute("role", "tooltip");
+  document.body.appendChild(_sbChipEl);
+
+  _sbFlyoutEl = document.createElement("div");
+  _sbFlyoutEl.id = "sb-sys-flyout";
+  _sbFlyoutEl.className = "sb-sys-flyout";
+  _sbFlyoutEl.hidden = true;
+  document.body.appendChild(_sbFlyoutEl);
+
+  _sbFlyoutEl.addEventListener("mouseenter", function () {
+    if (_sbFlyoutTimer) { clearTimeout(_sbFlyoutTimer); _sbFlyoutTimer = null; }
+  });
+  _sbFlyoutEl.addEventListener("mouseleave", scheduleHideSidebarSysFlyout_);
+
+  function showChipFor(el) {
+    if (!sb.classList.contains("collapsed") || window.innerWidth <= 900) return;
+    if (el.id === "nav-sys-toggle") {
+      openSidebarSysFlyout_(el);
+      return;
+    }
+    hideSidebarSysFlyout_();
+    var tip = el.getAttribute("data-sb-tip") || el.getAttribute("title") || "";
+    if (!tip) return;
+    var rect = el.getBoundingClientRect();
+    _sbChipEl.textContent = tip;
+    _sbChipEl.style.left = (rect.right + 10) + "px";
+    _sbChipEl.style.top = (rect.top + rect.height / 2) + "px";
+    _sbChipEl.classList.add("is-open");
+  }
+
+  sb.querySelectorAll(".nav-item, .user-card-trigger").forEach(function (el) {
+    el.addEventListener("mouseenter", function () { showChipFor(el); });
+    el.addEventListener("focusin", function () { showChipFor(el); });
+    el.addEventListener("mouseleave", function () {
+      if (el.id === "nav-sys-toggle") scheduleHideSidebarSysFlyout_();
+      else hideSidebarHoverChip_();
+    });
+    el.addEventListener("focusout", hideSidebarHoverChip_);
+    el.addEventListener("click", function (ev) {
+      if (el.id === "nav-sys-toggle" && sb.classList.contains("collapsed") && window.innerWidth > 900) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (_sbFlyoutEl && !_sbFlyoutEl.hidden) hideSidebarSysFlyout_();
+        else openSidebarSysFlyout_(el);
+      } else {
+        hideSidebarHoverChip_();
+        hideSidebarSysFlyout_();
+      }
+    });
+  });
+
+  var navEl = sb.querySelector(".sidebar-nav");
+  if (navEl) navEl.addEventListener("scroll", function () { hideSidebarHoverChip_(); hideSidebarSysFlyout_(); });
+  document.addEventListener("click", function (ev) {
+    if (_sbFlyoutEl && !_sbFlyoutEl.hidden && !_sbFlyoutEl.contains(ev.target) && !sb.contains(ev.target)) {
+      hideSidebarSysFlyout_();
+    }
+  });
+  window.addEventListener("resize", syncSidebarHoverTooltips_);
+  syncSidebarHoverTooltips_();
+}
+
+/* ===== COLLAPSIBLE KPI STRIPS (ALL PAGES) ===== */
+function initCollapsibleKpis_() {
+  var DEFAULT_HIDDEN_PAGES = {
+    "page-khach-hang": true,
+    "page-nhan-vien": true,
+    "page-tai-khoan": true,
+    "page-ds-bieu-phi": true,
+    "page-cong-no": true
+  };
+  var pageIdxMap = {};
+  document.querySelectorAll(".kpi-strip").forEach(function (strip) {
+    if (strip.dataset.kpiCollapsibleInit === "1") return;
+    strip.dataset.kpiCollapsibleInit = "1";
+    var pageEl = strip.closest(".page");
+    var pageId = pageEl ? pageEl.id : "global";
+    pageIdxMap[pageId] = (pageIdxMap[pageId] || 0) + 1;
+    var stripKey = "ac_kpi_collapsed_" + pageId + "_" + pageIdxMap[pageId];
+
+    var saved = null;
+    try { saved = localStorage.getItem(stripKey); } catch (e) {}
+    var isCollapsed = (saved === "1" || saved === "0")
+      ? (saved === "1")
+      : !!DEFAULT_HIDDEN_PAGES[pageId];
+
+    var wrap = document.createElement("div");
+    wrap.className = "ac-kpi-collapsible" + (isCollapsed ? " is-collapsed" : "");
+
+    var body = document.createElement("div");
+    body.className = "ac-kpi-body";
+    var inner = document.createElement("div");
+    inner.className = "ac-kpi-body-inner";
+
+    var bar = document.createElement("div");
+    bar.className = "ac-kpi-toggle-bar";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ac-kpi-toggle-btn";
+    btn.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
+    btn.setAttribute("title", isCollapsed ? "Hiển thị chỉ số KPI" : "Thu gọn chỉ số KPI");
+    btn.setAttribute("aria-label", isCollapsed ? "Hiển thị chỉ số KPI" : "Thu gọn chỉ số KPI");
+    btn.innerHTML = '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>';
+
+    btn.addEventListener("click", function () {
+      var nextCollapsed = wrap.classList.toggle("is-collapsed");
+      btn.setAttribute("aria-expanded", nextCollapsed ? "false" : "true");
+      btn.setAttribute("title", nextCollapsed ? "Hiển thị chỉ số KPI" : "Thu gọn chỉ số KPI");
+      btn.setAttribute("aria-label", nextCollapsed ? "Hiển thị chỉ số KPI" : "Thu gọn chỉ số KPI");
+      try { localStorage.setItem(stripKey, nextCollapsed ? "1" : "0"); } catch (e) {}
+    });
+
+    bar.appendChild(btn);
+    strip.parentNode.insertBefore(wrap, strip);
+    inner.appendChild(strip);
+    body.appendChild(inner);
+    wrap.appendChild(body);
+    wrap.appendChild(bar);
+  });
+}
+
 document.addEventListener("DOMContentLoaded", function () {
   try {
     if (window.innerWidth > 768 && localStorage.getItem("ac_sidebar_collapsed") === "1") {
@@ -2790,6 +3013,8 @@ document.addEventListener("DOMContentLoaded", function () {
       if (sb) sb.classList.add("collapsed");
     }
   } catch (e) {}
+  initSidebarHoverChip_();
+  initCollapsibleKpis_();
   try {
     var cachedCp = localStorage.getItem("ac_company_profile_v1");
     if (cachedCp) {

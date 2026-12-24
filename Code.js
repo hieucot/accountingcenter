@@ -95,23 +95,39 @@ function doGet(e) {
       if (rawName) companyName = rawName;
     }
   } catch (dnErr) {}
+  var companyFaviconUrl = buildGasFaviconUrl_(companyLogoUrl);
   t.authLinkAction = authLinkAction;
   t.authLinkToken = authLinkToken;
   t.googleAuthCode = googleAuthCode;
   t.appVersion = APP_VERSION;
   t.appBuildDate = APP_BUILD_DATE;
   t.companyLogoUrl = companyLogoUrl;
+  t.companyFaviconUrl = companyFaviconUrl;
   t.companyName = companyName;
   var htmlOut = t.evaluate()
     .setTitle("ACCOUNTING CENTER")
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
     .addMetaTag("viewport", "width=device-width, initial-scale=1.0");
   try {
-    if (companyLogoUrl) {
-      htmlOut.setFaviconUrl(companyLogoUrl);
+    if (companyFaviconUrl) {
+      htmlOut.setFaviconUrl(companyFaviconUrl);
     }
   } catch (favErr) {}
   return htmlOut;
+}
+
+/** Chuẩn hóa URL logo thành URL kết thúc bằng đuôi ảnh (.png/.ico) để Apps Script setFaviconUrl chấp nhận */
+function buildGasFaviconUrl_(rawUrl) {
+  var u = String(rawUrl || "").trim();
+  if (!/^https?:\/\//i.test(u)) return "";
+  var mId = u.match(/[?&]id=([a-zA-Z0-9_-]+)/) || u.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (mId && /(?:drive\.google\.com|googleusercontent\.com)/i.test(u)) {
+    return "https://lh3.googleusercontent.com/d/" + mId[1] + "=s64#.png";
+  }
+  if (/\.(png|ico|gif|jpe?g|webp|svg)(?:[?#].*)?$/i.test(u)) {
+    return u;
+  }
+  return u + (u.indexOf("#") >= 0 ? "" : "#.png");
 }
 
 
@@ -178,7 +194,7 @@ function ensureSheetColumns_(ss, sheetName, requiredCols) {
 function ensureDatabaseSchema_() {
   try {
     var cache = CacheService.getScriptCache();
-    if (cache && cache.get("schema_ok_v18")) return;
+    if (cache && cache.get("schema_ok_v19")) return;
     var ss = getSs_();
     var dirtyDm = false;
 
@@ -224,7 +240,7 @@ function ensureDatabaseSchema_() {
       "id", "ngay_vao_lam", "ngay_nghi", "ghi_chu",
       "username", "password_hash", "password_salt", "role_code", "permissions_json", "is_active", "last_login",
       "auth_status", "invite_token_hash", "invite_purpose", "invite_expires_at", "accepted_at",
-      "avatar_url", "ngay_sinh", "dia_chi",
+      "avatar_url", "gioi_tinh", "ngay_sinh", "so_cccd", "ngay_cap_cccd", "noi_cap_cccd", "dia_chi",
       "bank_code", "bank_short_name", "bank_bin", "bank_logo", "so_tk_nh", "chu_tk_nh"
     ]);
 
@@ -598,7 +614,7 @@ function ensureDatabaseSchema_() {
       console.error("migrateStaffIdsAndGiaoDichColumns_ err:", eMig);
     }
 
-    try { CacheService.getScriptCache().put("schema_ok_v18", "1", 21600); } catch (eC) {}
+    try { CacheService.getScriptCache().put("schema_ok_v19", "1", 21600); } catch (eC) {}
     return { ok: true, createdSheet: !shTk };
   } catch (err) {
     console.error("ensureDatabaseSchema_ error:", err);
@@ -2254,7 +2270,11 @@ function apiGetStaff(params) {
       tong_khach_hang: khCount
     };
     if (canViewStaff || isSelfRow) {
+      itemObj.gioi_tinh = String(n.gioi_tinh || "");
       itemObj.ngay_sinh = parseToIsoDate_(n.ngay_sinh);
+      itemObj.so_cccd = String(n.so_cccd || "");
+      itemObj.ngay_cap_cccd = parseToIsoDate_(n.ngay_cap_cccd);
+      itemObj.noi_cap_cccd = String(n.noi_cap_cccd || "");
       itemObj.dia_chi = String(n.dia_chi || "");
       itemObj.bank_code = String(n.bank_code || "");
       itemObj.bank_short_name = String(n.bank_short_name || "");
@@ -2618,7 +2638,11 @@ function apiGetStaffDetail(params) {
     avatar_url: String(found.avatar_url || "").trim(),
     email: String(found.email || ""),
     sdt: String(found.sdt || ""),
+    gioi_tinh: String(found.gioi_tinh || ""),
     ngay_sinh: parseToIsoDate_(found.ngay_sinh),
+    so_cccd: String(found.so_cccd || ""),
+    ngay_cap_cccd: parseToIsoDate_(found.ngay_cap_cccd),
+    noi_cap_cccd: String(found.noi_cap_cccd || ""),
     dia_chi: String(found.dia_chi || ""),
     bank_code: String(found.bank_code || ""),
     bank_short_name: String(found.bank_short_name || ""),
@@ -7135,7 +7159,11 @@ var TABLES_ = {
       avatar_url: { t: "text" },
       email: { t: "text" },
       sdt: { t: "text" },
+      gioi_tinh: { t: "text" },
       ngay_sinh: { t: "date" },
+      so_cccd: { t: "text" },
+      ngay_cap_cccd: { t: "date" },
+      noi_cap_cccd: { t: "text" },
       dia_chi: { t: "text" },
       bank_code: { t: "text" },
       bank_short_name: { t: "text" },
@@ -7422,6 +7450,9 @@ function apiSaveRecord(p) {
     if (p.table === "DB_PHI_DV") {
       ensureSheetColumns_(getSs_(), "DB_PHI_DV", ["kieu_phi", "den_ngay"]);
     }
+    if (p.table === "DB_NHAN_VIEN") {
+      ensureSheetColumns_(getSs_(), "DB_NHAN_VIEN", ["gioi_tinh", "so_cccd", "ngay_cap_cccd", "noi_cap_cccd"]);
+    }
     var t = readTable_(p.table);
     var rowIdx = -1;
     var oldMaKh = "";
@@ -7506,6 +7537,14 @@ function apiSaveRecord(p) {
       }
     }
 
+    if (p.table === "DB_NHAN_VIEN" && Object.prototype.hasOwnProperty.call(src, "so_cccd")) {
+      var cccdClean = String(data.so_cccd || "").replace(/\s+/g, "").trim();
+      if (cccdClean && !/^\d{12}$/.test(cccdClean)) {
+        return { error: "Số CCCD phải gồm đúng 12 chữ số." };
+      }
+      data.so_cccd = cccdClean;
+    }
+
     var email = getCurrentActor_();
     var now = new Date();
     var row = isNew ? new Array(t.head.length).fill("") : t.values[rowIdx].slice();
@@ -7518,6 +7557,10 @@ function apiSaveRecord(p) {
       var val = data[n];
       setCol_(t, row, n, val === null ? "" : val);
     });
+    if (p.table === "DB_NHAN_VIEN") {
+      var nvEmailNorm = String(row[colOf_(t, "email")] || "").trim().toLowerCase();
+      if (nvEmailNorm) setCol_(t, row, "username", nvEmailNorm);
+    }
     if (isNew) {
       setCol_(t, row, def.key, keyVal);
       setCol_(t, row, "tao_luc", now);
@@ -7530,8 +7573,8 @@ function apiSaveRecord(p) {
 
     var rowNum = isNew ? t.sh.getLastRow() + 1 : rowIdx + 2;
 
-    // Đảm bảo số tài khoản, số điện thoại và các mã chuỗi số bắt đầu bằng 0 không bị Google Sheets ép thành số
-    var textColsToPreserve = ["tai_khoan", "mst", "sdt", "sdt_nlh", "ma_don_vi_cu", "ma_don_vi_moi", "ma_pin", "so_tk", "so_tk_nh", "bank_bin"];
+    // Đảm bảo số tài khoản, số điện thoại, số CCCD và các mã chuỗi số bắt đầu bằng 0 không bị Google Sheets ép thành số
+    var textColsToPreserve = ["tai_khoan", "mst", "sdt", "sdt_nlh", "so_cccd", "ma_don_vi_cu", "ma_don_vi_moi", "ma_pin", "so_tk", "so_tk_nh", "bank_bin"];
     var prevRow = !isNew && rowIdx >= 0 ? t.values[rowIdx] : null;
     textColsToPreserve.forEach(function (colName) {
       var cIdx = colOf_(t, colName);
@@ -7558,10 +7601,12 @@ function apiSaveRecord(p) {
     // Nếu Admin sửa thông tin của chính mình, đồng bộ lại cache phiên
     var selfUpdatedUser = null;
     if (p.table === "DB_NHAN_VIEN" && !isNew && auth.user && String(auth.user.user_id || "") === keyVal) {
+      var selfEmailNow = String(row[colOf_(t, "email")] || "").trim();
       var updatedSelfObj = Object.assign({}, auth.user, {
         ho_ten: String(row[colOf_(t, "ho_ten")] || auth.user.ho_ten),
         ma_nv: String(row[colOf_(t, "ma_nv")] || auth.user.ma_nv),
-        email: String(row[colOf_(t, "email")] || ""),
+        email: selfEmailNow,
+        username: selfEmailNow ? selfEmailNow.toLowerCase() : String(auth.user.username || ""),
         chuc_danh: String(row[colOf_(t, "chuc_danh")] || auth.user.chuc_danh),
         avatar_url: String(row[colOf_(t, "avatar_url")] || "").trim()
       });
@@ -9926,9 +9971,7 @@ function apiSaveStaffAuth(p) {
     var now = new Date();
 
     setCol_(t, row, "email", email);
-    if (!oldUser || oldUser === oldEmail) {
-      setCol_(t, row, "username", email);
-    }
+    setCol_(t, row, "username", email);
     setCol_(t, row, "role_code", roleCode);
     setCol_(t, row, "permissions_json", JSON.stringify(resolvedPerms));
     setCol_(t, row, "is_active", isActive);
@@ -9962,7 +10005,7 @@ function apiSaveStaffAuth(p) {
     if (auth.user && String(auth.user.user_id || "") === actualId) {
       var updUser = Object.assign({}, auth.user, {
         email: email,
-        username: (!oldUser || oldUser === oldEmail) ? email : oldUser,
+        username: email,
         role_code: roleCode,
         permissions: resolvedPerms
       });
@@ -11040,7 +11083,8 @@ function apiGetMyProfile(params) {
 
   var nvId = String(found.id || "").trim();
   var maNv = String(found.ma_nv || "").trim();
-  var username = String(found.username || auth.user.username || "").trim().toLowerCase();
+  var emailNorm = String(found.email || "").trim().toLowerCase();
+  var username = emailNorm || String(found.username || auth.user.username || "").trim().toLowerCase();
   var roleCode = String(found.role_code || auth.user.role_code || "SALE").trim().toUpperCase();
   var perms = buildEffectivePermissions_(roleCode, found.permissions_json);
   var rolePreset = ROLE_PRESETS_[roleCode];
@@ -11052,7 +11096,11 @@ function apiGetMyProfile(params) {
     avatar_url: String(found.avatar_url || "").trim(),
     email: String(found.email || ""),
     sdt: String(found.sdt || ""),
+    gioi_tinh: String(found.gioi_tinh || ""),
     ngay_sinh: parseToIsoDate_(found.ngay_sinh),
+    so_cccd: String(found.so_cccd || ""),
+    ngay_cap_cccd: parseToIsoDate_(found.ngay_cap_cccd),
+    noi_cap_cccd: String(found.noi_cap_cccd || ""),
     dia_chi: String(found.dia_chi || ""),
     bank_code: String(found.bank_code || ""),
     bank_short_name: String(found.bank_short_name || ""),
@@ -11255,7 +11303,14 @@ function apiUpdateMyProfile(params) {
   if (!isSafeHttpUrl_(avatarUrl)) {
     return { error: "Đường dẫn ảnh đại diện không hợp lệ." };
   }
+  var gioiTinh = String(params.gioi_tinh || "").trim();
   var ngaySinh = params.ngay_sinh ? String(params.ngay_sinh).trim() : "";
+  var soCccd = String(params.so_cccd || "").replace(/\s+/g, "").trim();
+  if (soCccd && !/^\d{12}$/.test(soCccd)) {
+    return { error: "Số CCCD phải gồm đúng 12 chữ số." };
+  }
+  var ngayCapCccd = params.ngay_cap_cccd ? String(params.ngay_cap_cccd).trim() : "";
+  var noiCapCccd = String(params.noi_cap_cccd || "").trim();
   var diaChi = String(params.dia_chi || "").trim();
   var bankCode = String(params.bank_code || "").trim();
   var bankShortName = String(params.bank_short_name || "").trim();
@@ -11281,7 +11336,11 @@ function apiUpdateMyProfile(params) {
       ho_ten: String(row[colOf_(t, "ho_ten")] || ""),
       sdt: String(row[colOf_(t, "sdt")] || ""),
       email: String(row[colOf_(t, "email")] || ""),
+      gioi_tinh: String(row[colOf_(t, "gioi_tinh")] || ""),
       ngay_sinh: parseToIsoDate_(row[colOf_(t, "ngay_sinh")]),
+      so_cccd: String(row[colOf_(t, "so_cccd")] || ""),
+      ngay_cap_cccd: parseToIsoDate_(row[colOf_(t, "ngay_cap_cccd")]),
+      noi_cap_cccd: String(row[colOf_(t, "noi_cap_cccd")] || ""),
       dia_chi: String(row[colOf_(t, "dia_chi")] || ""),
       bank_code: String(row[colOf_(t, "bank_code")] || ""),
       so_tk_nh: String(row[colOf_(t, "so_tk_nh")] || ""),
@@ -11289,11 +11348,16 @@ function apiUpdateMyProfile(params) {
     };
 
     var nsDate = ngaySinh ? parseIso_(ngaySinh) : "";
+    var ncDate = ngayCapCccd ? parseIso_(ngayCapCccd) : "";
     var existingEmail = String(row[colOf_(t, "email")] || "").trim();
     email = existingEmail; // Khóa không cho nhân viên tự đổi Email đăng nhập ở Hồ sơ cá nhân
     setCol_(t, row, "ho_ten", hoTen);
     setCol_(t, row, "sdt", sdt);
+    setCol_(t, row, "gioi_tinh", gioiTinh);
     setCol_(t, row, "ngay_sinh", nsDate && !isNaN(nsDate.getTime()) ? nsDate : "");
+    setCol_(t, row, "so_cccd", soCccd);
+    setCol_(t, row, "ngay_cap_cccd", ncDate && !isNaN(ncDate.getTime()) ? ncDate : "");
+    setCol_(t, row, "noi_cap_cccd", noiCapCccd);
     setCol_(t, row, "dia_chi", diaChi);
     setCol_(t, row, "avatar_url", avatarUrl);
     setCol_(t, row, "bank_code", bankCode);
@@ -11305,8 +11369,8 @@ function apiUpdateMyProfile(params) {
     setCol_(t, row, "sua_luc", new Date());
     setCol_(t, row, "sua_boi", auth.user.username);
 
-    // Giữ số 0 đầu cho SĐT, STK ngân hàng và BIN
-    ["sdt", "so_tk_nh", "bank_bin"].forEach(function (colName) {
+    // Giữ số 0 đầu cho SĐT, CCCD, STK ngân hàng và BIN
+    ["sdt", "so_cccd", "so_tk_nh", "bank_bin"].forEach(function (colName) {
       var cIdx = colOf_(t, colName);
       if (cIdx >= 0) {
         var valStr = String(row[cIdx] == null ? "" : row[cIdx]).trim();
@@ -11335,7 +11399,11 @@ function apiUpdateMyProfile(params) {
       ho_ten: hoTen,
       sdt: sdt,
       email: email,
+      gioi_tinh: gioiTinh,
       ngay_sinh: ngaySinh,
+      so_cccd: soCccd,
+      ngay_cap_cccd: ngayCapCccd,
+      noi_cap_cccd: noiCapCccd,
       dia_chi: diaChi,
       bank_code: bankCode,
       so_tk_nh: soTkNh,
@@ -11354,7 +11422,11 @@ function apiUpdateMyProfile(params) {
         avatar_url: avatarUrl,
         email: email,
         sdt: sdt,
+        gioi_tinh: gioiTinh,
         ngay_sinh: ngaySinh,
+        so_cccd: soCccd,
+        ngay_cap_cccd: ngayCapCccd,
+        noi_cap_cccd: noiCapCccd,
         dia_chi: diaChi,
         bank_code: bankCode,
         bank_short_name: bankShortName,
