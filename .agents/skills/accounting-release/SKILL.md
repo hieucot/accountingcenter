@@ -12,7 +12,7 @@ description: >-
 ## Thông số cố định của dự án
 - **Main repo (`main`):** `E:\project\accountingcenter`
 - **Worktrees root:** `C:\Users\Admin\.gemini\antigravity\worktrees\accountingcenter\`
-- **Nguồn phiên bản duy nhất:** `Code.js` (`* Version:`, `APP_VERSION`, `APP_BUILD_DATE`)
+- **Nguồn phiên bản duy nhất:** `src/server/Code.js` (`* Version:`, `APP_VERSION`, `APP_BUILD_DATE`)
 - **GAS Deployment `/exec` ID:** `AKfycbzwqpNmcWTKT6MDMhwNaM1XqbM771JUoo_YKd6fgFbDC3oNjxxZZf_a_pjwoGKCG2aiNQ`
 
 ## Quy tắc SemVer
@@ -31,12 +31,12 @@ Nếu `E:\project\accountingcenter` có thay đổi chưa commit, báo người 
 
 ## 2. Chốt phiên bản (Release `vX.Y.Z`)
 Chỉ thực hiện khi người dùng yêu cầu chốt bản phát hành:
-1. Cập nhật 3 dòng đầu trong `Code.js`:
+1. Cập nhật 3 dòng đầu trong `src/server/Code.js`:
    - `* Version: X.Y.Z`
    - `var APP_VERSION = "X.Y.Z";`
    - `var APP_BUILD_DATE = "YYYY-MM-DD";`
 2. Thêm mục mới ở đầu `CHANGELOG.md` với ngày và danh sách thay đổi chính.
-3. Kiểm tra cú pháp (`node -c Code.js` và kiểm tra `<script>`/`<style>` trong các file `.html` đã sửa), quét nhanh diff để đảm bảo không lọt secret/key cứng.
+3. Kiểm tra cú pháp (toàn bộ `src/server/**/*.js` bằng `node -c` và kiểm tra `<script>`/`<style>` trong `src/client/**/*.html`), quét nhanh diff để đảm bảo không lọt secret/key cứng.
 4. Chạy `clasp push` để đồng bộ lên GAS `@HEAD`.
 5. Commit trên nhánh làm việc, gộp fast-forward vào `main`, gắn tag và push:
 ```powershell

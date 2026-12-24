@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <?!= include('Styles'); ?>
+  <?!= include('client/styles/Styles'); ?>
 </head>
 <body>
   <div class="mobile-bar">
@@ -498,26 +498,26 @@
         </div>
 
         <!-- ========================================== -->
-        <!-- MODULE BIỂU PHÍ & THU TIỀN (HoaDon.html) -->
+        <!-- MODULE BIỂU PHÍ & THU TIỀN (Invoices.html) -->
         <!-- ========================================== -->
-        <?!= include('AppUtils'); ?>
-        <?!= include('HoaDon'); ?>
-        <?!= include('HoaDonCreate'); ?>
+        <?!= include('client/lib/AppUtils'); ?>
+        <?!= include('client/features/invoices/Invoices'); ?>
+        <?!= include('client/features/invoices/InvoiceCreate'); ?>
 
-        <!-- CÔNG NỢ -->
-        <?!= include('CongNo'); ?>
+        <!-- CÔNG NỢ (Debts.html) -->
+        <?!= include('client/features/debts/Debts'); ?>
 
-        <!-- KHÁCH HÀNG & NHÓM KHÁCH HÀNG -->
-        <?!= include('KhachHang'); ?>
+        <!-- KHÁCH HÀNG & NHÓM KHÁCH HÀNG (Customers.html) -->
+        <?!= include('client/features/customers/Customers'); ?>
 
-        <!-- NHÂN VIÊN (NhanVien.html) -->
-        <?!= include('NhanVien'); ?>
+        <!-- NHÂN VIÊN (Employees.html) -->
+        <?!= include('client/features/employees/Employees'); ?>
 
-        <!-- CHI PHÍ (ChiPhi.html) -->
-        <?!= include('ChiPhi'); ?>
+        <!-- CHI PHÍ (Expenses.html) -->
+        <?!= include('client/features/expenses/Expenses'); ?>
 
-        <!-- TÀI KHOẢN (TaiKhoan.html) -->
-        <?!= include('TaiKhoan'); ?>
+        <!-- TÀI KHOẢN (Accounts.html) -->
+        <?!= include('client/features/accounts/Accounts'); ?>
 
         <!-- THÔNG TIN DOANH NGHIỆP (DB_THONG_TIN_DN) -->
         <div id="page-thong-tin-dn" class="page">
@@ -605,14 +605,14 @@
           </div>
         </div>
 
-        <!-- HỆ THỐNG (HeThong.html) -->
-        <?!= include('HeThong'); ?>
+        <!-- HỆ THỐNG (System.html) -->
+        <?!= include('client/features/system/System'); ?>
 
-        <!-- THIẾT LẬP TÀI KHOẢN CÁ NHÂN (HoSoCaNhan.html) -->
-        <?!= include('HoSoCaNhan'); ?>
+        <!-- THIẾT LẬP TÀI KHOẢN CÁ NHÂN (Profile.html) -->
+        <?!= include('client/features/profile/Profile'); ?>
 
-        <!-- TRUNG TÂM THÔNG BÁO (ThongBao.html) -->
-        <?!= include('ThongBao'); ?>
+        <!-- TRUNG TÂM THÔNG BÁO (Notifications.html) -->
+        <?!= include('client/features/notifications/Notifications'); ?>
       </div>
     </div>
   </div>
@@ -914,6 +914,6 @@
       token: <?!= JSON.stringify(typeof authLinkToken !== "undefined" ? authLinkToken : "") ?>
     };
   </script>
-  <?!= include('JavaScript'); ?>
+  <?!= include('client/lib/JavaScript'); ?>
 </body>
 </html>
