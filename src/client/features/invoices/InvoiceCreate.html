@@ -1,5 +1,5 @@
 <!-- ==========================================================================
-     9. JAVASCRIPT CONTROLLER: TẠO BIỂU PHÍ, TÍNH TOÁN, PREVIEW & IN A4 VIETQR
+     9. JAVASCRIPT CONTROLLER: TẠO HÓA ĐƠN, TÍNH TOÁN, PREVIEW & IN A4 VIETQR
      ========================================================================== -->
 <script>
 window._KNOWN_INVOICES = window._KNOWN_INVOICES || new Set();
@@ -108,7 +108,7 @@ function docSoThanhChu(so) {
   return res.charAt(0).toUpperCase() + res.slice(1);
 }
 
-/* ===== BIẾN TRẠNG THÁI CHO TẠO BIỂU PHÍ ===== */
+/* ===== BIẾN TRẠNG THÁI CHO TẠO HÓA ĐƠN ===== */
 window._COMPANY_PROFILE = null;
 window._COMPANY_BANKS = [];
 window._CUSTOMERS_CACHE = [];
@@ -129,11 +129,11 @@ function prepareInvoiceForm() {
       dateInput.value = y + "-" + m + "-" + d;
     }
 
-    // 2. Ký hiệu mặc định theo năm hiện tại (VD: AC26)
-    var year2 = new Date().getFullYear().toString().slice(-2);
-    var defaultKyHieu = "AC" + year2;
+    // 2. Ký hiệu mặc định theo năm của ngày lập (VD: AC26 -> AC27), không cho sửa
     var kyHieuInp = document.getElementById("inv-kyhieu");
-    if (kyHieuInp && !kyHieuInp.value) kyHieuInp.value = defaultKyHieu;
+    if (kyHieuInp && !window._EDITING_INVOICE_ID) {
+      kyHieuInp.value = getInvoiceKyHieuByDate_();
+    }
 
     // 3. Số hóa đơn mặc định ban đầu nếu trống
     var soInput = document.getElementById("inv-so");
@@ -208,7 +208,7 @@ function prepareInvoiceForm() {
     }).catch(function (e) { console.warn("Lỗi tải khách hàng:", e); });
 
     loadBankAccountsForInvoice().catch(function (e) { console.warn("Lỗi tải ngân hàng:", e); });
-    fetchNextInvoiceNumber().catch(function (e) { console.warn("Lỗi sinh số biểu phí:", e); });
+    fetchNextInvoiceNumber().catch(function (e) { console.warn("Lỗi sinh số hóa đơn:", e); });
 
     if (!cachedGroups) {
       var grpFetcher = function () { return SheetsAPI.getGroups({}); };
@@ -224,7 +224,7 @@ function prepareInvoiceForm() {
     }
 
   } catch (e) {
-    console.error("Lỗi khởi tạo form lập biểu phí:", e);
+    console.error("Lỗi khởi tạo form lập hóa đơn:", e);
   }
 }
 
@@ -244,11 +244,9 @@ function applyCompanyProfileToDom_(cp) {
   if (addrEl) addrEl.textContent = cp.dia_chi || "—";
   if (sdtEl) sdtEl.textContent = cp.sdt ? ("ĐT: " + cp.sdt) : "";
   if (emailEl) emailEl.textContent = cp.email ? ("Email: " + cp.email) : "";
-  var badgeEl = document.getElementById("inv-company-name-badge");
-  if (badgeEl) badgeEl.textContent = cp.ten_cong_ty || "ACCOUNTING CENTER";
-  var year2 = new Date().getFullYear().toString().slice(-2);
-  var defaultKyHieu = cp.ky_hieu_mac_dinh || ("AC" + year2);
-  if (kyHieuInp && !kyHieuInp.value) kyHieuInp.value = defaultKyHieu;
+  if (kyHieuInp && !kyHieuInp.value && !window._EDITING_INVOICE_ID) {
+    kyHieuInp.value = getInvoiceKyHieuByDate_();
+  }
 }
 
 async function loadCompanyProfile(force) {
@@ -326,36 +324,61 @@ async function saveCompanyProfileModal(e) {
   }
 }
 
-/* ===== TỰ ĐỘNG SINH SỐ BIỂU PHÍ TIẾP THEO (TỨC THÌ TỪ POOL + ĐỒNG BỘ SERVER) ===== */
+/* ===== KÝ HIỆU TỰ ĐỘNG THEO NĂM (AC26 -> AC27) & SINH SỐ HÓA ĐƠN RESET TỪ 1 ===== */
+function getInvoiceYearByDate_() {
+  var dateVal = ((document.getElementById("inv-date") || {}).value || "").trim();
+  if (/^\d{4}-/.test(dateVal)) {
+    var y = parseInt(dateVal.slice(0, 4), 10);
+    if (!isNaN(y) && y >= 2000 && y <= 2100) return y;
+  }
+  return new Date().getFullYear();
+}
+
+function getInvoiceKyHieuByDate_() {
+  return "AC" + String(getInvoiceYearByDate_()).slice(-2);
+}
+
+function syncInvoiceKyHieuFromDate() {
+  if (window._EDITING_INVOICE_ID) return;
+  var kyHieuInp = document.getElementById("inv-kyhieu");
+  var nextKyHieu = getInvoiceKyHieuByDate_();
+  if (kyHieuInp && kyHieuInp.value !== nextKyHieu) {
+    kyHieuInp.value = nextKyHieu;
+    fetchNextInvoiceNumber();
+    updateLiveVietQr();
+  }
+}
+
 async function fetchNextInvoiceNumber() {
   if (window._EDITING_INVOICE_ID) return;
   try {
-    var year2 = new Date().getFullYear().toString().slice(-2);
-    var defaultKyHieu = "AC" + year2;
-    var kyHieu = ((document.getElementById("inv-kyhieu") || {}).value || defaultKyHieu).trim();
+    var targetYear = getInvoiceYearByDate_();
+    var kyHieu = "AC" + String(targetYear).slice(-2);
+    var kyHieuInp = document.getElementById("inv-kyhieu");
+    if (kyHieuInp) kyHieuInp.value = kyHieu;
     var soInput = document.getElementById("inv-so");
 
     // Ước lượng tức thì từ pool hóa đơn đang có trong RAM (0ms)
     if (soInput && window.BP && typeof BP.getPoolItems_ === "function") {
       var pool = BP.getPoolItems_();
-      if (Array.isArray(pool) && pool.length) {
+      if (Array.isArray(pool)) {
         var khUp = kyHieu.toUpperCase();
         var maxNum = 0;
         for (var i = 0; i < pool.length; i++) {
           var it = pool[i];
+          var itYear = it.ngay ? parseInt(String(it.ngay).slice(0, 4), 10) : 0;
+          if (itYear && itYear !== targetYear) continue;
           if (String(it.ky_hieu || "").trim().toUpperCase() === khUp) {
             var n = parseInt(String(it.so || "").replace(/[^\d]/g, ""), 10);
             if (!isNaN(n) && n > maxNum) maxNum = n;
           }
         }
-        if (maxNum > 0) {
-          soInput.value = String(maxNum + 1);
-          updateLiveVietQr();
-        }
+        soInput.value = String(maxNum + 1);
+        updateLiveVietQr();
       }
     }
 
-    var res = await SheetsAPI.getNextInvoiceNumber({ kyHieu: kyHieu });
+    var res = await SheetsAPI.getNextInvoiceNumber({ kyHieu: kyHieu, nam: targetYear });
     if (window._EDITING_INVOICE_ID) return;
     if (soInput && res && res.nextNumber) {
       var nextStr = stripLeadingZeros_(res.nextNumber);
@@ -366,7 +389,7 @@ async function fetchNextInvoiceNumber() {
       checkInvoiceDuplicate();
     }
   } catch (e) {
-    console.warn("Không sinh được số biểu phí:", e);
+    console.warn("Không sinh được số hóa đơn:", e);
   }
 }
 
@@ -791,9 +814,11 @@ function clearCustSearch() {
   updateLiveVietQr();
 }
 
-function autoSuggestNoiDung() {
+function autoSuggestNoiDung(force) {
   var ndEl = document.getElementById("inv-noi-dung-tom-tat");
-  if (!ndEl || ndEl.dataset.custom === "1") return;
+  if (!ndEl) return;
+  if (!force && (ndEl.dataset.userEdited === "1" || ndEl.dataset.custom === "1")) return;
+  if (force && ndEl.dataset.userEdited === "1") return;
   var tbody = document.getElementById("inv-items-body");
   var rows = tbody ? tbody.querySelectorAll(".bp-inv-line-row") : [];
   var names = [];
@@ -801,9 +826,14 @@ function autoSuggestNoiDung() {
     var nature = (r.querySelector(".row-nature") || {}).value || "";
     if (nature === "Ghi chú") return;
     var name = ((r.querySelector(".row-name") || {}).value || "").trim();
-    if (name) names.push(name);
+    if (name && names.indexOf(name) === -1) names.push(name);
   });
-  if (names.length) ndEl.value = names.slice(0, 3).join(", ");
+  if (names.length) {
+    ndEl.value = names.slice(0, 3).join(", ");
+    ndEl.dataset.custom = "";
+  } else if (force) {
+    ndEl.value = "";
+  }
 }
 
 function toggleNoiDungTomTat(forceState) {
@@ -814,7 +844,7 @@ function toggleNoiDungTomTat(forceState) {
   var isHidden = forceState !== undefined ? !forceState : !wrap.hidden;
   wrap.hidden = isHidden;
   if (text) {
-    text.textContent = wrap.hidden ? "Thêm nội dung tóm tắt / Diễn giải biểu phí" : "Thu gọn diễn giải biểu phí";
+    text.textContent = wrap.hidden ? "Thêm nội dung tóm tắt / Diễn giải hóa đơn" : "Thu gọn diễn giải hóa đơn";
   }
   if (icon) {
     icon.style.transform = wrap.hidden ? "rotate(0deg)" : "rotate(45deg)";
@@ -881,7 +911,7 @@ function addInvoiceRow(item) {
       '</select>' +
     '</td>' +
     '<td class="col-name" data-label="Tên hàng hóa / Dịch vụ">' +
-      '<input type="text" class="row-name" list="inv-service-suggestions" value="' + escapeHtml(item.ten_dv || "") + '" placeholder="Nhập tên dịch vụ / nội dung ghi chú" oninput="calcInvoiceTotals()" required />' +
+      '<input type="text" class="row-name" list="inv-service-suggestions" value="' + escapeHtml(item.ten_dv || "") + '" placeholder="Nhập tên dịch vụ / nội dung ghi chú" oninput="autoSuggestNoiDung(true);calcInvoiceTotals()" required />' +
     '</td>' +
     '<td class="col-dvt" data-label="ĐVT">' +
       '<input type="text" class="row-dvt" value="' + escapeHtml(item.dvt || (item.tinh_chat === "Ghi chú" ? "" : "Tháng")) + '" placeholder="ĐVT" />' +
@@ -944,6 +974,7 @@ function removeInvoiceRow(btn) {
     var sttEl = r.querySelector(".row-stt");
     if (sttEl) sttEl.textContent = idx + 1;
   });
+  autoSuggestNoiDung(true);
   calcInvoiceTotals();
 }
 
@@ -953,7 +984,7 @@ function toggleNatureColumn(show) {
   });
 }
 
-/* ===== TÍNH TOÁN TỔNG CỘNG BIỂU PHÍ & THUẾ GTGT ===== */
+/* ===== TÍNH TOÁN TỔNG CỘNG HÓA ĐƠN & THUẾ GTGT ===== */
 function normalizeVatRate(val) {
   if (val === "" || val === null || val === undefined) return "";
   var s = String(val).trim();
@@ -1032,7 +1063,242 @@ function calcInvoiceTotals() {
 
   updateLiveVietQr();
   if (typeof autoSuggestNoiDung === "function") autoSuggestNoiDung();
+  if (typeof renderMobileInvoiceLines === "function") renderMobileInvoiceLines();
   if (window._GROUP_INVOICE_MODE === "split") updateGroupSplitSummary();
+}
+
+/* ===== MÀN 3 & MÀN 4 MOBILE: ĐỒNG BỘ 2 CHIỀU DÒNG HÀNG HÓA, DỊCH VỤ ===== */
+window._BP_ML_EDIT_ROW_ID = null;
+window._BP_ML_NATURE = "Hàng hóa, dịch vụ";
+
+function renderMobileInvoiceLines() {
+  var wrap = document.getElementById("inv-mobile-lines");
+  var tbody = document.getElementById("inv-items-body");
+  if (!wrap || !tbody) return;
+  var rows = tbody.querySelectorAll(".bp-inv-line-row");
+  if (!rows.length) {
+    wrap.innerHTML = '<div style="padding:16px;text-align:center;font-size:12.5px;color:var(--muted-foreground);border:1px solid var(--border);border-radius:var(--radius-md);background:var(--muted-bg);">Chưa có hàng hóa, dịch vụ nào</div>';
+    return;
+  }
+  var html = [];
+  rows.forEach(function (r) {
+    var rowId = r.id;
+    var nature = (r.querySelector(".row-nature") || {}).value || "Hàng hóa, dịch vụ";
+    var name = ((r.querySelector(".row-name") || {}).value || "").trim();
+    var dvt = ((r.querySelector(".row-dvt") || {}).value || "").trim();
+    var qty = parseFloat((r.querySelector(".row-qty") || {}).value) || 0;
+    var priceEl = r.querySelector(".row-price");
+    var price = priceEl ? (priceEl.dataset.raw != null ? parseFloat(priceEl.dataset.raw) : (parseFloat(String(priceEl.value || "").replace(/\./g, "").replace(/,/g, "")) || 0)) : 0;
+    var amt = qty * price;
+    if (nature === "Chiết khấu") amt = -Math.abs(amt);
+    var subText = nature === "Ghi chú"
+      ? "Ghi chú"
+      : (qty + (dvt ? " " + escapeHtml(dvt) : "") + " × " + moneyFull(price));
+    var badge = nature === "Chiết khấu"
+      ? ' <span class="pill pill-mute" style="margin-left:4px;">Chiết khấu</span>'
+      : (nature === "Ghi chú" ? ' <span class="pill pill-mute" style="margin-left:4px;">Ghi chú</span>' : '');
+    html.push(
+      '<button type="button" class="bp-inv-m-line-card" onclick="openMobileLineEditor(\'' + escapeHtml(rowId) + '\')">' +
+        '<div class="bp-inv-m-line-info">' +
+          '<div class="bp-inv-m-line-name' + (name ? '' : ' is-empty') + '">' + (name ? escapeHtml(name) : 'Chạm để nhập hàng hóa, dịch vụ') + badge + '</div>' +
+          '<div class="bp-inv-m-line-sub">' + subText + '</div>' +
+        '</div>' +
+        '<div class="bp-inv-m-line-right">' +
+          (nature === "Ghi chú" ? '' : '<span class="bp-inv-m-line-amt">' + moneyFull(amt) + '</span>') +
+          '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--muted-foreground);"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>' +
+        '</div>' +
+      '</button>'
+    );
+  });
+  wrap.innerHTML = html.join("");
+}
+
+function openMobileLineEditor(rowId) {
+  var overlay = document.getElementById("bp-m-line-editor");
+  if (!overlay) return;
+  window._BP_ML_EDIT_ROW_ID = rowId || null;
+  var titleEl = document.getElementById("bp-ml-title");
+  var delBtn = document.getElementById("bp-ml-btn-del");
+  var nature = "Hàng hóa, dịch vụ";
+  var name = "";
+  var dvt = "Tháng";
+  var qty = 1;
+  var price = 0;
+
+  if (rowId) {
+    var tr = document.getElementById(rowId);
+    if (tr) {
+      nature = (tr.querySelector(".row-nature") || {}).value || "Hàng hóa, dịch vụ";
+      name = (tr.querySelector(".row-name") || {}).value || "";
+      dvt = (tr.querySelector(".row-dvt") || {}).value || "";
+      qty = parseFloat((tr.querySelector(".row-qty") || {}).value);
+      if (isNaN(qty)) qty = nature === "Ghi chú" ? 0 : 1;
+      var pEl = tr.querySelector(".row-price");
+      price = pEl ? (pEl.dataset.raw != null ? parseFloat(pEl.dataset.raw) : (parseFloat(String(pEl.value || "").replace(/\./g, "").replace(/,/g, "")) || 0)) : 0;
+    }
+    if (titleEl) titleEl.textContent = "Hàng hóa, dịch vụ";
+    if (delBtn) delBtn.style.visibility = "visible";
+  } else {
+    if (titleEl) titleEl.textContent = "Thêm hàng hóa, dịch vụ";
+    if (delBtn) delBtn.style.visibility = "hidden";
+  }
+
+  var nameEl = document.getElementById("bp-ml-name");
+  var dvtEl = document.getElementById("bp-ml-dvt");
+  var qtyEl = document.getElementById("bp-ml-qty");
+  var priceEl = document.getElementById("bp-ml-price");
+  if (nameEl) nameEl.value = name;
+  if (dvtEl) dvtEl.value = dvt;
+  if (qtyEl) qtyEl.value = qty;
+  if (priceEl) {
+    priceEl.dataset.raw = price;
+    priceEl.value = price > 0 ? new Intl.NumberFormat("vi-VN").format(price) : "";
+  }
+  setMobileLineNature(nature);
+  syncMobileDvtPills();
+  updateMobileLineAmount();
+  overlay.hidden = false;
+}
+
+function closeMobileLineEditor() {
+  var overlay = document.getElementById("bp-m-line-editor");
+  if (overlay) overlay.hidden = true;
+  window._BP_ML_EDIT_ROW_ID = null;
+}
+
+function setMobileLineNature(val) {
+  window._BP_ML_NATURE = val || "Hàng hóa, dịch vụ";
+  var seg = document.getElementById("bp-ml-nature-seg");
+  if (seg) {
+    seg.querySelectorAll("button").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-nature") === window._BP_ML_NATURE);
+    });
+  }
+  var isNote = window._BP_ML_NATURE === "Ghi chú";
+  var qtyBox = document.getElementById("bp-ml-qty-box");
+  var moneyRow = document.getElementById("bp-ml-money-row");
+  if (qtyBox) qtyBox.style.display = isNote ? "none" : "";
+  if (moneyRow) moneyRow.style.display = isNote ? "none" : "";
+  updateMobileLineAmount();
+}
+
+function stepMobileLineQty(delta) {
+  var qtyEl = document.getElementById("bp-ml-qty");
+  if (!qtyEl) return;
+  var cur = parseFloat(qtyEl.value) || 0;
+  var next = Math.max(0, Math.round((cur + delta) * 100) / 100);
+  qtyEl.value = next;
+  updateMobileLineAmount();
+}
+
+function pickMobileLineDvt(val) {
+  var dvtEl = document.getElementById("bp-ml-dvt");
+  if (dvtEl) dvtEl.value = val;
+  syncMobileDvtPills();
+}
+
+function syncMobileDvtPills() {
+  var dvtEl = document.getElementById("bp-ml-dvt");
+  var val = dvtEl ? dvtEl.value.trim() : "";
+  var wrap = document.getElementById("bp-ml-dvt-pills");
+  if (!wrap) return;
+  wrap.querySelectorAll(".bp-ml-pill").forEach(function (btn) {
+    btn.classList.toggle("active", btn.getAttribute("data-dvt") === val);
+  });
+}
+
+function parseMobileLinePrice_() {
+  var priceEl = document.getElementById("bp-ml-price");
+  if (!priceEl) return 0;
+  var raw = parseFloat(String(priceEl.value || "").replace(/\./g, "").replace(/,/g, "")) || 0;
+  priceEl.dataset.raw = raw;
+  return raw;
+}
+
+function formatMobileLinePrice() {
+  var priceEl = document.getElementById("bp-ml-price");
+  if (!priceEl) return;
+  var raw = parseMobileLinePrice_();
+  priceEl.value = raw > 0 ? new Intl.NumberFormat("vi-VN").format(raw) : "";
+  updateMobileLineAmount();
+}
+
+function unformatMobileLinePrice() {
+  var priceEl = document.getElementById("bp-ml-price");
+  if (!priceEl) return;
+  var raw = priceEl.dataset.raw != null ? parseFloat(priceEl.dataset.raw) : parseMobileLinePrice_();
+  priceEl.value = raw > 0 ? String(raw) : "";
+}
+
+function updateMobileLineAmount() {
+  var amtEl = document.getElementById("bp-ml-amount");
+  if (!amtEl) return;
+  if (window._BP_ML_NATURE === "Ghi chú") {
+    amtEl.textContent = "0";
+    return;
+  }
+  var qty = parseFloat((document.getElementById("bp-ml-qty") || {}).value) || 0;
+  var price = parseMobileLinePrice_();
+  var amt = qty * price;
+  if (window._BP_ML_NATURE === "Chiết khấu") amt = -Math.abs(amt);
+  amtEl.textContent = moneyFull(amt);
+}
+
+function saveMobileLineEditor() {
+  var nameEl = document.getElementById("bp-ml-name");
+  var name = nameEl ? nameEl.value.trim() : "";
+  if (!name) {
+    if (window.UI && UI.toast) UI.toast("Vui lòng nhập tên hàng hóa, dịch vụ", "warn");
+    if (nameEl) nameEl.focus();
+    return;
+  }
+  var nature = window._BP_ML_NATURE || "Hàng hóa, dịch vụ";
+  var isNote = nature === "Ghi chú";
+  var dvt = isNote ? "" : ((document.getElementById("bp-ml-dvt") || {}).value || "").trim();
+  var qty = isNote ? 0 : (parseFloat((document.getElementById("bp-ml-qty") || {}).value) || 0);
+  var price = isNote ? 0 : parseMobileLinePrice_();
+
+  var rowId = window._BP_ML_EDIT_ROW_ID;
+  var tr = rowId ? document.getElementById(rowId) : null;
+  if (tr) {
+    var natSel = tr.querySelector(".row-nature");
+    var nameInp = tr.querySelector(".row-name");
+    var dvtInp = tr.querySelector(".row-dvt");
+    var qtyInp = tr.querySelector(".row-qty");
+    var priceInp = tr.querySelector(".row-price");
+    if (natSel) natSel.value = nature;
+    tr.classList.toggle("bp-note-row", isNote);
+    if (nameInp) nameInp.value = name;
+    if (dvtInp) dvtInp.value = dvt;
+    if (qtyInp) qtyInp.value = qty;
+    if (priceInp) {
+      priceInp.dataset.raw = price;
+      priceInp.value = price > 0 ? new Intl.NumberFormat("vi-VN").format(price) : "";
+    }
+  } else {
+    addInvoiceRow({ tinh_chat: nature, ten_dv: name, dvt: dvt, so_luong: qty, don_gia: price });
+  }
+
+  autoSuggestNoiDung(true);
+  calcInvoiceTotals();
+  closeMobileLineEditor();
+}
+
+function deleteMobileLineEditor() {
+  var rowId = window._BP_ML_EDIT_ROW_ID;
+  if (!rowId) { closeMobileLineEditor(); return; }
+  var tr = document.getElementById(rowId);
+  if (tr && tr.parentNode) {
+    var tbody = tr.parentNode;
+    tbody.removeChild(tr);
+    tbody.querySelectorAll(".bp-inv-line-row").forEach(function (r, idx) {
+      var sttEl = r.querySelector(".row-stt");
+      if (sttEl) sttEl.textContent = idx + 1;
+    });
+    autoSuggestNoiDung(true);
+    calcInvoiceTotals();
+  }
+  closeMobileLineEditor();
 }
 
 function toggleInvoiceBankDropdown(forceOpen) {
@@ -1330,7 +1596,7 @@ function downloadQrImage() {
   document.body.removeChild(a);
 }
 
-/* ===== CHỈNH SỬA / NHÂN BẢN BIỂU PHÍ TRONG FORM TẠO ===== */
+/* ===== CHỈNH SỬA / NHÂN BẢN HÓA ĐƠN TRONG FORM TẠO ===== */
 function populateInvoiceFormFromItem_(item, isEdit) {
   if (!item) return;
   if (isEdit) {
@@ -1341,17 +1607,17 @@ function populateInvoiceFormFromItem_(item, isEdit) {
     window._EDITING_INVOICE_ITEM = null;
   }
 
-  // Chuyển sang màn hình tạo biểu phí
+  // Chuyển sang màn hình tạo hóa đơn
   showPage("tao-bieu-phi");
 
   // Cập nhật tiêu đề và nút
   var h1 = document.querySelector("#page-tao-bieu-phi .page-head h1");
   var btn = document.getElementById("btn-save-detailed-invoice");
   if (isEdit) {
-    if (h1) h1.textContent = "Chỉnh sửa Biểu phí " + (item.ky_hieu ? item.ky_hieu + "-" : "") + (item.so || "");
-    if (btn) btn.innerHTML = "Cập nhật biểu phí";
+    if (h1) h1.textContent = "Chỉnh sửa Hóa đơn " + (item.ky_hieu ? item.ky_hieu + "-" : "") + (item.so || "");
+    if (btn) btn.innerHTML = "Cập nhật hóa đơn";
   } else {
-    if (h1) h1.textContent = "Tạo Biểu phí";
+    if (h1) h1.textContent = "Tạo Hóa đơn";
     if (btn) btn.innerHTML = "Lưu";
   }
 
@@ -1367,8 +1633,7 @@ function populateInvoiceFormFromItem_(item, isEdit) {
   }
   var kyHieuInp = document.getElementById("inv-kyhieu");
   if (kyHieuInp) {
-    var year2 = new Date().getFullYear().toString().slice(-2);
-    kyHieuInp.value = item.ky_hieu || ("AC" + year2);
+    kyHieuInp.value = isEdit ? (item.ky_hieu || getInvoiceKyHieuByDate_()) : getInvoiceKyHieuByDate_();
   }
   var soInp = document.getElementById("inv-so");
   if (soInp) {
@@ -1380,7 +1645,7 @@ function populateInvoiceFormFromItem_(item, isEdit) {
     }
   }
 
-  // Hạng mục biểu phí
+  // Hạng mục hóa đơn
   if (item.hang_muc) {
     var hmEl = document.getElementById("inv-hang-muc");
     if (hmEl) hmEl.value = item.hang_muc;
@@ -1406,14 +1671,15 @@ function populateInvoiceFormFromItem_(item, isEdit) {
   }
   if (clearBtn) clearBtn.style.display = "block";
 
-  // Điền nội dung tóm tắt & tự động mở rộng nếu có dữ liệu
+  // Điền nội dung tóm tắt nhưng luôn giữ ẩn mặc định, không tự focus khi mở sửa
   var ndEl = document.getElementById("inv-noi-dung-tom-tat");
   if (ndEl) {
     ndEl.value = item.noi_dung || "";
-    ndEl.dataset.custom = "1";
-    if (item.noi_dung && typeof toggleNoiDungTomTat === "function") {
-      toggleNoiDungTomTat(true);
-    }
+    ndEl.dataset.custom = item.noi_dung ? "1" : "";
+    ndEl.dataset.userEdited = "";
+  }
+  if (typeof toggleNoiDungTomTat === "function") {
+    toggleNoiDungTomTat(false);
   }
 
   // Điền danh sách hàng hóa dịch vụ
@@ -1535,7 +1801,7 @@ function prefetchInvoicePreviewMeta_() {
 }
 window.prefetchInvoicePreviewMeta_ = prefetchInvoicePreviewMeta_;
 
-/* ===== XEM TRƯỚC VÀ IN BIỂU PHÍ A4 (HỖ TRỢ XEM TRỰC TIẾP TỪ TABLE HOẶC FORM TẠO) ===== */
+/* ===== XEM TRƯỚC VÀ IN HÓA ĐƠN A4 (HỖ TRỢ XEM TRỰC TIẾP TỪ TABLE HOẶC FORM TẠO) ===== */
 async function openInvoicePreviewModal(invoiceData, _isMetaRefresh) {
   var needsMeta = !_isMetaRefresh && (
     (!window._COMPANY_PROFILE && typeof loadCompanyProfile === "function") ||
@@ -1554,7 +1820,7 @@ async function openInvoicePreviewModal(invoiceData, _isMetaRefresh) {
   var bank = (window._COMPANY_BANKS && window._COMPANY_BANKS[0]) || {};
 
   if (invoiceData) {
-    // Trường hợp 1: Mở xem từ ngoài bảng Danh sách biểu phí
+    // Trường hợp 1: Mở xem từ ngoài bảng Danh sách hóa đơn
     kyHieu = String(invoiceData.ky_hieu || "AC26").trim();
     soHD = String(invoiceData.so || "1").trim();
     dateStr = formatVNDate(invoiceData.ngay) || "";
@@ -1633,7 +1899,7 @@ async function openInvoicePreviewModal(invoiceData, _isMetaRefresh) {
     vatRateTxt = vatRateVal === "KCT" ? "KCT" : (vatRateVal + "%");
     memo = (invoiceData.noi_dung_ck && String(invoiceData.noi_dung_ck).trim()) || ("TT BIEU PHI " + soHD + (maKH ? " " + maKH : ""));
   } else {
-    // Trường hợp 2: Mở xem trực tiếp từ form tạo biểu phí
+    // Trường hợp 2: Mở xem trực tiếp từ form tạo hóa đơn
     var year2 = new Date().getFullYear().toString().slice(-2);
     var defaultKyHieu = "AC" + year2;
     kyHieu = ((document.getElementById("inv-kyhieu") || {}).value || defaultKyHieu).trim();
@@ -1762,21 +2028,25 @@ async function openInvoicePreviewModal(invoiceData, _isMetaRefresh) {
       '</div>' +
 
       '<div style="text-align:center;margin:18px 0 14px">' +
-        '<h1 style="font-size:20px;font-weight:800;letter-spacing:1px;margin:0;text-transform:uppercase">BIỂU PHÍ DỊCH VỤ</h1>' +
-        '<div style="font-size:12.5px;color:#555;margin-top:4px">Ngày lập: ' + escapeHtml(dateStr) + '</div>' +
+        '<h1 style="font-size:20px;font-weight:800;letter-spacing:1px;margin:0;text-transform:uppercase">HÓA ĐƠN DỊCH VỤ</h1>' +
+        '<div style="font-size:12.5px;color:#555;margin-top:4px">' + escapeHtml(dateStr) + '</div>' +
       '</div>' +
 
       (function () {
-        var isGrpPreview = !!(invoiceData && invoiceData.nhom_id) || /^\[Nhóm\]\s*/i.test(custTen || "");
-        var lblMaP = isGrpPreview ? "Mã nhóm" : "Mã khách hàng";
-        var lblTenP = isGrpPreview ? "Tên nhóm" : "Tên khách hàng";
-        var lblMstP = isGrpPreview ? "Người quản lý" : "Mã số thuế";
-        var lblDcP = isGrpPreview ? "Liên hệ" : "Địa chỉ";
+        var info = resolveInvoiceBuyerInfo_(invoiceData, maKH, custTen, mst, diaChi);
+        if (info.isGroup) {
+          return '<div style="margin-bottom:16px;font-size:13px;line-height:1.7;background:#fafafa;padding:12px 14px;border:1px solid #e4e4e7;border-radius:6px">' +
+            (info.ma ? '<div>Mã nhóm: <strong class="mono">' + escapeHtml(info.ma) + '</strong></div>' : '') +
+            '<div>Tên nhóm: <strong>' + escapeHtml(info.ten || "—") + '</strong></div>' +
+            '<div>Người quản lý: <strong>' + escapeHtml(info.manager || "—") + '</strong></div>' +
+            '<div>Liên hệ: ' + escapeHtml(info.contact || "—") + '</div>' +
+          '</div>';
+        }
         return '<div style="margin-bottom:16px;font-size:13px;line-height:1.7;background:#fafafa;padding:12px 14px;border:1px solid #e4e4e7;border-radius:6px">' +
-          (maKH ? '<div>' + lblMaP + ': <strong class="mono">' + escapeHtml(maKH) + '</strong></div>' : '') +
-          '<div>' + lblTenP + ': <strong>' + escapeHtml(custTen || "—") + '</strong></div>' +
-          '<div>' + lblMstP + ': <strong class="mono">' + escapeHtml(mst || "—") + '</strong></div>' +
-          '<div>' + lblDcP + ': ' + escapeHtml(diaChi || "—") + '</div>' +
+          (info.ma ? '<div>Mã khách hàng: <strong class="mono">' + escapeHtml(info.ma) + '</strong></div>' : '') +
+          '<div>Tên khách hàng: <strong>' + escapeHtml(info.ten || "—") + '</strong></div>' +
+          '<div>Mã số thuế: <strong class="mono">' + escapeHtml(info.mst || "—") + '</strong></div>' +
+          '<div>Địa chỉ: ' + escapeHtml(info.diaChi || "—") + '</div>' +
         '</div>';
       })() +
 
@@ -1829,7 +2099,7 @@ async function openInvoicePreviewModal(invoiceData, _isMetaRefresh) {
   var container = document.getElementById("invoice-preview-content");
   if (container) container.innerHTML = previewHtml;
 
-  // Lưu thông tin biểu phí đang xem
+  // Lưu thông tin hóa đơn đang xem
   window._CURRENT_PREVIEW_INVOICE = {
     id: (invoiceData && invoiceData.id) || null,
     ky_hieu: kyHieu,
@@ -1953,7 +2223,7 @@ function switchPreviewTab(tab) {
 function onPreviewQuickPay() {
   var inv = window._CURRENT_PREVIEW_INVOICE;
   if (!inv || !inv.id) {
-    if (window.UI && UI.toast) UI.toast("Vui lòng lưu biểu phí trước khi thu tiền", "warn");
+    if (window.UI && UI.toast) UI.toast("Vui lòng lưu hóa đơn trước khi thu tiền", "warn");
     return;
   }
   if (window.BP && typeof window.BP.openSinglePaymentModal === "function") {
@@ -2012,7 +2282,7 @@ function printInvoicePreview() {
   window.print();
 }
 
-/* ===== XUẤT HÌNH ẢNH & PDF BIỂU PHÍ (COPY VÀO CLIPBOARD & TẢI PDF) ===== */
+/* ===== XUẤT HÌNH ẢNH & PDF HÓA ĐƠN (COPY VÀO CLIPBOARD & TẢI PDF) ===== */
 async function ensureHtml2Canvas() {
   if (window.html2canvas) return window.html2canvas;
   return new Promise(function (resolve, reject) {
@@ -2351,7 +2621,7 @@ async function shareOrDownloadInvoicePng_(blob, canvas, filename) {
           files: [pngFile],
           title: filename.replace(/\.png$/i, "")
         });
-        if (window.UI && UI.toast) UI.toast("Đã mở chia sẻ ảnh biểu phí!", "ok");
+        if (window.UI && UI.toast) UI.toast("Đã mở chia sẻ ảnh hóa đơn!", "ok");
         return;
       }
     } catch (shareErr) {
@@ -2360,7 +2630,7 @@ async function shareOrDownloadInvoicePng_(blob, canvas, filename) {
     }
   }
   downloadCanvasAsPng(canvas, filename);
-  if (window.UI && UI.toast) UI.toast("Đã tải ảnh biểu phí (" + filename + ") về máy!", "ok");
+  if (window.UI && UI.toast) UI.toast("Đã tải ảnh hóa đơn (" + filename + ") về máy!", "ok");
 }
 
 async function copyInvoicePreviewImage() {
@@ -2368,7 +2638,7 @@ async function copyInvoicePreviewImage() {
     var sheet = document.querySelector("#invoice-preview-content .bp-print-sheet");
     if (!sheet) return;
     var filename = buildInvoiceImageFilename_();
-    if (window.UI && UI.toast) UI.toast("Đang tạo ảnh biểu phí chất lượng cao...", "info");
+    if (window.UI && UI.toast) UI.toast("Đang tạo ảnh hóa đơn chất lượng cao...", "info");
 
     var renderedCanvas = null;
     var createBlobPromise = function () {
@@ -2385,7 +2655,7 @@ async function copyInvoicePreviewImage() {
         await navigator.clipboard.write([
           new ClipboardItem({ "image/png": blobPromise })
         ]);
-        if (window.UI && UI.toast) UI.toast("Đã sao chép ảnh biểu phí! Bạn có thể dán (Ctrl+V / Dán) gửi cho khách hàng.", "ok");
+        if (window.UI && UI.toast) UI.toast("Đã sao chép ảnh hóa đơn! Bạn có thể dán (Ctrl+V / Dán) gửi cho khách hàng.", "ok");
         return;
       } catch (clipErr) {
         console.warn("ClipboardItem write failed, fallback share/download:", clipErr);
@@ -2524,7 +2794,7 @@ async function openInvoicePdfInViewer() {
 
 async function downloadInvoicePreviewPdf() {
   try {
-    if (window.UI && UI.toast) UI.toast("Đang tạo file PDF biểu phí...", "info");
+    if (window.UI && UI.toast) UI.toast("Đang tạo file PDF hóa đơn...", "info");
     var pdf = await fetchInvoicePdfBlob_();
     var url = URL.createObjectURL(pdf.blob);
     var a = document.createElement("a");
@@ -2563,13 +2833,75 @@ function downloadCanvasAsPng(canvas, filename) {
   document.body.removeChild(a);
 }
 
-/* ===== RESET & LẬP LẠI BIỂU PHÍ MỚI (DỮ LIỆU SẠCH 100%) ===== */
+/* ===== PHÂN BIỆT THÔNG TIN NGƯỜI MUA: NHÓM KH VS KHÁCH RIÊNG ===== */
+function resolveInvoiceBuyerInfo_(rec, maKH, custTen, mst, diaChi) {
+  var mk = String(maKH != null ? maKH : ((rec && rec.ma_kh) || "")).trim();
+  var tk = String(custTen != null ? custTen : ((rec && rec.ten_kh) || "")).trim();
+  var rawMst = String(mst != null ? mst : ((rec && rec.mst) || "")).trim();
+  var rawDc = String(diaChi != null ? diaChi : ((rec && rec.dia_chi) || "")).trim();
+  var hiddenCustId = !rec ? String(((document.getElementById("inv-customer-id") || {}).value) || "").trim() : "";
+  var mkUp = mk.toUpperCase();
+  var groups = window._groupsCache || window._GROUPS_CACHE || [];
+  var matchedGroup = null;
+  var isGroup = false;
+
+  if (mkUp.indexOf("NHOM:") === 0 || hiddenCustId.toUpperCase().indexOf("NHOM:") === 0 || /^\[Nhóm\]\s*/i.test(tk)) {
+    isGroup = true;
+  } else if (rec && rec.nhom_id) {
+    var nidUp = String(rec.nhom_id).trim().toUpperCase();
+    if (!mkUp || mkUp === nidUp) {
+      isGroup = true;
+    } else {
+      for (var i = 0; i < groups.length; i++) {
+        var g = groups[i];
+        if (String(g.id || "").trim().toUpperCase() === nidUp && String(g.ma_nhom || "").trim().toUpperCase() === mkUp) {
+          isGroup = true;
+          matchedGroup = g;
+          break;
+        }
+      }
+    }
+  }
+
+  if (isGroup) {
+    var grpKey = (rec && rec.nhom_id) ? String(rec.nhom_id).trim() : (mkUp.indexOf("NHOM:") === 0 ? mk.slice(5).trim() : (hiddenCustId.toUpperCase().indexOf("NHOM:") === 0 ? hiddenCustId.slice(5).trim() : mk));
+    if (!matchedGroup && grpKey) {
+      var gkUp = grpKey.toUpperCase();
+      for (var j = 0; j < groups.length; j++) {
+        var g2 = groups[j];
+        if (String(g2.id || "").trim().toUpperCase() === gkUp || String(g2.ma_nhom || "").trim().toUpperCase() === gkUp) {
+          matchedGroup = g2;
+          break;
+        }
+      }
+    }
+    var cleanTen = tk.replace(/^\[Nhóm\]\s*/i, "").trim();
+    return {
+      isGroup: true,
+      ma: (matchedGroup && matchedGroup.ma_nhom) || (mkUp.indexOf("NHOM:") === 0 ? mk.slice(5) : mk),
+      ten: (matchedGroup && matchedGroup.ten_nhom) || cleanTen || "—",
+      manager: (matchedGroup && matchedGroup.nguoi_quan_ly) || rawMst || "—",
+      contact: (matchedGroup && (matchedGroup.lien_he || matchedGroup.sdt || matchedGroup.email)) || rawDc || "—"
+    };
+  }
+
+  return {
+    isGroup: false,
+    ma: mk,
+    ten: tk || "—",
+    mst: rawMst || "—",
+    diaChi: rawDc || "—"
+  };
+}
+window.resolveInvoiceBuyerInfo_ = resolveInvoiceBuyerInfo_;
+
+/* ===== RESET & LẬP LẠI HÓA ĐƠN MỚI (DỮ LIỆU SẠCH 100%) ===== */
 function resetInvoiceForm() {
   window._EDITING_INVOICE_ID = null;
   window._EDITING_INVOICE_ITEM = null;
 
   var h1 = document.querySelector("#page-tao-bieu-phi .page-head h1");
-  if (h1) h1.textContent = "Tạo Biểu phí";
+  if (h1) h1.textContent = "Tạo Hóa đơn";
   var btn = document.getElementById("btn-save-detailed-invoice");
   if (btn) btn.innerHTML = "Lưu";
 
@@ -2584,6 +2916,7 @@ function resetInvoiceForm() {
   if (ndEl) {
     ndEl.value = "";
     delete ndEl.dataset.custom;
+    delete ndEl.dataset.userEdited;
   }
   if (typeof toggleNoiDungTomTat === "function") {
     toggleNoiDungTomTat(false);
@@ -2623,7 +2956,7 @@ function resetInvoiceForm() {
   updateLiveVietQr();
 }
 
-/* ===== LƯU BIỂU PHÍ (SUBMIT DETAILED INVOICE) ===== */
+/* ===== LƯU HÓA ĐƠN (SUBMIT DETAILED INVOICE) ===== */
 window._EDITING_INVOICE_ID = null;
 
 async function submitDetailedInvoice() {
@@ -2637,7 +2970,7 @@ async function submitDetailedInvoice() {
   if (soInpEl && soHD && soInpEl.value !== soHD) soInpEl.value = soHD;
   var ngay = ((document.getElementById("inv-date") || {}).value || "").trim();
   var hinhThucTT = ((document.getElementById("inv-hinh-thuc-tt") || {}).value || "CK").trim();
-  var daThanhToan = false; // Bỏ mục đã thanh toán trong tạo/sửa biểu phí (yêu cầu 1b)
+  var daThanhToan = false; // Bỏ mục đã thanh toán trong tạo/sửa hóa đơn (yêu cầu 1b)
 
   var hmEl = document.getElementById("inv-hang-muc");
   var hangMucVal = (hmEl && hmEl.value) || "KE_TOAN";
@@ -2656,7 +2989,7 @@ async function submitDetailedInvoice() {
 
   // Nội dung tóm tắt: use custom or auto
   var ndEl = document.getElementById("inv-noi-dung-tom-tat");
-  var noiDung = (ndEl && ndEl.value.trim()) || ("Biểu phí dịch vụ số " + kyHieu + " " + soHD);
+  var noiDung = (ndEl && ndEl.value.trim()) || ("Hóa đơn dịch vụ số " + kyHieu + " " + soHD);
   var memoEl = document.getElementById("inv-qr-memo-input");
   var noiDungCk = (memoEl && memoEl.value.trim()) || "";
 
@@ -2667,13 +3000,13 @@ async function submitDetailedInvoice() {
     return;
   }
   if (!soHD) {
-    if (window.UI && UI.toast) UI.toast("Vui lòng nhập số biểu phí", "err");
+    if (window.UI && UI.toast) UI.toast("Vui lòng nhập số hóa đơn", "err");
     var soInp = document.getElementById("inv-so");
     if (soInp) soInp.focus();
     return;
   }
 
-  // Trường hợp tách thành từng biểu phí riêng cho các thành viên nhóm đã chọn
+  // Trường hợp tách thành từng hóa đơn riêng cho các thành viên nhóm đã chọn
   if (!editingId && maKH.indexOf("NHOM:") === 0 && window._GROUP_INVOICE_MODE === "split" && window._SELECTED_GROUP_OBJ) {
     var grpObj = window._SELECTED_GROUP_OBJ;
     var grpMembers = grpObj.members || [];
@@ -2732,7 +3065,7 @@ async function submitDetailedInvoice() {
     var splitBtn = document.getElementById("btn-save-detailed-invoice");
     if (splitBtn) {
       splitBtn.disabled = true;
-      splitBtn.innerHTML = '<span class="kh-btn-spinner"></span> Đang tạo ' + selectedMembers.length + ' biểu phí...';
+      splitBtn.innerHTML = '<span class="kh-btn-spinner"></span> Đang tạo ' + selectedMembers.length + ' hóa đơn...';
     }
     try {
       var splitRes = await SheetsAPI.saveGroupSplitInvoices({
@@ -2762,7 +3095,7 @@ async function submitDetailedInvoice() {
           window.BP.applyOptimisticInvoiceCreate(created);
         }
         if (window.UI && UI.toast) {
-          UI.toast((splitRes && splitRes.message) || ("Đã tạo " + created.length + " biểu phí thành công!"), "ok");
+          UI.toast((splitRes && splitRes.message) || ("Đã tạo " + created.length + " hóa đơn thành công!"), "ok");
         }
         resetInvoiceForm();
         showPage("ds-bieu-phi");
@@ -2771,7 +3104,7 @@ async function submitDetailedInvoice() {
         }
       }
     } catch (errSplit) {
-      if (window.UI && UI.toast) UI.toast("Lỗi khi tách biểu phí nhóm: " + errSplit.message, "err");
+      if (window.UI && UI.toast) UI.toast("Lỗi khi tách hóa đơn nhóm: " + errSplit.message, "err");
     } finally {
       if (splitBtn) {
         splitBtn.disabled = false;
@@ -2786,7 +3119,7 @@ async function submitDetailedInvoice() {
     return;
   }
   if (!editingId && checkInvoiceDuplicate()) {
-    if (window.UI && UI.toast) UI.toast("Số biểu phí " + kyHieu + " " + soHD + " đã tồn tại!", "err");
+    if (window.UI && UI.toast) UI.toast("Số hóa đơn " + kyHieu + " " + soHD + " đã tồn tại!", "err");
     return;
   }
 
@@ -2862,9 +3195,12 @@ async function submitDetailedInvoice() {
       if (window.UI && UI.toast) UI.toast(res.error, "err");
     } else {
       if (!editingId && window._KNOWN_INVOICES) window._KNOWN_INVOICES.add(String(kyHieu + soHD).trim().toUpperCase());
+      var savedId = editingId || (res && res.id) || null;
+      var savedSo = (res && res.so_hd) || soHD;
+      var savedKyHieu = (res && res.ky_hieu) || kyHieu;
       var successMsg = editingId
-        ? ("Đã cập nhật biểu phí " + kyHieu + " " + soHD + " thành công!")
-        : ("Đã lập biểu phí " + kyHieu + " " + soHD + " thành công!");
+        ? ("Đã cập nhật hóa đơn " + savedKyHieu + " " + savedSo + " thành công!")
+        : ("Đã lập hóa đơn " + savedKyHieu + " " + savedSo + " thành công!");
       if (window.UI && UI.toast) UI.toast(successMsg, "ok");
 
       // Cập nhật ngay lập tức vào bảng dữ liệu (Optimistic UI Update)
@@ -2872,15 +3208,24 @@ async function submitDetailedInvoice() {
         window.BP.applyOptimisticInvoiceUpdate(payload);
       } else if (!editingId && window.BP && typeof window.BP.applyOptimisticInvoiceCreate === "function") {
         window.BP.applyOptimisticInvoiceCreate(Object.assign({}, payload, {
-          id: res && res.id,
-          so_hd: (res && res.so_hd) || soHD,
-          ky_hieu: (res && res.ky_hieu) || kyHieu
+          id: savedId,
+          so_hd: savedSo,
+          ky_hieu: savedKyHieu
         }));
       }
 
-      // Clear editing state
-      window._EDITING_INVOICE_ID = null;
-      window._EDITING_INVOICE_ITEM = null;
+      // Giữ trạng thái đang chỉnh sửa để nếu bấm Xem trước rồi đóng thì vẫn ở lại form sửa tiếp bình thường
+      if (savedId) {
+        window._EDITING_INVOICE_ID = savedId;
+        window._EDITING_INVOICE_ITEM = Object.assign({}, window._EDITING_INVOICE_ITEM || {}, payload, {
+          id: savedId,
+          so: savedSo,
+          so_hd: savedSo,
+          ky_hieu: savedKyHieu
+        });
+        var h1Edit = document.querySelector("#page-tao-bieu-phi .page-head h1");
+        if (h1Edit) h1Edit.textContent = "Chỉnh sửa Hóa đơn " + (savedKyHieu ? savedKyHieu + "-" : "") + savedSo;
+      }
 
       // Mở hộp thoại xác nhận xem trước / in
       var printOk = await UI.confirm("Thành công", successMsg + " Bạn có muốn xem trước hoặc in không?", { okText: "Xem trước & In", cancelText: "Về danh sách" });
@@ -2896,11 +3241,11 @@ async function submitDetailedInvoice() {
       }
     }
   } catch (err) {
-    if (window.UI && UI.toast) UI.toast("Lỗi khi lập biểu phí: " + err.message, "err");
+    if (window.UI && UI.toast) UI.toast("Lỗi khi lưu hóa đơn: " + err.message, "err");
   } finally {
     if (btn) {
       btn.disabled = false;
-      btn.innerHTML = window._EDITING_INVOICE_ID ? "Cập nhật biểu phí" : "Lưu";
+      btn.innerHTML = window._EDITING_INVOICE_ID ? "Cập nhật hóa đơn" : "Lưu";
     }
   }
 }
@@ -3001,7 +3346,7 @@ async function submitGroupInvoice() {
   var soHD = ((document.getElementById("ginv-so") || {}).value || "").trim();
   var ngay = ((document.getElementById("ginv-date") || {}).value || "").trim();
   if (!nhomId) { if (window.UI && UI.toast) UI.toast("Vui lòng chọn nhóm công ty", "err"); return; }
-  if (!soHD) { if (window.UI && UI.toast) UI.toast("Vui lòng nhập số biểu phí", "err"); return; }
+  if (!soHD) { if (window.UI && UI.toast) UI.toast("Vui lòng nhập số hóa đơn", "err"); return; }
   // Collect items from rows
   var amtInputs = document.querySelectorAll("[name^='ginv_so_tien_']");
   var ndInputs = document.querySelectorAll("[name^='ginv_noidung_']");
@@ -3019,21 +3364,21 @@ async function submitGroupInvoice() {
   });
   if (items.length === 0) { if (window.UI && UI.toast) UI.toast("Không có dòng phí nào hợp lệ", "err"); return; }
   try {
-    if (window.UI && UI.toast) UI.toast("Đang lưu biểu phí nhóm...", "ok");
+    if (window.UI && UI.toast) UI.toast("Đang lưu hóa đơn nhóm...", "ok");
     var res = await SheetsAPI.saveGroupInvoice({ nhom_id: nhomId, kyHieu: kyHieu, soHD: soHD, ngay: ngay, items: items });
     if (res && res.error) {
       if (window.UI && UI.toast) UI.toast(res.error, "err");
     } else {
       if (window._KNOWN_INVOICES) window._KNOWN_INVOICES.add(String(kyHieu + soHD).trim().toUpperCase());
       if (window.BP && typeof window.BP.markNeedsRefresh === "function") window.BP.markNeedsRefresh();
-      if (window.UI && UI.toast) UI.toast(res.message || "Đã lưu biểu phí nhóm thành công!", "ok");
+      if (window.UI && UI.toast) UI.toast(res.message || "Đã lưu hóa đơn nhóm thành công!", "ok");
     }
   } catch (err) {
     if (window.UI && UI.toast) UI.toast("Lỗi: " + err.message, "err");
   }
 }
 
-// Đăng ký toàn bộ hàm của Module Tạo biểu phí vào window & BP
+// Đăng ký toàn bộ hàm của Module Tạo hóa đơn vào window & BP
 window.checkInvoiceDuplicate = checkInvoiceDuplicate;
 window.bindInvoiceValidation = bindInvoiceValidation;
 window.docSoThanhChu = docSoThanhChu;
@@ -3042,6 +3387,7 @@ window.loadCompanyProfile = loadCompanyProfile;
 window.openCompanyProfileModal = openCompanyProfileModal;
 window.closeCompanyProfileModal = closeCompanyProfileModal;
 window.saveCompanyProfileModal = saveCompanyProfileModal;
+window.syncInvoiceKyHieuFromDate = syncInvoiceKyHieuFromDate;
 window.fetchNextInvoiceNumber = fetchNextInvoiceNumber;
 window.renderCustDropdown = renderCustDropdown;
 window.bindCustDropdownEvents = bindCustDropdownEvents;
@@ -3057,6 +3403,18 @@ window.removeInvoiceRow = removeInvoiceRow;
 window.toggleNatureColumn = toggleNatureColumn;
 window.onVatModeChange = onVatModeChange;
 window.calcInvoiceTotals = calcInvoiceTotals;
+window.renderMobileInvoiceLines = renderMobileInvoiceLines;
+window.openMobileLineEditor = openMobileLineEditor;
+window.closeMobileLineEditor = closeMobileLineEditor;
+window.setMobileLineNature = setMobileLineNature;
+window.stepMobileLineQty = stepMobileLineQty;
+window.pickMobileLineDvt = pickMobileLineDvt;
+window.syncMobileDvtPills = syncMobileDvtPills;
+window.formatMobileLinePrice = formatMobileLinePrice;
+window.unformatMobileLinePrice = unformatMobileLinePrice;
+window.updateMobileLineAmount = updateMobileLineAmount;
+window.saveMobileLineEditor = saveMobileLineEditor;
+window.deleteMobileLineEditor = deleteMobileLineEditor;
 window.loadBankAccountsForInvoice = loadBankAccountsForInvoice;
 window.onInvoiceBankChange = onInvoiceBankChange;
 window.onCustomMemoInput = onCustomMemoInput;

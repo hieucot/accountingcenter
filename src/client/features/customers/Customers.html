@@ -503,8 +503,8 @@
   }
   #page-khach-hang .kh-tk-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+    gap: 14px;
   }
   .kh-btn-spinner {
     display: inline-block;
@@ -743,8 +743,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 12.5px;
-    line-height: 1.4;
+    font-size: 13px;
+    line-height: 1.45;
   }
   #page-khach-hang .kh-tk-lbl {
     color: var(--muted-foreground);
@@ -760,7 +760,8 @@
     font-size: 13px;
     color: var(--foreground);
     font-weight: 500;
-    word-break: break-all;
+    overflow-wrap: anywhere;
+    word-break: normal;
     text-align: right;
     font-family: inherit;
   }
@@ -823,10 +824,234 @@
   #page-khach-hang .kh-tk-link:hover {
     opacity: 0.75;
   }
+  #page-khach-hang .kh-tk-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #page-khach-hang .kh-tk-field {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    padding: 7px 9px;
+    background: var(--background);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background .12s, border-color .12s;
+  }
+  #page-khach-hang .kh-tk-field.is-full {
+    grid-column: 1 / -1;
+  }
+  #page-khach-hang .kh-tk-field.is-readonly {
+    cursor: default;
+  }
+  #page-khach-hang .kh-tk-field:not(.is-readonly):hover {
+    background: var(--accent-bg);
+    border-color: var(--ring);
+  }
+  #page-khach-hang .kh-tk-field:not(.is-readonly):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  #page-khach-hang .kh-tk-f-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #page-khach-hang .kh-tk-f-lbl {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted-foreground);
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #page-khach-hang .kh-tk-f-ic {
+    color: var(--muted-foreground);
+    opacity: 0.45;
+    display: inline-flex;
+    flex-shrink: 0;
+    transition: opacity .12s, color .12s;
+  }
+  #page-khach-hang .kh-tk-field:not(.is-readonly):hover .kh-tk-f-ic {
+    opacity: 1;
+    color: var(--foreground);
+  }
+  #page-khach-hang .kh-tk-f-val {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--foreground);
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #page-khach-hang .kh-tk-f-val.is-badge {
+    overflow: visible;
+    white-space: normal;
+    display: flex;
+    align-items: center;
+    margin-top: 2px;
+  }
+  #page-khach-hang .kh-tk-note {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    background: var(--muted-bg);
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  #page-khach-hang .kh-tk-note-lbl {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted-foreground);
+    line-height: 1.3;
+  }
+  #page-khach-hang .kh-tk-note-body {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--foreground);
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 112px;
+    overflow-y: auto;
+  }
+  #page-khach-hang .kh-tk-foot {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #page-khach-hang .kh-tk-foot-left {
+    min-width: 0;
+    font-size: 12px;
+    color: var(--muted-foreground);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #page-khach-hang .kh-tk-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--foreground);
+    text-decoration: none;
+    padding: 4px 9px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border);
+    background: var(--card);
+    white-space: nowrap;
+    transition: background .12s, border-color .12s;
+  }
+  #page-khach-hang .kh-tk-link-btn:hover {
+    background: var(--accent-bg);
+    border-color: var(--ring);
+  }
   #page-khach-hang .kh-tk-filters .btn.active {
     background: var(--primary);
     color: var(--primary-foreground);
     border-color: var(--primary);
+  }
+  #page-khach-hang .kh-tk-layout {
+    display: grid;
+    grid-template-columns: 196px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+    margin-top: 12px;
+  }
+  #page-khach-hang .kh-tk-sidebar {
+    position: sticky;
+    top: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #page-khach-hang .kh-tk-sidebar-head {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted-foreground);
+    padding: 6px 8px 4px;
+  }
+  #page-khach-hang .kh-tk-sidebar .kh-tk-nav-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 9px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background .12s, color .12s, border-color .12s;
+  }
+  #page-khach-hang .kh-tk-sidebar .kh-tk-nav-btn:hover {
+    background: var(--accent-bg);
+    color: var(--foreground);
+  }
+  #page-khach-hang .kh-tk-sidebar .kh-tk-nav-btn:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  #page-khach-hang .kh-tk-sidebar .kh-tk-nav-btn.active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+  }
+  #page-khach-hang .kh-tk-nav-lbl {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #page-khach-hang .kh-tk-nav-cnt {
+    flex-shrink: 0;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 9999px;
+    background: var(--muted-bg);
+    color: var(--muted-foreground);
+    font-size: 11px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #page-khach-hang .kh-tk-sidebar .kh-tk-nav-btn.active .kh-tk-nav-cnt {
+    background: color-mix(in oklch, var(--primary-foreground) 18%, transparent);
+    color: var(--primary-foreground);
+  }
+  #page-khach-hang .kh-tk-sidebar .kh-tk-nav-btn.is-empty:not(.active) {
+    opacity: 0.65;
   }
   #page-khach-hang .kh-m.kh-m-lg {
     max-width: 720px;
@@ -1738,6 +1963,13 @@
     #page-khach-hang #kh-p-taikhoan .kh-sec-bar {
       display: none !important;
     }
+    #page-khach-hang .kh-tk-layout {
+      display: block;
+      margin-top: 8px;
+    }
+    #page-khach-hang .kh-tk-sidebar {
+      display: none !important;
+    }
     #page-khach-hang .kh-tk-m-bar {
       display: flex !important;
       align-items: center;
@@ -1745,17 +1977,35 @@
       gap: 6px;
       margin-bottom: 6px;
     }
-    #page-khach-hang .kh-tk-m-tabs {
+    #page-khach-hang .kh-tk-m-select-wrap {
       display: flex !important;
-      gap: 6px;
-      overflow-x: auto;
-      flex-wrap: nowrap;
-      -webkit-overflow-scrolling: touch;
-      padding-bottom: 2px;
+      align-items: center;
+      gap: 8px;
       margin-bottom: 6px;
     }
-    #page-khach-hang .kh-tk-m-tabs .btn {
+    #page-khach-hang .kh-tk-m-select-lbl {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted-foreground);
       flex-shrink: 0;
+    }
+    #page-khach-hang .kh-tk-m-select {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      color: var(--foreground);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    #page-khach-hang .kh-tk-m-select:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 1px;
     }
     #page-khach-hang .kh-tk-m-bar .sc-m-filter-btn,
     #page-khach-hang .kh-tk-m-bar .sc-m-more-wrap {
@@ -1822,7 +2072,7 @@
     }
   }
   #page-khach-hang .kh-tk-m-bar,
-  #page-khach-hang .kh-tk-m-tabs,
+  #page-khach-hang .kh-tk-m-select-wrap,
   #page-khach-hang .kh-gd-m-bar {
     display: none;
   }
@@ -1901,13 +2151,16 @@
       padding: 14px;
       gap: 10px;
     }
+    #page-khach-hang .kh-tk-fields {
+      grid-template-columns: 1fr;
+    }
     #page-khach-hang .kh-tk-row {
       flex-direction: column;
       align-items: flex-start;
       gap: 3px;
     }
     #page-khach-hang .kh-tk-lbl {
-      font-size: 11.5px;
+      font-size: 13px;
       margin-right: 0;
     }
     #page-khach-hang .kh-tk-val {
@@ -2147,7 +2400,7 @@
       </div>
     </div>
 
-    <div class="detail-kpis">
+    <div class="detail-kpis" data-kpi-key="kh_detail" data-kpi-default="collapsed">
       <div class="card"><div class="card-head"><span class="label">Loại hình</span></div><div class="kpi-val" style="font-size:1.125rem" id="kh-k-hinh">—</div></div>
       <div class="card"><div class="card-head"><span class="label">Loại DV</span></div><div class="kpi-val" style="font-size:1.125rem" id="kh-k-dv">—</div></div>
       <div class="card"><div class="card-head"><span class="label">Phí hiện hành</span></div><div class="kpi-val" style="font-size:1.125rem" id="kh-k-phi">—</div></div>
@@ -2165,20 +2418,12 @@
 
     <div class="detail-panel active" id="kh-p-taikhoan">
       <div class="kh-sec-bar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <div class="kh-tk-filters" id="kh-tk-filter-bar" style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" class="btn btn-outline btn-sm active" data-tk-filter="ALL">Tất cả</button>
-          <button type="button" class="btn btn-outline btn-sm" data-tk-filter="THUE">Thuế điện tử</button>
-          <button type="button" class="btn btn-outline btn-sm" data-tk-filter="HDDT">Hóa đơn điện tử</button>
-          <button type="button" class="btn btn-outline btn-sm" data-tk-filter="BHXH">Bảo hiểm xã hội</button>
-          <button type="button" class="btn btn-outline btn-sm" data-tk-filter="CKS">Chữ ký số</button>
-          <button type="button" class="btn btn-outline btn-sm" data-tk-filter="NGAN_HANG">Ngân hàng</button>
+        <div class="kh-tk-status-filters" id="kh-tk-status-bar" style="display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:var(--card)">
+          <button type="button" class="kh-st-btn active" data-tk-status="DANG_DUNG" title="Chỉ hiện tài khoản đang sử dụng">Đang dùng</button>
+          <button type="button" class="kh-st-btn" data-tk-status="NGUNG_DUNG" title="Hiện tài khoản ngưng sử dụng">Ngưng dùng <span id="kh-cnt-ngung-dung" style="font-size:11px;opacity:0.8">(0)</span></button>
+          <button type="button" class="kh-st-btn" data-tk-status="ALL" title="Hiện tất cả trạng thái">Tất cả</button>
         </div>
         <div class="kh-tk-actions" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <div class="kh-tk-status-filters" id="kh-tk-status-bar" style="display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:var(--card)">
-            <button type="button" class="kh-st-btn active" data-tk-status="DANG_DUNG" title="Chỉ hiện tài khoản đang sử dụng">Đang dùng</button>
-            <button type="button" class="kh-st-btn" data-tk-status="NGUNG_DUNG" title="Hiện tài khoản ngưng sử dụng">Ngưng dùng <span id="kh-cnt-ngung-dung" style="font-size:11px;opacity:0.8">(0)</span></button>
-            <button type="button" class="kh-st-btn" data-tk-status="ALL" title="Hiện tất cả trạng thái">Tất cả</button>
-          </div>
           <button type="button" class="btn btn-outline btn-sm" id="kh-btn-catalog" data-perm-module="khach_hang" data-perm-action="edit" title="Xem danh mục & cổng dịch vụ số">Danh mục nhà cung cấp</button>
           <button type="button" class="btn btn-outline btn-sm" id="kh-btn-export-tk" style="display:none;align-items:center;gap:5px" title="Sao chép toàn bộ thông tin tài khoản đang dùng để bàn giao (Dành cho Quản lý)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Sao chép tổng</button>
           <button type="button" class="btn btn-primary btn-sm" data-kh-add="taikhoan" data-perm-module="khach_hang" data-perm-action="edit">+ Thêm tài khoản</button>
@@ -2211,16 +2456,30 @@
           </div>
         </div>
       </div>
-      <div class="kh-tk-filters kh-tk-m-tabs" id="kh-tk-m-tabs" role="tablist" aria-label="Nhóm tài khoản">
-        <button type="button" class="btn btn-outline btn-sm active" data-tk-filter="ALL">Tất cả</button>
-        <button type="button" class="btn btn-outline btn-sm" data-tk-filter="THUE">Thuế điện tử</button>
-        <button type="button" class="btn btn-outline btn-sm" data-tk-filter="HDDT">Hóa đơn điện tử</button>
-        <button type="button" class="btn btn-outline btn-sm" data-tk-filter="BHXH">Bảo hiểm xã hội</button>
-        <button type="button" class="btn btn-outline btn-sm" data-tk-filter="CKS">Chữ ký số</button>
-        <button type="button" class="btn btn-outline btn-sm" data-tk-filter="NGAN_HANG">Ngân hàng</button>
+      <div class="kh-tk-m-select-wrap" id="kh-tk-m-select-wrap">
+        <label class="kh-tk-m-select-lbl" for="kh-tk-m-select">Nhóm</label>
+        <select id="kh-tk-m-select" class="kh-tk-m-select" aria-label="Nhóm tài khoản">
+          <option value="ALL">Tất cả (0)</option>
+          <option value="THUE">Thuế điện tử (0)</option>
+          <option value="HDDT">Hóa đơn điện tử (0)</option>
+          <option value="BHXH">Bảo hiểm xã hội (0)</option>
+          <option value="CKS">Chữ ký số (0)</option>
+          <option value="NGAN_HANG">Ngân hàng (0)</option>
+        </select>
       </div>
 
-      <div id="kh-tk-list" style="margin-top:14px;display:flex;flex-direction:column;gap:18px"></div>
+      <div class="kh-tk-layout">
+        <aside class="kh-tk-sidebar" id="kh-tk-filter-bar" role="tablist" aria-orientation="vertical" aria-label="Nhóm tài khoản">
+          <div class="kh-tk-sidebar-head">Nhóm tài khoản</div>
+          <button type="button" class="kh-tk-nav-btn active" role="tab" aria-selected="true" data-tk-filter="ALL"><span class="kh-tk-nav-lbl">Tất cả</span><span class="kh-tk-nav-cnt">0</span></button>
+          <button type="button" class="kh-tk-nav-btn" role="tab" aria-selected="false" data-tk-filter="THUE"><span class="kh-tk-nav-lbl">Thuế điện tử</span><span class="kh-tk-nav-cnt">0</span></button>
+          <button type="button" class="kh-tk-nav-btn" role="tab" aria-selected="false" data-tk-filter="HDDT"><span class="kh-tk-nav-lbl">Hóa đơn điện tử</span><span class="kh-tk-nav-cnt">0</span></button>
+          <button type="button" class="kh-tk-nav-btn" role="tab" aria-selected="false" data-tk-filter="BHXH"><span class="kh-tk-nav-lbl">Bảo hiểm xã hội</span><span class="kh-tk-nav-cnt">0</span></button>
+          <button type="button" class="kh-tk-nav-btn" role="tab" aria-selected="false" data-tk-filter="CKS"><span class="kh-tk-nav-lbl">Chữ ký số</span><span class="kh-tk-nav-cnt">0</span></button>
+          <button type="button" class="kh-tk-nav-btn" role="tab" aria-selected="false" data-tk-filter="NGAN_HANG"><span class="kh-tk-nav-lbl">Ngân hàng</span><span class="kh-tk-nav-cnt">0</span></button>
+        </aside>
+        <div id="kh-tk-list" style="display:flex;flex-direction:column;gap:18px;min-width:0"></div>
+      </div>
     </div>
     <div class="detail-panel" id="kh-p-info">
       <div class="kh-new-hint" id="kh-new-hint" hidden>
@@ -5656,12 +5915,110 @@
     var isInactive = String(acc.trang_thai) === "NGUNG_DUNG";
     var logoHtml = getProviderLogoHtml(acc.nhom_dv, acc.nha_cung_cap);
 
-    var copyIcon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+    var copyIcon = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
 
-    var cqtLabel = acc.nhom_dv === "NGAN_HANG" ? "Chi nhánh:" : (acc.nhom_dv === "BHXH" ? "Cơ quan BHXH:" : (acc.nhom_dv === "THUE" ? "Cơ quan thuế:" : "Cơ quan / CN:"));
-    var holderLabel = acc.nhom_dv === "NGAN_HANG" ? "Chủ tài khoản:" : (acc.nhom_dv === "CKS" ? "Nơi giữ Token:" : "Nơi giữ:");
+    var cqtLabel = acc.nhom_dv === "NGAN_HANG" ? "Chi nhánh" : (acc.nhom_dv === "BHXH" ? "Cơ quan BHXH" : (acc.nhom_dv === "THUE" ? "Cơ quan thuế" : "Cơ quan / CN"));
+    var holderLabel = acc.nhom_dv === "NGAN_HANG" ? "Chủ tài khoản" : (acc.nhom_dv === "CKS" ? "Nơi giữ Token" : "Nơi giữ");
 
     var dragHandleHtml = isManagerUser_() ? '<span role="button" tabindex="0" class="kh-tk-drag-handle" title="Kéo để sắp xếp vị trí" aria-label="Kéo để sắp xếp vị trí"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5" r="1.6"/><circle cx="15" cy="5" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="19" r="1.6"/></svg></span>' : '';
+
+    function renderVaultField(lbl, val, opts) {
+      opts = opts || {};
+      var cls = 'kh-tk-field' + (opts.full ? ' is-full' : '') + (opts.copyLbl ? '' : ' is-readonly');
+      if (opts.copyLbl) {
+        return '<button type="button" class="' + cls + '" data-copy="' + esc(val) + '" data-lbl="' + esc(opts.copyLbl) + '" title="Bấm để sao chép: ' + esc(val) + '">' +
+          '<div class="kh-tk-f-top"><span class="kh-tk-f-lbl">' + esc(lbl) + '</span><span class="kh-tk-f-ic" aria-hidden="true">' + copyIcon + '</span></div>' +
+          '<div class="kh-tk-f-val">' + esc(val) + '</div>' +
+        '</button>';
+      }
+      if (opts.badgeCls) {
+        return '<div class="' + cls + '" title="' + esc(val) + '">' +
+          '<div class="kh-tk-f-top"><span class="kh-tk-f-lbl">' + esc(lbl) + '</span></div>' +
+          '<div class="kh-tk-f-val is-badge"><span class="' + opts.badgeCls + '">' + esc(val) + '</span></div>' +
+        '</div>';
+      }
+      return '<div class="' + cls + '" title="' + esc(val) + '">' +
+        '<div class="kh-tk-f-top"><span class="kh-tk-f-lbl">' + esc(lbl) + '</span></div>' +
+        '<div class="kh-tk-f-val">' + esc(val) + '</div>' +
+      '</div>';
+    }
+
+    var idShortFields = [];
+    var idLongFields = [];
+    var secShortFields = [];
+    var extraLongFields = [];
+
+    if (acc.tai_khoan) {
+      if (acc.nhom_dv === "CKS") {
+        idLongFields.push({ lbl: "Serial / Tên Token", val: acc.tai_khoan, copyLbl: "tài khoản" });
+      } else {
+        idShortFields.push({ lbl: acc.nhom_dv === "NGAN_HANG" ? "Số tài khoản" : "Tài khoản", val: acc.tai_khoan, copyLbl: "tài khoản" });
+      }
+    }
+    if (acc.ten_tai_khoan) {
+      idShortFields.push({ lbl: acc.nhom_dv === "NGAN_HANG" ? "Tên đăng nhập IB" : "Tên tài khoản", val: acc.ten_tai_khoan, copyLbl: "tên tài khoản" });
+    }
+    if (acc.email) {
+      idLongFields.push({ lbl: "Email đăng nhập", val: acc.email, copyLbl: "email đăng nhập" });
+    }
+    if (pw) {
+      secShortFields.push({ lbl: "Mật khẩu", val: pw, copyLbl: "mật khẩu" });
+    }
+    if (pin) {
+      secShortFields.push({ lbl: "Mã PIN", val: pin, copyLbl: "mã PIN" });
+    }
+    if (acc.ma_don_vi_cu || acc.ma_don_vi_moi) {
+      extraLongFields.push({ lbl: "Mã ĐV (mới/cũ)", val: (acc.ma_don_vi_moi || "—") + " / " + (acc.ma_don_vi_cu || "—") });
+    }
+    if (acc.noi_luu_tru) {
+      extraLongFields.push({ lbl: holderLabel, val: acc.noi_luu_tru });
+    }
+    if (acc.co_quan_quan_ly) {
+      extraLongFields.push({ lbl: cqtLabel, val: acc.co_quan_quan_ly });
+    }
+    if (expInfo) {
+      extraLongFields.push({ lbl: "Hạn dùng", val: expInfo.text, badgeCls: expInfo.cls });
+    }
+
+    function renderShortGroup(arr) {
+      var out = "";
+      arr.forEach(function (f, idx) {
+        var isLastOdd = (arr.length % 2 === 1) && (idx === arr.length - 1);
+        out += renderVaultField(f.lbl, f.val, { copyLbl: f.copyLbl, full: isLastOdd });
+      });
+      return out;
+    }
+
+    var fieldsHtml = "";
+    if (idLongFields.length) {
+      fieldsHtml += renderShortGroup(idShortFields);
+      idLongFields.forEach(function (f) {
+        fieldsHtml += renderVaultField(f.lbl, f.val, { copyLbl: f.copyLbl, full: true });
+      });
+      fieldsHtml += renderShortGroup(secShortFields);
+    } else {
+      fieldsHtml += renderShortGroup(idShortFields.concat(secShortFields));
+    }
+    extraLongFields.forEach(function (f) {
+      fieldsHtml += renderVaultField(f.lbl, f.val, { copyLbl: f.copyLbl, badgeCls: f.badgeCls, full: true });
+    });
+
+    var FOOTER_TITLES = {
+      THUE: "Cổng thuế điện tử",
+      HDDT: "Cổng hóa đơn điện tử",
+      BHXH: "Cổng BHXH điện tử",
+      CKS: "Quản lý chữ ký số",
+      NGAN_HANG: "Internet Banking"
+    };
+    var footTitle = FOOTER_TITLES[acc.nhom_dv] || "Cổng dịch vụ";
+
+    var footHtml = "";
+    if (link) {
+      footHtml = '<div class="kh-tk-foot">' +
+        '<div class="kh-tk-foot-left"><span>' + esc(footTitle) + '</span></div>' +
+        '<a href="' + esc(link) + '" target="_blank" rel="noopener noreferrer" class="kh-tk-link-btn">Mở link ↗</a>' +
+      '</div>';
+    }
 
     return '<div class="kh-tk-card' + (isInactive ? ' is-inactive' : '') + '" data-kind="taikhoan" data-id="' + esc(acc.id) + '" data-tk-nhom="' + esc(acc.nhom_dv || "") + '">' +
       '<div class="kh-tk-head">' +
@@ -5698,74 +6055,11 @@
         '</div>' +
       '</div>' +
 
-      (acc.tai_khoan ? '<div class="kh-tk-row">' +
-        '<span class="kh-tk-lbl">' + (acc.nhom_dv === "NGAN_HANG" ? "Số tài khoản:" : (acc.nhom_dv === "CKS" ? "Serial / Tên Token:" : "Tài khoản:")) + '</span>' +
-        '<div class="kh-tk-val">' +
-          '<span style="font-weight:600">' + esc(acc.tai_khoan) + '</span>' +
-          '<button type="button" class="kh-copy-btn" data-copy="' + esc(acc.tai_khoan) + '" data-lbl="tài khoản" title="Sao chép">' + copyIcon + '</button>' +
-        '</div>' +
-      '</div>' : '') +
+      (fieldsHtml ? '<div class="kh-tk-fields">' + fieldsHtml + '</div>' : '') +
 
-      (acc.ten_tai_khoan ? '<div class="kh-tk-row">' +
-        '<span class="kh-tk-lbl">' + (acc.nhom_dv === "NGAN_HANG" ? "Tên đăng nhập IB:" : "Tên tài khoản:") + '</span>' +
-        '<div class="kh-tk-val">' +
-          '<span>' + esc(acc.ten_tai_khoan) + '</span>' +
-          '<button type="button" class="kh-copy-btn" data-copy="' + esc(acc.ten_tai_khoan) + '" data-lbl="tên tài khoản" title="Sao chép">' + copyIcon + '</button>' +
-        '</div>' +
-      '</div>' : '') +
+      (acc.ghi_chu ? '<div class="kh-tk-note"><div class="kh-tk-note-lbl">Ghi chú</div><div class="kh-tk-note-body">' + esc(acc.ghi_chu) + '</div></div>' : '') +
 
-      (pw ? '<div class="kh-tk-row">' +
-        '<span class="kh-tk-lbl">Mật khẩu:</span>' +
-        '<div class="kh-tk-val">' +
-          '<span style="font-weight:600;color:var(--foreground)">' + esc(pw) + '</span>' +
-          '<button type="button" class="kh-copy-btn" data-copy="' + esc(pw) + '" data-lbl="mật khẩu" title="Sao chép">' + copyIcon + '</button>' +
-        '</div>' +
-      '</div>' : '') +
-
-      (pin ? '<div class="kh-tk-row">' +
-        '<span class="kh-tk-lbl">Mã PIN:</span>' +
-        '<div class="kh-tk-val">' +
-          '<span style="font-weight:600;color:var(--foreground)">' + esc(pin) + '</span>' +
-          '<button type="button" class="kh-copy-btn" data-copy="' + esc(pin) + '" data-lbl="mã PIN" title="Sao chép">' + copyIcon + '</button>' +
-        '</div>' +
-      '</div>' : '') +
-
-      (acc.email ? '<div class="kh-tk-row">' +
-        '<span class="kh-tk-lbl">Email đăng nhập:</span>' +
-        '<div class="kh-tk-val">' +
-          '<span>' + esc(acc.email) + '</span>' +
-          '<button type="button" class="kh-copy-btn" data-copy="' + esc(acc.email) + '" data-lbl="email đăng nhập" title="Sao chép">' + copyIcon + '</button>' +
-        '</div>' +
-      '</div>' : '') +
-
-      ((acc.ma_don_vi_cu || acc.ma_don_vi_moi) ? '<div class="kh-tk-row">' +
-        '<span class="kh-tk-lbl">Mã ĐV (mới/cũ):</span>' +
-        '<div class="kh-tk-val"><span>' + esc(acc.ma_don_vi_moi || "—") + ' / ' + esc(acc.ma_don_vi_cu || "—") + '</span></div>' +
-      '</div>' : '') +
-
-      (acc.noi_luu_tru ? '<div class="kh-tk-row">' +
-        '<span class="kh-tk-lbl">' + holderLabel + '</span>' +
-        '<div class="kh-tk-val"><span>' + esc(acc.noi_luu_tru) + '</span></div>' +
-      '</div>' : '') +
-
-      (acc.co_quan_quan_ly ? '<div class="kh-tk-row">' +
-        '<span class="kh-tk-lbl">' + cqtLabel + '</span>' +
-        '<div class="kh-tk-val"><span>' + esc(acc.co_quan_quan_ly) + '</span></div>' +
-      '</div>' : '') +
-
-      (expInfo ? '<div class="kh-tk-row">' +
-        '<span class="kh-tk-lbl">Hạn dùng:</span>' +
-        '<span class="' + expInfo.cls + '">' + esc(expInfo.text) + '</span>' +
-      '</div>' : '') +
-
-      (link ? '<div class="kh-tk-row" style="margin-top:2px;padding-top:6px;border-top:1px dashed var(--rule)">' +
-        '<span class="kh-tk-lbl">Link đăng nhập:</span>' +
-        '<a href="' + esc(link) + '" target="_blank" rel="noopener noreferrer" class="kh-tk-link">Mở link →</a>' +
-      '</div>' : '') +
-
-      (acc.ghi_chu ? '<div style="font-size:11.5px;color:var(--muted-foreground);background:var(--muted-bg);padding:6px 8px;border-radius:var(--radius-xs);line-height:1.35">' +
-        '<em>Ghi chú: </em>' + esc(acc.ghi_chu) +
-      '</div>' : '') +
+      footHtml +
 
     '</div>';
   }
@@ -6343,17 +6637,36 @@
       return true;
     });
 
-    ["kh-tk-filter-bar", "kh-tk-m-tabs"].forEach(function (barId) {
-      var filterBar = $(barId);
-      if (!filterBar) return;
+    var filterBar = $("kh-tk-filter-bar");
+    if (filterBar) {
       filterBar.querySelectorAll("[data-tk-filter]").forEach(function (btn) {
         var f = btn.getAttribute("data-tk-filter");
-        btn.classList.toggle("active", f === TK_FILTER);
+        var isActive = f === TK_FILTER;
+        btn.classList.toggle("active", isActive);
+        if (btn.getAttribute("role") === "tab") btn.setAttribute("aria-selected", isActive ? "true" : "false");
         var count = f === "ALL" ? statusFiltered.length : statusFiltered.filter(function (a) { return String(a.nhom_dv) === f; }).length;
         var baseText = f === "ALL" ? "Tất cả" : (TK_META[f] ? TK_META[f].title : f);
-        btn.textContent = baseText + " (" + count + ")";
+        var lblEl = btn.querySelector(".kh-tk-nav-lbl");
+        var cntEl = btn.querySelector(".kh-tk-nav-cnt");
+        if (lblEl && cntEl) {
+          lblEl.textContent = baseText;
+          cntEl.textContent = String(count);
+          btn.classList.toggle("is-empty", f !== "ALL" && count === 0);
+        } else {
+          btn.textContent = baseText + " (" + count + ")";
+        }
       });
-    });
+    }
+    var mSelect = $("kh-tk-m-select");
+    if (mSelect) {
+      Array.prototype.slice.call(mSelect.options).forEach(function (opt) {
+        var f = opt.value;
+        var count = f === "ALL" ? statusFiltered.length : statusFiltered.filter(function (a) { return String(a.nhom_dv) === f; }).length;
+        var baseText = f === "ALL" ? "Tất cả" : (TK_META[f] ? TK_META[f].title : f);
+        opt.textContent = baseText + " (" + count + ")";
+      });
+      if (mSelect.value !== TK_FILTER) mSelect.value = TK_FILTER;
+    }
 
     if (TK_FILTER === "ALL") {
       var groups = [
@@ -9245,6 +9558,11 @@
     on("kh-p-pc", "click", childClick);
     on("kh-p-taikhoan", "click", childClick);
 
+    on("kh-tk-m-select", "change", function () {
+      TK_FILTER = this.value || "ALL";
+      renderTaiKhoan();
+    });
+
     on("kh-p-taikhoan", "click", function (e) {
       var filterBtn = e.target.closest("[data-tk-filter]");
       if (filterBtn) {
@@ -9315,7 +9633,7 @@
         return;
       }
 
-      var copyBtn = e.target.closest(".kh-copy-btn");
+      var copyBtn = e.target.closest(".kh-copy-btn, .kh-tk-field[data-copy]");
       if (copyBtn) {
         var txt = copyBtn.getAttribute("data-copy") || "";
         var lbl = copyBtn.getAttribute("data-lbl") || "nội dung";

@@ -704,24 +704,28 @@ function apiSaveInvoice(p) {
   return { ok: true, message: "Đã ghi biểu phí " + kyHieu + soHD + " vào DB_GIAO_DICH" };
 }
 
-/** Tự động sinh số biểu phí kế tiếp theo ký hiệu và năm hiện tại */
+/** Tự động sinh số hóa đơn kế tiếp theo ký hiệu và năm lập */
 function apiGetNextInvoiceNumber(p) {
   p = p || {};
   var auth = requirePermission_(p, [["bieu_phi", "create"], ["bieu_phi", "view"]]);
   if (auth.error) return auth;
-  var year2 = new Date().getFullYear().toString().slice(-2);
-  var defaultKyHieu = "AC" + year2;
-  var kyHieu = String(p.kyHieu || defaultKyHieu).trim().toUpperCase();
   var currentYear = new Date().getFullYear();
+  var targetYear = parseInt(p.nam, 10);
+  if (isNaN(targetYear) || targetYear < 2000 || targetYear > 2100) {
+    var khMatch = String(p.kyHieu || "").trim().toUpperCase().match(/^AC(\d{2})$/);
+    targetYear = khMatch ? (2000 + parseInt(khMatch[1], 10)) : currentYear;
+  }
+  var year2 = String(targetYear).slice(-2);
+  var kyHieu = "AC" + year2;
   var allGd = getSheetObjects_("DB_GIAO_DICH") || [];
   var maxNum = 0;
   allGd.forEach(function (r) {
     if (r.da_xoa) return;
-    // Reset theo năm: chỉ xét các giao dịch cùng năm hiện tại
+    // Reset theo năm: chỉ xét các giao dịch cùng năm targetYear
     var recYear = r.ngay ? new Date(r.ngay).getFullYear() : 0;
-    if (recYear && recYear !== currentYear) return;
+    if (recYear && recYear !== targetYear) return;
     var rKyHieu = String(r.ky_hieu || "").trim().toUpperCase();
-    if (rKyHieu === kyHieu || !rKyHieu) {
+    if (rKyHieu === kyHieu || (!rKyHieu && targetYear === currentYear)) {
       var s = String(r.so_hd || "").trim();
       var m = s.match(/(\d+)/);
       if (m) {
@@ -732,7 +736,7 @@ function apiGetNextInvoiceNumber(p) {
   });
   var nextNum = maxNum + 1;
   var nextStr = String(nextNum);
-  return { ok: true, nextNumber: nextStr, kyHieu: kyHieu, nam: currentYear };
+  return { ok: true, nextNumber: nextStr, kyHieu: kyHieu, nam: targetYear };
 }
 
 /** Lưu biểu phí chi tiết kiểu MISA tích hợp VietQR và thuế */
@@ -1403,8 +1407,8 @@ function apiSavePaymentCollection(p) {
       var sHd = String(item.so_hd || "").trim();
       var kHieu = String(item.ky_hieu || "").trim();
       var itemDesc = String(item.noi_dung || "").trim();
-      var suffix = sHd ? " (BP " + (kHieu ? kHieu + "-" : "") + sHd + ")" : "";
-      var noiDung = itemDesc || (noiDungChung ? (noiDungChung + suffix) : ("Thu tiền biểu phí " + (kHieu ? kHieu + "-" : "") + sHd));
+      var suffix = sHd ? " (HD " + (kHieu ? kHieu + "-" : "") + sHd + ")" : "";
+      var noiDung = itemDesc || (noiDungChung ? (noiDungChung + suffix) : ("Thu tiền hóa đơn " + (kHieu ? kHieu + "-" : "") + sHd));
 
       setGD("id", gdId);
       setGD("ngay", ngayThu);
@@ -1644,7 +1648,7 @@ function resolveHangMucLabel_(mapHangMuc, rawCode) {
   return defaults[code] || raw || "Kế toán";
 }
 
-function formatPaymentRow_(r, mapTk, mapNv, mapKh, mapHangMuc) {
+function formatPaymentRow_(r, mapTk, mapNv, mapKh, mapHangMuc, mapPs) {
   var rawTk = String(r.ma_tk_nhan || "").trim();
   var tkObj = mapTk[rawTk] || null;
   var tkDisplay = tkObj
@@ -1657,16 +1661,22 @@ function formatPaymentRow_(r, mapTk, mapNv, mapKh, mapHangMuc) {
   }).join(", ") : "";
   var khObj = (mapKh && (mapKh[String(r.ma_kh || "").trim()] || mapKh[String(r.kh_id || "").trim()])) || {};
   var loaiUp = String(r.loai_gd || "").trim().toUpperCase();
-  var soHdTrim = String(r.so_hd || "").trim();
   var refTrim = String(r.ref_id || "").trim();
-  var isAdv = (loaiUp === "TAM_UNG") || (soHdTrim.toUpperCase() === "TAM_UNG" && !refTrim);
+  var psObj = (refTrim && mapPs && mapPs[refTrim]) ? mapPs[refTrim] : null;
+  var kyHieuTrim = String(r.ky_hieu || "").trim() || (psObj ? String(psObj.ky_hieu || "").trim() : "");
+  var soHdRaw = String(r.so_hd || "").trim();
+  var soHdTrim = (soHdRaw && soHdRaw.toUpperCase() !== "TAM_UNG")
+    ? soHdRaw
+    : (psObj ? String(psObj.so || psObj.so_hd || "").trim() : soHdRaw);
+  var hasLinkedInv = Boolean(refTrim) || (Boolean(soHdTrim) && soHdTrim.toUpperCase() !== "TAM_UNG");
+  var isAdv = !hasLinkedInv && (loaiUp === "TAM_UNG" || soHdRaw.toUpperCase() === "TAM_UNG");
   var rawHangMuc = String(r.hang_muc || "KE_TOAN").trim() || "KE_TOAN";
   var hangMucTen = resolveHangMucLabel_(mapHangMuc, rawHangMuc);
 
   return {
     id: String(r.id || ""),
     ngay: parseToIsoDate_(r.ngay),
-    loai_gd: String(r.loai_gd || ""),
+    loai_gd: hasLinkedInv && loaiUp === "TAM_UNG" ? "THU" : String(r.loai_gd || ""),
     is_advance: isAdv,
     ma_kh: String(r.ma_kh || ""),
     kh_id: String(r.kh_id || ""),
@@ -1675,7 +1685,7 @@ function formatPaymentRow_(r, mapTk, mapNv, mapKh, mapHangMuc) {
     hang_muc_ten: hangMucTen,
     ten_kh: String(khObj.ten_kh || r.ten_kh || r.ma_kh || ""),
     mst: String(khObj.mst || r.mst || ""),
-    ky_hieu: String(r.ky_hieu || ""),
+    ky_hieu: kyHieuTrim,
     so_hd: soHdTrim,
     ref_id: refTrim,
     tk_chu_tk: tkObj ? String(tkObj.chu_tk || "") : "",
@@ -1730,7 +1740,13 @@ function apiGetPaymentById(params) {
   });
 
   var mapHangMuc = getDanhMucMap_("HANG_MUC");
-  return { ok: true, item: formatPaymentRow_(found, mapTk, mapNv, mapKh, mapHangMuc) };
+  var mapPs = {};
+  if (found.ref_id) {
+    (getSheetObjects_("DB_PHAT_SINH") || []).forEach(function (ps) {
+      if (ps && ps.id) mapPs[String(ps.id).trim()] = ps;
+    });
+  }
+  return { ok: true, item: formatPaymentRow_(found, mapTk, mapNv, mapKh, mapHangMuc, mapPs) };
 }
 
 function apiGetAllPayments(params) {
@@ -1757,8 +1773,9 @@ function apiGetAllPayments(params) {
     extraFilter === "ALL" && !nvHhFilter && arrKyHieu.length === 0;
   var payPoolCacheKey = "";
   if (isPayPoolReq) {
-    payPoolCacheKey = "pay_pool_v1|" +
+    payPoolCacheKey = "pay_pool_v2|" +
       cacheVer_("DB_GIAO_DICH") + "|" +
+      cacheVer_("DB_PHAT_SINH") + "|" +
       cacheVer_("DB_KHACH_HANG") + "|" +
       cacheVer_("DB_DANH_MUC") + "|" +
       cacheVer_("DB_TAI_KHOAN") + "|" +
@@ -1794,16 +1811,19 @@ function apiGetAllPayments(params) {
   });
 
   var mapHangMuc = getDanhMucMap_("HANG_MUC");
+  var mapPs = {};
+  (getSheetObjects_("DB_PHAT_SINH") || []).forEach(function (ps) {
+    if (ps && ps.id) mapPs[String(ps.id).trim()] = ps;
+  });
   var distinctKyHieuSet = {};
   var items = [];
   (getSheetObjects_("DB_GIAO_DICH") || []).forEach(function (r) {
     if (r.da_xoa) return;
     var loai = String(r.loai_gd || "").trim().toUpperCase();
-    var khKeyRaw = String(r.ky_hieu || "").trim();
-    if (khKeyRaw) distinctKyHieuSet[khKeyRaw] = true;
     if (loai !== "THU" && loai !== "TAM_UNG") return;
 
-    var row = formatPaymentRow_(r, mapTk, mapNv, mapKh, mapHangMuc);
+    var row = formatPaymentRow_(r, mapTk, mapNv, mapKh, mapHangMuc, mapPs);
+    if (row.ky_hieu) distinctKyHieuSet[row.ky_hieu] = true;
     if (tuNgay && (!row.ngay || row.ngay < tuNgay)) return;
     if (denNgay && (!row.ngay || row.ngay > denNgay)) return;
     if (loaiFilter === "TAM_UNG" && !row.is_advance) return;
@@ -1975,6 +1995,12 @@ function apiAssignAdvanceToInvoice(p) {
     var cRef = colOf_(t, "ref_id");
     if (cId < 0 || cRef < 0) return { error: "Không tìm thấy cột id hoặc ref_id trong DB_GIAO_DICH" };
 
+    var targetPs = (getSheetObjects_("DB_PHAT_SINH") || []).filter(function (ps) {
+      return ps && String(ps.id || "").trim() === refId;
+    })[0] || null;
+    var targetKyHieu = targetPs ? String(targetPs.ky_hieu || "").trim() : "";
+    var targetSoHd = targetPs ? String(targetPs.so || targetPs.so_hd || "").trim() : "";
+
     var email = getCurrentActor_();
     var now = new Date();
     var updated = 0;
@@ -1984,6 +2010,9 @@ function apiAssignAdvanceToInvoice(p) {
       if (advanceIds.indexOf(rowId) >= 0) {
         var row = t.values[i].slice();
         row[cRef] = refId;
+        setCol_(t, row, "loai_gd", "THU");
+        if (targetKyHieu) setCol_(t, row, "ky_hieu", targetKyHieu);
+        if (targetSoHd) setCol_(t, row, "so_hd", targetSoHd);
         setCol_(t, row, "sua_luc", now);
         setCol_(t, row, "sua_boi", email);
         t.sh.getRange(i + 2, 1, 1, t.head.length).setValues([row]);
@@ -2093,7 +2122,7 @@ function apiUpdatePayment(p) {
         setCol_(t, row, "tien_hoa_hong", firstRowComm);
         var baseDesc = p.noi_dung !== undefined ? String(p.noi_dung).trim() : String(row[colOf_(t, "noi_dung")] || "").trim();
         var firstCode = (first.ky_hieu ? first.ky_hieu + "-" : "") + (first.so_hd || first.so || "");
-        setCol_(t, row, "noi_dung", first.noi_dung ? String(first.noi_dung).trim() : (baseDesc + (firstCode ? " (BP " + firstCode + ")" : "")));
+        setCol_(t, row, "noi_dung", first.noi_dung ? String(first.noi_dung).trim() : (baseDesc + (firstCode ? " (HD " + firstCode + ")" : "")));
 
         var remainingComm = Math.max(0, totalCommAmt - firstRowComm);
         var timeStamp = Utilities.formatDate(now, TZ_, "yyyyMMddHHmmss");
@@ -2117,7 +2146,7 @@ function apiUpdatePayment(p) {
           setCol_(t, newRow, "tien_hoa_hong", alComm);
           setCol_(t, newRow, "ti_le_hoa_hong", commPct);
           setCol_(t, newRow, "nv_hoa_hong", commStaff);
-          setCol_(t, newRow, "noi_dung", al.noi_dung ? String(al.noi_dung).trim() : (baseDesc + (alCode ? " (BP " + alCode + ")" : "")));
+          setCol_(t, newRow, "noi_dung", al.noi_dung ? String(al.noi_dung).trim() : (baseDesc + (alCode ? " (HD " + alCode + ")" : "")));
           setCol_(t, newRow, "tao_luc", now);
           setCol_(t, newRow, "tao_boi", email);
           setCol_(t, newRow, "sua_luc", now);

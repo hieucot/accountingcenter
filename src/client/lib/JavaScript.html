@@ -2957,19 +2957,29 @@ function initCollapsibleKpis_() {
     "page-cong-no": true
   };
   var pageIdxMap = {};
-  document.querySelectorAll(".kpi-strip").forEach(function (strip) {
+  document.querySelectorAll(".kpi-strip, .detail-kpis").forEach(function (strip) {
     if (strip.dataset.kpiCollapsibleInit === "1") return;
     strip.dataset.kpiCollapsibleInit = "1";
     var pageEl = strip.closest(".page");
     var pageId = pageEl ? pageEl.id : "global";
-    pageIdxMap[pageId] = (pageIdxMap[pageId] || 0) + 1;
-    var stripKey = "ac_kpi_collapsed_" + pageId + "_" + pageIdxMap[pageId];
+    var customKey = strip.getAttribute("data-kpi-key");
+    var stripKey;
+    if (customKey) {
+      stripKey = "ac_kpi_collapsed_" + customKey;
+    } else {
+      pageIdxMap[pageId] = (pageIdxMap[pageId] || 0) + 1;
+      stripKey = "ac_kpi_collapsed_" + pageId + "_" + pageIdxMap[pageId];
+    }
 
     var saved = null;
     try { saved = localStorage.getItem(stripKey); } catch (e) {}
+    var defaultAttr = strip.getAttribute("data-kpi-default");
+    var defaultCollapsed = defaultAttr === "collapsed"
+      ? true
+      : (defaultAttr === "open" ? false : !!DEFAULT_HIDDEN_PAGES[pageId]);
     var isCollapsed = (saved === "1" || saved === "0")
       ? (saved === "1")
-      : !!DEFAULT_HIDDEN_PAGES[pageId];
+      : defaultCollapsed;
 
     var wrap = document.createElement("div");
     wrap.className = "ac-kpi-collapsible" + (isCollapsed ? " is-collapsed" : "");
