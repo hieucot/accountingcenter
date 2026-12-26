@@ -58,7 +58,7 @@ function ensureSheetColumns_(ss, sheetName, requiredCols) {
 function ensureDatabaseSchema_() {
   try {
     var cache = CacheService.getScriptCache();
-    if (cache && cache.get("schema_ok_v19")) return;
+    if (cache && cache.get("schema_ok_v23")) return;
     var ss = getSs_();
     var dirtyDm = false;
 
@@ -471,6 +471,98 @@ function ensureDatabaseSchema_() {
       ensureSheetColumns_(ss, "DB_THONG_BAO_STATE", tbStateHeaders);
     }
 
+    // Đảm bảo tab DB_CONG_VIEC (Quản lý Công việc - Pha 1)
+    var shCv = ss.getSheetByName("DB_CONG_VIEC");
+    var cvHeaders = [
+      "id", "tieu_de", "mo_ta", "loai_cv", "mau_id", "batch_id", "batch_type",
+      "kh_id", "ma_kh", "ky", "tax_period_code", "ma_nv", "nv_id",
+      "trang_thai", "uu_tien", "ngay_bat_dau", "han_hoan_thanh", "ngay_hoan_thanh",
+      "checklist_json", "docs_in_json", "docs_done_json", "ghi_chu", "dedup_key",
+      "tao_luc", "tao_boi", "tao_boi_id", "sua_luc", "sua_boi", "da_xoa"
+    ];
+    if (!shCv) {
+      shCv = ss.insertSheet("DB_CONG_VIEC");
+      shCv.getRange(1, 1, 1, cvHeaders.length).setValues([cvHeaders]);
+      var cvHead = shCv.getRange(1, 1, 1, cvHeaders.length);
+      cvHead.setFontWeight("bold");
+      cvHead.setBackground("#f1f5f9");
+      cvHead.setFontColor("#0f172a");
+      shCv.setFrozenRows(1);
+      try {
+        shCv.getRange("J:K").setNumberFormat("@");
+        shCv.getRange("P:R").setNumberFormat("@");
+      } catch (eCvFmt) {}
+      bumpVer_("DB_CONG_VIEC");
+    } else {
+      ensureSheetColumns_(ss, "DB_CONG_VIEC", cvHeaders);
+    }
+
+    // Đảm bảo tab DB_MAU_CONG_VIEC (Mẫu công việc định kỳ)
+    var shMcv = ss.getSheetByName("DB_MAU_CONG_VIEC");
+    var mcvHeaders = [
+      "id", "ten_mau", "tieu_de_mau", "loai_cv", "chu_ky", "ap_dung_cho",
+      "uu_tien_mac_dinh", "quy_tac_han", "so_ngay_han", "mo_ta_mau",
+      "hoat_dong", "tao_luc", "tao_boi", "sua_luc", "sua_boi", "da_xoa"
+    ];
+    if (!shMcv) {
+      shMcv = ss.insertSheet("DB_MAU_CONG_VIEC");
+      shMcv.getRange(1, 1, 1, mcvHeaders.length).setValues([mcvHeaders]);
+      var mcvHead = shMcv.getRange(1, 1, 1, mcvHeaders.length);
+      mcvHead.setFontWeight("bold");
+      mcvHead.setBackground("#f1f5f9");
+      mcvHead.setFontColor("#0f172a");
+      shMcv.setFrozenRows(1);
+      var nowMcv = new Date();
+      var seedMcv = [
+        ["MCV-0001", "Kê khai Thuế GTGT Tháng", "Kê khai Thuế GTGT ({KY})", "KE_KHAI_THUE", "THANG", "KHACH_HANG", "HIGH", "NGAY_20_THANG_SAU", 0, "Đối chiếu hóa đơn điện tử đầu vào/ra, lập tờ khai và lưu hồ sơ sau khi nộp.", true, nowMcv, "system", nowMcv, "system", false],
+        ["MCV-0002", "Kê khai Thuế GTGT & TNCN Quý", "Kê khai Thuế GTGT & TNCN ({KY})", "KE_KHAI_THUE", "QUY", "KHACH_HANG", "HIGH", "CUOI_THANG_QUY_SAU", 0, "Tổng hợp sao kê, hóa đơn và bảng lương quý để kê khai GTGT và TNCN.", true, nowMcv, "system", nowMcv, "system", false],
+        ["MCV-0003", "Lập BCTC & Quyết toán Thuế Năm", "BCTC & Quyết toán ({KY})", "KE_KHAI_THUE", "NAM", "KHACH_HANG", "URGENT", "NGAY_31_03_NAM_SAU", 0, "Khóa sổ kế toán, đối chiếu công nợ, lập và nộp BCTC cùng quyết toán thuế năm.", true, nowMcv, "system", nowMcv, "system", false],
+        ["MCV-0004", "Gia hạn Chữ ký số / HĐĐT", "Gia hạn Chữ ký số / HĐĐT", "GIA_HAN", "KHONG_DINH_KY", "KHACH_HANG", "URGENT", "SAU_X_NGAY", 7, "Liên hệ khách hàng gia hạn sớm, cập nhật chứng thư mới lên eTax và lưu hạn mới.", true, nowMcv, "system", nowMcv, "system", false],
+        ["MCV-0005", "Báo cáo tiến độ định kỳ (Nội bộ NV)", "Báo cáo tiến độ công việc ({KY})", "NOI_BO", "THANG", "NHAN_VIEN", "MEDIUM", "SAU_X_NGAY", 3, "Tổng hợp tình trạng xử lý hồ sơ và vướng mắc của các khách hàng đang phụ trách.", true, nowMcv, "system", nowMcv, "system", false]
+      ];
+      shMcv.getRange(2, 1, seedMcv.length, mcvHeaders.length).setValues(seedMcv);
+      bumpVer_("DB_MAU_CONG_VIEC");
+    } else {
+      ensureSheetColumns_(ss, "DB_MAU_CONG_VIEC", mcvHeaders);
+      // Gỡ "- {TEN_KH}" khỏi 4 mẫu mặc định seed ban đầu (không đụng mẫu tùy chỉnh của người dùng)
+      try {
+        var mcvLastR = shMcv.getLastRow();
+        var mcvLastC = shMcv.getLastColumn();
+        if (mcvLastR >= 2 && mcvLastC >= 3) {
+          var mcvHeadRow = shMcv.getRange(1, 1, 1, mcvLastC).getValues()[0].map(function (h) { return normKey_(h); });
+          var cMId = mcvHeadRow.indexOf("id");
+          var cMTd = mcvHeadRow.indexOf("tieu_de_mau");
+          if (cMId >= 0 && cMTd >= 0) {
+            var mcvVals = shMcv.getRange(2, 1, mcvLastR - 1, mcvLastC).getValues();
+            var defaultCleanMap = {
+              "MCV-0001": "Kê khai Thuế GTGT ({KY})",
+              "MCV-0002": "Kê khai Thuế GTGT & TNCN ({KY})",
+              "MCV-0003": "BCTC & Quyết toán ({KY})",
+              "MCV-0004": "Gia hạn Chữ ký số / HĐĐT"
+            };
+            var mcvDirty = false;
+            for (var mi = 0; mi < mcvVals.length; mi++) {
+              var mid = String(mcvVals[mi][cMId] || "").trim().toUpperCase();
+              var nextTd = defaultCleanMap[mid];
+              if (!nextTd) continue;
+              var curTd = String(mcvVals[mi][cMTd] || "").trim();
+              if (/\{TEN_KH\}|\{MA_KH\}/i.test(curTd)) {
+                mcvVals[mi][cMTd] = nextTd;
+                mcvDirty = true;
+              }
+            }
+            if (mcvDirty) {
+              var tdColVals = mcvVals.map(function (r) { return [r[cMTd]]; });
+              shMcv.getRange(2, cMTd + 1, mcvVals.length, 1).setValues(tdColVals);
+              bumpVer_("DB_MAU_CONG_VIEC");
+            }
+          }
+        }
+      } catch (eMcvMig) {
+        console.error("migrate default task templates err:", eMcvMig);
+      }
+    }
+
     // Tự động chuyển đổi id DB_NHAN_VIEN & dọn cột cũ DB_GIAO_DICH nếu còn tồn tại
     try {
       migrateStaffIdsAndGiaoDichColumns_(ss);
@@ -478,7 +570,7 @@ function ensureDatabaseSchema_() {
       console.error("migrateStaffIdsAndGiaoDichColumns_ err:", eMig);
     }
 
-    try { CacheService.getScriptCache().put("schema_ok_v19", "1", 21600); } catch (eC) {}
+    try { CacheService.getScriptCache().put("schema_ok_v23", "1", 21600); } catch (eC) {}
     return { ok: true, createdSheet: !shTk };
   } catch (err) {
     console.error("ensureDatabaseSchema_ error:", err);

@@ -10,6 +10,11 @@ var _BYPASS_AUTH_FOR_SELF_TEST_ = false;
 
 var PERMISSION_MODULES_ = [
   { key: "dashboard", label: "Dashboard & Báo cáo", actions: [{ key: "view", label: "Xem" }] },
+  { key: "cong_viec", label: "Quản lý Công việc", actions: [
+    { key: "view", label: "Xem" }, { key: "create", label: "Tạo mới" },
+    { key: "edit", label: "Sửa / Cập nhật" }, { key: "delete", label: "Xóa" },
+    { key: "manage", label: "Quản lý toàn CT & Hàng loạt" }
+  ]},
   { key: "bieu_phi", label: "Hóa đơn & Biểu phí", actions: [
     { key: "view", label: "Xem" }, { key: "create", label: "Tạo mới" },
     { key: "edit", label: "Sửa" }, { key: "delete", label: "Xóa" }, { key: "export", label: "Xuất Excel" }
@@ -42,6 +47,7 @@ var ROLE_PRESETS_ = {
     label: "Quản trị viên (Admin)",
     permissions: {
       dashboard: { view: true },
+      cong_viec: { view: true, create: true, edit: true, delete: true, manage: true },
       bieu_phi: { view: true, create: true, edit: true, delete: true, export: true },
       thu_no: { view: true, create: true, edit: true, delete: true, export: true },
       cong_no: { view: true, export: true },
@@ -55,6 +61,7 @@ var ROLE_PRESETS_ = {
     label: "Kế toán viên",
     permissions: {
       dashboard: { view: true },
+      cong_viec: { view: true, create: true, edit: true, delete: false, manage: false },
       bieu_phi: { view: true, create: true, edit: true, delete: false, export: true },
       thu_no: { view: true, create: true, edit: true, delete: false, export: true },
       cong_no: { view: true, export: true },
@@ -68,6 +75,7 @@ var ROLE_PRESETS_ = {
     label: "Sale / CSKH",
     permissions: {
       dashboard: { view: true },
+      cong_viec: { view: true, create: true, edit: true, delete: false, manage: false },
       bieu_phi: { view: true, create: true, edit: true, delete: false, export: false },
       thu_no: { view: true, create: false, edit: false, delete: false, export: false },
       cong_no: { view: true, export: false },
@@ -109,17 +117,19 @@ function buildEffectivePermissions_(roleCode, permJsonStr) {
   if (rc === "ADMIN") {
     return clonePermissionsMap_(ROLE_PRESETS_.ADMIN.permissions);
   }
+  var fallbackPreset = (ROLE_PRESETS_[rc] && ROLE_PRESETS_[rc].permissions) || ROLE_PRESETS_.SALE.permissions;
   if (permJsonStr) {
     try {
       var parsed = typeof permJsonStr === "string" ? JSON.parse(permJsonStr) : permJsonStr;
       if (parsed && typeof parsed === "object") {
+        if (parsed.cong_viec === undefined && fallbackPreset && fallbackPreset.cong_viec) {
+          parsed = Object.assign({}, parsed, { cong_viec: fallbackPreset.cong_viec });
+        }
         return clonePermissionsMap_(parsed);
       }
     } catch (e) {}
   }
-  var preset = ROLE_PRESETS_[rc];
-  if (preset) return clonePermissionsMap_(preset.permissions);
-  return clonePermissionsMap_(ROLE_PRESETS_.SALE.permissions);
+  return clonePermissionsMap_(fallbackPreset);
 }
 
 function normEmail_(v) {

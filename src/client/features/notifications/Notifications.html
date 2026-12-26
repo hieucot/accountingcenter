@@ -266,7 +266,7 @@ window.AC_NOTIF = (function () {
   var NOTIF_TABLES = [
     "DB_THONG_BAO", "DB_THONG_BAO_STATE", "DB_TAI_KHOAN_KH",
     "DB_KHACH_HANG", "DB_PHI_DV", "DB_GIAO_DICH",
-    "DB_CHI_PHI", "DB_PHAN_CONG"
+    "DB_CHI_PHI", "DB_PHAN_CONG", "DB_CONG_VIEC"
   ];
 
   var S = {
@@ -2288,6 +2288,17 @@ window.AC_NOTIF = (function () {
     var act = it.action || {};
     if (act.entity_type && S.routeHandlers[act.entity_type]) {
       S.routeHandlers[act.entity_type](it);
+      return;
+    }
+    if (act.type === "TAX_TASKS") {
+      var canTask = S.isAdmin || (window.AppUtils && AppUtils.can("cong_viec", "view"));
+      if (canTask && window.CV && typeof CV.openTaxPeriod === "function") {
+        if (typeof CV.setPendingSection === "function") CV.setPendingSection("WORK");
+        if (typeof showPage === "function") showPage("cong-viec");
+        CV.openTaxPeriod(act, it);
+        return;
+      }
+      if (typeof showPage === "function") showPage("khach-hang");
       return;
     }
     if (act.type === "CUSTOMER_TAB" && act.ma_kh) {

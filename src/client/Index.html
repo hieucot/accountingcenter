@@ -58,6 +58,29 @@
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"/></svg>
             Tổng quan
           </button>
+          <div class="nav-sub-wrap" id="nav-cv-group" data-perm-module="cong_viec" data-perm-action="view">
+            <button type="button" class="nav-item" id="nav-cv-toggle" title="Công việc" aria-expanded="false" aria-controls="nav-cv-sub" onclick="onTaskParentClick(event)">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+              <span class="nav-item-label">Công việc</span>
+              <span class="nav-notif-badge" id="nav-cv-badge" hidden>0</span>
+              <svg class="nav-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <div class="nav-sub-list" id="nav-cv-sub" hidden>
+              <button type="button" class="nav-item nav-sub-item" data-page="cong-viec" data-cv-sub="DASH" onclick="showTaskSub('DASH')">
+                Bảng điều khiển
+              </button>
+              <button type="button" class="nav-item nav-sub-item" data-page="cong-viec" data-cv-sub="WORK" onclick="showTaskSub('WORK')">
+                <span class="nav-item-label">Công việc</span>
+                <span class="nav-notif-badge" id="nav-cv-badge-sub" hidden>0</span>
+              </button>
+              <button type="button" class="nav-item nav-sub-item" data-page="cong-viec" data-cv-sub="SCHEDULE" onclick="showTaskSub('SCHEDULE')">
+                Lịch biểu
+              </button>
+              <button type="button" class="nav-item nav-sub-item" data-page="cong-viec" data-cv-sub="SETTINGS" data-perm-module="cong_viec" data-perm-action="manage" onclick="showTaskSub('SETTINGS')">
+                Cài đặt
+              </button>
+            </div>
+          </div>
           <button type="button" class="nav-item" data-page="ds-bieu-phi" data-perm-module="bieu_phi" data-perm-action="view" title="Bán hàng" onclick="showPage('ds-bieu-phi')">
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
             Bán hàng
@@ -501,6 +524,7 @@
         <!-- MODULE BIỂU PHÍ & THU TIỀN (Invoices.html) -->
         <!-- ========================================== -->
         <?!= include('client/lib/AppUtils'); ?>
+        <?!= include('client/features/tasks/Tasks'); ?>
         <?!= include('client/features/invoices/Invoices'); ?>
         <?!= include('client/features/invoices/InvoiceCreate'); ?>
 

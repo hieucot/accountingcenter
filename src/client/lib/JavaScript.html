@@ -150,7 +150,15 @@ window.SheetsAPI = (function () {
     apiHandoverStaffAssignments: ["DB_PHAN_CONG", "DB_NHAN_VIEN"],
     apiSaveCustomerAccountsBatch: ["DB_TAI_KHOAN_KH"],
     apiUpdateNotificationState: ["DB_THONG_BAO_STATE"],
-    apiSaveNotificationSettings: ["DB_THONG_BAO_STATE"]
+    apiSaveNotificationSettings: ["DB_THONG_BAO_STATE"],
+    apiSaveTask: ["DB_CONG_VIEC", "DB_THONG_BAO"],
+    apiUpdateTaskQuick: ["DB_CONG_VIEC", "DB_THONG_BAO"],
+    apiDeleteTask: ["DB_CONG_VIEC", "DB_THONG_BAO"],
+    apiBulkUpdateTasks: ["DB_CONG_VIEC", "DB_THONG_BAO"],
+    apiCreateBatchTasksByCustomers: ["DB_CONG_VIEC", "DB_THONG_BAO"],
+    apiCreateBatchTasksByStaff: ["DB_CONG_VIEC", "DB_THONG_BAO"],
+    apiSaveTaskTemplate: ["DB_MAU_CONG_VIEC"],
+    apiDeleteTaskTemplate: ["DB_MAU_CONG_VIEC"]
   };
 
   function resolveMutationTables_(serverFn, args) {
@@ -360,6 +368,17 @@ window.SheetsAPI = (function () {
     batchAddAssignments: function (payload) { return run("apiBatchAddAssignments", payload); },
     handoverStaffAssignments: function (payload) { return run("apiHandoverStaffAssignments", payload); },
     fetchImageAsDataUri: function (url) { return run("apiFetchImageAsDataUri", url); },
+    getTasks: function (params, opts) { return run("apiGetTasks", params || {}, opts); },
+    saveTask: function (payload) { return run("apiSaveTask", payload || {}); },
+    updateTaskQuick: function (payload) { return run("apiUpdateTaskQuick", payload || {}); },
+    deleteTask: function (payload) { return run("apiDeleteTask", payload || {}); },
+    bulkUpdateTasks: function (payload) { return run("apiBulkUpdateTasks", payload || {}); },
+    previewBatchTasksByCustomers: function (params) { return run("apiPreviewBatchTasksByCustomers", params || {}); },
+    createBatchTasksByCustomers: function (payload) { return run("apiCreateBatchTasksByCustomers", payload || {}); },
+    createBatchTasksByStaff: function (payload) { return run("apiCreateBatchTasksByStaff", payload || {}); },
+    getTaskTemplates: function (params) { return run("apiGetTaskTemplates", params || {}); },
+    saveTaskTemplate: function (payload) { return run("apiSaveTaskTemplate", payload || {}); },
+    deleteTaskTemplate: function (payload) { return run("apiDeleteTaskTemplate", payload || {}); },
     getDbVersions: function (opts) { return run("apiGetDbVersions", {}, opts || { silent: true }); }
   };
 })();
@@ -383,6 +402,7 @@ function escapeHtml(s) {
 
 var titles = {
   dashboard: "Tổng quan",
+  "cong-viec": "Công việc",
   "tao-bieu-phi": "Tạo Biểu phí",
   "ds-bieu-phi": "Bán hàng",
   "cong-no": "Công nợ",
@@ -485,6 +505,7 @@ function reloadTable(key) {
 function canAccessPage(id) {
   if (!window.AppUtils || !AppUtils.getUser()) return false;
   if (id === "dashboard") return AppUtils.can("dashboard", "view");
+  if (id === "cong-viec") return AppUtils.can("cong_viec", "view");
   if (id === "ds-bieu-phi") return AppUtils.can("bieu_phi", "view") || AppUtils.can("thu_no", "view");
   if (id === "tao-bieu-phi") return AppUtils.can("bieu_phi", "create") || AppUtils.can("bieu_phi", "edit");
   if (id === "cong-no") return AppUtils.can("cong_no", "view");
@@ -520,13 +541,20 @@ function showPage(id) {
     var subBtn = document.querySelector('#nav-sys-sub [data-sys-sub="' + sysTab + '"]');
     if (subBtn) subBtn.setAttribute("aria-current", "page");
     toggleSystemMenu(true);
+  } else if (id === "cong-viec") {
+    var cvSec = (window.CV && typeof CV.getActiveOrPendingSection === "function") ? CV.getActiveOrPendingSection() : "WORK";
+    var cvSubBtn = document.querySelector('#nav-cv-sub [data-cv-sub="' + cvSec + '"]');
+    if (cvSubBtn) cvSubBtn.setAttribute("aria-current", "page");
+    toggleTaskMenu(true);
   } else {
     var btn = document.querySelector('[data-page="' + id + '"]');
     if (btn) btn.setAttribute("aria-current", "page");
     if (id === "thong-tin-dn" || id === "thong-bao") toggleSystemMenu(true);
   }
 
-  var pageTitle = titles[id] || id;
+  var pageTitle = (id === "cong-viec")
+    ? getTaskSectionTitle_((window.CV && typeof CV.getActiveOrPendingSection === "function") ? CV.getActiveOrPendingSection() : "WORK")
+    : (titles[id] || id);
   var bcEl = document.getElementById("topbar-current-page");
   if (bcEl) bcEl.textContent = pageTitle;
   var titleEl = document.getElementById("page-title");
@@ -557,6 +585,67 @@ if (!window._acVisibilitySyncBound) {
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "visible") syncServerVersionsThrottled_();
   });
+}
+
+function getTaskSectionTitle_(sec) {
+  if (sec === "DASH") return "Công việc / Bảng điều khiển";
+  if (sec === "SCHEDULE") return "Công việc / Lịch biểu";
+  if (sec === "SETTINGS") return "Công việc / Cài đặt";
+  return "Công việc";
+}
+
+function toggleTaskMenu(forceOpen) {
+  var wrap = document.getElementById("nav-cv-group");
+  var sub = document.getElementById("nav-cv-sub");
+  var tog = document.getElementById("nav-cv-toggle");
+  if (!wrap || !sub) return;
+  var willOpen = (typeof forceOpen === "boolean") ? forceOpen : sub.hidden;
+  sub.hidden = !willOpen;
+  wrap.classList.toggle("open", willOpen);
+  if (tog) tog.setAttribute("aria-expanded", willOpen ? "true" : "false");
+}
+
+async function showTaskSub(sec) {
+  if (window.AppUtils && AppUtils.getUser() && !canAccessPage("cong-viec")) {
+    uiToast("Bạn không có quyền truy cập phân hệ này", "warn");
+    return;
+  }
+  var u = (window.AppUtils && AppUtils.getUser) ? AppUtils.getUser() : null;
+  var canManage = !!(u && (String(u.role_code || "").toUpperCase() === "ADMIN" || (window.AppUtils && AppUtils.can("cong_viec", "manage"))));
+  if (sec === "SETTINGS" && !canManage) sec = "WORK";
+
+  var pg = document.getElementById("page-cong-viec");
+  if (pg && pg.classList.contains("active") && window.CV && typeof CV.goSection === "function") {
+    CV.goSection(sec);
+    toggleTaskMenu(true);
+    var sb = document.getElementById("sidebar");
+    if (sb) sb.classList.remove("open");
+    if (window.AC_NOTIF && typeof AC_NOTIF.closePopover === "function") AC_NOTIF.closePopover();
+    return;
+  }
+  if (window.CV && typeof CV.setPendingSection === "function") {
+    CV.setPendingSection(sec);
+  }
+  await showPage("cong-viec");
+}
+
+function onTaskParentClick(ev) {
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  var sb = document.getElementById("sidebar");
+  var isCollapsed = !!(sb && sb.classList.contains("collapsed") && window.innerWidth > 900);
+  if (isCollapsed) {
+    if (typeof hideSidebarSysFlyout_ === "function") hideSidebarSysFlyout_();
+    showTaskSub("WORK");
+    return;
+  }
+  var pg = document.getElementById("page-cong-viec");
+  var curSec = (window.CV && typeof CV.getSection === "function") ? CV.getSection() : "WORK";
+  if (pg && pg.classList.contains("active") && curSec === "WORK") {
+    toggleTaskMenu();
+    return;
+  }
+  toggleTaskMenu(true);
+  showTaskSub("WORK");
 }
 
 async function showSystemSub(tab) {
@@ -607,6 +696,7 @@ function toggleSystemMenu(forceOpen) {
 async function loadPageData(id) {
   try {
     if (id === "dashboard") await renderDashboard();
+    if (id === "cong-viec" && window.CV && typeof CV.onShow === "function") await CV.onShow();
     if (id === "khach-hang") {
       if (window.KH && typeof KH.onShow === "function") KH.onShow();
     }
@@ -2260,11 +2350,12 @@ window.AC_AUTH = (function () {
     if (window.KH && typeof KH.applyPermissions === "function") KH.applyPermissions();
     if (window.CN && typeof CN.applyPermissions === "function") CN.applyPermissions();
     if (window.CP && typeof CP.applyPermissions === "function") CP.applyPermissions();
+    if (window.CV && typeof CV.applyPermissions === "function") CV.applyPermissions();
     if (window.AC_NOTIF && typeof AC_NOTIF.applyPermissions === "function") AC_NOTIF.applyPermissions();
   }
 
   function navigateFirstAllowedPage() {
-    var candidates = ["dashboard", "ds-bieu-phi", "khach-hang", "cong-no", "chi-phi", "tai-khoan", "nhan-vien", "thong-tin-dn", "he-thong", "thong-bao"];
+    var candidates = ["dashboard", "cong-viec", "ds-bieu-phi", "khach-hang", "cong-no", "chi-phi", "tai-khoan", "nhan-vien", "thong-tin-dn", "he-thong", "thong-bao"];
     for (var i = 0; i < candidates.length; i++) {
       if (canAccessPage(candidates[i])) {
         showPage(candidates[i]);
@@ -2728,6 +2819,7 @@ window.AC_AUTH = (function () {
     if (window.AC_NOTIF && typeof AC_NOTIF.reset === "function") AC_NOTIF.reset();
     if (typeof switchDashboardTab === "function") switchDashboardTab("overview");
     if (typeof toggleSystemMenu === "function") toggleSystemMenu(false);
+    if (typeof toggleTaskMenu === "function") toggleTaskMenu(false);
     _prefetchDone = false;
     try { sessionStorage.clear(); } catch (eS) {}
     showAuthErr("");
@@ -2742,6 +2834,7 @@ window.AC_AUTH = (function () {
     if (window.AC_NOTIF && typeof AC_NOTIF.reset === "function") AC_NOTIF.reset();
     if (typeof switchDashboardTab === "function") switchDashboardTab("overview");
     if (typeof toggleSystemMenu === "function") toggleSystemMenu(false);
+    if (typeof toggleTaskMenu === "function") toggleTaskMenu(false);
     _prefetchDone = false;
     showAuthErr(msg || "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
     showOverlay("login");
@@ -2842,9 +2935,9 @@ function syncSidebarHoverTooltips_() {
   });
 }
 
-function openSidebarSysFlyout_(anchorEl) {
+function openSidebarFlyout_(anchorEl, subListId, titleText) {
   if (!_sbFlyoutEl || !anchorEl) return;
-  var subList = document.getElementById("nav-sys-sub");
+  var subList = document.getElementById(subListId);
   if (!subList) return;
   var items = Array.prototype.slice.call(subList.querySelectorAll(".nav-sub-item")).filter(function (b) {
     return !b.hidden && b.style.display !== "none";
@@ -2852,7 +2945,7 @@ function openSidebarSysFlyout_(anchorEl) {
   if (!items.length) return;
   if (_sbFlyoutTimer) { clearTimeout(_sbFlyoutTimer); _sbFlyoutTimer = null; }
   hideSidebarHoverChip_();
-  _sbFlyoutEl.innerHTML = '<div class="sb-sys-flyout-title">Hệ thống</div>';
+  _sbFlyoutEl.innerHTML = '<div class="sb-sys-flyout-title">' + escapeHtml(titleText || "") + '</div>';
   items.forEach(function (origBtn) {
     var btn = document.createElement("button");
     btn.type = "button";
@@ -2875,6 +2968,10 @@ function openSidebarSysFlyout_(anchorEl) {
   var top = Math.max(8, Math.min(rect.top, window.innerHeight - _sbFlyoutEl.offsetHeight - 12));
   _sbFlyoutEl.style.left = (rect.right + 10) + "px";
   _sbFlyoutEl.style.top = top + "px";
+}
+
+function openSidebarSysFlyout_(anchorEl) {
+  openSidebarFlyout_(anchorEl, "nav-sys-sub", "Hệ thống");
 }
 
 function initSidebarHoverChip_() {
@@ -2902,7 +2999,11 @@ function initSidebarHoverChip_() {
   function showChipFor(el) {
     if (!sb.classList.contains("collapsed") || window.innerWidth <= 900) return;
     if (el.id === "nav-sys-toggle") {
-      openSidebarSysFlyout_(el);
+      openSidebarFlyout_(el, "nav-sys-sub", "Hệ thống");
+      return;
+    }
+    if (el.id === "nav-cv-toggle") {
+      openSidebarFlyout_(el, "nav-cv-sub", "Công việc");
       return;
     }
     hideSidebarSysFlyout_();
@@ -2919,7 +3020,7 @@ function initSidebarHoverChip_() {
     el.addEventListener("mouseenter", function () { showChipFor(el); });
     el.addEventListener("focusin", function () { showChipFor(el); });
     el.addEventListener("mouseleave", function () {
-      if (el.id === "nav-sys-toggle") scheduleHideSidebarSysFlyout_();
+      if (el.id === "nav-sys-toggle" || el.id === "nav-cv-toggle") scheduleHideSidebarSysFlyout_();
       else hideSidebarHoverChip_();
     });
     el.addEventListener("focusout", hideSidebarHoverChip_);

@@ -1,10 +1,10 @@
 /*****************************************************
  * ACCOUNTING CENTER — Google Apps Script Web App
- * Version: 1.0.0
+ * Version: 2.0.0
  *****************************************************/
 
-var APP_VERSION = "1.0.0";
-var APP_BUILD_DATE = "2026-12-23";
+var APP_VERSION = "2.0.0";
+var APP_BUILD_DATE = "2026-12-26";
 var SPREADSHEET_ID = "1c1vsa12i7doVj6dpihAUITcDePYttDXhJrUkVJy19MY";
 var DEFAULT_WEBAPP_EXEC_URL_ = "https://script.google.com/macros/s/AKfycbzwqpNmcWTKT6MDMhwNaM1XqbM771JUoo_YKd6fgFbDC3oNjxxZZf_a_pjwoGKCG2aiNQ/exec";
 var TZ_ = "Asia/Ho_Chi_Minh";
@@ -154,7 +154,7 @@ function getDbVersionsMap_() {
     "DB_GIAO_DICH", "DB_KHACH_HANG", "DB_NHAN_VIEN", "DB_CHI_PHI",
     "DB_TAI_KHOAN", "DB_NHOM_KH", "DB_DANH_MUC_CHI_PHI",
     "DB_TAI_KHOAN_KH", "DB_PHI_DV", "DB_HOA_HONG", "DB_PHAN_CONG",
-    "DB_THONG_BAO", "DB_THONG_BAO_STATE"
+    "DB_THONG_BAO", "DB_THONG_BAO_STATE", "DB_CONG_VIEC", "DB_MAU_CONG_VIEC"
   ];
   var keys = names.map(function (n) { return "ver|" + n; });
   var cache = getScriptCache_();

@@ -463,6 +463,157 @@ function closeNotificationsByEntity_(entityType, entityId) {
   }
 }
 
+/** Ghi hàng loạt thông báo vào DB_THONG_BAO trong 1 lượt khóa (tối ưu hiệu năng tạo việc hàng loạt). */
+function pushNotificationsBatch_(payloadList) {
+  if (!Array.isArray(payloadList) || !payloadList.length) return { ok: true, created: 0, updated: 0 };
+  ensureDatabaseSchema_();
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { error: "Hệ thống đang bận" };
+  try {
+    var t = readTable_("DB_THONG_BAO");
+    var now = new Date();
+    var cId = colOf_(t, "id");
+    var cDedup = colOf_(t, "dedup_key");
+    var dedupIdxMap = {};
+    var maxNum = 0;
+    for (var i = 0; i < t.values.length; i++) {
+      var dk = cDedup >= 0 ? String(t.values[i][cDedup] || "").trim() : "";
+      if (dk) dedupIdxMap[dk] = i;
+      var idVal = cId >= 0 ? String(t.values[i][cId] || "").trim() : "";
+      var m = idVal.match(/^TB-(\d+)$/);
+      if (m && +m[1] > maxNum) maxNum = +m[1];
+    }
+
+    var updatedIndices = {};
+    var rowsToAppend = [];
+    var updatedCount = 0;
+    var createdCount = 0;
+
+    payloadList.forEach(function (payload) {
+      if (!payload || typeof payload !== "object") return;
+      var actor = getCurrentActor_(payload.actor || "system");
+      var dedupKey = String(payload.dedup_key || "").trim();
+      var actionStr = typeof payload.action === "string"
+        ? payload.action
+        : (payload.action ? JSON.stringify(payload.action) : "");
+      var metaStr = typeof payload.meta === "string"
+        ? payload.meta
+        : (payload.meta ? JSON.stringify(payload.meta) : "");
+
+      if (dedupKey && dedupIdxMap[dedupKey] !== undefined) {
+        var idx = dedupIdxMap[dedupKey];
+        var row = t.values[idx];
+        if (payload.source_type != null) setCol_(t, row, "source_type", String(payload.source_type));
+        if (payload.severity != null) setCol_(t, row, "severity", String(payload.severity).toUpperCase());
+        if (payload.title != null) setCol_(t, row, "title", String(payload.title));
+        if (payload.subtitle != null) setCol_(t, row, "subtitle", String(payload.subtitle));
+        if (payload.target_scope != null) setCol_(t, row, "target_scope", String(payload.target_scope).toUpperCase());
+        if (payload.target_value != null) setCol_(t, row, "target_value", String(payload.target_value));
+        if (payload.entity_type != null) setCol_(t, row, "entity_type", String(payload.entity_type).toUpperCase());
+        if (payload.entity_id != null) setCol_(t, row, "entity_id", String(payload.entity_id));
+        if (payload.ma_kh != null) setCol_(t, row, "ma_kh", String(payload.ma_kh));
+        if (payload.due_date != null) setCol_(t, row, "due_date", String(payload.due_date));
+        if (actionStr) setCol_(t, row, "action_json", actionStr);
+        if (metaStr) setCol_(t, row, "meta_json", metaStr);
+        setCol_(t, row, "is_closed", !!payload.is_closed);
+        setCol_(t, row, "da_xoa", false);
+        setCol_(t, row, "sua_luc", now);
+        updatedIndices[idx] = true;
+        updatedCount++;
+        return;
+      }
+
+      maxNum++;
+      var newId = "TB-" + ("000" + maxNum).slice(-4);
+      var newRow = new Array(t.head.length).fill("");
+      var defSev = String(payload.due_date || "").trim() ? "UPCOMING" : "INFO";
+      setCol_(t, newRow, "id", newId);
+      setCol_(t, newRow, "source_type", String(payload.source_type || "TASK_DUE").toUpperCase());
+      setCol_(t, newRow, "dedup_key", dedupKey || newId);
+      setCol_(t, newRow, "severity", String(payload.severity || defSev).toUpperCase());
+      setCol_(t, newRow, "title", String(payload.title || "").trim());
+      setCol_(t, newRow, "subtitle", String(payload.subtitle || "").trim());
+      setCol_(t, newRow, "target_scope", String(payload.target_scope || "USER").toUpperCase());
+      setCol_(t, newRow, "target_value", String(payload.target_value || "").trim());
+      setCol_(t, newRow, "entity_type", String(payload.entity_type || "TASK").toUpperCase());
+      setCol_(t, newRow, "entity_id", String(payload.entity_id || "").trim());
+      setCol_(t, newRow, "ma_kh", String(payload.ma_kh || "").trim());
+      setCol_(t, newRow, "due_date", String(payload.due_date || "").trim());
+      setCol_(t, newRow, "action_json", actionStr);
+      setCol_(t, newRow, "meta_json", metaStr);
+      setCol_(t, newRow, "is_closed", !!payload.is_closed);
+      setCol_(t, newRow, "tao_luc", now);
+      setCol_(t, newRow, "tao_boi", actor);
+      setCol_(t, newRow, "sua_luc", now);
+      setCol_(t, newRow, "da_xoa", false);
+      rowsToAppend.push(newRow);
+      createdCount++;
+    });
+
+    var updKeys = Object.keys(updatedIndices);
+    if (updKeys.length > 0 && t.values.length > 0) {
+      if (updKeys.length > 5) {
+        t.sh.getRange(2, 1, t.values.length, t.head.length).setValues(t.values);
+      } else {
+        updKeys.forEach(function (k) {
+          var rowIdx = Number(k);
+          t.sh.getRange(rowIdx + 2, 1, 1, t.head.length).setValues([t.values[rowIdx]]);
+        });
+      }
+    }
+    if (rowsToAppend.length > 0) {
+      var startRow = Math.max(2, t.sh.getLastRow() + 1);
+      t.sh.getRange(startRow, 1, rowsToAppend.length, t.head.length).setValues(rowsToAppend);
+    }
+    if (createdCount > 0 || updatedCount > 0) bumpVer_("DB_THONG_BAO");
+    return { ok: true, created: createdCount, updated: updatedCount };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Đóng hàng loạt thông báo của nhiều entityId trong 1 lượt ghi tối ưu. */
+function closeNotificationsByEntitiesBatch_(entityType, entityIds) {
+  var eType = String(entityType || "").trim().toUpperCase();
+  if (!eType || !Array.isArray(entityIds) || !entityIds.length) return { ok: true, closed: 0 };
+  var idMap = {};
+  entityIds.forEach(function (eid) {
+    var s = String(eid || "").trim();
+    if (s) idMap[s] = true;
+  });
+  if (!Object.keys(idMap).length) return { ok: true, closed: 0 };
+  ensureDatabaseSchema_();
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { error: "Hệ thống đang bận" };
+  try {
+    var t = readTable_("DB_THONG_BAO");
+    var cType = colOf_(t, "entity_type");
+    var cId = colOf_(t, "entity_id");
+    var cClosed = colOf_(t, "is_closed");
+    var cSua = colOf_(t, "sua_luc");
+    if (cType < 0 || cId < 0 || cClosed < 0 || !t.values.length) return { ok: true, closed: 0 };
+    var now = new Date();
+    var count = 0;
+    for (var i = 0; i < t.values.length; i++) {
+      var r = t.values[i];
+      if (String(r[cType] || "").trim().toUpperCase() === eType && idMap[String(r[cId] || "").trim()]) {
+        if (r[cClosed] !== true && String(r[cClosed]).toUpperCase() !== "TRUE") {
+          r[cClosed] = true;
+          if (cSua >= 0) r[cSua] = now;
+          count++;
+        }
+      }
+    }
+    if (count > 0) {
+      t.sh.getRange(2, 1, t.values.length, t.head.length).setValues(t.values);
+      bumpVer_("DB_THONG_BAO");
+    }
+    return { ok: true, closed: count };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function buildNotifContext_(user, scopeReq, settings) {
   var isAdmin = String((user && user.role_code) || "").trim().toUpperCase() === "ADMIN";
   var effScope = (isAdmin && String(scopeReq || "ALL").trim().toUpperCase() !== "MINE") ? "ALL" : "MINE";
@@ -732,6 +883,17 @@ function collectTaxDeadlineNotifs_(ctx) {
   });
   if (!eligibleKh.length) return [];
 
+  var taskRows = [];
+  try {
+    taskRows = (getSheetObjects_("DB_CONG_VIEC") || []).filter(function (r) {
+      if (isRowDeleted_(r)) return false;
+      var st = String(r.trang_thai || "TODO").trim().toUpperCase();
+      return st !== "CANCELLED";
+    });
+  } catch (eTask) {
+    taskRows = [];
+  }
+
   var out = [];
   windows.forEach(function (w) {
     var list = eligibleKh.filter(function (kh) {
@@ -747,17 +909,64 @@ function collectTaxDeadlineNotifs_(ctx) {
     });
     if (!list.length) return;
 
+    var periodKy = "";
+    var mMon = String(w.period_code || "").match(/^GTGT_M_(\d{4})_(\d{2})$/);
+    var mQtr = String(w.period_code || "").match(/^GTGT_Q_(\d{4})_(Q[1-4])$/);
+    var mYr = String(w.period_code || "").match(/^BCTC_Y_(\d{4})$/);
+    if (mMon) periodKy = mMon[1] + "-" + mMon[2];
+    else if (mQtr) periodKy = mQtr[1] + "-" + mQtr[2];
+    else if (mYr) periodKy = mYr[1];
+
+    // Đối chiếu tiến độ công việc trong DB_CONG_VIEC cho đúng kỳ thuế
+    var createdKhSet = {};
+    var doneKhSet = {};
+    taskRows.forEach(function (tr) {
+      var tPeriod = String(tr.tax_period_code || "").trim().toUpperCase();
+      var tLoai = String(tr.loai_cv || "").trim().toUpperCase();
+      var tKy = String(tr.ky || "").trim().toUpperCase();
+      var matchPeriod = (tPeriod && tPeriod === String(w.period_code || "").toUpperCase()) ||
+        (tLoai === "KE_KHAI_THUE" && periodKy && tKy === periodKy.toUpperCase());
+      if (!matchPeriod) return;
+      var khKey = String(tr.kh_id || tr.ma_kh || "").trim();
+      var maKey = String(tr.ma_kh || "").trim().toUpperCase();
+      if (!khKey && !maKey) return;
+      if (khKey) createdKhSet[khKey] = true;
+      if (maKey) createdKhSet[maKey] = true;
+      if (String(tr.trang_thai || "").trim().toUpperCase() === "DONE") {
+        if (khKey) doneKhSet[khKey] = true;
+        if (maKey) doneKhSet[maKey] = true;
+      }
+    });
+
+    var createdCount = 0;
+    var doneCount = 0;
+    list.forEach(function (kh) {
+      var kId = String(kh.id || "").trim();
+      var kMa = String(kh.ma_kh || "").trim().toUpperCase();
+      if ((kId && createdKhSet[kId]) || (kMa && createdKhSet[kMa])) createdCount++;
+      if ((kId && doneKhSet[kId]) || (kMa && doneKhSet[kMa])) doneCount++;
+    });
+
+    var totalCount = list.length;
+    if (totalCount > 0 && doneCount >= totalCount) {
+      // Toàn bộ KH trong kỳ đã hoàn thành đầu việc kê khai => tự ẩn cảnh báo
+      return;
+    }
+
     var nvSet = {};
     list.forEach(function (kh) {
       (kh.ma_nv_list || []).forEach(function (mn) { if (mn) nvSet[mn] = true; });
     });
 
-    var totalCount = list.length;
     var dueIso = notifIsoDate_(w.due_date);
     var dueDmy = notifFmtDmy_(w.due_date);
     var sev = w.diff < 0 ? "OVERDUE" : (w.diff <= w.urgent_days ? "URGENT" : "UPCOMING");
     var baseGroupKey = "TAX_GROUP|" + w.period_code;
     var taxMeta = notifResolveDeadlineMeta_(baseGroupKey, w.due_date, w.diff, notifNum_(w.warn_days, 10), ctx.nowMs);
+    var subText = createdCount > 0
+      ? ("Tiến độ " + doneCount + "/" + totalCount + " KH hoàn thành - Hạn nộp " + dueDmy)
+      : ("Áp dụng cho " + totalCount + " khách hàng đang theo dõi - Hạn nộp " + dueDmy);
+
     out.push({
       id: taxMeta.state_key,
       state_key: taxMeta.state_key,
@@ -773,11 +982,23 @@ function collectTaxDeadlineNotifs_(ctx) {
       due_label: dueDmy,
       sent_at_ms: taxMeta.sent_at_ms,
       title: w.title,
-      subtitle: "Áp dụng cho " + totalCount + " khách hàng đang theo dõi - Hạn nộp " + dueDmy,
+      subtitle: subText,
       total_count: totalCount,
+      created_count: createdCount,
+      done_count: doneCount,
       ma_nv_list: Object.keys(nvSet),
       ten_nv: "",
-      action: { type: "PAGE", page: "khach-hang" }
+      action: {
+        type: "TAX_TASKS",
+        page: "cong-viec",
+        tax_kind: w.kind,
+        period_code: w.period_code,
+        ky: periodKy,
+        due_date: dueIso,
+        total_count: totalCount,
+        created_count: createdCount,
+        done_count: doneCount
+      }
     });
   });
 

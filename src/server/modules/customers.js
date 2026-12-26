@@ -1565,7 +1565,7 @@ function apiBulkUpdateCustomers(p) {
 function cascadeUpdateCustomerCode_(khId, oldMaKh, newMaKh) {
   if (!oldMaKh || !newMaKh || oldMaKh === newMaKh) return;
   var ss = getSs_();
-  var tables = ["DB_PHI_DV", "DB_LICH_SU_HOAT_DONG", "DB_PHAN_CONG", "DB_GIAO_DICH", "DB_TAI_KHOAN_KH"];
+  var tables = ["DB_PHI_DV", "DB_LICH_SU_HOAT_DONG", "DB_PHAN_CONG", "DB_GIAO_DICH", "DB_TAI_KHOAN_KH", "DB_CONG_VIEC"];
   tables.forEach(function (tname) {
     try {
       var sh = ss.getSheetByName(tname);
